@@ -4,8 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
 import type { GenerationMode, ModelOption } from "@/components/studio/types";
-import { aspectRatiosFor, durationsFor } from "@/components/studio/utils";
-import { aspectRatioAtom, attachmentAtom, durationAtom, modeAtom, promptAtom } from "@/components/studio/state";
+import { aspectRatiosFor, durationsFor, resolutionsFor } from "@/components/studio/utils";
+import {
+  aspectRatioAtom,
+  attachmentAtom,
+  durationAtom,
+  modeAtom,
+  promptAtom,
+  resolutionAtom,
+} from "@/components/studio/state";
 import { useSelectedModel, useSharedState } from "@/components/studio/hooks";
 import { COMPOSER_COPY } from "./constants";
 import type { TypingOptions } from "./types";
@@ -85,11 +92,13 @@ export function usePromptComposer(models: readonly ModelOption[]) {
   const [prompt, setPrompt] = useSharedState(promptAtom);
   const [aspect, setAspect] = useSharedState(aspectRatioAtom);
   const [duration, setDuration] = useSharedState(durationAtom);
+  const [resolution, setResolution] = useSharedState(resolutionAtom);
   const [attachment, setAttachment] = useSharedState(attachmentAtom);
 
   const { activeModels, selectedModel, setModel } = useSelectedModel(mode, models);
   const aspectOptions = selectedModel ? aspectRatiosFor(selectedModel) : [];
   const durationOptions = selectedModel ? durationsFor(selectedModel) : [];
+  const resolutionOptions = selectedModel ? resolutionsFor(selectedModel) : [];
   const modelLabel = selectedModel?.displayName ?? COMPOSER_COPY.noModels;
 
   const switchMode = (next: GenerationMode) => {
@@ -112,6 +121,9 @@ export function usePromptComposer(models: readonly ModelOption[]) {
     setAspect,
     duration,
     setDuration,
+    resolution,
+    setResolution,
+    resolutionOptions,
     attachment,
     setAttachment,
     activeModels,

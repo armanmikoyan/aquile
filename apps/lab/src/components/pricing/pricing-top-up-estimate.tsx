@@ -1,19 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon as ArrowRight, CaretDownIcon as CaretDown } from "@phosphor-icons/react/ssr";
 import { usePrefetch } from "@/hooks/use-prefetch";
 import { RollingNumber } from "@/motion/rolling-number";
 import { Button } from "@/ui/button";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/ui/select";
 import { PRICING_COPY, TOP_UP_MODES } from "./constants";
 import { useTopUpEstimate } from "./hooks";
 import type { PricingTopUpEstimateProps } from "./types";
 import { formatUSDRate } from "./utils";
 import { ModelLogo } from "@/components/model/model-logo";
-import { ModelOption } from "@/components/model";
-import { formatDuration, formatRate } from "@/components/studio/utils";
+import { ModelPicker } from "@/components/model/model-picker";
+import { formatDuration } from "@/components/studio/utils";
 
 export function PricingTopUpEstimate({ videoModels, imageModels, amount }: PricingTopUpEstimateProps) {
   const router = useRouter();
@@ -46,28 +45,28 @@ export function PricingTopUpEstimate({ videoModels, imageModels, amount }: Prici
         <label htmlFor="custom-top-up-model" className="mt-3 block text-xs text-muted-foreground">
           {PRICING_COPY.topUps.custom.modelLabel}
         </label>
-        <Select value={selectedModel?.slug ?? ""} onValueChange={setSelectedSlug}>
-          <SelectTrigger
+        <ModelPicker
+          models={models}
+          value={selectedModel?.id ?? ""}
+          onChange={(id) => {
+            const next = models.find((model) => model.id === id);
+            if (next) setSelectedSlug(next.slug);
+          }}
+          side="top"
+          align="center"
+        >
+          <button
+            type="button"
             id="custom-top-up-model"
-            className="mt-1.5 w-full border-border text-foreground hover:bg-surface-hover focus-visible:ring-0"
+            className="mt-1.5 flex h-9 w-full items-center justify-between gap-1.5 rounded-lg bg-surface-inset py-2 pl-2.5 pr-2 text-xs text-foreground outline-none transition-colors hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-surface-hover"
           >
-            <SelectValue>
-              {selectedModel ? (
-                <span className="flex min-w-0 items-center gap-2">
-                  <ModelLogo vendor={selectedModel.vendor} />
-                  <span className="truncate">{selectedModel.displayName}</span>
-                </span>
-              ) : null}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {models.map((model) => (
-              <SelectItem key={model.slug} value={model.slug} className="gap-2 rounded-xl py-0.5 pl-2 pr-2">
-                <ModelOption vendor={model.vendor} name={model.displayName} price={formatRate(model)} />
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+            <span className="flex min-w-0 items-center gap-2">
+              <ModelLogo vendor={selectedModel?.vendor ?? null} />
+              <span className="truncate">{selectedModel?.displayName ?? ""}</span>
+            </span>
+            <CaretDown weight="bold" className="size-4 shrink-0 text-muted-foreground" />
+          </button>
+        </ModelPicker>
 
         <div className="mt-3 border-t border-border pt-3">
           <div className="flex items-baseline justify-between gap-3">

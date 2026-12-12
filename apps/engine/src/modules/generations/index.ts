@@ -1,5 +1,4 @@
 import * as service from "./service";
-import { runWorker } from "./worker";
 
 /** Generation jobs: quoting and queueing requests, running them through a provider, and announcing results. */
 export const generations = {
@@ -7,7 +6,7 @@ export const generations = {
   getGenerationForAsset: service.getGenerationForAsset,
   onFinished: service.onFinished,
   processNextJob: service.processNextJob,
-  runWorker,
+  runWorker: service.runWorker,
 };
 
 export type { GenerationProvider, ProviderInput, ProviderJob, ProviderResult } from "./providers/types";

@@ -11,6 +11,7 @@ export type ModelLogoProps = {
 export type ModelMarkProps = {
   vendor: ModelVendor | null;
   size?: ModelMarkSize;
+  plain?: boolean;
   className?: string;
 };
 

@@ -43,11 +43,17 @@ export function durationOptions(property: RunwareProperty | undefined): number[]
 
   const { minimum, maximum } = property;
 
-  if (!Number.isInteger(minimum) || !Number.isInteger(maximum) || minimum === undefined || maximum === undefined) {
-    return [];
+  if (Number.isInteger(minimum) && Number.isInteger(maximum) && minimum !== undefined && maximum !== undefined) {
+    return Array.from({ length: Math.max(0, maximum - minimum + 1) }, (_, index) => minimum + index);
   }
 
-  return Array.from({ length: Math.max(0, maximum - minimum + 1) }, (_, index) => minimum + index);
+  for (const option of property.oneOf ?? []) {
+    const values = durationOptions(option);
+
+    if (values.length > 0) return values;
+  }
+
+  return [];
 }
 
 export function inputKinds(names: readonly string[]): string[] {

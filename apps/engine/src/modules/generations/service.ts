@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 import { publish, subscribe } from "@/infra/events";
 import { logger } from "@/infra/logger";
 import { billing } from "@/modules/billing";
@@ -300,6 +301,24 @@ export async function processNextJob(provider: GenerationProvider): Promise<bool
   }
 
   return true;
+}
+
+async function step(provider: GenerationProvider): Promise<boolean> {
+  try {
+    return await processNextJob(provider);
+  } catch (error) {
+    logger.error({ err: error }, "Generation job failed; its lease will expire and it will be claimed again");
+    return false;
+  }
+}
+
+/** Run due jobs through `provider` back to back until `signal` aborts, pausing while the queue is empty. */
+export async function runWorker(signal: AbortSignal, provider: GenerationProvider): Promise<void> {
+  logger.info({ provider: provider.name, idleDelayMs: QUEUE.idleDelayMs }, "Generation worker loop running");
+
+  while (!signal.aborted) {
+    if (!(await step(provider))) await sleep(QUEUE.idleDelayMs, undefined, { signal }).catch(() => undefined);
+  }
 }
 
 /** Run `handler` whenever a generation succeeds or fails; returns a function that stops listening. */

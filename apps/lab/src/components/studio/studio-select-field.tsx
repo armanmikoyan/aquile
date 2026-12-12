@@ -33,7 +33,7 @@ export function StudioSelectField({ label, icon, value, options, onChange, conte
             <ChevronDown weight="bold" className="size-3.5 text-muted-foreground/80" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className={cn("p-1", contentClassName)}>
+        <DropdownMenuContent side="right" className={cn("p-1", contentClassName)}>
           <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
             {options.map((option) => (
               <DropdownMenuRadioItem

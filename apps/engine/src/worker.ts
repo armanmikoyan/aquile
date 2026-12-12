@@ -1,17 +1,59 @@
 import { connectInfra, disconnectInfra } from "@/infra";
+import { config } from "@/infra/config";
 import { logger } from "@/infra/logger";
+import { catalog } from "@/modules/catalog";
 import { fake } from "@/modules/fake";
 import { generations } from "@/modules/generations";
 import { media } from "@/modules/media";
 import { notifications } from "@/modules/notifications";
 
+interface WorkerJob {
+  name: string;
+  start: (signal: AbortSignal) => void | Promise<void>;
+}
+
+async function syncCatalog(): Promise<void> {
+  try {
+    const models = await catalog.syncAllProviders();
+    logger.info({ models: models.length }, "Catalog sync done");
+  } catch (error) {
+    logger.error({ err: error }, "Catalog sync failed");
+  }
+}
+
+function startCatalogSync(signal: AbortSignal): void {
+  if (!process.env.RUNWARE_API_KEY) {
+    logger.info("Catalog sync disabled: RUNWARE_API_KEY is not configured");
+    return;
+  }
+
+  void syncCatalog();
+  const timer = setInterval(() => void syncCatalog(), config.catalogSyncIntervalMs());
+  signal.addEventListener("abort", () => clearInterval(timer), { once: true });
+}
+
+const jobs: WorkerJob[] = [
+  {
+    name: "notifications",
+    start: (signal) => {
+      const stop = notifications.listen();
+      signal.addEventListener("abort", stop, { once: true });
+    },
+  },
+  { name: "upload-sweeper", start: media.runUploadSweeper },
+  { name: "catalog-sync", start: startCatalogSync },
+  {
+    name: "generations",
+    // Temporary: swap for the Runware provider when the fake module is removed.
+    start: (signal) => generations.runWorker(signal, fake.provider),
+  },
+];
+
 async function startWorker(): Promise<void> {
   logger.info("Worker process starting");
-
   await connectInfra();
 
   const controller = new AbortController();
-  const stopListening = notifications.listen();
   const shutdown = (signal: NodeJS.Signals) => {
     logger.info({ signal }, "Worker shutdown requested");
     controller.abort();
@@ -20,19 +62,12 @@ async function startWorker(): Promise<void> {
   process.once("SIGINT", shutdown);
   process.once("SIGTERM", shutdown);
 
-  logger.info("Notification listener attached");
-  media.runUploadSweeper(controller.signal);
-  logger.info("Upload sweeper running");
-  logger.info(
-    { provider: fake.provider.name, jobs: ["generations", "upload-sweeper", "notifications"] },
-    "Worker bootstrapped",
-  );
+  logger.info({ jobs: jobs.map((job) => job.name), provider: fake.provider.name }, "Worker bootstrapped");
 
   try {
-    // Temporary: swap for the Runware provider when the fake module is removed.
-    await generations.runWorker(controller.signal, fake.provider);
+    await Promise.all(jobs.map((job) => job.start(controller.signal)));
   } finally {
-    stopListening();
+    controller.abort();
     await disconnectInfra();
     logger.info("Worker process stopped");
   }

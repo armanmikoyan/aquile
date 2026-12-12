@@ -7,10 +7,12 @@ import { GoogleOneTap } from "@/components/auth/google-one-tap";
 import { CookieConsent } from "@/components/cookie-consent";
 import type { EngineBalance } from "@/components/billing/types";
 import { NavBalance, NavBalanceSkeleton } from "@/components/nav/nav-balance";
+import { menuModelsFromOfferings } from "@/components/nav/models";
 import type { SerializedMegaMenu } from "@/components/nav/types";
 import { formatUSD } from "@/components/pricing/utils";
 import { EMPTY_SITE } from "@/components/site/constants";
 import type { SitePayload } from "@/components/site/types";
+import type { OfferingsResponse } from "@/components/studio/types";
 import { resolveMediaItems, sitePath } from "@/components/site/utils";
 import { microsToUSD } from "@/components/studio/utils";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
@@ -68,11 +70,20 @@ async function SidebarBalance() {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const site = (await engineCached<SitePayload>(sitePath(["nav", "sidebar"]))) ?? EMPTY_SITE;
-  const navMenus: SerializedMegaMenu[] | undefined = site.entries.nav?.megaMenus.map((menu) => ({
-    ...menu,
-    previews: resolveMediaItems(menu.previews, site.assets),
-  }));
+  const [cachedSite, offerings] = await Promise.all([
+    engineCached<SitePayload>(sitePath(["nav", "sidebar"])),
+    engineCached<OfferingsResponse>(ENGINE_PATHS.offerings),
+  ]);
+  const site = cachedSite ?? EMPTY_SITE;
+  const navMenus: SerializedMegaMenu[] | undefined = site.entries.nav?.megaMenus.map((menu) => {
+    const offered = menuModelsFromOfferings(offerings?.offerings, menu.key);
+
+    return {
+      ...menu,
+      models: offered.length > 0 ? offered : menu.models,
+      previews: resolveMediaItems(menu.previews, site.assets),
+    };
+  });
   const sidebar = site.entries.sidebar ?? null;
 
   return (

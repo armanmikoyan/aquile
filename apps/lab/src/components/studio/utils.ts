@@ -19,6 +19,7 @@ import {
   ASPECT_RATIOS,
   DURATION_SPOKEN_UNIT,
   MICROS_PER_USD,
+  MODEL_BADGES,
   PRICE_UNIT_SUFFIX,
   QUOTE_KIND,
   TAB_SLOTS,
@@ -51,16 +52,82 @@ export function toModelOption({ model, price }: Offering): ModelOption {
     summary: model.summary,
     vendor: model.vendor,
     capabilities: model.capabilities,
+    badge: MODEL_BADGES[model.slug],
     unit: price.unit,
     unitPrice: microsToUSD(price.unitPriceMicros),
     priceVaries: Object.values(resolutionMultipliers).some((multiplier) => multiplier > 1) || audioMultiplier > 1,
     tiers: tiers.map((tier) => ({ minQuantity: tier.minQuantity, unitPrice: microsToUSD(tier.unitPriceMicros) })),
+    resolutionMultipliers,
+    audioMultiplier,
+    discountPercent: price.rules.discountPercent,
     example: { units: price.example.units, total: microsToUSD(price.example.totalMicros) },
   };
 }
 
 export function modelsForMode(models: readonly ModelOption[], mode: GenerationMode) {
   return models.filter((model) => model.capabilities.modes.includes(mode));
+}
+
+export type ModelGroup = {
+  key: string;
+  name: string;
+  models: ModelOption[];
+};
+
+/** Vendors in first-seen order; models without a vendor collect under one group. */
+export function groupModelsByVendor(models: readonly ModelOption[], otherLabel = "Other"): ModelGroup[] {
+  const groups = new Map<string, ModelGroup>();
+
+  for (const model of models) {
+    const key = model.vendor?.id ?? "other";
+    const name = model.vendor?.name ?? otherLabel;
+    const group = groups.get(key);
+
+    if (group) group.models.push(model);
+    else groups.set(key, { key, name, models: [model] });
+  }
+
+  return [...groups.values()];
+}
+
+/** The most capable models first: native audio, then breadth of resolutions, lengths and ratios. */
+export function featuredModels(models: readonly ModelOption[], limit = 3) {
+  return models.toSorted((a, b) => capabilityScore(b) - capabilityScore(a)).slice(0, limit);
+}
+
+function capabilityScore(model: ModelOption) {
+  const caps = model.capabilities;
+
+  return (
+    (caps.audio ? 4 : 0) +
+    caps.resolutions.length * 2 +
+    caps.durationsSeconds.length +
+    caps.aspectRatios.length +
+    (caps.tasks?.length ?? 0)
+  );
+}
+
+/** Matches the model, vendor, summary and the capabilities a customer may search for. */
+export function filterModels(models: readonly ModelOption[], query: string) {
+  const needle = query.trim().toLowerCase();
+
+  if (!needle) return [...models];
+
+  return models.filter((model) =>
+    [
+      model.displayName,
+      model.slug,
+      model.summary,
+      model.vendor?.name ?? "",
+      ...model.capabilities.modes,
+      ...model.capabilities.inputs,
+      ...model.capabilities.resolutions,
+      ...(model.capabilities.tasks ?? []),
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(needle),
+  );
 }
 
 /** Synced tasks win; before a sync, infer from mode and which input kinds the model accepts. */
@@ -188,6 +255,17 @@ export function durationIndex(options: readonly number[], seconds: number) {
 
 export function formatRate(model: ModelOption) {
   return `${formatUSDRate(model.unitPrice)}${PRICE_UNIT_SUFFIX[model.unit]}`;
+}
+
+/** The same quote the engine builds, computed from the catalog price for instant UI. */
+export function quoteTotalFor(model: ModelOption, resolution: string, durationSeconds: number, audio: boolean): number {
+  const units = model.unit === "per_second" ? Math.max(0, durationSeconds) : 1;
+  const multiplier = (model.resolutionMultipliers[resolution] ?? 1) * (audio ? model.audioMultiplier : 1);
+  const unitPriceMicros = Math.round(model.unitPrice * MICROS_PER_USD);
+  const subtotalMicros = Math.round(unitPriceMicros * multiplier * units);
+  const discountMicros = Math.round((subtotalMicros * model.discountPercent) / 100);
+
+  return (subtotalMicros - discountMicros) / MICROS_PER_USD;
 }
 
 export function quoteQuery(request: QuoteRequest) {

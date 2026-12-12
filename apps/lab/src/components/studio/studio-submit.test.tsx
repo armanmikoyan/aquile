@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Provider, useSetAtom } from "jotai";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/ui/tooltip";
@@ -659,7 +659,9 @@ describe("studio generation submit", () => {
     expect(screen.getByText("Reference images")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Full Model" }));
-    await userEvent.click(screen.getByRole("menuitemradio", { name: /Basic Model/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
+    await userEvent.click(within(dialog).getByRole("button", { name: /All models/ }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /Basic Model/ }));
 
     expect(screen.queryByText("Reference images")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Edit Video" })).toBeDisabled();
@@ -742,7 +744,7 @@ describe("studio generation submit", () => {
 
   it("checks the balance before queuing", async () => {
     renderStudio("video", testMediaItems, testModels, 0);
-    await screen.findByText("$0.43");
+    await screen.findByText("$0.64");
     await generate();
 
     expect((await screen.findAllByText("Not enough balance")).length).toBeGreaterThan(0);
@@ -750,8 +752,8 @@ describe("studio generation submit", () => {
   });
 
   it("hides the balance warning when the new options are affordable", async () => {
-    renderStudio("video", testMediaItems, testModels, 0.4);
-    await screen.findByText("$0.43");
+    renderStudio("video", testMediaItems, testModels, 0.55);
+    await screen.findByText("$0.64");
     await generate();
 
     expect((await screen.findAllByText("Not enough balance")).length).toBeGreaterThan(0);

@@ -1,5 +1,5 @@
 import { Provider } from "jotai";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testMediaItems, testModels } from "@/test/fixtures";
@@ -76,9 +76,9 @@ describe("studio", () => {
     expect(links).not.toContain("/create/image");
   });
 
-  it("prices the generation from the engine quote", async () => {
+  it("prices the generation instantly from the catalog", async () => {
     await renderStudio("video");
-    expect((await screen.findAllByText(priced("$0.43"))).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(priced("$0.64"))).length).toBeGreaterThan(0);
   });
 
   it("lists the engine's models with their rates", async () => {
@@ -86,15 +86,20 @@ describe("studio", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Chronolab Motion 2" }));
 
-    expect(screen.getByRole("menuitemradio", { name: /Seedance/ })).toHaveTextContent("$0.09/s");
-    expect(screen.queryByRole("menuitemradio", { name: /Chronolab Image 2/ })).not.toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
+    await userEvent.click(within(dialog).getByRole("button", { name: /All models/ }));
+    expect(within(dialog).getByRole("button", { name: /Seedance/ })).toHaveTextContent("$0.09/s");
+    expect(within(dialog).queryByRole("button", { name: /Chronolab Image 2/ })).not.toBeInTheDocument();
   });
 
-  it("re-quotes when the model changes", async () => {
+  it("recalculates when the model changes", async () => {
     await renderStudio("video");
 
     await userEvent.click(screen.getByRole("button", { name: "Chronolab Motion 2" }));
-    await userEvent.click(screen.getByRole("menuitemradio", { name: /Seedance/ }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
+    await userEvent.click(within(dialog).getByRole("button", { name: /All models/ }));
+    await userEvent.click(within(dialog).getByRole("button", { name: /Seedance/ }));
 
     expect((await screen.findAllByText(priced("$0.45"))).length).toBeGreaterThan(0);
   });
@@ -104,8 +109,9 @@ describe("studio", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Chronolab Voice" }));
 
-    expect(screen.getByRole("menuitemradio", { name: /Chronolab Score/ })).toHaveTextContent("$0.024/s");
-    expect(screen.queryByRole("menuitemradio", { name: /Chronolab Motion 2/ })).not.toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
+    expect(within(dialog).getByRole("button", { name: /Chronolab Score/ })).toHaveTextContent("$0.024/s");
+    expect(within(dialog).queryByRole("button", { name: /Chronolab Motion 2/ })).not.toBeInTheDocument();
   });
 
   it("says so when the models cannot load", async () => {

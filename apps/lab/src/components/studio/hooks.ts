@@ -14,8 +14,6 @@ import type {
   GenerationTask,
   ModelOption,
   Quote,
-  QuoteRequest,
-  QuoteResponse,
   StudioRender,
   StudioSubmission,
   StudioTake,
@@ -23,15 +21,7 @@ import type {
   StudioValidation,
   SubmitGenerationInput,
 } from "./types";
-import {
-  ASPECT_RATIOS,
-  DEFAULT_TASK,
-  MAX_ACTIVE_RENDERS,
-  QUOTE_URL,
-  STUDIO_COPY,
-  STUDIO_TASKS,
-  TASK_FIELDS,
-} from "./constants";
+import { ASPECT_RATIOS, DEFAULT_TASK, MAX_ACTIVE_RENDERS, STUDIO_COPY, STUDIO_TASKS, TASK_FIELDS } from "./constants";
 import {
   deleteGeneration,
   getActiveGenerations,
@@ -51,7 +41,7 @@ import {
   microsToUSD,
   modelsForMode,
   outputItem,
-  quoteQuery,
+  quoteTotalFor,
   resolutionsFor,
   resolveGenerationTask,
   supportsModelTask,
@@ -70,16 +60,6 @@ import {
   taskAtom,
 } from "./state";
 
-async function fetchQuoteTotal(query: string, signal: AbortSignal): Promise<number | null> {
-  const response = await fetch(`${QUOTE_URL}?${query}`, { cache: "no-store", signal });
-
-  if (!response.ok) return null;
-
-  const body = (await response.json()) as QuoteResponse;
-
-  return microsToUSD(body.quote.totalMicros);
-}
-
 export function useSharedState<Value, Args extends unknown[], Result>(atom: WritableAtom<Value, Args, Result>) {
   const store = useStore();
   const [, resync] = useReducer((version: number) => version + 1, 0);
@@ -92,31 +72,6 @@ export function useSharedState<Value, Args extends unknown[], Result>(atom: Writ
   const setValue = useCallback((...args: Args) => store.set(atom, ...args), [store, atom]);
 
   return [store.get(atom), setValue] as const;
-}
-
-export function useQuote(request: QuoteRequest | null): Quote {
-  const query = request ? quoteQuery(request) : null;
-  const [result, setResult] = useState<{ query: string | null; total: number | null }>({ query: null, total: null });
-
-  useEffect(() => {
-    if (!query) return;
-
-    const controller = new AbortController();
-
-    async function requestQuote(search: string) {
-      const total = await fetchQuoteTotal(search, controller.signal).catch(() => null);
-
-      if (!controller.signal.aborted) setResult({ query: search, total });
-    }
-
-    void requestQuote(query);
-
-    return () => controller.abort();
-  }, [query]);
-
-  if (!query) return { total: null, pending: false };
-
-  return { total: result.total, pending: result.query !== query };
 }
 
 export function useSelectedModel(mode: GenerationMode, catalog: readonly ModelOption[]) {
@@ -150,24 +105,16 @@ export function useSelectedModel(mode: GenerationMode, catalog: readonly ModelOp
   return { activeModels: models, selectedModel, setModel: setModelId };
 }
 
-export function useGenerationCost(mode: GenerationMode, model: ModelOption | null) {
-  const [aspect] = useSharedState(aspectRatioAtom);
+export function useGenerationCost(model: ModelOption | null): Quote {
   const [duration] = useSharedState(durationAtom);
   const [resolution] = useSharedState(resolutionAtom);
   const [audio] = useSharedState(audioAtom);
 
-  return useQuote(
-    model
-      ? {
-          modelId: model.id,
-          mode,
-          resolution,
-          aspectRatio: aspect,
-          durationSeconds: mode === "image" ? null : duration,
-          audio,
-        }
-      : null,
-  );
+  return useMemo(() => {
+    if (!model) return { total: null, pending: false };
+
+    return { total: quoteTotalFor(model, resolution, duration, audio), pending: false };
+  }, [model, resolution, duration, audio]);
 }
 
 const RENDERS_STORAGE_PREFIX = "studio:renders:v3";
@@ -568,7 +515,7 @@ export function useStudio(
     (item) => item.status === "submitting" || item.status === "queued" || item.status === "running",
   ).length;
 
-  const cost = useGenerationCost(initialMode, selectedModel);
+  const cost = useGenerationCost(selectedModel);
 
   const submit = useCallback(async () => {
     if (submission.status === "submitting" || activeRenderCount >= MAX_ACTIVE_RENDERS) return;

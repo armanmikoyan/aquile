@@ -29,6 +29,7 @@ export const COMPOSER_COPY = {
     audio: "Audio",
   },
   aspectRatio: "Aspect ratio",
+  resolution: "Resolution",
   duration: "Duration",
   modelLabels: {
     video: "Motion model",

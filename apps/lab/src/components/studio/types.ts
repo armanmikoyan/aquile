@@ -123,11 +123,16 @@ export type ModelOption = {
   summary: string;
   vendor: ModelVendor | null;
   capabilities: ModelCapabilities;
+  /** Promotional label shown in the model picker ("New", "Top", "Hot"). */
+  badge?: string;
   unit: PriceUnit;
   unitPrice: number;
   /** True when resolution or audio raise the price above `unitPrice`. */
   priceVaries: boolean;
   tiers: VolumeTier[];
+  resolutionMultipliers: Record<string, number>;
+  audioMultiplier: number;
+  discountPercent: number;
   example: { units: number; total: number };
 };
 

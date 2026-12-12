@@ -1,4 +1,4 @@
-import { DEFAULT_CORS_ORIGIN, DEFAULT_PORT } from "./constants";
+import { DEFAULT_CATALOG_SYNC_INTERVAL_MS, DEFAULT_CORS_ORIGIN, DEFAULT_PORT } from "./constants";
 import { parseOrigins, positiveInt, r2Endpoint, required } from "./utils";
 
 /**
@@ -19,6 +19,7 @@ export const config = {
   runwareApiKey: () => required("RUNWARE_API_KEY"),
   corsOrigins: () => parseOrigins(process.env.CORS_ORIGIN ?? DEFAULT_CORS_ORIGIN),
   port: () => positiveInt("PORT", DEFAULT_PORT),
+  catalogSyncIntervalMs: () => positiveInt("CATALOG_SYNC_INTERVAL_MS", DEFAULT_CATALOG_SYNC_INTERVAL_MS),
   isProduction: () => process.env.NODE_ENV === "production",
   logLevel: () => process.env.LOG_LEVEL ?? (config.isProduction() ? "info" : "debug"),
 };

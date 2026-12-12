@@ -4,6 +4,7 @@ import { ComposerAspectMenu } from "./composer-aspect-menu";
 import { ComposerAttachMenu } from "./composer-attach-menu";
 import { ComposerDurationMenu } from "./composer-duration-menu";
 import { ComposerModelMenu } from "./composer-model-menu";
+import { ComposerResolutionMenu } from "./composer-resolution-menu";
 import { ComposerSubmit } from "./composer-submit";
 import type { ComposerProps } from "./types";
 
@@ -27,6 +28,8 @@ export function ComposerToolbar({ composer }: ComposerProps) {
         {composer.mode === "audio" ? null : (
           <>
             <ComposerAspectMenu composer={composer} />
+            <span aria-hidden className="h-3.5 w-px shrink-0 bg-surface-hover" />
+            <ComposerResolutionMenu composer={composer} />
             {composer.durationOptions.length > 0 ? (
               <span aria-hidden className="h-3.5 w-px shrink-0 bg-surface-hover" />
             ) : null}

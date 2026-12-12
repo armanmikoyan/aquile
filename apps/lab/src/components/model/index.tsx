@@ -8,11 +8,7 @@ export function ModelOption({ vendor, name, price, markSize = "md" }: ModelOptio
       <ModelMark vendor={vendor} size={markSize} />
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <span className="w-full truncate font-medium text-foreground">{name}</span>
-        {price ? (
-          <span className="shrink-0 rounded-sm bg-surface-inset px-1 py-0.5 tabular-nums text-muted-foreground">
-            {price}
-          </span>
-        ) : null}
+        {price ? <span className="shrink-0 tabular-nums text-muted-foreground">{price}</span> : null}
       </span>
     </>
   );

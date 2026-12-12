@@ -6,13 +6,17 @@ import {
   aspectRatiosFor,
   durationIndex,
   durationsFor,
+  featuredModels,
+  filterModels,
   formatDuration,
   formatDurationRange,
   formatRate,
   generationToRender,
+  groupModelsByVendor,
   mergeRenders,
   modelsForMode,
   quoteQuery,
+  quoteTotalFor,
   referenceEntries,
   resolutionsFor,
   spokenDuration,
@@ -37,6 +41,9 @@ const model = (overrides: Partial<ModelOption> = {}): ModelOption => ({
   unitPrice: 0.085,
   priceVaries: false,
   tiers: [],
+  resolutionMultipliers: {},
+  audioMultiplier: 1,
+  discountPercent: 0,
   example: { units: 6, total: 0.51 },
   ...overrides,
 });
@@ -92,6 +99,73 @@ describe("modelsForMode", () => {
   });
 });
 
+describe("groupModelsByVendor", () => {
+  it("keeps vendors in first-seen order and gathers models without a vendor", () => {
+    const bytedance = model({ id: "one" });
+    const other = model({ id: "none", vendor: null });
+    const openai = model({ id: "two", vendor: { id: "openai", name: "OpenAI", logoUrl: null } });
+    const secondBytedance = model({ id: "three" });
+
+    expect(groupModelsByVendor([bytedance, other, openai, secondBytedance])).toEqual([
+      { key: "bytedance", name: "ByteDance", models: [bytedance, secondBytedance] },
+      { key: "other", name: "Other", models: [other] },
+      { key: "openai", name: "OpenAI", models: [openai] },
+    ]);
+  });
+});
+
+describe("featuredModels", () => {
+  it("ranks the most capable models first and caps the list", () => {
+    const plain = model({
+      id: "plain",
+      capabilities: {
+        ...model().capabilities,
+        audio: false,
+        resolutions: ["720p"],
+        durationsSeconds: [4],
+        aspectRatios: ["16:9"],
+      },
+    });
+    const rich = model({
+      id: "rich",
+      capabilities: {
+        ...model().capabilities,
+        audio: true,
+        resolutions: ["720p", "1080p", "4K"],
+        durationsSeconds: [4, 6, 8],
+        aspectRatios: ["16:9", "9:16", "1:1", "4:3"],
+      },
+    });
+
+    expect(featuredModels([plain, rich])).toEqual([rich, plain]);
+    expect(featuredModels([plain, rich], 1)).toEqual([rich]);
+  });
+});
+
+describe("filterModels", () => {
+  it("matches names, vendors, summaries and capabilities, ignoring case", () => {
+    const video = model();
+    const image = model({
+      id: "image",
+      displayName: "Chronolab Image",
+      summary: "Everyday images.",
+      vendor: { id: "openai", name: "OpenAI", logoUrl: null },
+      capabilities: {
+        ...model().capabilities,
+        modes: ["image"],
+        inputs: ["image"],
+        resolutions: ["1 MP"],
+        durationsSeconds: [],
+      },
+    });
+
+    expect(filterModels([video, image], "BYTE")).toEqual([video]);
+    expect(filterModels([video, image], "EVERYDAY")).toEqual([image]);
+    expect(filterModels([video, image], "1080p")).toEqual([video]);
+    expect(filterModels([video, image], "   ")).toEqual([video, image]);
+  });
+});
+
 describe("referenceEntries", () => {
   it("labels attached assets per media kind, in attachment order", () => {
     const entries = referenceEntries(
@@ -135,6 +209,18 @@ describe("formatting", () => {
   it("shows the rate with its unit", () => {
     expect(formatRate(model())).toBe("$0.085/s");
     expect(formatRate(model({ unit: "per_image", unitPrice: 0.07 }))).toBe("$0.07/image");
+  });
+});
+
+describe("quoteTotalFor", () => {
+  it("applies resolution, audio, duration and discounts like the engine", () => {
+    expect(quoteTotalFor(model(), "720p", 5, false)).toBeCloseTo(0.425, 6);
+    expect(
+      quoteTotalFor(model({ resolutionMultipliers: { "1080p": 1.5 }, audioMultiplier: 1.2 }), "1080p", 5, true),
+    ).toBeCloseTo(0.765, 6);
+    expect(
+      quoteTotalFor(model({ unit: "per_image", unitPrice: 0.07, discountPercent: 10 }), "1 MP", 99, false),
+    ).toBeCloseTo(0.063, 6);
   });
 });
 

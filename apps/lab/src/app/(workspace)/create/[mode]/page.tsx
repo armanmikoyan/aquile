@@ -17,6 +17,8 @@ import { getFavorites } from "@/lib/favorites/query";
 import type { CreatePageProps } from "./types";
 import { isGenerationMode, studioTakes } from "./utils";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return GENERATION_MODES.map((mode) => ({ mode }));
 }

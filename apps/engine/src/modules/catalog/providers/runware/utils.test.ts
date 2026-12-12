@@ -51,6 +51,12 @@ describe("runware utils", () => {
     expect(durationOptions(undefined)).toEqual([]);
   });
 
+  it("reads durations from a oneOf range, ignoring non-numeric options", () => {
+    expect(
+      durationOptions({ type: ["integer", "string"], oneOf: [{ minimum: 4, maximum: 6 }, { type: "string" }] }),
+    ).toEqual([4, 5, 6]);
+  });
+
   it("maps input names to input kinds", () => {
     expect(inputKinds(["frameImages", "referenceAudios"])).toEqual(["image", "audio"]);
     expect(inputKinds(["video"])).toEqual(["video"]);

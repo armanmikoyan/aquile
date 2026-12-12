@@ -6,13 +6,14 @@ export interface RunwareIndexEntry {
 }
 
 export interface RunwareProperty {
-  type?: string;
+  type?: string | string[];
   enum?: unknown[];
   minimum?: number;
   maximum?: number;
   minItems?: number;
   maxItems?: number;
   properties?: Record<string, RunwareProperty>;
+  oneOf?: RunwareProperty[];
 }
 
 export interface RunwareTaskSchema {

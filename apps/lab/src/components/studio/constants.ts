@@ -472,3 +472,41 @@ export const STUDIO_COPY = {
 };
 
 export const STUDIO_PREVIEW_SIZES = "(max-width: 1024px) 100vw, 1600px";
+
+/** Promotional labels for the model picker, keyed by catalog slug. */
+export const MODEL_BADGES: Readonly<Record<string, string>> = {
+  "seedance-2-5": "Top",
+  "bytedance-seedance-2-5": "Top",
+  "seedance-2-5-flash": "Hot",
+  "kling-4-0": "Top",
+  "klingai-video-4-0": "Top",
+  "kling-3-0-pro": "Top",
+  "kling-video-o1-pro": "New",
+  "minimax-h3": "New",
+  "minimax-h3-max": "Hot",
+  "minimax-hailuo-2-3": "Hot",
+  happywan: "New",
+  "alibaba-happywan": "New",
+  "wan-2-7": "New",
+  "veo-3-1-fast": "Top",
+  "runway-gen-4-5": "Hot",
+  "luma-ray-3-2": "New",
+  "vidu-q3": "New",
+  "vidu-q3-turbo": "New",
+  "pixverse-v6": "New",
+  "nano-banana-3": "New",
+  "google-gemini-nano-banana-3": "New",
+  "nano-banana-pro": "Hot",
+  "nano-banana-2": "New",
+  "seedream-5-5": "Top",
+  "bytedance-seedream-5-5": "Top",
+  "seedream-5-0-pro": "New",
+  "bytedance-seedream-5-0-pro": "New",
+  "seedream-5-0-flash": "Hot",
+  "flux-2-max": "Top",
+  "flux-3-image": "New",
+  "ideogram-4-5": "New",
+  "recraft-v4-1": "New",
+  "krea-3": "New",
+  "kling-image-o3": "New",
+};

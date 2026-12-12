@@ -22,8 +22,9 @@ Wildscape.ai is one npm workspace with two apps.
 `apps/engine` is a modular monolith: one deployable, divided into modules by
 business domain. A module owns one area of behaviour, the data behind it, and
 the public interface other modules use to reach it. `app.ts` builds the app and
-mounts every module, `main.ts` serves HTTP, `worker.ts` runs background jobs,
-and `sync.ts` syncs the catalog from its providers once.
+mounts every module, `main.ts` serves HTTP, `worker.ts` runs background jobs
+including the scheduled catalog sync, and `sync.ts` remains the manual sync
+entrypoint.
 
 ### Modules
 
@@ -126,14 +127,15 @@ we decide:
 | Catalog (ours)    | Which models exist and their provider key, name, summary, order                     |
 | Pricing (ours)    | Selling price and rules; never synced                                               |
 
-- **The sync is manual today.** `sync.ts` runs it once and exits through the
-  `catalog:sync` script. Nothing schedules it, so the catalog only changes
-  when someone runs it, and a new model stays inactive until its first sync.
-- **Scheduling it is a worker job**, and it waits on two changes. A sync
-  overwrites `active` with upstream availability, so a model we disabled
-  comes back on; the catalog needs separate "disabled by us" and "available
-  upstream" flags. A synced cost can also rise above the selling price
-  unnoticed, so the job must flag it until the price admin guards the margin.
+- **The worker schedules the sync** when `RUNWARE_API_KEY` is configured: it
+  runs on start and then every `CATALOG_SYNC_INTERVAL_MS` (default 6h).
+  `sync.ts` / `catalog:sync` remains for manual runs. A new model still stays
+  inactive until its first sync.
+- **Scheduling is not the availability split.** A sync overwrites `active`
+  with upstream availability, so a model we disabled comes back on; the
+  catalog needs separate "disabled by us" and "available upstream" flags. A
+  synced cost can also rise above the selling price unnoticed, so the job
+  must flag it until the price admin guards the margin.
 
 ### Media storage
 
