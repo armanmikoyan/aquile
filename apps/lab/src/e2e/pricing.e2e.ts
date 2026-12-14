@@ -13,7 +13,7 @@ test.describe("pricing", () => {
         name: /Every second at the model's price/i,
       }),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Chronolab Motion 2" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Aquile Motion 2" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Seedance" })).toBeVisible();
     await expect(page.getByText("$0.51 per 6-second clip")).toBeVisible();
     await expect(page.getByText("$0.54 per 6-second clip")).toBeVisible();
@@ -23,8 +23,8 @@ test.describe("pricing", () => {
     await page.getByRole("button", { name: "Image models" }).click();
 
     await expect(page.getByRole("button", { name: "Image models" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("heading", { name: "Chronolab Image 2" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Chronolab Motion 2" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Aquile Image 2" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Aquile Motion 2" })).toHaveCount(0);
     await expect(page.getByText("$0.07", { exact: true })).toBeVisible();
     await expect(page.getByText("Volume 10+ $0.06 · 50+ $0.05")).toBeVisible();
   });

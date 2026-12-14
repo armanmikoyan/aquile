@@ -29,8 +29,8 @@ describe("model picker", () => {
     const dialog = await openPicker();
     const nav = within(dialog).getByRole("navigation", { name: "Model groups" });
 
-    expect(within(nav).getByRole("button", { name: /Chronolab/ })).toHaveAttribute("aria-pressed", "true");
-    expect(within(dialog).getByRole("button", { name: /Chronolab Motion 2/ })).toBeInTheDocument();
+    expect(within(nav).getByRole("button", { name: /Aquile/ })).toHaveAttribute("aria-pressed", "true");
+    expect(within(dialog).getByRole("button", { name: /Aquile Motion 2/ })).toBeInTheDocument();
     expect(within(dialog).getAllByText("Native audio").length).toBeGreaterThan(0);
   });
 
@@ -41,7 +41,7 @@ describe("model picker", () => {
     await userEvent.type(within(dialog).getByRole("searchbox", { name: "Search models" }), "seed");
 
     expect(within(dialog).getByRole("button", { name: /Seedance/ })).toBeInTheDocument();
-    expect(within(dialog).queryByRole("button", { name: /Chronolab Motion 2/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /Aquile Motion 2/ })).not.toBeInTheDocument();
 
     await userEvent.click(within(dialog).getByRole("button", { name: /Seedance/ }));
 
@@ -56,7 +56,7 @@ describe("model picker", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: /All models/ }));
 
     expect(within(dialog).getAllByText("ByteDance").length).toBeGreaterThan(0);
-    expect(within(dialog).getAllByRole("button", { name: /Chronolab Motion 2|Seedance/ })).toHaveLength(2);
+    expect(within(dialog).getAllByRole("button", { name: /Aquile Motion 2|Seedance/ })).toHaveLength(2);
   });
 
   it("returns to the featured models from another group", async () => {
@@ -67,7 +67,7 @@ describe("model picker", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: /Featured/ }));
 
     expect(within(dialog).getByRole("button", { name: /Featured/ })).toHaveAttribute("aria-pressed", "true");
-    expect(within(dialog).getByRole("button", { name: /Chronolab Motion 2/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /Aquile Motion 2/ })).toBeInTheDocument();
   });
 
   it("filters to a single vendor from the sidebar", async () => {
@@ -78,7 +78,7 @@ describe("model picker", () => {
     await userEvent.click(within(nav).getByRole("button", { name: /ByteDance/ }));
 
     expect(within(dialog).getByRole("button", { name: /Seedance/ })).toBeInTheDocument();
-    expect(within(dialog).queryByRole("button", { name: /Chronolab Motion 2/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /Aquile Motion 2/ })).not.toBeInTheDocument();
   });
 
   it("shows the hovered model but falls back to the selected one inside its category", async () => {
@@ -87,7 +87,7 @@ describe("model picker", () => {
     const dialog = await openPicker();
     const details = within(dialog).getByRole("complementary", { name: "Model details" });
 
-    expect(within(details).getByText("Chronolab Motion 2")).toBeInTheDocument();
+    expect(within(details).getByText("Aquile Motion 2")).toBeInTheDocument();
 
     await userEvent.click(within(dialog).getByRole("button", { name: /All models/ }));
     const seedance = within(dialog).getByRole("button", { name: /Seedance/ });
@@ -96,12 +96,12 @@ describe("model picker", () => {
 
     fireEvent.pointerLeave(seedance.closest(".overflow-y-auto") as Element);
 
-    expect(within(details).getByText("Chronolab Motion 2")).toBeInTheDocument();
+    expect(within(details).getByText("Aquile Motion 2")).toBeInTheDocument();
     expect(within(details).queryByText("Seedance")).not.toBeInTheDocument();
 
     await userEvent.hover(seedance);
     fireEvent.pointerOut(seedance, { relatedTarget: document.body });
-    await waitFor(() => expect(within(details).getByText("Chronolab Motion 2")).toBeInTheDocument());
+    await waitFor(() => expect(within(details).getByText("Aquile Motion 2")).toBeInTheDocument());
 
     const nav = within(dialog).getByRole("navigation", { name: "Model groups" });
     await userEvent.click(within(nav).getByRole("button", { name: /ByteDance/ }));

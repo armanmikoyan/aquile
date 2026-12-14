@@ -25,6 +25,7 @@
     "**/test-results/**",
     "**/out/**",
     "**/build/**",
+    "**/dist/**",
     "**/public/**",
     ".agents/**",
     "**/next-env.d.ts"

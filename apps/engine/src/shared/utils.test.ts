@@ -102,7 +102,7 @@ describe("shared utils", () => {
 
   it("checks UUID format", () => {
     expect(isUuid("11111111-1111-4111-8111-111111111111")).toBe(true);
-    expect(isUuid("chronolab-motion-2")).toBe(false);
+    expect(isUuid("aquile-motion-2")).toBe(false);
     expect(isUuid("")).toBe(false);
   });
 

@@ -5,12 +5,12 @@ import { menuModelsFromOfferings } from "./models";
 describe("menuModelsFromOfferings", () => {
   it("lists the offered models for a menu's mode in catalog order", () => {
     expect(menuModelsFromOfferings(testOfferings, "video").map((model) => model.slug)).toEqual([
-      "chronolab-motion-2",
+      "aquile-motion-2",
       "seedance",
     ]);
     expect(menuModelsFromOfferings(testOfferings, "image").map((model) => model.slug)).toEqual([
-      "chronolab-image-2",
-      "chronolab-image-pro",
+      "aquile-image-2",
+      "aquile-image-pro",
     ]);
   });
 
@@ -18,9 +18,9 @@ describe("menuModelsFromOfferings", () => {
     const [motion] = menuModelsFromOfferings(testOfferings, "video");
 
     expect(motion).toEqual({
-      name: "Chronolab Motion 2",
-      slug: "chronolab-motion-2",
-      vendor: "Chronolab",
+      name: "Aquile Motion 2",
+      slug: "aquile-motion-2",
+      vendor: "Aquile",
       description: "Native audio and longer takes for finished shots.",
     });
     expect(menuModelsFromOfferings(testOfferings, "image")[1].vendor).toBeUndefined();

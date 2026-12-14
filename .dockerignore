@@ -1,0 +1,17 @@
+.git
+.github
+.husky
+.agents
+.DS_Store
+
+**/node_modules
+**/.next
+**/.next-*
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+
+**/.env
+**/.env.*
+**/*.log

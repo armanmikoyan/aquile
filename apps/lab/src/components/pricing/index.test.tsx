@@ -24,7 +24,7 @@ describe("pricing", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Image models" }));
 
     const rates = within(screen.getByRole("region", { name: "Model rates" }));
-    expect(rates.queryByText("Chronolab Motion 2")).not.toBeInTheDocument();
+    expect(rates.queryByText("Aquile Motion 2")).not.toBeInTheDocument();
     expect(rates.getAllByText("/ image").length).toBeGreaterThan(0);
   });
 

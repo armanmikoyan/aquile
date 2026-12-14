@@ -25,8 +25,8 @@ import {
 
 const model = (overrides: Partial<ModelOption> = {}): ModelOption => ({
   id: "mdl_test",
-  slug: "chronolab-test",
-  displayName: "Chronolab Test",
+  slug: "aquile-test",
+  displayName: "Aquile Test",
   summary: "Fast drafts and short motion tests.",
   capabilities: {
     modes: ["video"],
@@ -51,8 +51,8 @@ const model = (overrides: Partial<ModelOption> = {}): ModelOption => ({
 const offering = (price: Partial<Offering["price"]> = {}): Offering => ({
   model: {
     id: "mdl_test",
-    slug: "chronolab-test",
-    name: "Chronolab Test",
+    slug: "aquile-test",
+    name: "Aquile Test",
     summary: "Fast drafts and short motion tests.",
     vendor: { id: "bytedance", name: "ByteDance", logoUrl: null },
     capabilities: model().capabilities,
@@ -147,7 +147,7 @@ describe("filterModels", () => {
     const video = model();
     const image = model({
       id: "image",
-      displayName: "Chronolab Image",
+      displayName: "Aquile Image",
       summary: "Everyday images.",
       vendor: { id: "openai", name: "OpenAI", logoUrl: null },
       capabilities: {
@@ -304,17 +304,17 @@ const generation = (overrides: Partial<EngineGenerationView> = {}): EngineGenera
 
 describe("generation history", () => {
   it("maps a completed generation to a take", () => {
-    const render = generationToRender(generation(), "Chronolab Motion 2");
+    const render = generationToRender(generation(), "Aquile Motion 2");
 
     expect(render).toMatchObject({
       id: generation().id,
       generationId: generation().id,
       prompt: "a lighthouse",
-      modelName: "Chronolab Motion 2",
+      modelName: "Aquile Motion 2",
       status: "succeeded",
       price: 0.51,
       failureCode: null,
-      output: { src: "https://cdn.test/out.mp4", model: "Chronolab Motion 2" },
+      output: { src: "https://cdn.test/out.mp4", model: "Aquile Motion 2" },
       inputs: [{ assetId: "asset-in", role: "reference_image" }],
     });
   });

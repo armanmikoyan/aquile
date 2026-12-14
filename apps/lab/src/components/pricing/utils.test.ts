@@ -21,14 +21,14 @@ describe("interleaveRows", () => {
     const rows = interleaveRows([motion, seedance], [image2, imagePro]);
 
     expect(rows.map((row) => `${row.kind}:${row.model.slug}`)).toEqual([
-      "video:chronolab-motion-2",
-      "image:chronolab-image-2",
+      "video:aquile-motion-2",
+      "image:aquile-image-2",
       "video:seedance",
-      "image:chronolab-image-pro",
+      "image:aquile-image-pro",
     ]);
     expect(interleaveRows([motion, seedance], [image2]).map((row) => row.model.slug)).toEqual([
-      "chronolab-motion-2",
-      "chronolab-image-2",
+      "aquile-motion-2",
+      "aquile-image-2",
       "seedance",
     ]);
   });

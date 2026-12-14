@@ -13,10 +13,10 @@ import {
 
 const videoModel: CatalogModel = {
   id: "11111111-1111-4111-8111-111111111111",
-  slug: "chronolab-motion-2",
-  name: "Chronolab Motion 2",
+  slug: "aquile-motion-2",
+  name: "Aquile Motion 2",
   summary: "Native audio and longer takes.",
-  provider: "chronolab",
+  provider: "aquile",
   providerModelKey: "motion-2",
   vendor: null,
   capabilities: {
@@ -36,8 +36,8 @@ const videoModel: CatalogModel = {
 const imageModel: CatalogModel = {
   ...videoModel,
   id: "22222222-2222-4222-8222-222222222222",
-  slug: "chronolab-image-2",
-  name: "Chronolab Image 2",
+  slug: "aquile-image-2",
+  name: "Aquile Image 2",
   capabilities: { ...videoModel.capabilities, modes: ["image"], resolutions: ["1 MP"], durationsSeconds: [] },
 };
 
@@ -184,14 +184,14 @@ describe("pricing utils", () => {
   it("parses a quote query string with defaults and rejects malformed fields", () => {
     const query = {
       kind: "create",
-      modelId: " chronolab-motion-2 ",
+      modelId: " aquile-motion-2 ",
       mode: "video",
       resolution: "1080p",
       aspectRatio: "16:9",
       durationSeconds: "6",
     };
 
-    expect(parseQuoteQuery(query)).toEqual({ ok: true, value: { ...videoRequest, modelId: "chronolab-motion-2" } });
+    expect(parseQuoteQuery(query)).toEqual({ ok: true, value: { ...videoRequest, modelId: "aquile-motion-2" } });
     expect(parseQuoteQuery({ ...query, audio: "true", quantity: "3" })).toMatchObject({
       ok: true,
       value: { settings: { audio: true }, quantity: 3 },

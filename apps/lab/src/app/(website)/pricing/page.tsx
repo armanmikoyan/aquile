@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Pricing } from "@/components/pricing";
 import { EMPTY_SITE } from "@/components/site/constants";
 import type { SitePayload } from "@/components/site/types";
@@ -11,7 +12,7 @@ export const metadata = {
   title: "Pricing",
 };
 
-export default async function Page() {
+async function PricingContent() {
   const [site, offerings] = await Promise.all([
     engineCached<SitePayload>(sitePath(["pricing"])),
     engineCached<OfferingsResponse>(ENGINE_PATHS.offerings),
@@ -22,5 +23,13 @@ export default async function Page() {
       topUpPacks={(site ?? EMPTY_SITE).entries.pricing?.topUpPacks}
       models={offerings?.offerings.map(toModelOption) ?? []}
     />
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={<Pricing />}>
+      <PricingContent />
+    </Suspense>
   );
 }

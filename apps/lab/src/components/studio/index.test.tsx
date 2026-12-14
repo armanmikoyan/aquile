@@ -84,18 +84,18 @@ describe("studio", () => {
   it("lists the engine's models with their rates", async () => {
     await renderStudio("video");
 
-    await userEvent.click(screen.getByRole("button", { name: "Chronolab Motion 2" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aquile Motion 2" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
     await userEvent.click(within(dialog).getByRole("button", { name: /All models/ }));
     expect(within(dialog).getByRole("button", { name: /Seedance/ })).toHaveTextContent("$0.09/s");
-    expect(within(dialog).queryByRole("button", { name: /Chronolab Image 2/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /Aquile Image 2/ })).not.toBeInTheDocument();
   });
 
   it("recalculates when the model changes", async () => {
     await renderStudio("video");
 
-    await userEvent.click(screen.getByRole("button", { name: "Chronolab Motion 2" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aquile Motion 2" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
     await userEvent.click(within(dialog).getByRole("button", { name: /All models/ }));
@@ -107,11 +107,11 @@ describe("studio", () => {
   it("lists audio models with their rates", async () => {
     await renderStudio("audio");
 
-    await userEvent.click(screen.getByRole("button", { name: "Chronolab Voice" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aquile Voice" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
-    expect(within(dialog).getByRole("button", { name: /Chronolab Score/ })).toHaveTextContent("$0.024/s");
-    expect(within(dialog).queryByRole("button", { name: /Chronolab Motion 2/ })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: /Aquile Score/ })).toHaveTextContent("$0.024/s");
+    expect(within(dialog).queryByRole("button", { name: /Aquile Motion 2/ })).not.toBeInTheDocument();
   });
 
   it("says so when the models cannot load", async () => {

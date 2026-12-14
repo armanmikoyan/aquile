@@ -27,7 +27,7 @@ describe("pricing controller", () => {
     const { response, status, json } = createResponse();
     const query = {
       kind: "create",
-      modelId: "chronolab-motion-2",
+      modelId: "aquile-motion-2",
       mode: "video",
       resolution: "1080p",
       aspectRatio: "16:9",

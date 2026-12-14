@@ -13,10 +13,10 @@ import {
 
 const videoModel: CatalogModelWithCost = {
   id: "11111111-1111-4111-8111-111111111111",
-  slug: "chronolab-motion-2",
-  name: "Chronolab Motion 2",
+  slug: "aquile-motion-2",
+  name: "Aquile Motion 2",
   summary: "Native audio and longer takes.",
-  provider: "chronolab",
+  provider: "aquile",
   providerModelKey: "motion-2",
   vendor: null,
   capabilities: {
@@ -37,10 +37,10 @@ const videoModel: CatalogModelWithCost = {
 
 const imageModel: CatalogModelWithCost = {
   id: "22222222-2222-4222-8222-222222222222",
-  slug: "chronolab-image-2",
-  name: "Chronolab Image 2",
+  slug: "aquile-image-2",
+  name: "Aquile Image 2",
   summary: "Everyday 1 MP images.",
-  provider: "chronolab",
+  provider: "aquile",
   providerModelKey: "image-2",
   vendor: null,
   capabilities: {
@@ -94,7 +94,7 @@ describe("catalog utils", () => {
 
     expect(publicModel).not.toHaveProperty("providerCostMicros");
     expect(publicModel).not.toHaveProperty("providerCostUnit");
-    expect(publicModel.slug).toBe("chronolab-motion-2");
+    expect(publicModel.slug).toBe("aquile-motion-2");
     expect(publicModel.capabilities.audio).toBe(true);
   });
 
@@ -107,7 +107,7 @@ describe("catalog utils", () => {
 
     expect(filterModelsByMode([videoModel, imageModel], "video")).toEqual([videoModel]);
     expect(filterModelsByMode([videoModel, imageModel])).toEqual([videoModel, imageModel]);
-    expect(filterModelsByProvider([videoModel, imageModel], "chronolab")).toEqual([videoModel, imageModel]);
+    expect(filterModelsByProvider([videoModel, imageModel], "aquile")).toEqual([videoModel, imageModel]);
   });
 
   it("takes upstream capabilities and cost but keeps the catalog's name and summary", () => {

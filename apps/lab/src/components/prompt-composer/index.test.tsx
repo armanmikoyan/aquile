@@ -23,7 +23,7 @@ describe("home prompt composer", () => {
   it("starts in video mode on the first video model, without a price", async () => {
     renderComposer();
     expect(prompt()).toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: "Chronolab Motion 2" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Aquile Motion 2" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Video" })).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByText("Estimated")).not.toBeInTheDocument();
   });
@@ -31,7 +31,7 @@ describe("home prompt composer", () => {
   it("switches to the first image model", async () => {
     renderComposer();
     await userEvent.click(screen.getByRole("tab", { name: "Image" }));
-    expect(await screen.findByRole("button", { name: "Chronolab Image 2" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
   });
 
   it("accepts a prompt and starts a generation", async () => {
@@ -67,7 +67,7 @@ describe("home prompt composer", () => {
   it("routes audio generations to the audio studio", async () => {
     renderComposer();
     await userEvent.click(screen.getByRole("tab", { name: "Audio" }));
-    expect(await screen.findByRole("button", { name: "Chronolab Voice" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Aquile Voice" })).toBeInTheDocument();
     await userEvent.type(prompt(), "a low synth drone");
     await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
 

@@ -30,17 +30,17 @@ function price(
   };
 }
 
-const CHRONOLAB = { id: "chronolab", name: "Chronolab", logoUrl: null };
+const AQUILE = { id: "aquile", name: "Aquile", logoUrl: null };
 const BYTEDANCE = { id: "bytedance", name: "ByteDance", logoUrl: null };
 
 export const testOfferings: Offering[] = [
   {
     model: {
       id: "5b0c4f0e-7d1a-4d0e-9c61-1f2a3b4c5d01",
-      slug: "chronolab-motion-2",
-      name: "Chronolab Motion 2",
+      slug: "aquile-motion-2",
+      name: "Aquile Motion 2",
       summary: "Native audio and longer takes for finished shots.",
-      vendor: CHRONOLAB,
+      vendor: AQUILE,
       capabilities: {
         modes: ["video"],
         inputs: ["image", "video"],
@@ -73,10 +73,10 @@ export const testOfferings: Offering[] = [
   {
     model: {
       id: "5b0c4f0e-7d1a-4d0e-9c61-1f2a3b4c5d06",
-      slug: "chronolab-image-2",
-      name: "Chronolab Image 2",
+      slug: "aquile-image-2",
+      name: "Aquile Image 2",
       summary: "Everyday images at 1 megapixel.",
-      vendor: CHRONOLAB,
+      vendor: AQUILE,
       capabilities: {
         modes: ["image"],
         inputs: ["image"],
@@ -96,8 +96,8 @@ export const testOfferings: Offering[] = [
   {
     model: {
       id: "5b0c4f0e-7d1a-4d0e-9c61-1f2a3b4c5d07",
-      slug: "chronolab-image-pro",
-      name: "Chronolab Image Pro",
+      slug: "aquile-image-pro",
+      name: "Aquile Image Pro",
       summary: "Sharper 2 MP images for final frames.",
       vendor: null,
       capabilities: {
@@ -114,10 +114,10 @@ export const testOfferings: Offering[] = [
   {
     model: {
       id: "5b0c4f0e-7d1a-4d0e-9c61-1f2a3b4c5d03",
-      slug: "chronolab-voice",
-      name: "Chronolab Voice",
+      slug: "aquile-voice",
+      name: "Aquile Voice",
       summary: "Natural narration and character voices from a script.",
-      vendor: CHRONOLAB,
+      vendor: AQUILE,
       capabilities: {
         modes: ["audio"],
         inputs: ["audio"],
@@ -132,10 +132,10 @@ export const testOfferings: Offering[] = [
   {
     model: {
       id: "5b0c4f0e-7d1a-4d0e-9c61-1f2a3b4c5d04",
-      slug: "chronolab-score",
-      name: "Chronolab Score",
+      slug: "aquile-score",
+      name: "Aquile Score",
       summary: "Original music and ambience scored to a scene.",
-      vendor: CHRONOLAB,
+      vendor: AQUILE,
       capabilities: {
         modes: ["audio"],
         inputs: ["audio"],
@@ -178,7 +178,7 @@ export const testMediaItems: MediaItem[] = Array.from({ length: 14 }, (_, index)
     wallSrc: isVideo ? `https://r2.test/videos/${id}/preview-wall.mp4` : undefined,
     poster: isVideo ? `https://r2.test/videos/${id}/poster.jpg` : `https://r2.test/images/${id}.png`,
     aspect: ASPECTS[index % ASPECTS.length],
-    model: isVideo ? "Chronolab Motion 2" : "Chronolab Image 2",
+    model: isVideo ? "Aquile Motion 2" : "Aquile Image 2",
     cost: isVideo ? 0.51 : 0.07,
     duration: isVideo ? "0:15" : undefined,
     createdAt: "12 min ago",

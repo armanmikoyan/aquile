@@ -18,19 +18,19 @@ insert into public.model_prices (model_id, unit_price_micros, pricing_rules)
 select models.id, prices.unit_price_micros, prices.pricing_rules::jsonb
 from (
   values
-    ('chronolab-motion-2', 85000, '{}'),
+    ('aquile-motion-2', 85000, '{}'),
     ('seedance', 90000, '{}'),
-    ('chronolab-motion-turbo', 85000, '{}'),
-    ('chronolab-camera', 100000, '{}'),
-    ('chronolab-loop', 72000, '{}'),
+    ('aquile-motion-turbo', 85000, '{}'),
+    ('aquile-camera', 100000, '{}'),
+    ('aquile-loop', 72000, '{}'),
     (
-      'chronolab-image-2',
+      'aquile-image-2',
       70000,
       '{"tiers": [{"min_quantity": 10, "unit_price_micros": 60000}, {"min_quantity": 50, "unit_price_micros": 50000}]}'
     ),
-    ('chronolab-image-pro', 120000, '{}'),
-    ('chronolab-image-raw', 170000, '{}'),
-    ('chronolab-product', 100000, '{}')
+    ('aquile-image-pro', 120000, '{}'),
+    ('aquile-image-raw', 170000, '{}'),
+    ('aquile-product', 100000, '{}')
 ) as prices (slug, unit_price_micros, pricing_rules)
 join public.generation_models as models on models.slug = prices.slug
 on conflict (model_id) do nothing;

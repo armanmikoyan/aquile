@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import { Providers } from "@/app/providers";
-import { AppShell } from "@/app/shell";
+import { AppShell, type AppShellChrome } from "@/app/shell";
 import { SOCIAL_SRC } from "@/components/brand/constants";
 import { GoogleOneTap } from "@/components/auth/google-one-tap";
 import { CookieConsent } from "@/components/cookie-consent";
@@ -69,7 +69,12 @@ async function SidebarBalance() {
   return <>{formatUSD(await balance())}</>;
 }
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
+/**
+ * Chrome is resolved at request time (never during the build), so the image
+ * compiles without a live engine. The shell streams in with the local defaults
+ * already painted; results are server-cached, so this is not a per-request cost.
+ */
+async function loadChrome(): Promise<AppShellChrome> {
   const [cachedSite, offerings] = await Promise.all([
     engineCached<SitePayload>(sitePath(["nav", "sidebar"])),
     engineCached<OfferingsResponse>(ENGINE_PATHS.offerings),
@@ -84,8 +89,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       previews: resolveMediaItems(menu.previews, site.assets),
     };
   });
-  const sidebar = site.entries.sidebar ?? null;
 
+  return { navMenus, sidebar: site.entries.sidebar ?? null };
+}
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
@@ -95,8 +103,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <Providers>
           <AppShell
-            navMenus={navMenus}
-            sidebar={sidebar}
+            chromePromise={loadChrome()}
             navSession={
               <Suspense fallback={<NavBalanceSkeleton />}>
                 <NavSession />

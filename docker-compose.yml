@@ -1,0 +1,106 @@
+# Development stack with bind mounts and hot reload.
+#
+#   docker compose up --build
+#
+# Production pulls pre-built registry images with docker-compose.prod.yml;
+# CI builds and pushes them (see .github/workflows/ci.yml).
+
+name: aquile
+
+x-engine: &engine
+  image: aquile-engine:dev
+  build:
+    context: .
+    dockerfile: apps/engine/Dockerfile
+    target: dev
+  security_opt:
+    - no-new-privileges:true
+  environment:
+    NODE_ENV: development
+    CHOKIDAR_USEPOLLING: "true"
+  volumes:
+    - .:/app
+    - /app/node_modules
+    - /app/apps/engine/node_modules
+
+services:
+  migrate:
+    <<: *engine
+    command: ["npm", "run", "db:migrate", "--workspace", "@aquile/engine"]
+    env_file:
+      - ./apps/engine/.env
+    restart: "no"
+
+  engine:
+    <<: *engine
+    command: ["npm", "run", "dev", "--workspace", "@aquile/engine"]
+    env_file:
+      - ./apps/engine/.env
+    environment:
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: "true"
+      PORT: "4000"
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    ports:
+      - "${ENGINE_PORT:-4000}:4000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 10s
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:4000/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  worker:
+    <<: *engine
+    command: ["npm", "run", "dev:worker", "--workspace", "@aquile/engine"]
+    env_file:
+      - ./apps/engine/.env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  lab:
+    image: aquile-lab:dev
+    build:
+      context: .
+      dockerfile: apps/lab/Dockerfile
+      target: dev
+    env_file:
+      - ./apps/lab/.env.local
+    environment:
+      NODE_ENV: development
+      WATCHPACK_POLLING: "true"
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      ENGINE_URL: http://engine:4000
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/lab/node_modules
+      - /app/apps/lab/.next
+    ports:
+      - "${LAB_PORT:-3000}:3000"
+    depends_on:
+      engine:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3

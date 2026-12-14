@@ -12,10 +12,10 @@ import * as service from "./service";
 
 const model: CatalogModel = {
   id: "11111111-1111-4111-8111-111111111111",
-  slug: "chronolab-motion-2",
-  name: "Chronolab Motion 2",
+  slug: "aquile-motion-2",
+  name: "Aquile Motion 2",
   summary: "Native audio and longer takes.",
-  provider: "chronolab",
+  provider: "aquile",
   providerModelKey: "motion-2",
   vendor: null,
   capabilities: {

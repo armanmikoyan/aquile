@@ -1,7 +1,12 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Trace the workspace root so the standalone server carries the monorepo's
+  // hoisted dependencies. Without this Next stops at apps/lab and misses them.
+  output: "standalone",
+  outputFileTracingRoot: path.join(__dirname, "../.."),
   experimental: {
     // Keep security-upgrade reminders on for future `next dev` / `next build`.
     agentUpgrade: "security",

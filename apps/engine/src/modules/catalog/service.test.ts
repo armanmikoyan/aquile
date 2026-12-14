@@ -18,10 +18,10 @@ import * as service from "./service";
 
 const videoModel: CatalogModelWithCost = {
   id: "11111111-1111-4111-8111-111111111111",
-  slug: "chronolab-motion-2",
-  name: "Chronolab Motion 2",
+  slug: "aquile-motion-2",
+  name: "Aquile Motion 2",
   summary: "Native audio and longer takes.",
-  provider: "chronolab",
+  provider: "aquile",
   providerModelKey: "motion-2",
   vendor: null,
   capabilities: {
@@ -42,10 +42,10 @@ const videoModel: CatalogModelWithCost = {
 
 const imageModel: CatalogModelWithCost = {
   id: "22222222-2222-4222-8222-222222222222",
-  slug: "chronolab-image-2",
-  name: "Chronolab Image 2",
+  slug: "aquile-image-2",
+  name: "Aquile Image 2",
   summary: "Everyday 1 MP images.",
-  provider: "chronolab",
+  provider: "aquile",
   providerModelKey: "image-2",
   vendor: null,
   capabilities: {
@@ -90,12 +90,12 @@ describe("catalog service", () => {
   it("looks up by UUID or slug, hides inactive models publicly, and includes costs when requested", async () => {
     repositoryMock.findBySlug.mockResolvedValue(videoModel);
 
-    const found = await service.getModel("chronolab-motion-2");
+    const found = await service.getModel("aquile-motion-2");
 
     expect(found.id).toBe(videoModel.id);
     expect(found).not.toHaveProperty("providerCostMicros");
 
-    const withCost = await service.getModel("chronolab-motion-2", true);
+    const withCost = await service.getModel("aquile-motion-2", true);
 
     expect(withCost).toMatchObject({ providerCostMicros: 55_000 });
 
@@ -154,7 +154,7 @@ describe("catalog service", () => {
 
   it("syncs updates through a registered provider adapter", async () => {
     const adapter: CatalogProviderAdapter = {
-      provider: "chronolab",
+      provider: "aquile",
       fetchModelUpdates: vi.fn().mockResolvedValue([
         {
           providerModelKey: videoModel.providerModelKey,
@@ -171,7 +171,7 @@ describe("catalog service", () => {
     const synced = { ...videoModel, providerCostMicros: 52_000 };
     repositoryMock.upsertProviderModel.mockResolvedValue(synced);
 
-    const result = await service.syncFromProvider("chronolab");
+    const result = await service.syncFromProvider("aquile");
 
     expect(result).toEqual([synced]);
     expect(adapter.fetchModelUpdates).toHaveBeenCalledWith([videoModel]);

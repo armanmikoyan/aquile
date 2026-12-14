@@ -5,10 +5,10 @@ import { buildOfferings } from "./utils";
 
 const videoModel: CatalogModel = {
   id: "11111111-1111-4111-8111-111111111111",
-  slug: "chronolab-motion-2",
-  name: "Chronolab Motion 2",
+  slug: "aquile-motion-2",
+  name: "Aquile Motion 2",
   summary: "Native audio and longer takes.",
-  provider: "chronolab",
+  provider: "aquile",
   providerModelKey: "motion-2",
   vendor: null,
   capabilities: {
@@ -28,8 +28,8 @@ const videoModel: CatalogModel = {
 const imageModel: CatalogModel = {
   ...videoModel,
   id: "22222222-2222-4222-8222-222222222222",
-  slug: "chronolab-image-2",
-  name: "Chronolab Image 2",
+  slug: "aquile-image-2",
+  name: "Aquile Image 2",
   capabilities: { ...videoModel.capabilities, modes: ["image"], durationsSeconds: [] },
 };
 

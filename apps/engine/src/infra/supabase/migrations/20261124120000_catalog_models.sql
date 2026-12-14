@@ -47,10 +47,10 @@ insert into public.generation_models (
 )
 values
   (
-    'chronolab-motion-2',
-    'Chronolab Motion 2',
+    'aquile-motion-2',
+    'Aquile Motion 2',
     'Native audio and longer takes for finished shots.',
-    'chronolab',
+    'aquile',
     'motion-2',
     array['video'],
     array['image', 'video'],
@@ -81,10 +81,10 @@ values
     true
   ),
   (
-    'chronolab-motion-turbo',
-    'Chronolab Motion Turbo',
+    'aquile-motion-turbo',
+    'Aquile Motion Turbo',
     'Fast drafts and short motion tests.',
-    'chronolab',
+    'aquile',
     'motion-turbo',
     array['video'],
     array['image', 'video'],
@@ -98,10 +98,10 @@ values
     true
   ),
   (
-    'chronolab-camera',
-    'Chronolab Camera',
+    'aquile-camera',
+    'Aquile Camera',
     'Controlled camera moves and cinematic framing.',
-    'chronolab',
+    'aquile',
     'camera',
     array['video'],
     array['image', 'video'],
@@ -115,10 +115,10 @@ values
     true
   ),
   (
-    'chronolab-loop',
-    'Chronolab Loop',
+    'aquile-loop',
+    'Aquile Loop',
     'Seamless loops for social and product spins.',
-    'chronolab',
+    'aquile',
     'loop',
     array['video'],
     array['image', 'video'],
@@ -132,10 +132,10 @@ values
     true
   ),
   (
-    'chronolab-image-2',
-    'Chronolab Image 2',
+    'aquile-image-2',
+    'Aquile Image 2',
     'Everyday images at 1 megapixel.',
-    'chronolab',
+    'aquile',
     'image-2',
     array['image'],
     array['image'],
@@ -149,10 +149,10 @@ values
     true
   ),
   (
-    'chronolab-image-pro',
-    'Chronolab Image Pro',
+    'aquile-image-pro',
+    'Aquile Image Pro',
     'Sharper 2 MP images for final frames.',
-    'chronolab',
+    'aquile',
     'image-pro',
     array['image'],
     array['image'],
@@ -166,10 +166,10 @@ values
     true
   ),
   (
-    'chronolab-image-raw',
-    'Chronolab Image Raw',
+    'aquile-image-raw',
+    'Aquile Image Raw',
     '4 MP detail for print and crop.',
-    'chronolab',
+    'aquile',
     'image-raw',
     array['image'],
     array['image'],
@@ -183,10 +183,10 @@ values
     true
   ),
   (
-    'chronolab-product',
-    'Chronolab Product',
+    'aquile-product',
+    'Aquile Product',
     'Studio product frames at 2 MP.',
-    'chronolab',
+    'aquile',
     'product',
     array['image'],
     array['image'],

@@ -20,10 +20,10 @@ function createResponse() {
 
 const sampleModel: CatalogModel = {
   id: "11111111-1111-4111-8111-111111111111",
-  slug: "chronolab-motion-2",
-  name: "Chronolab Motion 2",
+  slug: "aquile-motion-2",
+  name: "Aquile Motion 2",
   summary: "Native audio and longer takes.",
-  provider: "chronolab",
+  provider: "aquile",
   providerModelKey: "motion-2",
   vendor: null,
   capabilities: {
@@ -68,9 +68,9 @@ describe("catalog controller", () => {
     serviceMock.getModel.mockResolvedValue(sampleModel);
     const { response, status, json } = createResponse();
 
-    await getModel({ params: { id: "chronolab-motion-2" } } as unknown as Request, response);
+    await getModel({ params: { id: "aquile-motion-2" } } as unknown as Request, response);
 
-    expect(serviceMock.getModel).toHaveBeenCalledWith("chronolab-motion-2");
+    expect(serviceMock.getModel).toHaveBeenCalledWith("aquile-motion-2");
     expect(status).toHaveBeenCalledWith(200);
     expect(json).toHaveBeenCalledWith({ model: sampleModel });
   });

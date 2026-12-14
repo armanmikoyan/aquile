@@ -61,7 +61,7 @@ describe("explore gallery", () => {
 
   it("searches titles, prompts and models", async () => {
     render(<ExploreGallery items={catalogue} />);
-    await userEvent.type(screen.getByPlaceholderText("Search"), "Chronolab Motion");
+    await userEvent.type(screen.getByPlaceholderText("Search"), "Aquile Motion");
 
     expect(frames().length).toBeGreaterThan(0);
     expect(frames().length).toBeLessThanOrEqual(EXPLORE_PAGE_SIZE);
