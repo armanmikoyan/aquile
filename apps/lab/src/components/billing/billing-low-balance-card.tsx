@@ -14,7 +14,7 @@ export function BillingLowBalanceCard() {
         variant="outline"
         className="mt-3 h-8 w-full rounded-lg border-transparent bg-transparent hover:bg-surface-hover"
       >
-        <Link href="/pricing">{BILLING_COPY.low.action}</Link>
+        <Link href="/pricing#top-ups">{BILLING_COPY.low.action}</Link>
       </Button>
     </div>
   );

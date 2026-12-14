@@ -63,7 +63,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
       ],
       bullets: [
         "Hosting and storage providers that serve the site and keep your media.",
-        "Lemon Squeezy, which handles payments, tax and invoices.",
+        "Paddle, which handles payments, tax and invoices.",
         "Email and support tools that deliver account mail and answer tickets.",
         "Analytics providers, only when you accept optional cookies.",
         "Authorities, when the law requires it or when someone's safety is at risk.",
@@ -150,7 +150,7 @@ export const TERMS_DOCUMENT: LegalDocument = {
         "Wildscape.ai is pay as you go. You buy a prepaid balance in US dollars, and each generation is charged from it at the price the studio shows before you generate.",
         "Your balance does not expire. There is no subscription, no seat count and no monthly minimum.",
         "Prices can change, but a change never affects a generation you have already been charged for.",
-        "Payments, tax and invoices are handled by Lemon Squeezy. Where the law gives you a refund right on unused balance, email billing@wildscape.ai and we will process it.",
+        "Payments, tax and invoices are handled by Paddle. Where the law gives you a refund right on unused balance, email billing@wildscape.ai and we will process it.",
       ],
     },
     {

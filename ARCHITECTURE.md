@@ -36,13 +36,13 @@ entrypoint.
 | `catalog`       | Models, capabilities, `active` enable/disable, Runware mappings and synced costs, Redis |
 | `pricing`       | Selling prices (`model_prices`), markups, discounts, public rates and stateless quotes  |
 | `offerings`     | Models a customer can use now, with their options and selling price                     |
-| `billing`       | Balances, top-ups (Lemon Squeezy), reserve/capture/release, refunds; no pricing deps    |
+| `billing`       | Balances, top-ups (Paddle), reserve/capture/release, refunds; no pricing deps           |
 | `generations`   | Validate via `catalog`, quote via `pricing`, snapshot price, reserve via `billing`, run |
 | `media`         | Uploaded assets, signed or public Storage URLs, registered generation outputs           |
 | `site`          | Seeded static site config (nav, sidebar, footer, media blocks) with hydrated asset URLs |
 | `templates`     | Curated source templates and their customisation options                                |
 | `notifications` | Terminal job updates, unread list and read state                                        |
-| `fake`          | Temporary, dev only: placeholder provider and unpaid top-ups until the real ones exist  |
+| `fake`          | Temporary, dev only: placeholder provider and unpaid top-ups for local testing          |
 
 ### Module files
 

@@ -18,6 +18,10 @@ what "done" means, and what it waits on.
   `POST /api/v1/generations` through `components/studio/actions.ts` with a
   stable `Idempotency-Key`, and the dialog shows the real accepted, funds,
   sign-in and error states. Text-to-media only; references are P5.
+- **P4 — Top-ups (engine, lab).** `POST /api/v1/billing/top-ups` creates a
+  Paddle checkout with the user and amount in its custom data, and a verified
+  `transaction.completed` webhook credits the ledger once. The pricing top-up
+  buttons open the checkout; the billing page reflects the real balance.
 
 ## P2 — Runware generation provider (engine)
 
@@ -48,19 +52,6 @@ its result. The API already returns status and signed output/input URLs.
 - **Done when.** Queued → running → succeeded/failed is visible without a
   reload, and the output plays from the generation itself.
 - **Depends on.** P1 (jobs), P2 (real output).
-
-## P4 — Top-ups (engine, lab)
-
-Balances can only be funded by the dev-only fake module. Without this a real
-user cannot generate.
-
-- **Scope.** `POST /api/v1/billing/top-ups` returns a Lemon Squeezy checkout URL
-  under an `Idempotency-Key`; a verified webhook credits once through
-  `billing.topUp` with the order id. Wire the pricing/studio top-up buttons to
-  it.
-- **Done when.** Paying from the UI credits the balance exactly once and the
-  user can generate.
-- **Depends on.** Nothing; completes the money leg next to P1–P3.
 
 ## P5 — Reference uploads (lab, engine)
 
@@ -177,3 +168,7 @@ Polish and prove the whole thing.
   `STATIC_ASSETS_HOST` (lab).
 - Supabase email limits: raise the send rate and lower the per-address interval
   (or custom SMTP) so the login burst works.
+- Paddle live account: set `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`,
+  `PADDLE_PRODUCT_ID` and `PADDLE_ENVIRONMENT=production`, point the webhook at
+  `/api/billing/webhooks/paddle` (the lab forwards it to the engine), and set
+  the product's default payment link to return to `/settings/billing`.

@@ -30,6 +30,8 @@ export type PricingTopUpEstimateProps = PricingModelSet & {
   amount: number;
 };
 
+export type TopUpCheckoutResult = { ok: true; checkoutUrl: string } | { ok: false; status: number; message: string };
+
 export type ModelRow = {
   kind: GenerationKind;
   model: ModelOption;

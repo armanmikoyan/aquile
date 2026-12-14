@@ -1,7 +1,17 @@
 import { query } from "@/infra/database";
 import type { Transaction } from "@/infra/database/types";
-import type { Balance, BalanceRow, LedgerEntry, NewEntry, TransactionRow } from "./types";
-import { mapBalanceRow, mapTransactionRow } from "./utils";
+import { toSafeInteger } from "@/shared/utils";
+import type {
+  Balance,
+  BalanceRow,
+  LedgerEntry,
+  NewEntry,
+  NewPayment,
+  Payment,
+  PaymentRow,
+  TransactionRow,
+} from "./types";
+import { mapBalanceRow, mapPaymentRow, mapTransactionRow } from "./utils";
 
 const pool: Transaction = { query };
 
@@ -60,6 +70,93 @@ export async function insertEntry(entry: NewEntry, db: Transaction = pool): Prom
   );
 
   return rows[0] ? mapTransactionRow(rows[0]) : null;
+}
+
+const paymentColumns = `
+  id,
+  user_id,
+  provider,
+  provider_transaction_id,
+  provider_customer_id,
+  status,
+  amount_micros,
+  amount_cents,
+  currency,
+  checkout_url,
+  created_at,
+  updated_at
+`;
+
+function paymentValues(payment: NewPayment): unknown[] {
+  return [
+    payment.userId,
+    payment.provider,
+    payment.providerTransactionId,
+    payment.providerCustomerId,
+    payment.status,
+    payment.amountMicros,
+    payment.amountCents,
+    payment.currency,
+    payment.checkoutUrl,
+    payment.raw === null ? null : JSON.stringify(payment.raw),
+  ];
+}
+
+/** Record a started checkout; a webhook that arrived first wins, so never downgrade it. */
+export async function insertPayment(payment: NewPayment, db: Transaction = pool): Promise<Payment | null> {
+  const rows = await db.query<PaymentRow>(
+    `insert into payments (
+       user_id, provider, provider_transaction_id, provider_customer_id, status,
+       amount_micros, amount_cents, currency, checkout_url, raw
+     )
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)
+     on conflict (provider_transaction_id) do nothing
+     returning ${paymentColumns}`,
+    paymentValues(payment),
+  );
+
+  return rows[0] ? mapPaymentRow(rows[0]) : null;
+}
+
+/** Store confirmed provider details on an existing checkout; the credit claim sets the status. */
+export async function upsertPayment(payment: NewPayment, db: Transaction = pool): Promise<Payment> {
+  const rows = await db.query<PaymentRow>(
+    `insert into payments (
+       user_id, provider, provider_transaction_id, provider_customer_id, status,
+       amount_micros, amount_cents, currency, checkout_url, raw
+     )
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)
+     on conflict (provider_transaction_id) do update set
+       provider_customer_id = coalesce(excluded.provider_customer_id, payments.provider_customer_id),
+       amount_micros = excluded.amount_micros,
+       amount_cents = excluded.amount_cents,
+       currency = excluded.currency,
+       checkout_url = coalesce(excluded.checkout_url, payments.checkout_url),
+       raw = coalesce(excluded.raw, payments.raw),
+       updated_at = now()
+     returning ${paymentColumns}`,
+    paymentValues(payment),
+  );
+
+  return mapPaymentRow(rows[0]);
+}
+
+/** Claim the one credit for a completed payment; null when it was already credited. */
+export async function markPaymentCredited(
+  providerTransactionId: string,
+  db: Transaction = pool,
+): Promise<{ userId: string; amountMicros: number } | null> {
+  const rows = await db.query<{ user_id: string; amount_micros: string | number }>(
+    `update payments
+     set status = 'completed', credited_at = now(), updated_at = now()
+     where provider_transaction_id = $1 and credited_at is null
+     returning user_id, amount_micros`,
+    [providerTransactionId],
+  );
+
+  const row = rows[0];
+
+  return row ? { userId: row.user_id, amountMicros: toSafeInteger(row.amount_micros) } : null;
 }
 
 /** A user's ledger entries, newest first, starting after the entry a previous page ended on. */

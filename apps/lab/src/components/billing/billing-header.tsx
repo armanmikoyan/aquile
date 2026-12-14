@@ -11,7 +11,7 @@ export function BillingHeader() {
         <p className="mt-0.5 text-xs text-muted-foreground">{BILLING_COPY.description}</p>
       </div>
       <Button asChild size="cta-xs" className="shrink-0">
-        <Link href="/pricing">
+        <Link href="/pricing#top-ups">
           <PlusIcon weight="bold" className="size-3.5" />
           {BILLING_COPY.addFunds}
         </Link>

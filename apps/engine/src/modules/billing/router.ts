@@ -1,9 +1,17 @@
 import { Router } from "express";
-import { getBalance, listTransactions } from "./controller";
+import { auth } from "@/modules/auth";
+import { createTopUp, getBalance, listTransactions, paddleWebhook } from "./controller";
 
 const router = Router();
 
+/** Provider callbacks are public; Paddle proves itself with a signature, not a session. */
+router.post("/webhooks/paddle", paddleWebhook);
+
+/** Everything below needs a signed-in user. */
+router.use(auth.requireAuth);
+
 router.get("/", getBalance);
 router.get("/transactions", listTransactions);
+router.post("/top-ups", createTopUp);
 
 export default router;

@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import { badRequest, parsePageQuery, unauthorized } from "@/shared/utils";
+import { BILLING_ERRORS } from "./constants";
 import * as service from "./service";
+import { parseTopUpBody } from "./utils";
 
 export async function getBalance(request: Request, response: Response) {
   const auth = request.auth;
@@ -24,4 +26,29 @@ export async function listTransactions(request: Request, response: Response) {
   const page = await service.listTransactions(auth.userId, parsed.value);
 
   response.status(200).json(page);
+}
+
+export async function createTopUp(request: Request, response: Response) {
+  const auth = request.auth;
+
+  if (!auth) throw unauthorized();
+
+  const parsed = parseTopUpBody(request.body);
+
+  if (!parsed.ok) throw badRequest(parsed.message);
+
+  const checkout = await service.createTopUp(auth.userId, parsed.value);
+
+  response.status(201).json(checkout);
+}
+
+export async function paddleWebhook(request: Request, response: Response) {
+  const signature = request.header("Paddle-Signature");
+  const rawBody = request.rawBody;
+
+  if (!signature || !rawBody) throw badRequest(BILLING_ERRORS.invalidWebhook);
+
+  await service.handlePaddleWebhook(rawBody.toString("utf8"), signature);
+
+  response.status(200).json({ received: true });
 }

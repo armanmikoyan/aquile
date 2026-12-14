@@ -1,6 +1,14 @@
 # Development stack with bind mounts and hot reload.
 #
-#   docker compose up --build
+#   docker compose up
+#
+# Source is bind-mounted, so code changes do not need a rebuild. Rebuild after
+# package.json / lockfile / Dockerfile changes, and drop stale node_modules
+# volumes so the new image's dependencies are used:
+#
+#   docker compose build
+#   docker compose down -v
+#   docker compose up
 #
 # Production pulls pre-built registry images with docker-compose.prod.yml;
 # CI builds and pushes them (see .github/workflows/ci.yml).

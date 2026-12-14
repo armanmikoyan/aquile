@@ -50,6 +50,7 @@ export const PRICING_COPY = {
       video: "Video",
       image: "Image",
       topUp: "Top up",
+      opening: "Opening checkout…",
       amountLabel: "Custom top-up amount",
       decreaseAmount: "Decrease amount",
       increaseAmount: "Increase amount",

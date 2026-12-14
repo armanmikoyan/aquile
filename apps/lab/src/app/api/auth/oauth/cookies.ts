@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
-import { cookieOptions, safeNext } from "@/app/api/auth/utils";
+import { cookieOptions } from "@/app/api/auth/cookies";
+import { safeNext } from "@/app/api/auth/utils";
 import { OAUTH_COOKIE, OAUTH_MAX_AGE } from "./constants";
 import type { OAuthCookie } from "./types";
 

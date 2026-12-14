@@ -10,7 +10,10 @@ FROM base AS deps
 COPY package.json package-lock.json ./
 COPY apps/engine/package.json apps/engine/package.json
 COPY apps/lab/package.json apps/lab/package.json
-RUN npm install --no-package-lock --no-audit --no-fund
+# npm ci trusts the macOS-generated lockfile, which omits Linux-only optional
+# native binaries (Next SWC, Tailwind Oxide). Resolve them inside the Linux image.
+RUN --mount=type=cache,target=/root/.npm \
+    npm install --no-package-lock --no-audit --no-fund
 
 FROM base AS builder
 COPY --from=deps /app ./

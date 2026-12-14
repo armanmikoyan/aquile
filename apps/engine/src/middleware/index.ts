@@ -9,6 +9,11 @@ export const middleware: RequestHandler[] = [
   helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }),
   corsMiddleware,
   compression(),
-  express.json({ limit: "1mb" }),
+  express.json({
+    limit: "1mb",
+    verify: (request, _response, buffer) => {
+      request.rawBody = Buffer.from(buffer);
+    },
+  }),
   morgan(config.isProduction() ? "combined" : "dev"),
 ];

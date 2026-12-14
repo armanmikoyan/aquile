@@ -6,13 +6,14 @@ import { BillingSkeleton, UsageSkeleton } from "./billing-skeleton";
 import { UsagePane } from "./usage-pane";
 
 describe("billing pane", () => {
-  it("shows the balance, the refill card and the payment method", () => {
+  it("shows the balance, the payment method and the top-up prompt", () => {
     render(<BillingPane balance={10.54} />);
 
     expect(screen.getByText("Available balance")).toBeInTheDocument();
     expect(screen.getByText("$10.54")).toBeInTheDocument();
-    expect(screen.getByText("Auto top-up")).toBeInTheDocument();
-    expect(screen.getByText("•••• 4242")).toBeInTheDocument();
+    expect(screen.getByText("Payment method")).toBeInTheDocument();
+    expect(screen.getByText("Paddle")).toBeInTheDocument();
+    expect(screen.getByText("Running low?")).toBeInTheDocument();
   });
 });
 
@@ -39,7 +40,7 @@ describe("usage pane", () => {
   it("renders matching loading skeletons for billing and usage", () => {
     const billing = render(<BillingSkeleton />);
     expect(billing.getByRole("heading", { name: "Billing" })).toBeInTheDocument();
-    expect(billing.getByText("Auto top-up")).toBeInTheDocument();
+    expect(billing.getByText("Payment method")).toBeInTheDocument();
     expect(billing.container.querySelector("[aria-hidden='true']")).not.toBeNull();
 
     const usage = render(<UsageSkeleton />);

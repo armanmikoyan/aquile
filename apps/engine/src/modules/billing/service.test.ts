@@ -7,12 +7,23 @@ const repositoryMock = vi.hoisted(() => ({
   findByKey: vi.fn(),
   insertEntry: vi.fn(),
   listForUser: vi.fn(),
+  insertPayment: vi.fn(),
+  upsertPayment: vi.fn(),
+  markPaymentCredited: vi.fn(),
+}));
+
+const paddleMock = vi.hoisted(() => ({
+  createCheckout: vi.fn(),
+  verifyWebhook: vi.fn(),
+  completedPayment: vi.fn(),
 }));
 
 const tx = vi.hoisted(() => ({ query: vi.fn() }));
 
 vi.mock("./repository", () => repositoryMock);
+vi.mock("./providers/paddle", () => paddleMock);
 vi.mock("@/infra/database", () => ({ transaction: async (work: (scope: unknown) => unknown) => work(tx) }));
+vi.mock("@/infra/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn() } }));
 
 import * as service from "./service";
 
@@ -29,11 +40,22 @@ const hold: LedgerEntry = {
   createdAt: "2026-11-26T09:00:00.000Z",
 };
 
+const completedPayment = {
+  transactionId: "txn_1",
+  userId: USER,
+  customerId: "ctm_1",
+  amountCents: 500,
+  raw: { eventType: "transaction.completed" },
+};
+
 describe("billing service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     repositoryMock.findByKey.mockResolvedValue(null);
     repositoryMock.getBalance.mockResolvedValue({ availableMicros: 1_000_000, reservedMicros: 0, currency: "USD" });
+    repositoryMock.insertPayment.mockResolvedValue(null);
+    repositoryMock.upsertPayment.mockResolvedValue(undefined);
+    repositoryMock.markPaymentCredited.mockResolvedValue(null);
   });
 
   describe("reserve", () => {
@@ -91,6 +113,105 @@ describe("billing service", () => {
         idempotencyKey: "top-up:order-1",
       });
       expect(balance).toEqual({ availableMicros: 1_000_000, reservedMicros: 0, currency: "USD" });
+    });
+  });
+
+  describe("createTopUp", () => {
+    it("opens a checkout and records it before the payer pays", async () => {
+      paddleMock.createCheckout.mockResolvedValue({
+        transactionId: "txn_1",
+        checkoutUrl: "https://checkout.paddle.test/txn_1",
+      });
+
+      const result = await service.createTopUp(USER, 500);
+
+      expect(paddleMock.createCheckout).toHaveBeenCalledWith({ userId: USER, amountCents: 500 });
+      expect(repositoryMock.insertPayment).toHaveBeenCalledWith({
+        userId: USER,
+        provider: "paddle",
+        providerTransactionId: "txn_1",
+        providerCustomerId: null,
+        status: "created",
+        amountMicros: 5_000_000,
+        amountCents: 500,
+        currency: "USD",
+        checkoutUrl: "https://checkout.paddle.test/txn_1",
+        raw: null,
+      });
+      expect(result).toEqual({ checkoutUrl: "https://checkout.paddle.test/txn_1" });
+    });
+
+    it("still returns the checkout when the payment row cannot be saved", async () => {
+      paddleMock.createCheckout.mockResolvedValue({
+        transactionId: "txn_1",
+        checkoutUrl: "https://checkout.paddle.test/txn_1",
+      });
+      repositoryMock.insertPayment.mockRejectedValue(new Error("database down"));
+
+      await expect(service.createTopUp(USER, 500)).resolves.toEqual({
+        checkoutUrl: "https://checkout.paddle.test/txn_1",
+      });
+    });
+  });
+
+  describe("handlePaddleWebhook", () => {
+    it("records and credits a completed payment once", async () => {
+      paddleMock.verifyWebhook.mockResolvedValue({ eventType: "transaction.completed" });
+      paddleMock.completedPayment.mockReturnValue(completedPayment);
+      repositoryMock.markPaymentCredited.mockResolvedValue({ userId: USER, amountMicros: 5_000_000 });
+
+      await service.handlePaddleWebhook("{}", "signature");
+
+      expect(paddleMock.verifyWebhook).toHaveBeenCalledWith("{}", "signature");
+      expect(repositoryMock.upsertPayment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: USER,
+          providerTransactionId: "txn_1",
+          providerCustomerId: "ctm_1",
+          status: "completed",
+          amountMicros: 5_000_000,
+          amountCents: 500,
+        }),
+        tx,
+      );
+      expect(repositoryMock.markPaymentCredited).toHaveBeenCalledWith("txn_1", tx);
+      expect(repositoryMock.insertEntry).toHaveBeenCalledWith(
+        {
+          userId: USER,
+          generationId: null,
+          type: "top_up",
+          amountMicros: 5_000_000,
+          idempotencyKey: "top-up:paddle:txn_1",
+        },
+        tx,
+      );
+    });
+
+    it("does not credit a replayed delivery", async () => {
+      paddleMock.verifyWebhook.mockResolvedValue({ eventType: "transaction.completed" });
+      paddleMock.completedPayment.mockReturnValue(completedPayment);
+      repositoryMock.markPaymentCredited.mockResolvedValue(null);
+
+      await service.handlePaddleWebhook("{}", "signature");
+
+      expect(repositoryMock.insertEntry).not.toHaveBeenCalled();
+    });
+
+    it("rejects a delivery that cannot be verified", async () => {
+      paddleMock.verifyWebhook.mockRejectedValue(new Error("bad signature"));
+
+      await expect(service.handlePaddleWebhook("{}", "signature")).rejects.toMatchObject({ status: 400 });
+      expect(repositoryMock.upsertPayment).not.toHaveBeenCalled();
+    });
+
+    it("ignores an event it does not credit", async () => {
+      paddleMock.verifyWebhook.mockResolvedValue({ eventType: "transaction.created" });
+      paddleMock.completedPayment.mockReturnValue(null);
+
+      await service.handlePaddleWebhook("{}", "signature");
+
+      expect(repositoryMock.upsertPayment).not.toHaveBeenCalled();
+      expect(repositoryMock.insertEntry).not.toHaveBeenCalled();
     });
   });
 

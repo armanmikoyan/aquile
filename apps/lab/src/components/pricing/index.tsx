@@ -41,7 +41,7 @@ export function Pricing({ topUpPacks, models }: PricingModelsProps & { topUpPack
         </div>
       </section>
 
-      <section className="mt-12">
+      <section id="top-ups" className="mt-12 scroll-mt-20">
         <PricingTopUps packs={topUpPacks} models={models} />
       </section>
 

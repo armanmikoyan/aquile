@@ -1,6 +1,5 @@
 import { Link } from "@/components/link";
 import { DownloadSimpleIcon as Download } from "@phosphor-icons/react/ssr";
-import { AutoTopUpCard } from "@/components/auto-top-up-card";
 import { PaneHeader } from "@/components/pane-header";
 import { Button } from "@/ui/button";
 import { BillingBalanceCard } from "./billing-balance-card";
@@ -19,9 +18,8 @@ export function BillingSkeleton() {
       <BillingHeader />
 
       <div className="p-5">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <BillingBalanceCard loading />
-          <AutoTopUpCard />
           <BillingPaymentCard />
           <BillingLowBalanceCard />
         </div>

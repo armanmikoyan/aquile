@@ -1,11 +1,12 @@
 "use client";
 
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon as ArrowRight, CaretDownIcon as CaretDown } from "@phosphor-icons/react/ssr";
-import { usePrefetch } from "@/hooks/use-prefetch";
 import { RollingNumber } from "@/motion/rolling-number";
 import { Button } from "@/ui/button";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
+import { createTopUpCheckout } from "./actions";
 import { PRICING_COPY, TOP_UP_MODES } from "./constants";
 import { useTopUpEstimate } from "./hooks";
 import type { PricingTopUpEstimateProps } from "./types";
@@ -16,12 +17,32 @@ import { formatDuration } from "@/components/studio/utils";
 
 export function PricingTopUpEstimate({ videoModels, imageModels, amount }: PricingTopUpEstimateProps) {
   const router = useRouter();
-  const prefetch = usePrefetch();
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const { mode, setMode, models, selectedModel, rate, capacity, unit, setSelectedSlug } = useTopUpEstimate({
     videoModels,
     imageModels,
     amount,
   });
+
+  const topUp = () => {
+    setError(null);
+    startTransition(async () => {
+      const result = await createTopUpCheckout(amount);
+
+      if (!result.ok) {
+        if (result.status === 401) {
+          router.push(`/login?next=${encodeURIComponent("/pricing")}`);
+          return;
+        }
+
+        setError(result.message);
+        return;
+      }
+
+      window.location.assign(result.checkoutUrl);
+    });
+  };
 
   return (
     <div className="flex flex-col gap-4 border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
@@ -85,18 +106,22 @@ export function PricingTopUpEstimate({ videoModels, imageModels, amount }: Prici
         </div>
       </div>
 
-      <Button
-        type="button"
-        size="cta"
-        onClick={() => router.push("/settings/billing")}
-        onPointerEnter={() => prefetch("/settings/billing")}
-        onFocus={() => prefetch("/settings/billing")}
-        className="w-full"
-      >
-        {PRICING_COPY.topUps.custom.topUp}{" "}
-        <RollingNumber value={amount} useGrouping prefix={PRICING_COPY.topUps.currency} />
-        <ArrowRight weight="bold" className="size-3.5" />
+      <Button type="button" size="cta" onClick={topUp} disabled={pending} className="w-full">
+        {pending ? (
+          PRICING_COPY.topUps.custom.opening
+        ) : (
+          <>
+            {PRICING_COPY.topUps.custom.topUp}{" "}
+            <RollingNumber value={amount} useGrouping prefix={PRICING_COPY.topUps.currency} />
+            <ArrowRight weight="bold" className="size-3.5" />
+          </>
+        )}
       </Button>
+      {error ? (
+        <p role="alert" className="text-xs text-danger">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

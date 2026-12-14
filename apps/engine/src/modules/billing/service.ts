@@ -1,10 +1,12 @@
 import { transaction } from "@/infra/database";
+import { logger } from "@/infra/logger";
 import type { PageQuery } from "@/shared/types";
-import { paymentRequired, toPage } from "@/shared/utils";
-import { BILLING_ERRORS } from "./constants";
+import { badRequest, paymentRequired, toPage } from "@/shared/utils";
+import { BILLING_ERRORS, CURRENCY, PAYMENT_PROVIDER } from "./constants";
+import * as paddle from "./providers/paddle";
 import * as repository from "./repository";
-import type { Balance, ReserveRequest, Settlement, TopUpCredit, TransactionPage } from "./types";
-import { reserveKey, settleKey, topUpKey, toTransactionView } from "./utils";
+import type { Balance, ReserveRequest, Settlement, TopUpCheckout, TopUpCredit, TransactionPage } from "./types";
+import { microsFromCents, reserveKey, settleKey, topUpKey, toTransactionView } from "./utils";
 
 export async function getBalance(userId: string): Promise<Balance> {
   return repository.getBalance(userId);
@@ -27,6 +29,78 @@ export async function topUp(credit: TopUpCredit): Promise<Balance> {
   });
 
   return repository.getBalance(credit.userId);
+}
+
+/** Start a Paddle checkout; the balance is credited only when its webhook confirms payment. */
+export async function createTopUp(userId: string, amountCents: number): Promise<TopUpCheckout> {
+  const checkout = await paddle.createCheckout({ userId, amountCents });
+
+  try {
+    await repository.insertPayment({
+      userId,
+      provider: PAYMENT_PROVIDER,
+      providerTransactionId: checkout.transactionId,
+      providerCustomerId: null,
+      status: "created",
+      amountMicros: microsFromCents(amountCents),
+      amountCents,
+      currency: CURRENCY,
+      checkoutUrl: checkout.checkoutUrl,
+      raw: null,
+    });
+  } catch (error) {
+    logger.warn({ err: error, userId }, "Could not record the started checkout");
+  }
+
+  return { checkoutUrl: checkout.checkoutUrl };
+}
+
+/**
+ * Verify a Paddle webhook and credit a completed top-up exactly once. The
+ * payment row's `credited_at` claim and the ledger's unique key both guard
+ * against a replayed delivery.
+ */
+export async function handlePaddleWebhook(rawBody: string, signature: string): Promise<void> {
+  const event = await paddle.verifyWebhook(rawBody, signature).catch(() => null);
+
+  if (!event) throw badRequest(BILLING_ERRORS.invalidWebhook);
+
+  const payment = paddle.completedPayment(event);
+
+  if (!payment) return;
+
+  await transaction(async (tx) => {
+    await repository.upsertPayment(
+      {
+        userId: payment.userId,
+        provider: PAYMENT_PROVIDER,
+        providerTransactionId: payment.transactionId,
+        providerCustomerId: payment.customerId,
+        status: "completed",
+        amountMicros: microsFromCents(payment.amountCents),
+        amountCents: payment.amountCents,
+        currency: CURRENCY,
+        checkoutUrl: null,
+        raw: payment.raw,
+      },
+      tx,
+    );
+
+    const credited = await repository.markPaymentCredited(payment.transactionId, tx);
+
+    if (!credited) return;
+
+    await repository.insertEntry(
+      {
+        userId: credited.userId,
+        generationId: null,
+        type: "top_up",
+        amountMicros: credited.amountMicros,
+        idempotencyKey: topUpKey(`${PAYMENT_PROVIDER}:${payment.transactionId}`),
+      },
+      tx,
+    );
+  });
 }
 
 /**

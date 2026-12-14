@@ -1,6 +1,10 @@
-import type { CURRENCY, TRANSACTION_TYPES } from "./constants";
+import type { CURRENCY, PAYMENT_PROVIDERS, PAYMENT_STATUSES, TRANSACTION_TYPES } from "./constants";
 
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
+
+export type PaymentProvider = (typeof PAYMENT_PROVIDERS)[number];
+
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 /** How a reservation ends: spent on success, or returned on failure. */
 export type Settlement = Extract<TransactionType, "capture" | "release">;
@@ -57,4 +61,56 @@ export interface TopUpCredit {
   userId: string;
   amountMicros: number;
   reference: string;
+}
+
+/** A checkout created with the provider, before the payer has paid. */
+export interface Checkout {
+  transactionId: string;
+  checkoutUrl: string;
+}
+
+/** The one thing the lab needs to send the payer to the provider. */
+export interface TopUpCheckout {
+  checkoutUrl: string;
+}
+
+export interface Payment {
+  id: string;
+  userId: string;
+  provider: PaymentProvider;
+  providerTransactionId: string;
+  providerCustomerId: string | null;
+  status: PaymentStatus;
+  amountMicros: number;
+  amountCents: number;
+  currency: typeof CURRENCY;
+  checkoutUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaymentRow {
+  id: string;
+  user_id: string;
+  provider: PaymentProvider;
+  provider_transaction_id: string;
+  provider_customer_id: string | null;
+  status: PaymentStatus;
+  amount_micros: string | number;
+  amount_cents: string | number;
+  currency: typeof CURRENCY;
+  checkout_url: string | null;
+  created_at: Date | string;
+  updated_at: Date | string;
+}
+
+export type NewPayment = Omit<Payment, "id" | "createdAt" | "updatedAt"> & { raw: unknown };
+
+/** The signed provider event, normalized to the fields the ledger needs. */
+export interface CompletedPayment {
+  transactionId: string;
+  userId: string;
+  customerId: string | null;
+  amountCents: number;
+  raw: unknown;
 }

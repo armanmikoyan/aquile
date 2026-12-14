@@ -4,7 +4,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { modelsForMode, toModelOption } from "@/components/studio/utils";
 import { testOfferings as offerings } from "@/test/fixtures";
+import { routerMock } from "~/vitest.setup";
 import { PricingCustomTopUp } from "./pricing-custom-top-up";
+
+const createTopUpCheckoutMock = vi.hoisted(() => vi.fn());
+
+vi.mock("./actions", () => ({ createTopUpCheckout: createTopUpCheckoutMock }));
 
 const models = offerings.map(toModelOption);
 const videoRates = modelsForMode(models, "video");
@@ -64,5 +69,24 @@ describe("custom top-up", () => {
     expect(screen.getByText("$0.07")).toBeInTheDocument();
     expect(screen.getByText("/ image")).toBeInTheDocument();
     expect(screen.getByText("images")).toBeInTheDocument();
+  });
+
+  it("asks the engine for a checkout with the chosen amount", async () => {
+    createTopUpCheckoutMock.mockResolvedValue({ ok: false, status: 400, message: "Checkout could not start." });
+    renderCard();
+
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+
+    expect(createTopUpCheckoutMock).toHaveBeenCalledWith(5);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Checkout could not start.");
+  });
+
+  it("sends signed-out buyers to sign in before checkout", async () => {
+    createTopUpCheckoutMock.mockResolvedValue({ ok: false, status: 401, message: "Unauthorized" });
+    renderCard();
+
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+
+    expect(routerMock.push).toHaveBeenCalledWith("/login?next=%2Fpricing");
   });
 });

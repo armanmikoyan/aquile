@@ -37,11 +37,9 @@ export const BILLING_COPY = {
   payment: {
     title: "Payment method",
     description: "Charged when you add funds",
-    network: "Visa",
-    badge: "VISA",
-    card: "•••• 4242",
-    expiry: "Expires 08/29",
-    manage: "Manage payment methods",
+    network: "Paddle",
+    processor: "Secure checkout",
+    note: "Cards and wallets are handled on Paddle. Your card details never reach our servers.",
   },
   receipts: {
     download: "Download all",
@@ -56,7 +54,7 @@ export const BILLING_COPY = {
   },
   low: {
     title: "Running low?",
-    description: "Auto top-up keeps your balance above $5. You can switch it off from this page at any time.",
+    description: "Add funds whenever you need them. Your balance never expires.",
     action: "See top-up options",
   },
   footer: {

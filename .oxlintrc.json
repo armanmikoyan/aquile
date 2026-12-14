@@ -59,6 +59,12 @@
       }
     },
     {
+      "files": ["apps/engine/src/modules/*/providers/**/*.ts"],
+      "rules": {
+        "import/no-relative-parent-imports": "off"
+      }
+    },
+    {
       "files": ["apps/engine/src/**/*.ts"],
       "excludeFiles": ["apps/engine/src/app.ts"],
       "rules": {

@@ -155,6 +155,30 @@ if (!Element.prototype.animate) {
   } as unknown as Element["animate"];
 }
 
+// jsdom logs "Not implemented" for these and returns undefined; keep tests quiet
+// and provide the same no-op behaviour the browser tests expect.
+Object.defineProperty(HTMLMediaElement.prototype, "play", {
+  configurable: true,
+  writable: true,
+  value: () => Promise.resolve(),
+});
+Object.defineProperty(HTMLMediaElement.prototype, "pause", {
+  configurable: true,
+  writable: true,
+  value: () => {},
+});
+Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+  configurable: true,
+  writable: true,
+  value: () => null,
+});
+
+// jsdom has no document navigation; keep link clicks local so tests do not
+// print "Not implemented: navigation to another Document".
+document.addEventListener("click", (event) => {
+  if (event.target instanceof Element && event.target.closest("a")) event.preventDefault();
+});
+
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = vi.fn();
 }
