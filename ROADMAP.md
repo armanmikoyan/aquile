@@ -4,7 +4,7 @@ The product design is in [`architecture.excalidraw`](./architecture.excalidraw);
 the system and rules are in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
 Done already lives there: auth, catalog, pricing, offerings, media, site,
-templates, billing ledger, generations API, worker queue, notifications, and the
+billing ledger, generations API, worker queue, notifications, and the
 full lab shell. This file is the remaining work, ordered so each ticket moves a
 user closer to one complete workflow — **sign in → fund → configure → generate →
 watch → keep** — before quality, hardening and polish.
@@ -86,19 +86,7 @@ A signed-out visitor who fills the studio loses the draft at sign-in.
   settings.
 - **Depends on.** P1.
 
-## P8 — Template picker, pricing and edits (lab, engine)
-
-Templates are seeded and served, but the studio picker is still a mock, the
-quote ignores `templateId`, and `kind=edit` only checks the template exists.
-
-- **Scope.** Read templates through the engine in the studio; apply a template's
-  customisation options to the quote; run an edit through the same queue,
-  billing and provider with the template source as an input.
-- **Done when.** Choosing a template reprices the estimate and an edit renders
-  from the template source.
-- **Depends on.** P2 (provider), P5 (inputs).
-
-## P9 — Price admin and margin guard (engine)
+## P8 — Price admin and margin guard (engine)
 
 Prices can only be set by SQL; a synced cost can rise above the selling price
 unnoticed.
@@ -107,9 +95,9 @@ unnoticed.
   below the synced upstream cost (or requiring an explicit override).
 - **Done when.** An operator can price a model from the API and a below-cost
   price is rejected.
-- **Depends on.** P10's availability split to be safe with sync.
+- **Depends on.** P9's availability split to be safe with sync.
 
-## P10 — Scheduled catalog sync and availability split (engine)
+## P9 — Scheduled catalog sync and availability split (engine)
 
 The sync is manual and overwrites `active`, so a model we disabled comes back
 on, and a cost spike is silent.
@@ -118,9 +106,9 @@ on, and a cost spike is silent.
   "available upstream"; flag a cost above the selling price.
 - **Done when.** A scheduled sync keeps a manual disable in place and reports
   margin breaks.
-- **Depends on.** P9 (margin guard).
+- **Depends on.** P8 (margin guard).
 
-## P11 — Notifications unread and mark-all (engine, lab)
+## P10 — Notifications unread and mark-all (engine, lab)
 
 Only list and single-mark-read exist; the nav cannot show a count.
 
@@ -129,7 +117,7 @@ Only list and single-mark-read exist; the nav cannot show a count.
 - **Done when.** The badge reflects unread items and clears in one action.
 - **Depends on.** P2 (terminal events).
 
-## P12 — Programmatic API: tokens and OpenAPI (engine)
+## P11 — Programmatic API: tokens and OpenAPI (engine)
 
 Server-to-server use needs hashed, user-owned keys, and the API needs a contract.
 
@@ -139,7 +127,7 @@ Server-to-server use needs hashed, user-owned keys, and the API needs a contract
 - **Done when.** A token generates a job end to end and revoking it fails closed.
 - **Depends on.** P2.
 
-## P13 — Hardening (engine)
+## P12 — Hardening (engine)
 
 Correctness and operations before load.
 
@@ -150,7 +138,7 @@ Correctness and operations before load.
 - **Done when.** The suite and dashboards cover the invariants above.
 - **Depends on.** P4 (webhooks), P6 (settlements).
 
-## P14 — UI refinement and end-to-end (lab)
+## P13 — UI refinement and end-to-end (lab)
 
 Polish and prove the whole thing.
 
@@ -160,7 +148,7 @@ Polish and prove the whole thing.
   and a worker restart.
 - **Done when.** The e2e suite passes against a seeded engine and the loaded
   states never shift.
-- **Depends on.** P1–P12.
+- **Depends on.** P1–P11.
 
 ## Launch blockers to remember
 
@@ -169,6 +157,7 @@ Polish and prove the whole thing.
 - Supabase email limits: raise the send rate and lower the per-address interval
   (or custom SMTP) so the login burst works.
 - Paddle live account: set `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`,
-  `PADDLE_PRODUCT_ID` and `PADDLE_ENVIRONMENT=production`, point the webhook at
+  `PADDLE_PRODUCT_ID`, `PADDLE_ENVIRONMENT=production`, and the lab's
+  `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` + `NEXT_PUBLIC_PADDLE_ENV=production`, point the webhook at
   `/api/billing/webhooks/paddle` (the lab forwards it to the engine), and set
   the product's default payment link to return to `/settings/billing`.

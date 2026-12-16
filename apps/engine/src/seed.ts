@@ -1238,45 +1238,6 @@ const EXPLORE_ITEMS = Array.from({ length: 84 }, (_, index) => {
   return { ...base, id: `${base.id}-${String(index + 1).padStart(3, "0")}` };
 });
 
-const SEED_TEMPLATES = [
-  {
-    id: "20000000-0000-4000-8000-000000000001",
-    sourceAssetId: ASSET_IDS.shibuya,
-    name: "Product turntable",
-    customizationOptions: {
-      roles: ["product"],
-      settings: { resolution: ["1080p"], duration: ["6s"], aspectRatio: ["1:1"] },
-    },
-  },
-  {
-    id: "20000000-0000-4000-8000-000000000002",
-    sourceAssetId: ASSET_IDS.horseRiderVideo,
-    name: "City push-in",
-    customizationOptions: {
-      roles: ["scene"],
-      settings: { resolution: ["1080p"], duration: ["5s"], aspectRatio: ["16:9"] },
-    },
-  },
-  {
-    id: "20000000-0000-4000-8000-000000000003",
-    sourceAssetId: ASSET_IDS.extraTimeVideo,
-    name: "Motion transfer",
-    customizationOptions: {
-      roles: ["motion", "subject"],
-      settings: { resolution: ["1080p"], duration: ["6s"], aspectRatio: ["9:16"] },
-    },
-  },
-  {
-    id: "20000000-0000-4000-8000-000000000004",
-    sourceAssetId: ASSET_IDS.freediver,
-    name: "Editorial image",
-    customizationOptions: {
-      roles: ["subject"],
-      settings: { resolution: ["2 MP"], duration: [], aspectRatio: ["3:4"] },
-    },
-  },
-];
-
 const SITE_ENTRIES: Record<string, unknown> = {
   nav: {
     megaMenus: [
@@ -2133,23 +2094,6 @@ async function seedDemoLibrary(): Promise<void> {
   logger.info({ users: users.length, assets: DEMO_LIBRARY.length }, "Seeded demo library.");
 }
 
-async function seedTemplates(): Promise<void> {
-  for (const template of SEED_TEMPLATES) {
-    await query(
-      `insert into templates (id, source_asset_id, name, customization_options, active)
-       values ($1, $2, $3, $4::jsonb, true)
-       on conflict (id) do update set
-         source_asset_id = excluded.source_asset_id,
-         name = excluded.name,
-         customization_options = excluded.customization_options,
-         active = true`,
-      [template.id, template.sourceAssetId, template.name, JSON.stringify(template.customizationOptions)],
-    );
-  }
-
-  logger.info(`Seeded ${SEED_TEMPLATES.length} templates.`);
-}
-
 async function seedSiteEntries(): Promise<void> {
   const keys = Object.keys(SITE_ENTRIES);
 
@@ -2173,7 +2117,6 @@ async function seed(): Promise<void> {
   try {
     await seedAssets();
     await seedDemoLibrary();
-    await seedTemplates();
     await seedSiteEntries();
     logger.info("Seed complete.");
   } finally {

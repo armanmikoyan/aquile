@@ -51,7 +51,6 @@ const request: QuoteRequest = {
   kind: "create",
   modelId: model.slug,
   settings: { mode: "video", resolution: "1080p", aspectRatio: "16:9", durationSeconds: 6 },
-  templateId: null,
   quantity: 1,
 };
 

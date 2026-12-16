@@ -90,6 +90,13 @@ export interface TopUpCheckout {
   feeCents: number;
 }
 
+/** An approved refund or chargeback that reverses the credited top-up once. */
+export interface PaymentReversal {
+  adjustmentId: string;
+  transactionId: string;
+  raw: unknown;
+}
+
 export interface Payment {
   id: string;
   userId: string;

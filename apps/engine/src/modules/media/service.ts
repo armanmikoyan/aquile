@@ -262,7 +262,7 @@ export async function deleteOwnedAsset(ownerUserId: string, assetId: string): Pr
   }
 }
 
-/** Ready shared assets, such as template sources and seeded site media, each with a signed URL. */
+/** Ready shared assets, such as seeded site media, each with a signed URL. */
 export async function getSharedAssets(assetIds: string[], ttlSeconds = DOWNLOAD_URL_TTL_SECONDS): Promise<AssetView[]> {
   const ids = [...new Set(assetIds)].filter(isUuid);
 

@@ -16,7 +16,7 @@ export type EngineBalance = {
   currency: string;
 };
 
-export type EngineTransactionType = "top_up" | "reserve" | "capture" | "release" | "refund";
+export type EngineTransactionType = "top_up" | "reserve" | "capture" | "release" | "refund" | "top_up_reversal";
 
 export type EngineTransaction = {
   id: string;

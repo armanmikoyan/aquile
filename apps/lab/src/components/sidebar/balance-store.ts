@@ -3,8 +3,20 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();
+const BALANCE_EVENT = "aquile:balance";
 let liveBalance: number | null = null;
 let lastServerBalance: number | null = null;
+
+if (typeof window !== "undefined") {
+  window.addEventListener(BALANCE_EVENT, (event) => {
+    const value = (event as CustomEvent<unknown>).detail;
+
+    if (typeof value !== "number" || !validBalance(value) || liveBalance === value) return;
+
+    liveBalance = value;
+    emit();
+  });
+}
 
 function emit(): void {
   for (const listener of listeners) listener();
@@ -34,13 +46,10 @@ export function setLiveBalance(balance: number): void {
 
   liveBalance = balance;
   emit();
-}
 
-/** Add a completed top-up immediately, before the authoritative server balance arrives. */
-export function addLiveBalance(delta: number): void {
-  if (liveBalance === null || !validBalance(liveBalance + delta)) return;
-
-  setLiveBalance(liveBalance + delta);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(BALANCE_EVENT, { detail: balance }));
+  }
 }
 
 /** Clear the client override; tests and signed-out transitions use this. */

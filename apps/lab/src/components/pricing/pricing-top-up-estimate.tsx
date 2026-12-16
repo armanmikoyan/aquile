@@ -6,7 +6,7 @@ import { ArrowRightIcon as ArrowRight, CaretDownIcon as CaretDown } from "@phosp
 import { RollingNumber } from "@/motion/rolling-number";
 import { Button } from "@/ui/button";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
-import { confirmTopUpCheckout, createTopUpCheckout } from "./actions";
+import { confirmTopUpCheckout, createTopUpCheckout, fetchTopUpBalance } from "./actions";
 import {
   PRICING_COPY,
   TOP_UP_BALANCE_REFRESH_DELAYS_MS,
@@ -20,7 +20,7 @@ import { formatUSDRate } from "./utils";
 import { ModelLogo } from "@/components/model/model-logo";
 import { ModelPicker } from "@/components/model/model-picker";
 import { fireBalanceReward } from "@/components/sidebar/account-spotlight";
-import { addLiveBalance, setLiveBalance } from "@/components/sidebar/balance-store";
+import { getLiveBalance, setLiveBalance } from "@/components/sidebar/balance-store";
 import { formatDuration } from "@/components/studio/utils";
 
 function wait(ms: number) {
@@ -32,6 +32,7 @@ export function PricingTopUpEstimate({
   imageModels,
   amount,
   paddleClientToken = "",
+  paddleEnvironment,
 }: PricingTopUpEstimateProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -44,11 +45,11 @@ export function PricingTopUpEstimate({
     feeCents: number;
   } | null>(null);
   const completedTransaction = useRef<string | null>(null);
-  const rewardTimer = useRef<number | null>(null);
-  const pendingReward = useRef(false);
+  const rewardFired = useRef(false);
   const refreshTimers = useRef<number[]>([]);
   const mountedRef = useRef(true);
   const confirmRun = useRef(0);
+  const baselineBalance = useRef<number | null>(null);
 
   const clearBalanceRefreshes = () => {
     for (const timer of refreshTimers.current) window.clearTimeout(timer);
@@ -61,7 +62,6 @@ export function PricingTopUpEstimate({
     return () => {
       mountedRef.current = false;
       clearBalanceRefreshes();
-      if (rewardTimer.current !== null) window.clearTimeout(rewardTimer.current);
     };
   }, []);
   const { mode, setMode, models, selectedModel, rate, capacity, unit, setSelectedSlug } = useTopUpEstimate({
@@ -70,12 +70,40 @@ export function PricingTopUpEstimate({
     amount,
   });
 
-  const refreshBalanceUntilCredited = () => {
+  const applyConfirmedBalance = (balance: number) => {
+    const previous = getLiveBalance();
+
+    setLiveBalance(balance);
+
+    if (rewardFired.current || (previous !== null && previous === balance)) return;
+
+    rewardFired.current = true;
+    fireBalanceReward();
+  };
+
+  const pollBalanceUntilCredited = (run: number) => {
     clearBalanceRefreshes();
-    router.refresh();
 
     for (const delay of TOP_UP_BALANCE_REFRESH_DELAYS_MS) {
-      refreshTimers.current.push(window.setTimeout(() => router.refresh(), delay));
+      refreshTimers.current.push(
+        window.setTimeout(() => {
+          void fetchTopUpBalance()
+            .then((result) => {
+              if (!mountedRef.current || confirmRun.current !== run || !result.ok) return;
+
+              const baseline = baselineBalance.current;
+              const changed = baseline === null || result.balance !== baseline;
+
+              if (changed) {
+                applyConfirmedBalance(result.balance);
+                clearBalanceRefreshes();
+              }
+
+              return undefined;
+            })
+            .catch(() => undefined);
+        }, delay),
+      );
     }
   };
 
@@ -95,21 +123,22 @@ export function PricingTopUpEstimate({
       if (!mountedRef.current || confirmRun.current !== run) return;
 
       if (result.ok) {
-        setLiveBalance(result.balance);
+        applyConfirmedBalance(result.balance);
         clearBalanceRefreshes();
-        router.refresh();
         return;
       }
 
       if (result.status === 400 || result.status === 401 || result.status === 404) break;
     }
 
-    if (mountedRef.current && confirmRun.current === run) refreshBalanceUntilCredited();
+    if (mountedRef.current && confirmRun.current === run) pollBalanceUntilCredited(run);
   };
 
   const topUp = () => {
     setError(null);
     completedTransaction.current = null;
+    baselineBalance.current = getLiveBalance();
+    rewardFired.current = false;
     confirmRun.current += 1;
     clearBalanceRefreshes();
     startTransition(async () => {
@@ -223,25 +252,18 @@ export function PricingTopUpEstimate({
         onOpenChange={(open) => {
           if (open) return;
           setCheckoutOpen(false);
-          if (!pendingReward.current) return;
-          pendingReward.current = false;
-          if (rewardTimer.current !== null) window.clearTimeout(rewardTimer.current);
-          rewardTimer.current = window.setTimeout(() => {
-            rewardTimer.current = null;
-            fireBalanceReward();
-          }, 220);
         }}
         amount={checkout?.amount ?? amount}
         feeCents={checkout?.feeCents ?? 0}
         transactionId={checkout?.transactionId ?? null}
         token={paddleClientToken}
+        environment={paddleEnvironment}
         onCompleted={() => {
           const current = checkout;
           if (!current || completedTransaction.current === current.transactionId) return;
           completedTransaction.current = current.transactionId;
-          addLiveBalance(current.amount);
-          pendingReward.current = true;
           confirmRun.current += 1;
+          pollBalanceUntilCredited(confirmRun.current);
           void confirmTopUp(current.transactionId, confirmRun.current);
         }}
         onFallback={() => {

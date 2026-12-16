@@ -3,7 +3,7 @@ import { config } from "@/infra/config";
 import { logger } from "@/infra/logger";
 import { httpError, isUuid } from "@/shared/utils";
 import { BILLING_ERRORS, CURRENCY, TOP_UP } from "../constants";
-import type { Checkout, CompletedPayment } from "../types";
+import type { Checkout, CompletedPayment, PaymentReversal } from "../types";
 import { processingFeeCents } from "../utils";
 
 let client: Paddle | undefined;
@@ -22,13 +22,16 @@ function paddle(): Paddle {
 export async function createCheckout({
   userId,
   amountCents,
+  customerId,
 }: {
   userId: string;
   amountCents: number;
+  customerId?: string | null;
 }): Promise<Checkout> {
   const feeCents = processingFeeCents(amountCents);
   const transaction = await paddle()
     .transactions.create({
+      ...(customerId ? { customerId } : {}),
       items: [
         {
           quantity: 1,
@@ -69,6 +72,19 @@ export async function createCheckout({
 
 export function verifyWebhook(rawBody: string, signature: string): Promise<EventEntity> {
   return paddle().webhooks.unmarshal(rawBody, config.paddleWebhookSecret(), signature);
+}
+
+/** Create a Paddle customer so checkout can be pre-filled for a signed-in user. */
+export async function createCustomer({ userId, email }: { userId: string; email: string }): Promise<string | null> {
+  try {
+    const customer = await paddle().customers.create({ email, customData: { userId } });
+
+    return customer.id;
+  } catch (error) {
+    logger.warn({ err: error, userId }, "Paddle customer creation failed");
+
+    return null;
+  }
 }
 
 type CompletedTransactionSource = {
@@ -138,6 +154,26 @@ export function completedPayment(event: EventEntity): CompletedPayment | null {
   if (event.eventType !== EventName.TransactionCompleted) return null;
 
   return completedTransaction(event.data as unknown as CompletedTransactionSource, event);
+}
+
+type AdjustmentSource = {
+  id?: unknown;
+  status?: unknown;
+  action?: unknown;
+  transactionId?: unknown;
+};
+
+/** An approved refund or chargeback in a signed event, or null for anything else. */
+export function approvedReversal(event: EventEntity): PaymentReversal | null {
+  if (event.eventType !== EventName.AdjustmentCreated && event.eventType !== EventName.AdjustmentUpdated) return null;
+
+  const data = event.data as unknown as AdjustmentSource;
+
+  if (data.status !== "approved" || (data.action !== "refund" && data.action !== "chargeback")) return null;
+
+  if (typeof data.id !== "string" || typeof data.transactionId !== "string") return null;
+
+  return { adjustmentId: data.id, transactionId: data.transactionId, raw: event };
 }
 
 /** Ask Paddle directly whether a checkout completed, so the credit does not wait for the webhook. */

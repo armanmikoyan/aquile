@@ -38,7 +38,6 @@ export interface CreateGenerationRequest {
   modelId: string;
   settings: GenerationSettings;
   inputs: GenerationInput[];
-  templateId: string | null;
 }
 
 export interface Generation {
@@ -47,7 +46,6 @@ export interface Generation {
   idempotencyKey: string;
   kind: GenerationKind;
   prompt: string | null;
-  templateId: string | null;
   modelId: string;
   settings: GenerationSettings;
   inputs: GenerationInput[];
@@ -67,7 +65,6 @@ export interface GenerationRow {
   idempotency_key: string;
   kind: GenerationKind;
   prompt: string | null;
-  template_id: string | null;
   model_id: string;
   settings: GenerationSettings;
   inputs: GenerationInput[];
@@ -83,7 +80,7 @@ export interface GenerationRow {
 
 export type NewGeneration = Pick<
   Generation,
-  "id" | "userId" | "idempotencyKey" | "kind" | "prompt" | "templateId" | "modelId" | "settings" | "inputs" | "quote"
+  "id" | "userId" | "idempotencyKey" | "kind" | "prompt" | "modelId" | "settings" | "inputs" | "quote"
 >;
 
 export interface Outcome {
@@ -107,7 +104,6 @@ export interface GenerationView {
   modelId: string;
   settings: GenerationSettings;
   inputs: GenerationInputView[];
-  templateId: string | null;
   priceMicros: number;
   currency: Quote["currency"];
   output: AssetView | null;

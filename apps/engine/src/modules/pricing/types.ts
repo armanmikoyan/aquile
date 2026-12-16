@@ -65,7 +65,6 @@ export interface QuoteRequest {
   kind: QuoteKind;
   modelId: string;
   settings: GenerationSettingsInput;
-  templateId: string | null;
   quantity: number;
 }
 
@@ -74,7 +73,6 @@ export interface Quote {
   kind: QuoteKind;
   modelId: string;
   modelSlug: string;
-  templateId: string | null;
   settings: GenerationSettingsInput;
   unit: PriceUnit;
   units: number;

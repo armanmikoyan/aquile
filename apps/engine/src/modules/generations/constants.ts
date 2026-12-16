@@ -30,11 +30,7 @@ export const FAILURE_CODES = {
   providerError: "provider_error",
   attemptsExhausted: "attempts_exhausted",
   inputMissing: "input_missing",
-  templateMissing: "template_missing",
 } as const;
-
-/** The role a template's source asset takes when an edit job is handed to a provider. */
-export const TEMPLATE_SOURCE_ROLE = "source";
 
 export const GENERATION_EVENTS = { finished: "generation.finished" } as const;
 
@@ -50,8 +46,6 @@ export const GENERATION_ERRORS = {
   invalidSettings:
     "settings needs mode (video or image), resolution and aspectRatio; durationSeconds and audio are optional.",
   invalidInputs: `inputs must be up to ${LIMITS.inputs} items of { assetId, role }.`,
-  invalidTemplate: "templateId must be a template id.",
-  editNeedsTemplate: "An edit starts from a template; send templateId.",
   nothingToGenerate: "Send a prompt or at least one input.",
   inputNotReady: "Every input must be an asset that has finished uploading.",
   invalidStatus: "status must be active, queued, running, succeeded or failed.",

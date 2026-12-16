@@ -5,6 +5,7 @@ import { CheckoutEventNames, type Paddle, type PaddleEventData } from "@paddle/p
 import { Dialog, DialogContent, DialogTitle } from "@/ui/dialog";
 import { PRICING_COPY } from "./constants";
 import { closePaddleCheckout, initializePaddleCheckout, openPaddleCheckout, paddleCheckoutTotals } from "./paddle";
+import type { PaddleEnvironment } from "./types";
 import { amountLabel, formatUSD } from "./utils";
 
 type PaddleTopUpDialogProps = {
@@ -14,6 +15,7 @@ type PaddleTopUpDialogProps = {
   feeCents: number;
   transactionId: string | null;
   token: string;
+  environment?: PaddleEnvironment;
   onCompleted: () => void;
   onFallback: () => void;
 };
@@ -27,6 +29,7 @@ export function PaddleTopUpDialog({
   feeCents,
   transactionId,
   token,
+  environment,
   onCompleted,
   onFallback,
 }: PaddleTopUpDialogProps) {
@@ -87,7 +90,11 @@ export function PaddleTopUpDialog({
 
     const ensurePaddle = () => {
       if (!paddlePromise.current) {
-        paddlePromise.current = initializePaddleCheckout({ token, onEvent: handleEvent }).catch((error: unknown) => {
+        paddlePromise.current = initializePaddleCheckout({
+          token,
+          ...(environment ? { environment } : {}),
+          onEvent: handleEvent,
+        }).catch((error: unknown) => {
           paddlePromise.current = null;
           throw error;
         });
@@ -122,7 +129,7 @@ export function PaddleTopUpDialog({
     return () => {
       cancelled = true;
     };
-  }, [open, transactionId, token]);
+  }, [environment, open, transactionId, token]);
 
   useEffect(() => {
     if (open) {
@@ -167,7 +174,7 @@ export function PaddleTopUpDialog({
                   className="paddle-top-up-frame w-full shrink-0 overflow-hidden rounded-xl"
                 />
               </div>
-              {!completed ? (
+              {!processing && !completed ? (
                 <div
                   data-paddle-summary
                   className="mt-auto flex shrink-0 flex-col gap-1 border-t border-border px-4 pt-2 pb-2.5 text-xs"

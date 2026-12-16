@@ -37,7 +37,7 @@ export async function getBalance(userId: string, db: Transaction = pool): Promis
     `select
        coalesce(sum(case
          when type in ('top_up', 'refund', 'release') then amount_micros
-         when type = 'reserve' then -amount_micros
+         when type in ('reserve', 'top_up_reversal') then -amount_micros
          else 0
        end), 0) as available_micros,
        coalesce(sum(case
@@ -143,7 +143,7 @@ export async function upsertPayment(payment: NewPayment, db: Transaction = pool)
   return mapPaymentRow(rows[0]);
 }
 
-/** Claim the one credit for a completed payment; null when it was already credited. */
+/** Claim the one credit for a completed payment; null when it was already credited or reversed. */
 export async function markPaymentCredited(
   providerTransactionId: string,
   db: Transaction = pool,
@@ -151,7 +151,7 @@ export async function markPaymentCredited(
   const rows = await db.query<{ user_id: string; amount_micros: string | number }>(
     `update payments
      set status = 'completed', credited_at = now(), updated_at = now()
-     where provider_transaction_id = $1 and credited_at is null
+     where provider_transaction_id = $1 and credited_at is null and status <> 'refunded'
      returning user_id, amount_micros`,
     [providerTransactionId],
   );
@@ -159,6 +159,56 @@ export async function markPaymentCredited(
   const row = rows[0];
 
   return row ? { userId: row.user_id, amountMicros: toSafeInteger(row.amount_micros) } : null;
+}
+
+/** Mark a payment refunded; only report a balance reversal when its credit had landed. */
+export async function markPaymentRefunded(
+  providerTransactionId: string,
+  db: Transaction = pool,
+): Promise<{ userId: string; amountMicros: number; credited: boolean } | null> {
+  const rows = await db.query<{ user_id: string; amount_micros: string | number; credited: boolean }>(
+    `update payments
+     set status = 'refunded', updated_at = now()
+     where provider_transaction_id = $1 and status <> 'refunded'
+     returning user_id, amount_micros, credited_at is not null as credited`,
+    [providerTransactionId],
+  );
+
+  const row = rows[0];
+
+  return row ? { userId: row.user_id, amountMicros: toSafeInteger(row.amount_micros), credited: row.credited } : null;
+}
+
+/** The Paddle customer already linked to a user, if a checkout was created before. */
+export async function findCustomerId(userId: string, db: Transaction = pool): Promise<string | null> {
+  const rows = await db.query<{ provider_customer_id: string }>(
+    `select provider_customer_id
+     from payments
+     where user_id = $1 and provider = 'paddle' and provider_customer_id is not null
+     order by created_at desc
+     limit 1`,
+    [userId],
+  );
+
+  return rows[0]?.provider_customer_id ?? null;
+}
+
+/** Record a delivered Paddle event; false when its event id was already processed. */
+export async function recordWebhookEvent(
+  eventId: string,
+  eventType: string,
+  occurredAt: string,
+  db: Transaction = pool,
+): Promise<boolean> {
+  const rows = await db.query<{ event_id: string }>(
+    `insert into processed_webhooks (event_id, event_type, occurred_at)
+     values ($1, $2, $3)
+     on conflict (event_id) do nothing
+     returning event_id`,
+    [eventId, eventType, occurredAt],
+  );
+
+  return rows.length > 0;
 }
 
 /** A user's ledger entries, newest first, starting after the entry a previous page ended on. */

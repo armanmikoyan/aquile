@@ -5,7 +5,6 @@ import {
   isOneOf,
   isPositiveNumber,
   isRecord,
-  isUuid,
   isWholeNumber,
   parseBoolean,
   parseFailure,
@@ -155,7 +154,6 @@ export function buildQuote(request: QuoteRequest, model: CatalogModel, price: Mo
     kind: request.kind,
     modelId: model.id,
     modelSlug: model.slug,
-    templateId: request.templateId,
     settings,
     unit,
     units,
@@ -173,7 +171,7 @@ export function buildQuote(request: QuoteRequest, model: CatalogModel, price: Mo
 
 /** Read the quote query string into a typed request; model support and limits are the service's to judge. */
 export function parseQuoteQuery(query: Record<string, unknown>): ParseResult<QuoteRequest> {
-  const { kind, modelId, mode, resolution, aspectRatio, durationSeconds, audio, templateId, quantity } = query;
+  const { kind, modelId, mode, resolution, aspectRatio, durationSeconds, audio, quantity } = query;
 
   if (!isOneOf(QUOTE_KINDS, kind)) {
     return parseFailure(`Kind must be one of: ${QUOTE_KINDS.join(", ")}.`);
@@ -207,10 +205,6 @@ export function parseQuoteQuery(query: Record<string, unknown>): ParseResult<Quo
     return parseFailure("Audio must be true or false.");
   }
 
-  if (templateId !== undefined && (typeof templateId !== "string" || !isUuid(templateId))) {
-    return parseFailure("Template id must be a UUID.");
-  }
-
   const count = quantity === undefined ? 1 : parseInteger(quantity);
 
   if (count === null) {
@@ -223,7 +217,6 @@ export function parseQuoteQuery(query: Record<string, unknown>): ParseResult<Quo
       kind,
       modelId: modelId.trim(),
       settings: { mode, resolution, aspectRatio, durationSeconds: seconds, audio: withAudio },
-      templateId: templateId ?? null,
       quantity: count,
     },
   };

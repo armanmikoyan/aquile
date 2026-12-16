@@ -70,7 +70,6 @@ const videoRequest: QuoteRequest = {
   kind: "create",
   modelId: videoModel.slug,
   settings: { mode: "video", resolution: "1080p", aspectRatio: "16:9", durationSeconds: 6 },
-  templateId: null,
   quantity: 1,
 };
 
@@ -203,7 +202,6 @@ describe("pricing utils", () => {
     expect(parseQuoteQuery({ ...query, mode: ["video", "image"] })).toMatchObject({ ok: false });
     expect(parseQuoteQuery({ ...query, durationSeconds: "six" })).toMatchObject({ ok: false });
     expect(parseQuoteQuery({ ...query, audio: "yes" })).toMatchObject({ ok: false });
-    expect(parseQuoteQuery({ ...query, templateId: "not-a-uuid" })).toMatchObject({ ok: false });
     expect(parseQuoteQuery({ ...query, quantity: "1.5" })).toMatchObject({ ok: false });
   });
 });

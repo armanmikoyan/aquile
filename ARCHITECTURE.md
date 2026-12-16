@@ -40,7 +40,6 @@ entrypoint.
 | `generations`   | Validate via `catalog`, quote via `pricing`, snapshot price, reserve via `billing`, run |
 | `media`         | Uploaded assets, signed or public Storage URLs, registered generation outputs           |
 | `site`          | Seeded static site config (nav, sidebar, footer, media blocks) with hydrated asset URLs |
-| `templates`     | Curated source templates and their customisation options                                |
 | `notifications` | Terminal job updates, unread list and read state                                        |
 | `fake`          | Temporary, dev only: placeholder provider and unpaid top-ups for local testing          |
 
@@ -147,7 +146,7 @@ request itself and hands out signed URLs for anything private; the lab never
 sees a key.
 
 - **Two buckets, chosen by owner.** `static` holds the platform's own
-  files (demo media, template sources); `media` holds what users upload or
+  files (demo media); `media` holds what users upload or
   generate. A `media_assets` row without an owner is shared and lives in
   `static`; every owned row lives in `media`. The media module's `bucketFor`
   is the only place that decides.
@@ -228,8 +227,8 @@ A generation is quoted, paid for, queued, run and announced across four
 modules, each committing only its own rows.
 
 - **Create.** `POST /api/v1/generations` needs an `Idempotency-Key` header.
-  Generation checks the inputs through `media`, the template through
-  `templates`, takes a quote from `pricing` and stores it on the job; the job
+  Generation checks the inputs through `media` and takes a quote from
+  `pricing`, then stores it on the job; the job
   is never repriced. It then holds the quoted total through `billing.reserve`
   and only then makes the job due (`run_after`). A refused hold (402) deletes
   the unpaid job. The same key returns the first job at its first price.
@@ -272,7 +271,7 @@ chrome, not URLs.
 
 `src/lib/engine` is the only code that talks to the engine. It is server-only
 transport and knows no domain: `engineRequest` sends one call;
-`engineCached` serves public reads (site, offerings, templates) from the
+`engineCached` serves public reads (site, offerings) from the
 `"use cache"` store; `engineGet` reads with the session token, deduped per
 request; `engineSend` writes with it. Endpoint paths live in its
 `constants.ts`.
@@ -369,8 +368,8 @@ feature component and its logic, and nothing else.
   `NAVIGATION_START_EVENT`, and back/forward ends on the pathname commit.
   `staleTimes` keeps recent routes in the client cache. Signing out drives the
   same bar, held for 1.5s, instead of blocking the screen with a modal.
-- **Public data is cached on the server.** Site entries, offerings and
-  templates come from `engineCached`, so a page renders with content instead
+- **Public data is cached on the server.** Site entries and offerings come
+  from `engineCached`, so a page renders with content instead
   of a skeleton. Successes live for hours; failures for seconds, so the next
   request retries.
 - **Media paints posters first.** No placeholder colour: `MediaStill` paints

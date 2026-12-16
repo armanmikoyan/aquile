@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetLiveBalance, setLiveBalance } from "@/components/sidebar/balance-store";
 import { testTransactions } from "@/test/fixtures";
 
 const loadTransactionPageMock = vi.hoisted(() => vi.fn());
@@ -11,6 +13,10 @@ import { BillingSkeleton, UsageSkeleton } from "./billing-skeleton";
 import { UsagePane } from "./usage-pane";
 
 describe("billing pane", () => {
+  afterEach(() => {
+    resetLiveBalance();
+  });
+
   it("shows the balance and payment method without a duplicate top-up prompt", () => {
     render(<BillingPane balance={10.54} reserved={2.25} />);
 
@@ -25,6 +31,14 @@ describe("billing pane", () => {
     expect(screen.getByRole("link", { name: "Transaction history" })).toHaveAttribute("href", "/settings/usage");
     expect(screen.getByRole("link", { name: "Billing help" })).toHaveAttribute("href", "/help");
     expect(screen.getByRole("link", { name: "Tax information" })).toHaveAttribute("href", "/terms#tax");
+  });
+
+  it("updates the balance immediately when the live balance changes", () => {
+    render(<BillingPane balance={10.54} reserved={2.25} />);
+
+    act(() => setLiveBalance(15.54));
+
+    expect(screen.getByText("$15.54")).toBeInTheDocument();
   });
 });
 

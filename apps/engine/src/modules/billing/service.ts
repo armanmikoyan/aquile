@@ -1,6 +1,7 @@
 import { transaction } from "@/infra/database";
 import type { Transaction } from "@/infra/database/types";
 import { logger } from "@/infra/logger";
+import { users } from "@/modules/users";
 import type { PageQuery } from "@/shared/types";
 import { badRequest, conflict, notFound, paymentRequired, toPage } from "@/shared/utils";
 import { BILLING_ERRORS, CURRENCY, PAYMENT_PROVIDER } from "./constants";
@@ -9,6 +10,7 @@ import * as repository from "./repository";
 import type {
   Balance,
   CompletedPayment,
+  PaymentReversal,
   ReserveRequest,
   Settlement,
   TopUpCheckout,
@@ -46,14 +48,15 @@ export async function topUp(credit: TopUpCredit): Promise<Balance> {
 
 /** Start a Paddle checkout; the balance is credited only when its webhook confirms payment. */
 export async function createTopUp(userId: string, amountCents: number): Promise<TopUpCheckout> {
-  const checkout = await paddle.createCheckout({ userId, amountCents });
+  const customerId = await resolveCustomerId(userId);
+  const checkout = await paddle.createCheckout({ userId, amountCents, customerId });
 
   try {
     await repository.insertPayment({
       userId,
       provider: PAYMENT_PROVIDER,
       providerTransactionId: checkout.transactionId,
-      providerCustomerId: null,
+      providerCustomerId: customerId,
       status: "created",
       amountMicros: microsFromCents(amountCents),
       amountCents,
@@ -66,6 +69,18 @@ export async function createTopUp(userId: string, amountCents: number): Promise<
   }
 
   return { transactionId: checkout.transactionId, checkoutUrl: checkout.checkoutUrl, feeCents: checkout.feeCents };
+}
+
+async function resolveCustomerId(userId: string): Promise<string | null> {
+  const existing = await repository.findCustomerId(userId);
+
+  if (existing) return existing;
+
+  const user = await users.getById(userId);
+
+  if (!user?.email) return null;
+
+  return paddle.createCustomer({ userId, email: user.email });
 }
 
 async function creditCompletedPayment(payment: CompletedPayment, tx: Transaction): Promise<void> {
@@ -101,10 +116,27 @@ async function creditCompletedPayment(payment: CompletedPayment, tx: Transaction
   );
 }
 
+async function reverseTopUp(reversal: PaymentReversal, tx: Transaction): Promise<void> {
+  const refunded = await repository.markPaymentRefunded(reversal.transactionId, tx);
+
+  if (!refunded?.credited) return;
+
+  await repository.insertEntry(
+    {
+      userId: refunded.userId,
+      generationId: null,
+      type: "top_up_reversal",
+      amountMicros: refunded.amountMicros,
+      idempotencyKey: `top-up-reversal:${PAYMENT_PROVIDER}:${reversal.transactionId}`,
+    },
+    tx,
+  );
+}
+
 /**
- * Verify a Paddle webhook and credit a completed top-up exactly once. The
- * payment row's `credited_at` claim and the ledger's unique key both guard
- * against a replayed delivery.
+ * Verify a Paddle webhook: record its event id once, then credit a completed
+ * top-up or reverse an approved refund/chargeback exactly once. The payment
+ * row's claims and the ledger's unique keys guard against replayed deliveries.
  */
 export async function handlePaddleWebhook(rawBody: string, signature: string): Promise<void> {
   const event = await paddle.verifyWebhook(rawBody, signature).catch(() => null);
@@ -112,10 +144,20 @@ export async function handlePaddleWebhook(rawBody: string, signature: string): P
   if (!event) throw badRequest(BILLING_ERRORS.invalidWebhook);
 
   const payment = paddle.completedPayment(event);
+  const reversal = paddle.approvedReversal(event);
 
-  if (!payment) return;
+  await transaction(async (tx) => {
+    const fresh = await repository.recordWebhookEvent(event.eventId, event.eventType, event.occurredAt, tx);
 
-  await transaction((tx) => creditCompletedPayment(payment, tx));
+    if (!fresh) return;
+
+    if (payment) {
+      await creditCompletedPayment(payment, tx);
+      return;
+    }
+
+    if (reversal) await reverseTopUp(reversal, tx);
+  });
 }
 
 /**

@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { addLiveBalance, getLiveBalance, resetLiveBalance, setLiveBalance, useLiveBalance } from "./balance-store";
+import { getLiveBalance, resetLiveBalance, setLiveBalance, useLiveBalance } from "./balance-store";
 
 afterEach(() => {
   resetLiveBalance();
@@ -22,31 +22,27 @@ describe("live balance store", () => {
     expect(result.current).toBe(5);
   });
 
-  it("updates every consumer immediately and adds an optimistic top-up", () => {
+  it("updates every consumer immediately", () => {
     const first = renderHook(({ balance }) => useLiveBalance(balance), { initialProps: { balance: 10 } });
     const second = renderHook(({ balance }) => useLiveBalance(balance), { initialProps: { balance: 10 } });
 
-    act(() => addLiveBalance(5));
+    act(() => setLiveBalance(15));
 
     expect(getLiveBalance()).toBe(15);
     expect(first.result.current).toBe(15);
     expect(second.result.current).toBe(15);
   });
 
-  it("ignores invalid balances and skips optimistic add without a seeded balance", () => {
-    act(() => addLiveBalance(5));
-    expect(getLiveBalance()).toBeNull();
-
-    act(() => setLiveBalance(10));
-    act(() => addLiveBalance(Number.NaN));
+  it("ignores invalid balances", () => {
+    act(() => setLiveBalance(Number.NaN));
     act(() => setLiveBalance(-1));
 
-    expect(getLiveBalance()).toBe(10);
+    expect(getLiveBalance()).toBeNull();
   });
 
-  it("does not let a remount with the same stale server snapshot undo an optimistic top-up", () => {
+  it("does not let a remount with the same stale server snapshot undo a confirmed live balance", () => {
     const first = renderHook(({ balance }) => useLiveBalance(balance), { initialProps: { balance: 10 } });
-    act(() => addLiveBalance(5));
+    act(() => setLiveBalance(15));
     first.unmount();
 
     const next = renderHook(({ balance }) => useLiveBalance(balance), { initialProps: { balance: 10 } });

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const create = vi.hoisted(() => vi.fn());
 const get = vi.hoisted(() => vi.fn());
+const createCustomer = vi.hoisted(() => vi.fn());
 
 vi.mock("@paddle/paddle-node-sdk", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@paddle/paddle-node-sdk")>();
@@ -10,11 +11,12 @@ vi.mock("@paddle/paddle-node-sdk", async (importOriginal) => {
     ...actual,
     Paddle: class {
       transactions = { create, get };
+      customers = { create: createCustomer };
     },
   };
 });
 
-import { completedCheckout, createCheckout } from "./paddle";
+import { completedCheckout, createCheckout, createCustomer as createPaddleCustomer } from "./paddle";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 
@@ -31,6 +33,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   create.mockReset();
   get.mockReset();
+  createCustomer.mockReset();
 });
 
 describe("Paddle checkout links", () => {
@@ -40,6 +43,12 @@ describe("Paddle checkout links", () => {
       checkoutUrl: "https://example.com/pricing?_ptxn=txn_1",
       feeCents: 46,
     });
+  });
+
+  it("passes the Paddle customer id when pre-filling checkout", async () => {
+    await createCheckout({ userId: USER, amountCents: 500, customerId: "ctm_1" });
+
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ customerId: "ctm_1" }));
   });
 
   it("adds a tax-exclusive processing fee line and credits the full top-up", async () => {
@@ -71,6 +80,22 @@ describe("Paddle checkout links", () => {
       customData: { userId: USER, amountCents: 500, processingFeeCents: 46 },
       currencyCode: "USD",
     });
+  });
+
+  it("creates a Paddle customer for the user email", async () => {
+    createCustomer.mockResolvedValue({ id: "ctm_2" });
+
+    await expect(createPaddleCustomer({ userId: USER, email: "user@example.com" })).resolves.toBe("ctm_2");
+    expect(createCustomer).toHaveBeenCalledWith({
+      email: "user@example.com",
+      customData: { userId: USER },
+    });
+  });
+
+  it("returns null when Paddle customer creation fails", async () => {
+    createCustomer.mockRejectedValue(new Error("Paddle unavailable"));
+
+    await expect(createPaddleCustomer({ userId: USER, email: "user@example.com" })).resolves.toBeNull();
   });
 
   it("scales the grossed-up processing fee with the top-up", async () => {

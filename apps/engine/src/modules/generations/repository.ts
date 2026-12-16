@@ -8,7 +8,6 @@ const columns = `
   idempotency_key,
   kind,
   prompt,
-  template_id,
   model_id,
   settings,
   inputs,
@@ -29,8 +28,8 @@ function first(rows: GenerationRow[]): Generation | null {
 /** Record a generation that is not due yet; null when the user already sent this idempotency key. */
 export async function insert(generation: NewGeneration): Promise<Generation | null> {
   const rows = await query<GenerationRow>(
-    `insert into generations (id, user_id, idempotency_key, kind, prompt, template_id, model_id, settings, inputs, quote)
-     values ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10::jsonb)
+    `insert into generations (id, user_id, idempotency_key, kind, prompt, model_id, settings, inputs, quote)
+     values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb)
      on conflict (user_id, idempotency_key) do nothing
      returning ${columns}`,
     [
@@ -39,7 +38,6 @@ export async function insert(generation: NewGeneration): Promise<Generation | nu
       generation.idempotencyKey,
       generation.kind,
       generation.prompt,
-      generation.templateId,
       generation.modelId,
       JSON.stringify(generation.settings),
       JSON.stringify(generation.inputs),

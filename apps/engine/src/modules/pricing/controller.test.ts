@@ -39,7 +39,6 @@ describe("pricing controller", () => {
     expect(serviceMock.calculateQuote).toHaveBeenCalledWith(
       expect.objectContaining({
         quantity: 1,
-        templateId: null,
         settings: expect.objectContaining({ durationSeconds: 6 }),
       }),
     );

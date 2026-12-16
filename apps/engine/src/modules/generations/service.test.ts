@@ -28,7 +28,6 @@ const mediaMock = vi.hoisted(() => ({
   registerOutput: vi.fn(),
 }));
 const pricingMock = vi.hoisted(() => ({ calculateQuote: vi.fn() }));
-const templatesMock = vi.hoisted(() => ({ getTemplate: vi.fn() }));
 const eventsMock = vi.hoisted(() => ({ publish: vi.fn(), subscribe: vi.fn() }));
 
 vi.mock("./repository", () => repositoryMock);
@@ -36,7 +35,6 @@ vi.mock("@/modules/billing", () => ({ billing: billingMock }));
 vi.mock("@/modules/catalog", () => ({ catalog: catalogMock }));
 vi.mock("@/modules/media", () => ({ media: mediaMock }));
 vi.mock("@/modules/pricing", () => ({ pricing: pricingMock }));
-vi.mock("@/modules/templates", () => ({ templates: templatesMock }));
 vi.mock("@/infra/events", () => eventsMock);
 vi.mock("@/infra/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
@@ -63,7 +61,6 @@ const request: CreateGenerationRequest = {
   modelId: "runware:kling",
   settings,
   inputs: [{ assetId: ASSET, role: "subject" }],
-  templateId: null,
 };
 
 const quote = { modelId: MODEL, totalMicros: 510_000, currency: "USD" } as Quote;
@@ -74,7 +71,6 @@ const pending: Generation = {
   idempotencyKey: KEY,
   kind: "create",
   prompt: "a lighthouse",
-  templateId: null,
   modelId: MODEL,
   settings,
   inputs: request.inputs,
@@ -196,7 +192,6 @@ describe("generation service", () => {
         kind: "create",
         modelId: "runware:kling",
         settings: { ...settings, inputs: ["image"] },
-        templateId: null,
         quantity: 1,
       });
       expect(repositoryMock.insert).toHaveBeenCalledWith(
@@ -242,15 +237,6 @@ describe("generation service", () => {
 
       await expect(service.createGeneration(USER, KEY, request)).rejects.toMatchObject({ status: 422 });
       expect(repositoryMock.insert).not.toHaveBeenCalled();
-    });
-
-    it("checks the template exists before quoting", async () => {
-      templatesMock.getTemplate.mockRejectedValue({ status: 404 });
-
-      await expect(
-        service.createGeneration(USER, KEY, { ...request, templateId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" }),
-      ).rejects.toMatchObject({ status: 404 });
-      expect(pricingMock.calculateQuote).not.toHaveBeenCalled();
     });
   });
 

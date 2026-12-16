@@ -3,7 +3,6 @@ import { GENERATION_ERRORS } from "./constants";
 import { parseCreateRequest, parseGenerationListQuery, parseIdempotencyKey, retryDelaySeconds } from "./utils";
 
 const ASSET = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-const TEMPLATE = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
 const body = {
   kind: "create",
@@ -80,7 +79,6 @@ describe("parseCreateRequest", () => {
           task: null,
         },
         inputs: [],
-        templateId: null,
       },
     });
   });
@@ -98,15 +96,15 @@ describe("parseCreateRequest", () => {
     [{ ...body, settings: { ...body.settings, mode: "audio" } }, GENERATION_ERRORS.invalidSettings],
     [{ ...body, settings: { ...body.settings, durationSeconds: 2.5 } }, GENERATION_ERRORS.invalidSettings],
     [{ ...body, inputs: [{ assetId: "nope", role: "subject" }] }, GENERATION_ERRORS.invalidInputs],
-    [{ ...body, templateId: "nope" }, GENERATION_ERRORS.invalidTemplate],
-    [{ ...body, kind: "edit" }, GENERATION_ERRORS.editNeedsTemplate],
     [{ ...body, prompt: "   " }, GENERATION_ERRORS.nothingToGenerate],
   ])("rejects %o", (input, message) => {
     expect(parseCreateRequest(input)).toEqual({ ok: false, message });
   });
 
-  it("accepts an edit from a template without a prompt", () => {
-    expect(parseCreateRequest({ ...body, kind: "edit", prompt: null, templateId: TEMPLATE }).ok).toBe(true);
+  it("accepts an edit from inputs without a prompt", () => {
+    expect(
+      parseCreateRequest({ ...body, kind: "edit", prompt: null, inputs: [{ assetId: ASSET, role: "subject" }] }).ok,
+    ).toBe(true);
   });
 
   it("rejects a missing body", () => {

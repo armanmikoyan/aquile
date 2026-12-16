@@ -1,4 +1,4 @@
-export const TRANSACTION_TYPES = ["top_up", "reserve", "capture", "release", "refund"] as const;
+export const TRANSACTION_TYPES = ["top_up", "reserve", "capture", "release", "refund", "top_up_reversal"] as const;
 
 export const CURRENCY = "USD";
 

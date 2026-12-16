@@ -91,13 +91,7 @@ function parseInputs(value: unknown): GenerationInput[] | null {
   return inputs.every((input) => input !== null) ? inputs : null;
 }
 
-function parseTemplateId(value: unknown): string | null | undefined {
-  if (value === undefined || value === null) return null;
-
-  return typeof value === "string" && isUuid(value) ? value : undefined;
-}
-
-/** A create request from the JSON body: `{ kind, prompt?, modelId, settings, inputs?, templateId? }`. */
+/** A create request from the JSON body: `{ kind, prompt?, modelId, settings, inputs? }`. */
 export function parseCreateRequest(body: unknown): ParseResult<CreateGenerationRequest> {
   if (!isRecord(body)) return parseFailure(GENERATION_ERRORS.missingBody);
 
@@ -106,18 +100,15 @@ export function parseCreateRequest(body: unknown): ParseResult<CreateGenerationR
   const modelId = body.modelId;
   const settings = parseSettings(body.settings);
   const inputs = parseInputs(body.inputs);
-  const templateId = parseTemplateId(body.templateId);
 
   if (!isOneOf(GENERATION_KINDS, kind)) return parseFailure(GENERATION_ERRORS.invalidKind);
   if (prompt === undefined) return parseFailure(GENERATION_ERRORS.invalidPrompt);
   if (!isNonEmptyText(modelId, LIMITS.modelIdLength)) return parseFailure(GENERATION_ERRORS.invalidModel);
   if (!settings) return parseFailure(GENERATION_ERRORS.invalidSettings);
   if (!inputs) return parseFailure(GENERATION_ERRORS.invalidInputs);
-  if (templateId === undefined) return parseFailure(GENERATION_ERRORS.invalidTemplate);
-  if (kind === "edit" && !templateId) return parseFailure(GENERATION_ERRORS.editNeedsTemplate);
-  if (kind === "create" && !prompt && !inputs.length) return parseFailure(GENERATION_ERRORS.nothingToGenerate);
+  if (!prompt && !inputs.length) return parseFailure(GENERATION_ERRORS.nothingToGenerate);
 
-  return { ok: true, value: { kind, prompt, modelId: modelId.trim(), settings, inputs, templateId } };
+  return { ok: true, value: { kind, prompt, modelId: modelId.trim(), settings, inputs } };
 }
 
 function toNullableIso(value: Date | string | null): string | null {
@@ -131,7 +122,6 @@ export function mapGenerationRow(row: GenerationRow): Generation {
     idempotencyKey: row.idempotency_key,
     kind: row.kind,
     prompt: row.prompt,
-    templateId: row.template_id,
     modelId: row.model_id,
     settings: { ...row.settings, task: row.settings.task ?? null },
     inputs: row.inputs,
@@ -159,7 +149,6 @@ export function toGenerationView(generation: Generation, assets: ReadonlyMap<str
 
       return { ...input, url: asset?.url ?? null, kind: asset?.kind ?? null };
     }),
-    templateId: generation.templateId,
     priceMicros: generation.quote.totalMicros,
     currency: generation.quote.currency,
     output: generation.outputAssetId ? (assets.get(generation.outputAssetId) ?? null) : null,

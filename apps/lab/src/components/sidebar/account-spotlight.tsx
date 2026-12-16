@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ACCOUNT_REWARD_LIFETIME_MS } from "./constants";
 
 type Reward = {
-  id: number;
+  id: string;
   x: number;
   y: number;
 };
@@ -28,9 +28,23 @@ const PARTICLES = Array.from({ length: PARTICLE_COUNT }, (_, index) => {
 });
 
 const EMPTY: Reward[] = [];
+const REWARD_EVENT = "aquile:balance-reward";
 const listeners = new Set<() => void>();
 let rewards: Reward[] = EMPTY;
 let nextId = 0;
+
+if (typeof window !== "undefined") {
+  window.addEventListener(REWARD_EVENT, (event) => {
+    const reward = (event as CustomEvent<Reward>).detail;
+
+    if (!reward || rewards.some((active) => active.id === reward.id)) return;
+
+    rewards = [...rewards, reward];
+    emit();
+
+    window.setTimeout(() => dismissReward(reward.id), ACCOUNT_REWARD_LIFETIME_MS);
+  });
+}
 
 function emit(): void {
   for (const listener of listeners) listener();
@@ -73,7 +87,7 @@ function visibleAccount(): { element: HTMLElement; rect: DOMRect } | null {
   return null;
 }
 
-function dismissReward(id: number): void {
+function dismissReward(id: string): void {
   rewards = rewards.filter((reward) => reward.id !== id);
   emit();
 }
@@ -88,12 +102,9 @@ export function fireBalanceReward(): void {
   const rect = account.rect;
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
-  const id = nextId++;
+  const reward: Reward = { id: `${Date.now()}-${nextId++}`, x, y };
 
-  rewards = [...rewards, { id, x, y }];
-  emit();
-
-  window.setTimeout(() => dismissReward(id), ACCOUNT_REWARD_LIFETIME_MS);
+  window.dispatchEvent(new CustomEvent(REWARD_EVENT, { detail: reward }));
 }
 
 /** Clear pending rewards; tests use this between renders. */

@@ -6,9 +6,8 @@ import { billing } from "@/modules/billing";
 import { catalog } from "@/modules/catalog";
 import { type AssetView, type MediaKind, media, type OutputFile } from "@/modules/media";
 import { pricing } from "@/modules/pricing";
-import { templates } from "@/modules/templates";
 import { conflict, notFound, toPage, unprocessable } from "@/shared/utils";
-import { FAILURE_CODES, GENERATION_ERRORS, GENERATION_EVENTS, QUEUE, TEMPLATE_SOURCE_ROLE } from "./constants";
+import { FAILURE_CODES, GENERATION_ERRORS, GENERATION_EVENTS, QUEUE } from "./constants";
 import type { GenerationProvider, ProviderInput, ProviderJob, ProviderResult } from "./providers/types";
 import * as repository from "./repository";
 import type {
@@ -104,13 +103,10 @@ export async function createGeneration(
     request.inputs.map((input, index) => ({ role: input.role, kind: kinds[index]! })),
   );
 
-  if (request.templateId) await templates.getTemplate(request.templateId);
-
   const quote = await pricing.calculateQuote({
     kind: request.kind,
     modelId: request.modelId,
     settings: { ...request.settings, inputs: kinds },
-    templateId: request.templateId,
     quantity: 1,
   });
 
@@ -121,7 +117,6 @@ export async function createGeneration(
       idempotencyKey,
       kind: request.kind,
       prompt: request.prompt,
-      templateId: request.templateId,
       modelId: quote.modelId,
       settings: request.settings,
       inputs: request.inputs,
@@ -224,7 +219,7 @@ type PreparedJob = { ok: true; job: ProviderJob } | { ok: false; code: string };
 
 /**
  * Resolve what a provider needs from what we stored: the model's provider key
- * and a fetchable URL for every input, including a template's source for an edit.
+ * and a fetchable URL for every input.
  */
 async function prepareJob(generation: Generation): Promise<PreparedJob> {
   const model = await catalog.getModel(generation.modelId, true);
@@ -244,14 +239,6 @@ async function prepareJob(generation: Generation): Promise<PreparedJob> {
     if (!asset?.url) return { ok: false, code: FAILURE_CODES.inputMissing };
 
     inputs.push({ assetId: input.assetId, role: input.role, url: asset.url });
-  }
-
-  if (generation.kind === "edit" && generation.templateId) {
-    const template = await templates.getTemplate(generation.templateId);
-
-    if (!template.source.url) return { ok: false, code: FAILURE_CODES.templateMissing };
-
-    inputs.push({ assetId: template.source.id, role: TEMPLATE_SOURCE_ROLE, url: template.source.url });
   }
 
   return { ok: true, job: toProviderJob(generation, model.providerModelKey, inputs) };

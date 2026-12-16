@@ -10,6 +10,7 @@ import { PricingCustomTopUp } from "./pricing-custom-top-up";
 
 const createTopUpCheckoutMock = vi.hoisted(() => vi.fn());
 const confirmTopUpCheckoutMock = vi.hoisted(() => vi.fn());
+const fetchTopUpBalanceMock = vi.hoisted(() => vi.fn());
 const initializePaddleCheckoutMock = vi.hoisted(() => vi.fn());
 const openPaddleCheckoutMock = vi.hoisted(() => vi.fn());
 const closePaddleCheckoutMock = vi.hoisted(() => vi.fn());
@@ -19,6 +20,7 @@ const fireBalanceRewardMock = vi.hoisted(() => vi.fn());
 vi.mock("./actions", () => ({
   createTopUpCheckout: createTopUpCheckoutMock,
   confirmTopUpCheckout: confirmTopUpCheckoutMock,
+  fetchTopUpBalance: fetchTopUpBalanceMock,
 }));
 vi.mock("./paddle", () => ({
   initializePaddleCheckout: initializePaddleCheckoutMock,
@@ -61,6 +63,7 @@ describe("custom top-up", () => {
   beforeEach(() => {
     createTopUpCheckoutMock.mockReset();
     confirmTopUpCheckoutMock.mockReset();
+    fetchTopUpBalanceMock.mockReset();
     initializePaddleCheckoutMock.mockReset();
     openPaddleCheckoutMock.mockReset();
     closePaddleCheckoutMock.mockReset();
@@ -78,6 +81,7 @@ describe("custom top-up", () => {
       return { taxCents: Math.round(totals.tax * 100), totalCents: Math.round(totals.total * 100) };
     });
     confirmTopUpCheckoutMock.mockResolvedValue({ ok: true, balance: 100 });
+    fetchTopUpBalanceMock.mockResolvedValue({ ok: true, balance: 100 });
   });
 
   afterEach(() => {
@@ -236,12 +240,13 @@ describe("custom top-up", () => {
     expect(screen.queryByText("Processing payment…")).not.toBeInTheDocument();
     expect(screen.queryByText("Confirm payment method")).not.toBeInTheDocument();
     expect(screen.queryByText("Choose how to pay — your balance updates instantly.")).not.toBeInTheDocument();
-    expect(screen.getByText("Payment processing fee")).toBeInTheDocument();
-    expect(screen.getByText("Tax")).toBeInTheDocument();
-    expect(screen.getByText("Total")).toBeInTheDocument();
+    expect(screen.queryByText("Payment processing fee")).not.toBeInTheDocument();
+    expect(screen.queryByText("Tax")).not.toBeInTheDocument();
+    expect(screen.queryByText("Total")).not.toBeInTheDocument();
+    expect(dialog.querySelector("[data-paddle-summary]")).not.toBeInTheDocument();
   });
 
-  it("keeps Paddle's completion screen open, confirms balance instantly, and bursts the reward after closing", async () => {
+  it("keeps Paddle's completion screen open, waits for the confirmed balance, and bursts the reward when it updates", async () => {
     setLiveBalance(10);
     createTopUpCheckoutMock.mockResolvedValue({
       ok: true,
@@ -263,7 +268,7 @@ describe("custom top-up", () => {
     act(() => paddleEvent()({ name: "checkout.completed" }));
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(getLiveBalance()).toBe(15);
+    expect(getLiveBalance()).toBe(10);
     expect(confirmTopUpCheckoutMock).toHaveBeenCalledWith("txn_1");
     expect(closePaddleCheckoutMock).not.toHaveBeenCalled();
     expect(screen.queryByRole("heading", { name: "Payment received" })).not.toBeInTheDocument();
@@ -276,18 +281,20 @@ describe("custom top-up", () => {
     expect(screen.queryByText("Payment successful")).not.toBeInTheDocument();
     expect(fireBalanceRewardMock).not.toHaveBeenCalled();
 
-    await userEvent.keyboard("{Escape}");
-
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(closePaddleCheckoutMock).not.toHaveBeenCalled();
-    await waitFor(() => expect(closePaddleCheckoutMock).toHaveBeenCalledOnce());
-
     await act(async () => {
       finishConfirm({ ok: true, balance: 15 });
     });
     await waitFor(() => expect(fireBalanceRewardMock).toHaveBeenCalledOnce());
     expect(getLiveBalance()).toBe(15);
-    expect(routerMock.refresh).toHaveBeenCalledOnce();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(closePaddleCheckoutMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(closePaddleCheckoutMock).toHaveBeenCalledOnce());
+    expect(fireBalanceRewardMock).toHaveBeenCalledOnce();
+    expect(routerMock.refresh).not.toHaveBeenCalled();
   });
 
   it("retries a pending payment confirmation until the credited balance is returned", async () => {
@@ -309,9 +316,9 @@ describe("custom top-up", () => {
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     await waitFor(() => expect(confirmTopUpCheckoutMock).toHaveBeenCalledTimes(2), { timeout: 2000 });
-    await waitFor(() => expect(routerMock.refresh).toHaveBeenCalledOnce());
     expect(getLiveBalance()).toBe(15);
-    expect(fireBalanceRewardMock).not.toHaveBeenCalled();
+    expect(routerMock.refresh).not.toHaveBeenCalled();
+    expect(fireBalanceRewardMock).toHaveBeenCalledOnce();
   });
 
   it("sends signed-out buyers to sign in before checkout", async () => {

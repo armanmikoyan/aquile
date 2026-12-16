@@ -49,12 +49,20 @@ describe("initializePaddleCheckout", () => {
     );
   });
 
-  it("does not force sandbox for a live token", async () => {
+  it("uses production for a live token", async () => {
     const { initializePaddleCheckout } = await import("./paddle");
 
     await initializePaddleCheckout({ token: "live_token", onEvent: vi.fn() });
 
-    expect(initializePaddleMock.mock.calls[0]?.[0]).not.toHaveProperty("environment");
+    expect(initializePaddleMock.mock.calls[0]?.[0]).toMatchObject({ environment: "production" });
+  });
+
+  it("uses the explicit environment over the token prefix", async () => {
+    const { initializePaddleCheckout } = await import("./paddle");
+
+    await initializePaddleCheckout({ token: "test_token", environment: "production", onEvent: vi.fn() });
+
+    expect(initializePaddleMock.mock.calls[0]?.[0]).toMatchObject({ environment: "production" });
   });
 });
 

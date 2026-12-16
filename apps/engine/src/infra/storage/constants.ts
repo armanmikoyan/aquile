@@ -1,6 +1,6 @@
 /**
  * The two private R2 buckets, by role. `assets` holds platform own files
- * (demo media, template sources); `user` holds what users upload or generate.
+ * (demo media); `user` holds what users upload or generate.
  */
 export const STORAGE_BUCKETS = { static: "static", media: "media" } as const;
 

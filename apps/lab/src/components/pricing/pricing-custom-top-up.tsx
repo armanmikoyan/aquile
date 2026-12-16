@@ -11,6 +11,7 @@ export function PricingCustomTopUp({
   amount,
   onAmountChange,
   paddleClientToken,
+  paddleEnvironment,
 }: PricingCustomTopUpProps) {
   return (
     <article className="mt-3 grid gap-6 rounded-xl border border-border bg-surface p-5 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_17rem] lg:items-center">
@@ -21,6 +22,7 @@ export function PricingCustomTopUp({
         imageModels={imageModels}
         amount={amount}
         paddleClientToken={paddleClientToken}
+        paddleEnvironment={paddleEnvironment}
       />
     </article>
   );

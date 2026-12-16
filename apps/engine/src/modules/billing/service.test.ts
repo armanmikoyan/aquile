@@ -10,20 +10,28 @@ const repositoryMock = vi.hoisted(() => ({
   insertPayment: vi.fn(),
   upsertPayment: vi.fn(),
   markPaymentCredited: vi.fn(),
+  markPaymentRefunded: vi.fn(),
+  findCustomerId: vi.fn(),
+  recordWebhookEvent: vi.fn(),
   getUsageSummary: vi.fn(),
 }));
 
 const paddleMock = vi.hoisted(() => ({
   createCheckout: vi.fn(),
+  createCustomer: vi.fn(),
   verifyWebhook: vi.fn(),
   completedPayment: vi.fn(),
+  approvedReversal: vi.fn(),
   completedCheckout: vi.fn(),
 }));
+
+const usersMock = vi.hoisted(() => ({ getById: vi.fn() }));
 
 const tx = vi.hoisted(() => ({ query: vi.fn() }));
 
 vi.mock("./repository", () => repositoryMock);
 vi.mock("./providers/paddle", () => paddleMock);
+vi.mock("@/modules/users", () => ({ users: usersMock }));
 vi.mock("@/infra/database", () => ({ transaction: async (work: (scope: unknown) => unknown) => work(tx) }));
 vi.mock("@/infra/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn() } }));
 
@@ -58,7 +66,13 @@ describe("billing service", () => {
     repositoryMock.insertPayment.mockResolvedValue(null);
     repositoryMock.upsertPayment.mockResolvedValue(undefined);
     repositoryMock.markPaymentCredited.mockResolvedValue(null);
+    repositoryMock.markPaymentRefunded.mockResolvedValue(null);
+    repositoryMock.findCustomerId.mockResolvedValue(null);
+    repositoryMock.recordWebhookEvent.mockResolvedValue(true);
     repositoryMock.getUsageSummary.mockResolvedValue({ todayMicros: 0, monthMicros: 0, allTimeMicros: 0 });
+    usersMock.getById.mockResolvedValue({ id: USER, email: "user@example.com" });
+    paddleMock.createCustomer.mockResolvedValue("ctm_new");
+    paddleMock.approvedReversal.mockReturnValue(null);
   });
 
   describe("reserve", () => {
@@ -129,12 +143,17 @@ describe("billing service", () => {
 
       const result = await service.createTopUp(USER, 500);
 
-      expect(paddleMock.createCheckout).toHaveBeenCalledWith({ userId: USER, amountCents: 500 });
+      expect(paddleMock.createCustomer).toHaveBeenCalledWith({ userId: USER, email: "user@example.com" });
+      expect(paddleMock.createCheckout).toHaveBeenCalledWith({
+        userId: USER,
+        amountCents: 500,
+        customerId: "ctm_new",
+      });
       expect(repositoryMock.insertPayment).toHaveBeenCalledWith({
         userId: USER,
         provider: "paddle",
         providerTransactionId: "txn_1",
-        providerCustomerId: null,
+        providerCustomerId: "ctm_new",
         status: "created",
         amountMicros: 5_000_000,
         amountCents: 500,
@@ -146,6 +165,25 @@ describe("billing service", () => {
         transactionId: "txn_1",
         checkoutUrl: "https://checkout.paddle.test/txn_1",
         feeCents: 46,
+      });
+    });
+
+    it("reuses the Paddle customer already linked to the user", async () => {
+      repositoryMock.findCustomerId.mockResolvedValue("ctm_existing");
+      paddleMock.createCheckout.mockResolvedValue({
+        transactionId: "txn_1",
+        checkoutUrl: "https://checkout.paddle.test/txn_1",
+        feeCents: 46,
+      });
+
+      await service.createTopUp(USER, 500);
+
+      expect(usersMock.getById).not.toHaveBeenCalled();
+      expect(paddleMock.createCustomer).not.toHaveBeenCalled();
+      expect(paddleMock.createCheckout).toHaveBeenCalledWith({
+        userId: USER,
+        amountCents: 500,
+        customerId: "ctm_existing",
       });
     });
 
@@ -167,13 +205,23 @@ describe("billing service", () => {
 
   describe("handlePaddleWebhook", () => {
     it("records and credits a completed payment once", async () => {
-      paddleMock.verifyWebhook.mockResolvedValue({ eventType: "transaction.completed" });
+      paddleMock.verifyWebhook.mockResolvedValue({
+        eventId: "evt_1",
+        eventType: "transaction.completed",
+        occurredAt: "2026-12-14T10:00:00.000Z",
+      });
       paddleMock.completedPayment.mockReturnValue(completedPayment);
       repositoryMock.markPaymentCredited.mockResolvedValue({ userId: USER, amountMicros: 5_000_000 });
 
       await service.handlePaddleWebhook("{}", "signature");
 
       expect(paddleMock.verifyWebhook).toHaveBeenCalledWith("{}", "signature");
+      expect(repositoryMock.recordWebhookEvent).toHaveBeenCalledWith(
+        "evt_1",
+        "transaction.completed",
+        "2026-12-14T10:00:00.000Z",
+        tx,
+      );
       expect(repositoryMock.upsertPayment).toHaveBeenCalledWith(
         expect.objectContaining({
           userId: USER,
@@ -199,9 +247,80 @@ describe("billing service", () => {
     });
 
     it("does not credit a replayed delivery", async () => {
-      paddleMock.verifyWebhook.mockResolvedValue({ eventType: "transaction.completed" });
+      paddleMock.verifyWebhook.mockResolvedValue({
+        eventId: "evt_1",
+        eventType: "transaction.completed",
+        occurredAt: "2026-12-14T10:00:00.000Z",
+      });
       paddleMock.completedPayment.mockReturnValue(completedPayment);
       repositoryMock.markPaymentCredited.mockResolvedValue(null);
+
+      await service.handlePaddleWebhook("{}", "signature");
+
+      expect(repositoryMock.insertEntry).not.toHaveBeenCalled();
+    });
+
+    it("skips a webhook event id that was already processed", async () => {
+      paddleMock.verifyWebhook.mockResolvedValue({
+        eventId: "evt_1",
+        eventType: "transaction.completed",
+        occurredAt: "2026-12-14T10:00:00.000Z",
+      });
+      paddleMock.completedPayment.mockReturnValue(completedPayment);
+      repositoryMock.recordWebhookEvent.mockResolvedValue(false);
+
+      await service.handlePaddleWebhook("{}", "signature");
+
+      expect(repositoryMock.upsertPayment).not.toHaveBeenCalled();
+      expect(repositoryMock.insertEntry).not.toHaveBeenCalled();
+    });
+
+    it("reverses an approved refund exactly once", async () => {
+      paddleMock.verifyWebhook.mockResolvedValue({
+        eventId: "evt_2",
+        eventType: "adjustment.updated",
+        occurredAt: "2026-12-14T10:05:00.000Z",
+      });
+      paddleMock.completedPayment.mockReturnValue(null);
+      paddleMock.approvedReversal.mockReturnValue({
+        adjustmentId: "adj_1",
+        transactionId: "txn_1",
+        raw: {},
+      });
+      repositoryMock.markPaymentRefunded.mockResolvedValue({
+        userId: USER,
+        amountMicros: 5_000_000,
+        credited: true,
+      });
+
+      await service.handlePaddleWebhook("{}", "signature");
+
+      expect(repositoryMock.markPaymentRefunded).toHaveBeenCalledWith("txn_1", tx);
+      expect(repositoryMock.insertEntry).toHaveBeenCalledWith(
+        {
+          userId: USER,
+          generationId: null,
+          type: "top_up_reversal",
+          amountMicros: 5_000_000,
+          idempotencyKey: "top-up-reversal:paddle:txn_1",
+        },
+        tx,
+      );
+    });
+
+    it("marks an uncredited payment refunded without writing a reversal entry", async () => {
+      paddleMock.verifyWebhook.mockResolvedValue({
+        eventId: "evt_3",
+        eventType: "adjustment.created",
+        occurredAt: "2026-12-14T10:05:00.000Z",
+      });
+      paddleMock.completedPayment.mockReturnValue(null);
+      paddleMock.approvedReversal.mockReturnValue({ adjustmentId: "adj_1", transactionId: "txn_1", raw: {} });
+      repositoryMock.markPaymentRefunded.mockResolvedValue({
+        userId: USER,
+        amountMicros: 5_000_000,
+        credited: false,
+      });
 
       await service.handlePaddleWebhook("{}", "signature");
 
@@ -216,7 +335,11 @@ describe("billing service", () => {
     });
 
     it("ignores an event it does not credit", async () => {
-      paddleMock.verifyWebhook.mockResolvedValue({ eventType: "transaction.created" });
+      paddleMock.verifyWebhook.mockResolvedValue({
+        eventId: "evt_4",
+        eventType: "transaction.created",
+        occurredAt: "2026-12-14T10:00:00.000Z",
+      });
       paddleMock.completedPayment.mockReturnValue(null);
 
       await service.handlePaddleWebhook("{}", "signature");

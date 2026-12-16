@@ -13,6 +13,7 @@ export const TRANSACTION_DISPLAY: Record<EngineTransactionType, TransactionDispl
   capture: { kind: "video", title: "Generation charge", status: "Completed", credit: false },
   release: { kind: "refund", title: "Released hold", status: "Released", credit: true },
   refund: { kind: "refund", title: "Generation refund", status: "Refunded", credit: true },
+  top_up_reversal: { kind: "refund", title: "Top-up refund", status: "Refunded", credit: false },
 };
 
 export const TRANSACTION_DATE_LOCALE = "en-US";

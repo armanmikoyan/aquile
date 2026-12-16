@@ -1,6 +1,6 @@
 import { EventName, type EventEntity } from "@paddle/paddle-node-sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { completedPayment } from "./paddle";
+import { approvedReversal, completedPayment } from "./paddle";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 
@@ -110,5 +110,37 @@ describe("Paddle completed payments", () => {
         }),
       ),
     ).toBeNull();
+  });
+});
+
+describe("Paddle approved reversals", () => {
+  function adjustment(eventType = EventName.AdjustmentUpdated, data: Record<string, unknown> = {}) {
+    return {
+      eventType,
+      data: {
+        id: "adj_1",
+        status: "approved",
+        action: "refund",
+        transactionId: "txn_1",
+        ...data,
+      },
+    } as unknown as EventEntity;
+  }
+
+  it("normalizes an approved refund or chargeback", () => {
+    const refund = adjustment();
+    const chargeback = adjustment(EventName.AdjustmentCreated, { action: "chargeback" });
+
+    expect(approvedReversal(refund)).toEqual({ adjustmentId: "adj_1", transactionId: "txn_1", raw: refund });
+    expect(approvedReversal(chargeback)).toMatchObject({ adjustmentId: "adj_1", transactionId: "txn_1" });
+  });
+
+  it("ignores pending or rejected adjustments, other actions and event types", () => {
+    expect(approvedReversal(adjustment(EventName.AdjustmentUpdated, { status: "pending_approval" }))).toBeNull();
+    expect(approvedReversal(adjustment(EventName.AdjustmentUpdated, { status: "rejected" }))).toBeNull();
+    expect(approvedReversal(adjustment(EventName.AdjustmentUpdated, { action: "chargeback_warning" }))).toBeNull();
+    expect(approvedReversal(adjustment(EventName.TransactionCompleted))).toBeNull();
+    expect(approvedReversal(adjustment(EventName.AdjustmentUpdated, { id: undefined }))).toBeNull();
+    expect(approvedReversal(adjustment(EventName.AdjustmentUpdated, { transactionId: undefined }))).toBeNull();
   });
 });

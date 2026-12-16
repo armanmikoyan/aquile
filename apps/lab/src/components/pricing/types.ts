@@ -4,6 +4,8 @@ import type { ModelOption } from "@/components/studio/types";
 
 export type { TopUpPack };
 
+export type PaddleEnvironment = "sandbox" | "production";
+
 export type GenerationKind = MediaKind;
 
 export type ModelFilter = "all" | GenerationKind;
@@ -16,6 +18,7 @@ export type PricingModelSet = {
 export type PricingModelsProps = {
   models?: ModelOption[];
   paddleClientToken?: string;
+  paddleEnvironment?: PaddleEnvironment;
 };
 
 export type AmountControlProps = {
@@ -26,6 +29,7 @@ export type AmountControlProps = {
 export type PricingCustomTopUpProps = PricingModelSet &
   AmountControlProps & {
     paddleClientToken?: string;
+    paddleEnvironment?: PaddleEnvironment;
   };
 
 export type PricingTopUpAmountProps = AmountControlProps;
@@ -33,6 +37,7 @@ export type PricingTopUpAmountProps = AmountControlProps;
 export type PricingTopUpEstimateProps = PricingModelSet & {
   amount: number;
   paddleClientToken?: string;
+  paddleEnvironment?: PaddleEnvironment;
 };
 
 export type TopUpCheckoutResult =

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 const WEBHOOK_PATH = "/api/v1/billing/webhooks/paddle";
-const FORWARD_TIMEOUT_MS = 10_000;
+const FORWARD_TIMEOUT_MS = 4_000;
 
 function engineUrl(): string {
   const url = process.env.ENGINE_URL;

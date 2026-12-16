@@ -70,9 +70,9 @@ describe("storage", () => {
 
   describe("presignGetObject", () => {
     it("signs a short-lived read from the static bucket", async () => {
-      const url = new URL(await presignGetObject({ bucket: "static", key: "templates/a.mp4", expiresIn: 300 }));
+      const url = new URL(await presignGetObject({ bucket: "static", key: "site/a.mp4", expiresIn: 300 }));
 
-      expect(url.pathname).toBe("/platform-static/templates/a.mp4");
+      expect(url.pathname).toBe("/platform-static/site/a.mp4");
       expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
     });
   });
@@ -114,11 +114,11 @@ describe("storage", () => {
       const send = vi.spyOn(S3Client.prototype, "send").mockResolvedValue({} as never);
 
       await putObject({ bucket: "media", key: "owner/out.png", body: Buffer.from("x"), contentType: "image/png" });
-      await deleteObject({ bucket: "static", key: "templates/a.mp4" });
+      await deleteObject({ bucket: "static", key: "site/a.mp4" });
 
       const [put, remove] = send.mock.calls.map(([command]) => command.input as unknown as Record<string, unknown>);
       expect(put).toMatchObject({ Bucket: "platform-media", Key: "owner/out.png", ContentType: "image/png" });
-      expect(remove).toEqual({ Bucket: "platform-static", Key: "templates/a.mp4" });
+      expect(remove).toEqual({ Bucket: "platform-static", Key: "site/a.mp4" });
     });
 
     it("wrap a failure with the action that failed", async () => {
