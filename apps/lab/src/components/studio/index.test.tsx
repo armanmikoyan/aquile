@@ -55,6 +55,10 @@ describe("studio", () => {
     expect(screen.getByRole("button", { name: GENERATE_LABEL.audio })).toBeInTheDocument();
     expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
     expect(screen.getByText("Format")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create Audio" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Transform Audio" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Image to Audio" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Video to Audio" })).not.toBeInTheDocument();
   });
 
   it("seeds the prompt from a shared hook", async () => {

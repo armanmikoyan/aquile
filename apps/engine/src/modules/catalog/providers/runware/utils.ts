@@ -115,16 +115,21 @@ export function taskVariants(
   }
 
   const roles = new Set(slots.map((slot) => slot.role));
+  const hasVideo = modes.includes("video");
+  const hasImage = modes.includes("image");
+  const hasAudio = modes.includes("audio");
 
-  if (roles.has("first_frame") && roles.has("last_frame")) found.add("first_last_frame");
-  if (roles.has("reference_image")) found.add("reference_image");
-  if (roles.has("source_video")) found.add("video_to_video");
-  if (roles.has("reference_video")) found.add("motion_control");
-  if (roles.has("reference_audio")) found.add("audio_to_video");
+  if (hasVideo && roles.has("first_frame") && roles.has("last_frame")) found.add("first_last_frame");
+  if ((hasVideo || hasImage) && roles.has("reference_image")) found.add("reference_image");
+  if (hasVideo && roles.has("source_video")) found.add("video_to_video");
+  if (hasVideo && roles.has("reference_video")) found.add("motion_control");
+  if (hasVideo && roles.has("reference_audio")) found.add("audio_to_video");
+  if (hasAudio && roles.has("reference_audio")) found.add("audio_to_audio");
 
   if (found.size === 0) {
-    if (modes.includes("video")) found.add("text_to_video");
-    if (modes.includes("image")) found.add("text_to_image");
+    if (hasVideo) found.add("text_to_video");
+    if (hasImage) found.add("text_to_image");
+    if (hasAudio) found.add("text_to_audio");
   }
 
   return [...found];
@@ -136,15 +141,23 @@ export function toCapabilities(schema: RunwareModelSchema): RunwareCapabilities 
   const presets = sizePresets(task.allOf ?? []);
   const tags = schema.info["x-capabilities"];
   const resolutionEnum = properties.resolution?.enum?.filter((value): value is string => typeof value === "string");
+  const outputFormats = properties.outputFormat?.enum?.filter((value): value is string => typeof value === "string");
   const modes = unique(tags.flatMap((tag): string[] => (RUNWARE_MODES[tag] ? [RUNWARE_MODES[tag]] : [])));
   const slots = inputSlots(properties.inputs?.properties ?? {});
+  const presetsResolution = unique(presets.map((preset) => preset.resolution));
+  const presetsAspect = unique(presets.map((preset) => preset.aspectRatio));
+  const isAudio = modes.includes("audio");
 
   return {
     modes,
     inputs: inputKinds(Object.keys(properties.inputs?.properties ?? {})),
-    resolutions: resolutionEnum?.length ? resolutionEnum : unique(presets.map((preset) => preset.resolution)),
+    resolutions: resolutionEnum?.length
+      ? resolutionEnum
+      : isAudio && outputFormats?.length
+        ? outputFormats
+        : presetsResolution,
     durationsSeconds: durationOptions(properties.duration),
-    aspectRatios: unique(presets.map((preset) => preset.aspectRatio)),
+    aspectRatios: presetsAspect.length > 0 ? presetsAspect : isAudio ? ["1:1"] : [],
     audio: tags.includes(RUNWARE_AUDIO_CAPABILITY),
     tasks: taskVariants(tags, modes, slots),
     inputSlots: slots,

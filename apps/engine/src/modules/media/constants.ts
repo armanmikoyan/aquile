@@ -18,6 +18,8 @@ export const MEDIA_TYPES: Record<string, { kind: MediaKind; extension: string }>
   "audio/mpeg": { kind: "audio", extension: "mp3" },
   "audio/wav": { kind: "audio", extension: "wav" },
   "audio/mp4": { kind: "audio", extension: "m4a" },
+  "audio/ogg": { kind: "audio", extension: "ogg" },
+  "audio/flac": { kind: "audio", extension: "flac" },
 };
 
 export const BYTES_PER_MB = 1024 * 1024;
@@ -55,7 +57,7 @@ export const UPLOAD_HEADERS = { contentType: "content-type" } as const;
 
 export const MEDIA_ERRORS = {
   notFound: "Asset not found.",
-  unsupportedType: "Upload a PNG, JPEG or WebP image, an MP4, MOV or WebM video, or MP3, WAV or M4A audio.",
+  unsupportedType: "Upload a PNG, JPEG or WebP image, an MP4, MOV or WebM video, or MP3, WAV, M4A, OGG or FLAC audio.",
   notUploaded: "The file has not been uploaded yet.",
   mismatch: "The uploaded file does not match the type or size it was signed for.",
   missingBody: "Send contentType and sizeBytes.",

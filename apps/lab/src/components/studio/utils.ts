@@ -142,9 +142,17 @@ export function supportsModelTask(model: ModelOption, task: GenerationTask) {
       return model.capabilities.modes.includes("video");
     case "text_to_image":
       return model.capabilities.modes.includes("image");
+    case "text_to_audio":
+      return model.capabilities.modes.includes("audio");
     case "video_to_video":
     case "motion_control":
       return model.capabilities.modes.includes("video") && inputs.includes("video");
+    case "video_to_audio":
+      return model.capabilities.modes.includes("audio") && inputs.includes("video");
+    case "audio_to_audio":
+      return model.capabilities.modes.includes("audio") && inputs.includes("audio");
+    case "image_to_audio":
+      return model.capabilities.modes.includes("audio") && inputs.includes("image");
     default:
       return inputs.includes("image") || inputs.includes("audio");
   }

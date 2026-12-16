@@ -33,12 +33,9 @@ export default async function Page({ params }: CreatePageProps) {
   const { mode } = await params;
   if (!isGenerationMode(mode)) notFound();
 
-  const generated =
-    mode === "audio"
-      ? Promise.resolve(null)
-      : engineUser<EngineGenerationPage>(
-          `${ENGINE_PATHS.generations}?status=succeeded&mode=${mode}&limit=${GENERATIONS_PAGE_SIZE}`,
-        );
+  const generated = engineUser<EngineGenerationPage>(
+    `${ENGINE_PATHS.generations}?status=succeeded&mode=${mode}&limit=${GENERATIONS_PAGE_SIZE}`,
+  );
 
   const [cachedSite, offerings, billing, media, favorites, history] = await Promise.all([
     engineCached<SitePayload>(sitePath(["studio"])),

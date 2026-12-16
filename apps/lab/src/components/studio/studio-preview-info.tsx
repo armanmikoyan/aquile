@@ -144,7 +144,7 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
             />
             <OptionRow
               icon={<PricingIcon weight="bold" className="size-3.5 text-current" />}
-              label={STUDIO_COPY.controls.resolution}
+              label={settings.mode === "audio" ? STUDIO_COPY.controls.format : STUDIO_COPY.controls.resolution}
               value={settings.resolution}
             />
             {settings.durationSeconds !== null ? (
@@ -154,11 +154,13 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
                 value={formatDuration(settings.durationSeconds)}
               />
             ) : null}
-            <OptionRow
-              icon={<Crop weight="bold" className="size-3.5" />}
-              label={STUDIO_COPY.controls.aspectRatio}
-              value={aspectLabel ? `${settings.aspectRatio} · ${aspectLabel}` : settings.aspectRatio}
-            />
+            {settings.mode !== "audio" ? (
+              <OptionRow
+                icon={<Crop weight="bold" className="size-3.5" />}
+                label={STUDIO_COPY.controls.aspectRatio}
+                value={aspectLabel ? `${settings.aspectRatio} · ${aspectLabel}` : settings.aspectRatio}
+              />
+            ) : null}
             {settings.audio ? (
               <OptionRow
                 icon={<SpeakerHigh weight="bold" className="size-3.5" />}

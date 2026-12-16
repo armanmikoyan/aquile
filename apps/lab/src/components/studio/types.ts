@@ -18,7 +18,11 @@ export type GenerationTask =
   | "reference_image"
   | "audio_to_video"
   | "text_to_image"
-  | "image_to_image";
+  | "image_to_image"
+  | "text_to_audio"
+  | "image_to_audio"
+  | "audio_to_audio"
+  | "video_to_audio";
 
 export type InputRole =
   | "first_frame"
@@ -224,9 +228,9 @@ export type StudioSelectFieldProps = {
   contentClassName?: string;
 };
 
-/** The engine's setting shape for a generation; audio is not a catalog mode yet. */
+/** The engine's setting shape for a generation. */
 export type GenerationSettingInput = {
-  mode: "video" | "image";
+  mode: GenerationMode;
   resolution: string;
   aspectRatio: string;
   durationSeconds: number | null;

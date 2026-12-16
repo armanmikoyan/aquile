@@ -22,6 +22,10 @@ export const RUNWARE_MODES: Readonly<Record<string, string>> = {
   "audio-to-video": "video",
   "text-to-image": "image",
   "image-to-image": "image",
+  "text-to-audio": "audio",
+  "image-to-audio": "audio",
+  "audio-to-audio": "audio",
+  "video-to-audio": "audio",
 };
 
 /** Provider task tags translated to the catalog's canonical variants. */
@@ -32,6 +36,10 @@ export const RUNWARE_TASKS: Readonly<Record<string, string>> = {
   "audio-to-video": "audio_to_video",
   "text-to-image": "text_to_image",
   "image-to-image": "image_to_image",
+  "text-to-audio": "text_to_audio",
+  "image-to-audio": "image_to_audio",
+  "audio-to-audio": "audio_to_audio",
+  "video-to-audio": "video_to_audio",
 };
 
 export const RUNWARE_COST_UNITS: Readonly<Record<string, string>> = {

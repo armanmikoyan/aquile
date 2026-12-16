@@ -5,6 +5,7 @@ import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineSend } from "@/lib/engine/data";
 import { GENERATIONS_PAGE_SIZE } from "./constants";
 import type {
+  GenerationMode,
   DeleteGenerationResult,
   EngineGenerationPage,
   EngineGenerationView,
@@ -81,7 +82,7 @@ export async function getActiveGenerations(): Promise<GetGenerationsResult> {
 }
 
 /** One page of the mode's generation history, newest first. */
-export async function getGenerations(mode: "video" | "image", cursor: string | null): Promise<GetGenerationsResult> {
+export async function getGenerations(mode: GenerationMode, cursor: string | null): Promise<GetGenerationsResult> {
   const params = new URLSearchParams({ status: "succeeded", mode, limit: String(GENERATIONS_PAGE_SIZE) });
   if (cursor) params.set("cursor", cursor);
 

@@ -198,15 +198,25 @@ export function validateModelCapabilities(
     };
   }
 
-  if (settings.mode === "video") {
+  if (settings.mode === "video" || settings.mode === "audio") {
+    const hasDuration = capabilities.durationsSeconds.length > 0;
+
     if (
-      typeof settings.durationSeconds !== "number" ||
-      !capabilities.durationsSeconds.includes(settings.durationSeconds)
+      (settings.mode === "video" || hasDuration) &&
+      (typeof settings.durationSeconds !== "number" ||
+        !capabilities.durationsSeconds.includes(settings.durationSeconds))
     ) {
       return {
         ok: false,
         code: "unsupported_duration",
         message: `Duration "${String(settings.durationSeconds ?? "")}" is not supported by "${model.slug}".`,
+      };
+    }
+    if (!hasDuration && settings.durationSeconds !== undefined && settings.durationSeconds !== null) {
+      return {
+        ok: false,
+        code: "unsupported_duration",
+        message: `Duration is not applicable for "${settings.mode}" generation on "${model.slug}".`,
       };
     }
   } else if (settings.durationSeconds !== undefined && settings.durationSeconds !== null) {

@@ -8,6 +8,7 @@ import { Studio } from ".";
 import type { EngineGenerationView, StudioRender } from "./types";
 import { generationToRender } from "./utils";
 
+const GENERATE_LABEL = /^Generate video/;
 const getGenerationsMock = vi.hoisted(() => vi.fn());
 const deleteGenerationMock = vi.hoisted(() => vi.fn());
 
@@ -141,6 +142,42 @@ describe("studio generation history", () => {
 
     await waitFor(() => expect(deleteGenerationMock).toHaveBeenCalled());
     expect(screen.getByRole("button", { name: "first prompt" })).toBeInTheDocument();
+  });
+
+  it("ignores stale storage that is not valid JSON", async () => {
+    window.sessionStorage.setItem("studio:renders:v3:video", "{not-json");
+
+    renderStudio([], null);
+
+    expect(await screen.findByRole("button", { name: GENERATE_LABEL })).toBeInTheDocument();
+  });
+
+  it("ignores stored data with missing fields", async () => {
+    window.sessionStorage.setItem("studio:renders:v3:video", JSON.stringify({ activeRenderId: 5 }));
+
+    renderStudio([], null);
+
+    expect(await screen.findByRole("button", { name: GENERATE_LABEL })).toBeInTheDocument();
+  });
+
+  it("stops paginating history when the next page fails", async () => {
+    getGenerationsMock.mockResolvedValue({ ok: false, status: 500, message: "Nope." });
+
+    renderStudio([], "cursor-1");
+    await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
+
+    await waitFor(() => expect(getGenerationsMock).toHaveBeenCalledWith("video", "cursor-1"));
+    expect(screen.queryByRole("button", { name: "first prompt" })).not.toBeInTheDocument();
+  });
+
+  it("stops paginating history when the next page throws", async () => {
+    getGenerationsMock.mockRejectedValue(new Error("network"));
+
+    renderStudio([], "cursor-1");
+    await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
+
+    await waitFor(() => expect(getGenerationsMock).toHaveBeenCalledWith("video", "cursor-1"));
+    expect(screen.queryByRole("button", { name: "first prompt" })).not.toBeInTheDocument();
   });
 
   it("does not restore stored successes the server no longer returns", async () => {

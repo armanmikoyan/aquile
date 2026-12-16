@@ -929,11 +929,118 @@ describe("studio generation submit", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("keeps audio out of the catalog for now", async () => {
+  it("submits audio without a duration when the model has none", async () => {
+    const base = testModels.find((model) => model.capabilities.modes.includes("audio"))!;
+    const models = [
+      {
+        ...base,
+        capabilities: { ...base.capabilities, resolutions: ["MP3"], durationsSeconds: [] },
+      },
+    ];
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+
+    renderStudio("audio", testMediaItems, models);
+    await generate("audio");
+
+    expect(submitGenerationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        settings: expect.objectContaining({
+          mode: "audio",
+          resolution: "MP3",
+          durationSeconds: null,
+          task: "text_to_audio",
+        }),
+      }),
+    );
+  });
+
+  it("submits audio transforms with an attached audio asset", async () => {
+    const audio = { ...testMediaItems[1]!, id: "audio-1", kind: "audio" as const, title: "Voiceover" };
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+
+    renderStudio("audio", [audio]);
+    await userEvent.click(screen.getByRole("button", { name: "Transform Audio" }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(await screen.findByRole("button", { name: "Voiceover" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "warmer tone");
+    await userEvent.click(screen.getByRole("button", { name: GENERATE.audio }));
+
+    expect(submitGenerationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        settings: expect.objectContaining({ mode: "audio", task: "audio_to_audio" }),
+        inputs: [{ assetId: "audio-1", role: "reference_audio" }],
+      }),
+    );
+  });
+
+  it("stops loading assets when the next page fails", async () => {
+    loadMediaPageMock.mockResolvedValue({ ok: false, status: 500, message: "Nope." });
+    globalThis.IntersectionObserver = InViewObserver as never;
+
+    render(
+      <Provider>
+        <TooltipProvider>
+          <Studio
+            initialMode="video"
+            models={testModels}
+            assets={testMediaItems.slice(0, 6)}
+            initialAssetsCursor="cursor-1"
+          />
+        </TooltipProvider>
+      </Provider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Motion video" }));
+
+    await waitFor(() => expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" }));
+    expect(screen.queryByRole("button", { name: "Motion Clip 11" })).not.toBeInTheDocument();
+  });
+
+  it("stops loading assets when the next page throws", async () => {
+    loadMediaPageMock.mockRejectedValue(new Error("network"));
+    globalThis.IntersectionObserver = InViewObserver as never;
+
+    render(
+      <Provider>
+        <TooltipProvider>
+          <Studio
+            initialMode="video"
+            models={testModels}
+            assets={testMediaItems.slice(0, 6)}
+            initialAssetsCursor="cursor-1"
+          />
+        </TooltipProvider>
+      </Provider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Motion video" }));
+
+    await waitFor(() => expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" }));
+    expect(screen.queryByRole("button", { name: "Motion Clip 11" })).not.toBeInTheDocument();
+  });
+
+  it("submits audio generations with audio settings", async () => {
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+
     renderStudio("audio");
     await generate("audio");
 
-    expect(await screen.findByText("Audio generation isn't available yet.")).toBeInTheDocument();
-    expect(submitGenerationMock).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Rendering your audio/)).toBeInTheDocument();
+    expect(submitGenerationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        prompt: "a lighthouse",
+        settings: expect.objectContaining({
+          mode: "audio",
+          resolution: "MP3",
+          aspectRatio: "1:1",
+          durationSeconds: 5,
+          task: "text_to_audio",
+        }),
+      }),
+    );
   });
 });

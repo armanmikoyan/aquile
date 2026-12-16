@@ -3,7 +3,7 @@ import { config } from "@/infra/config";
 import { logger } from "@/infra/logger";
 import { catalog } from "@/modules/catalog";
 import { fake } from "@/modules/fake";
-import { generations } from "@/modules/generations";
+import { generations, runwareProvider } from "@/modules/generations";
 import { media } from "@/modules/media";
 import { notifications } from "@/modules/notifications";
 
@@ -32,6 +32,8 @@ function startCatalogSync(signal: AbortSignal): void {
   signal.addEventListener("abort", () => clearInterval(timer), { once: true });
 }
 
+const provider = process.env.RUNWARE_API_KEY ? runwareProvider : fake.provider;
+
 const jobs: WorkerJob[] = [
   {
     name: "notifications",
@@ -44,8 +46,7 @@ const jobs: WorkerJob[] = [
   { name: "catalog-sync", start: startCatalogSync },
   {
     name: "generations",
-    // Temporary: swap for the Runware provider when the fake module is removed.
-    start: (signal) => generations.runWorker(signal, fake.provider),
+    start: (signal) => generations.runWorker(signal, provider),
   },
 ];
 
@@ -62,7 +63,7 @@ async function startWorker(): Promise<void> {
   process.once("SIGINT", shutdown);
   process.once("SIGTERM", shutdown);
 
-  logger.info({ jobs: jobs.map((job) => job.name), provider: fake.provider.name }, "Worker bootstrapped");
+  logger.info({ jobs: jobs.map((job) => job.name), provider: provider.name }, "Worker bootstrapped");
 
   try {
     await Promise.all(jobs.map((job) => job.start(controller.signal)));

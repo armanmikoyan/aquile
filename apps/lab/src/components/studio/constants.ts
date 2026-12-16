@@ -47,13 +47,16 @@ export const STUDIO_TASKS: Record<GenerationMode, readonly StudioTaskTab[]> = {
     { task: "text_to_image", label: "Create Image" },
     { task: "image_to_image", label: "Edit Image" },
   ],
-  audio: [],
+  audio: [
+    { task: "text_to_audio", label: "Create Audio" },
+    { task: "audio_to_audio", label: "Transform Audio" },
+  ],
 };
 
 export const DEFAULT_TASK: Record<GenerationMode, GenerationTask | null> = {
   video: "text_to_video",
   image: "text_to_image",
-  audio: null,
+  audio: "text_to_audio",
 };
 
 export type TaskFieldSet = {
@@ -149,6 +152,42 @@ export const TASK_FIELDS: Record<GenerationTask, TaskFieldSet> = {
     audio: false,
     consent: false,
   },
+  text_to_audio: {
+    prompt: true,
+    inputs: false,
+    aspect: false,
+    duration: true,
+    resolution: true,
+    audio: false,
+    consent: false,
+  },
+  image_to_audio: {
+    prompt: true,
+    inputs: true,
+    aspect: false,
+    duration: true,
+    resolution: true,
+    audio: false,
+    consent: false,
+  },
+  audio_to_audio: {
+    prompt: true,
+    inputs: true,
+    aspect: false,
+    duration: true,
+    resolution: true,
+    audio: false,
+    consent: false,
+  },
+  video_to_audio: {
+    prompt: true,
+    inputs: true,
+    aspect: false,
+    duration: true,
+    resolution: true,
+    audio: false,
+    consent: false,
+  },
 };
 
 /**
@@ -170,6 +209,9 @@ export const TAB_SLOTS: Partial<Record<GenerationTask, InputSlot[]>> = {
   ],
   reference_image: [{ role: "reference_image", kind: "image", min: 1, max: 9 }],
   image_to_image: [{ role: "reference_image", kind: "image", min: 1, max: 1 }],
+  image_to_audio: [{ role: "reference_image", kind: "image", min: 0, max: 10 }],
+  audio_to_audio: [{ role: "reference_audio", kind: "audio", min: 1, max: 3 }],
+  video_to_audio: [{ role: "source_video", kind: "video", min: 1, max: 1 }],
 };
 
 /** The roles each task reads, so a slot field only offers the relevant files. */
@@ -183,6 +225,10 @@ export const TASK_ROLES: Record<GenerationTask, readonly string[]> = {
   audio_to_video: ["reference_audio"],
   text_to_image: [],
   image_to_image: ["reference_image"],
+  text_to_audio: [],
+  image_to_audio: ["reference_image"],
+  audio_to_audio: ["reference_audio"],
+  video_to_audio: ["source_video"],
 };
 
 export type GuideClip = "prompt" | "references" | "motion" | "character" | "generate";
@@ -272,6 +318,38 @@ export const TASK_GUIDES: Record<GenerationTask, TaskGuide> = {
       { title: "Generate", detail: "Pick a model and resolution.", clip: "generate" },
     ],
   },
+  text_to_audio: {
+    body: "Describe the voice, score or sound you want.",
+    steps: [
+      { title: "Describe the sound", detail: "Tone, instruments and pacing.", clip: "prompt" },
+      { title: "Pick a format", detail: "Match the output to your edit.", clip: "generate" },
+      { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
+    ],
+  },
+  image_to_audio: {
+    body: "Turn an image into a matching soundscape or voice.",
+    steps: [
+      { title: "Add an image", detail: "Choose a frame from assets.", clip: "references" },
+      { title: "Describe the sound", detail: "Mood, texture and pacing.", clip: "prompt" },
+      { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
+    ],
+  },
+  audio_to_audio: {
+    body: "Transform or restyle an existing track.",
+    steps: [
+      { title: "Add audio", detail: "Choose a clip from assets.", clip: "references" },
+      { title: "Describe the edit", detail: "Style, instruments or mood.", clip: "prompt" },
+      { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
+    ],
+  },
+  video_to_audio: {
+    body: "Create sound effects or a score for a clip.",
+    steps: [
+      { title: "Add a clip", detail: "Choose a video from assets.", clip: "references" },
+      { title: "Describe the sound", detail: "What should follow the picture.", clip: "prompt" },
+      { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
+    ],
+  },
 };
 
 /** Short looping demos for the empty preview, keyed by what the step does. */
@@ -288,7 +366,7 @@ export const AUDIO_GUIDE: TaskGuide = {
   steps: [
     { title: "Describe the sound", detail: "Tone, instruments and pacing.", clip: "prompt" },
     { title: "Pick a format", detail: "Match the output to your edit.", clip: "generate" },
-    { title: "Generate", detail: "Audio generation is coming soon.", clip: "generate" },
+    { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
   ],
 };
 
@@ -458,7 +536,6 @@ export const STUDIO_COPY = {
     openLibrary: "Open assets",
     recipe: "Recipe",
     reserved: "reserved.",
-    audioUnsupported: "Audio generation isn't available yet.",
     retry: "Try again",
     errorTitle: "Generation didn't start",
     errorBody: "Couldn't start this generation. Try again.",

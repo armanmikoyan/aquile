@@ -101,7 +101,7 @@ describe("catalog utils", () => {
   it("checks valid generation modes and filters models", () => {
     expect(isGenerationMode("video")).toBe(true);
     expect(isGenerationMode("image")).toBe(true);
-    expect(isGenerationMode("audio")).toBe(false);
+    expect(isGenerationMode("audio")).toBe(true);
     expect(isGenerationMode(undefined)).toBe(false);
     expect(isGenerationMode(["video"])).toBe(false);
 

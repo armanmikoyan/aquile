@@ -39,7 +39,7 @@ import type { InputRole, InputSlot, StudioScopedProps } from "./types";
 const UPLOAD_ACCEPT: Record<InputSlot["kind"], string> = {
   image: "image/png,image/jpeg,image/webp",
   video: "video/mp4,video/quicktime,video/webm",
-  audio: "audio/mpeg,audio/wav,audio/mp4",
+  audio: "audio/mpeg,audio/wav,audio/mp4,audio/ogg,audio/flac",
 };
 
 const PICKER_SOURCE_FILTERS: { value: MediaSourceFilter; label: string }[] = [

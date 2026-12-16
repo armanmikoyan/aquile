@@ -91,12 +91,16 @@ describe("top nav", () => {
     expect(screen.queryByRole("link", { name: /Recraft V4.1/ })).not.toBeInTheDocument();
   });
 
-  it("marks the audio models as coming soon but keeps them in the audio studio", () => {
+  it("lists audio models without a coming soon badge", () => {
     renderTopNav();
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Audio" }).parentElement as HTMLElement);
 
-    expect(screen.getByText("Soon")).toBeInTheDocument();
+    expect(screen.queryByText("Soon")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Seed Audio 1.0/ })).toHaveAttribute("href", "/create/audio");
+
+    fireEvent.click(screen.getByRole("button", { name: "More models" }));
+    const aceStep = screen.getByRole("link", { name: /ACE-Step 1.5 Turbo/ });
+    expect(aceStep.querySelector("svg")).toHaveClass("group-hover:scale-115", "group-hover:text-brand-secondary");
   });
 
   it("only holds the vertical band open after Less", () => {

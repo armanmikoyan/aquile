@@ -24,6 +24,10 @@ const TASK_ICONS: Record<GenerationTask, typeof Sparkles> = {
   audio_to_video: AudioLines,
   text_to_image: ImageIcon,
   image_to_image: Wand2,
+  text_to_audio: AudioLines,
+  image_to_audio: AudioLines,
+  audio_to_audio: AudioLines,
+  video_to_audio: AudioLines,
 };
 
 export function StudioPreviewEmpty({

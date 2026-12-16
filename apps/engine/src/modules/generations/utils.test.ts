@@ -45,6 +45,7 @@ describe("parseGenerationListQuery", () => {
   it("accepts a generation mode", () => {
     expect(parseGenerationListQuery({ mode: "video" })).toMatchObject({ ok: true, value: { mode: "video" } });
     expect(parseGenerationListQuery({ mode: "image" })).toMatchObject({ ok: true, value: { mode: "image" } });
+    expect(parseGenerationListQuery({ mode: "audio" })).toMatchObject({ ok: true, value: { mode: "audio" } });
   });
 
   it("rejects an unknown status", () => {
@@ -55,7 +56,7 @@ describe("parseGenerationListQuery", () => {
   });
 
   it("rejects an unknown mode", () => {
-    expect(parseGenerationListQuery({ mode: "audio" })).toEqual({
+    expect(parseGenerationListQuery({ mode: "podcast" })).toEqual({
       ok: false,
       message: GENERATION_ERRORS.invalidMode,
     });
@@ -93,7 +94,7 @@ describe("parseCreateRequest", () => {
     [{ ...body, kind: "remix" }, GENERATION_ERRORS.invalidKind],
     [{ ...body, prompt: 5 }, GENERATION_ERRORS.invalidPrompt],
     [{ ...body, modelId: "" }, GENERATION_ERRORS.invalidModel],
-    [{ ...body, settings: { ...body.settings, mode: "audio" } }, GENERATION_ERRORS.invalidSettings],
+    [{ ...body, settings: { ...body.settings, mode: "podcast" } }, GENERATION_ERRORS.invalidSettings],
     [{ ...body, settings: { ...body.settings, durationSeconds: 2.5 } }, GENERATION_ERRORS.invalidSettings],
     [{ ...body, inputs: [{ assetId: "nope", role: "subject" }] }, GENERATION_ERRORS.invalidInputs],
     [{ ...body, prompt: "   " }, GENERATION_ERRORS.nothingToGenerate],

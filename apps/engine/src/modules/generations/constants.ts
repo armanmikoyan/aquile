@@ -44,11 +44,11 @@ export const GENERATION_ERRORS = {
   invalidPrompt: `prompt must be text of up to ${LIMITS.promptLength} characters.`,
   invalidModel: "modelId must be a model id or slug.",
   invalidSettings:
-    "settings needs mode (video or image), resolution and aspectRatio; durationSeconds and audio are optional.",
+    "settings needs mode (video, image or audio), resolution and aspectRatio; durationSeconds and audio are optional.",
   invalidInputs: `inputs must be up to ${LIMITS.inputs} items of { assetId, role }.`,
   nothingToGenerate: "Send a prompt or at least one input.",
   inputNotReady: "Every input must be an asset that has finished uploading.",
   invalidStatus: "status must be active, queued, running, succeeded or failed.",
-  invalidMode: "mode must be video or image.",
+  invalidMode: "mode must be video, image or audio.",
   retry: "The generation could not be recorded. Retry with the same Idempotency-Key.",
 } as const;

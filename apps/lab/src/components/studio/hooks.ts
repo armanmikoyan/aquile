@@ -402,7 +402,7 @@ export function useStudio(
   const loadMoreGenerations = useCallback(async () => {
     const cursor = historyCursorRef.current;
 
-    if (initialMode === "audio" || !cursor || loadingHistoryRef.current) return;
+    if (!cursor || loadingHistoryRef.current) return;
 
     loadingHistoryRef.current = true;
     setLoadingHistory(true);
@@ -552,18 +552,16 @@ export function useStudio(
       return;
     }
 
-    if (initialMode === "audio") {
-      setSubmission({ status: "error", message: STUDIO_COPY.queue.audioUnsupported });
-      return;
-    }
-
     setPreviewTab("generations");
 
     const settings: SubmitGenerationInput["settings"] = {
       mode: initialMode,
       resolution,
       aspectRatio: aspect,
-      durationSeconds: initialMode === "image" ? null : duration,
+      durationSeconds:
+        initialMode === "image" || (initialMode === "audio" && selectedModel.capabilities.durationsSeconds.length === 0)
+          ? null
+          : duration,
       audio,
       task: resolveGenerationTask(resolvedTask ?? "text_to_video", inputs),
     };

@@ -83,6 +83,23 @@ describe("StudioPreviewInfo", () => {
     expect(screen.getByText(/1:1/)).toBeInTheDocument();
   });
 
+  it("renders audio settings with a format and no aspect ratio", () => {
+    renderInfo({
+      settings: {
+        mode: "audio",
+        resolution: "MP3",
+        aspectRatio: "1:1",
+        durationSeconds: 5,
+        audio: false,
+        task: "text_to_audio",
+      },
+    });
+
+    expect(screen.getByText("Format")).toBeInTheDocument();
+    expect(screen.getByText("MP3")).toBeInTheDocument();
+    expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
+  });
+
   it("shows a failed render without prompt, output or failure code", async () => {
     const { reuseRender } = renderInfo();
 
