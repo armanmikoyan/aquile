@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { Ref } from "react";
 import type { Icon as LucideIcon } from "@phosphor-icons/react";
 import type { MediaItem } from "@/components/media-card/types";
 import type { SiteNavFeatureSeed, SiteNavModelSeed } from "@/components/site/types";
@@ -35,7 +35,6 @@ export type MenuModel = {
 export type SerializedMegaMenu = {
   key: string;
   label: string;
-  eyebrow: string;
   title: string;
   description: string;
   href: string;
@@ -48,7 +47,6 @@ export type SerializedMegaMenu = {
 export type MegaMenu = {
   key: string;
   label: string;
-  eyebrow: string;
   title: string;
   description: string;
   href: string;
@@ -74,9 +72,7 @@ export type TopNavProps = {
   onOpenMenu: () => void;
   menuButtonRef?: Ref<HTMLButtonElement>;
   menus?: SerializedMegaMenu[];
-  balance?: number;
   notifications?: Notification[];
-  sessionSlot?: ReactNode;
 };
 
 export type MegaMenuIntroProps = MegaMenuCloseProps;

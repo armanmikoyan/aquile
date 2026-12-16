@@ -10,11 +10,11 @@ function event(eventType = EventName.TransactionCompleted, data: Record<string, 
     data: {
       id: "txn_1",
       status: "completed",
-      customData: { userId: USER, amountCents: 500 },
+      customData: { userId: USER, amountCents: 500, processingFeeCents: 46 },
       currencyCode: "USD",
       customerId: "ctm_1",
       items: [{ price: { productId: "pro_1" } }],
-      details: { totals: { subtotal: "500" } },
+      details: { totals: { subtotal: "546", total: "546", grandTotal: "546" } },
       ...data,
     },
   } as unknown as EventEntity;
@@ -59,17 +59,39 @@ describe("Paddle completed payments", () => {
     ).toBeNull();
   });
 
-  it("ignores a missing user, a missing or mismatched subtotal, or malformed custom data", () => {
+  it("ignores a missing user, a short or malformed total, or malformed custom data", () => {
     expect(completedPayment(event(EventName.TransactionCompleted, { customData: { amountCents: 500 } }))).toBeNull();
     expect(
-      completedPayment(event(EventName.TransactionCompleted, { details: { totals: { subtotal: "400" } } })),
+      completedPayment(
+        event(EventName.TransactionCompleted, { details: { totals: { total: "400", grandTotal: "400" } } }),
+      ),
     ).toBeNull();
     expect(completedPayment(event(EventName.TransactionCompleted, { details: undefined }))).toBeNull();
     expect(
-      completedPayment(event(EventName.TransactionCompleted, { details: { totals: { subtotal: "500oops" } } })),
+      completedPayment(
+        event(EventName.TransactionCompleted, { details: { totals: { total: "500oops", grandTotal: "500oops" } } }),
+      ),
     ).toBeNull();
     expect(
       completedPayment(event(EventName.TransactionCompleted, { customData: { userId: "nope", amountCents: 500 } })),
+    ).toBeNull();
+  });
+
+  it("accepts tax added on top of the top-up and processing fee", () => {
+    const completed = event(EventName.TransactionCompleted, {
+      details: { totals: { subtotal: "546", tax: "109", total: "655", grandTotal: "655" } },
+    });
+
+    expect(completedPayment(completed)).not.toBeNull();
+  });
+
+  it("does not credit a checkout that leaves the processing fee unpaid", () => {
+    expect(
+      completedPayment(
+        event(EventName.TransactionCompleted, {
+          details: { totals: { subtotal: "500", total: "500", grandTotal: "500" } },
+        }),
+      ),
     ).toBeNull();
   });
 
@@ -77,14 +99,14 @@ describe("Paddle completed payments", () => {
     expect(
       completedPayment(
         event(EventName.TransactionCompleted, {
-          details: { totals: { subtotal: "500", discount: "100", credit: "0" } },
+          details: { totals: { subtotal: "546", total: "446", grandTotal: "446", discount: "100", credit: "0" } },
         }),
       ),
     ).toBeNull();
     expect(
       completedPayment(
         event(EventName.TransactionCompleted, {
-          details: { totals: { subtotal: "500", discount: "0", credit: "500" } },
+          details: { totals: { subtotal: "546", total: "546", grandTotal: "546", discount: "0", credit: "500" } },
         }),
       ),
     ).toBeNull();

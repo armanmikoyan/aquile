@@ -4,5 +4,5 @@ import { PageHeader } from "@/components/page-header";
 import { ASSETS_COPY } from "./constants";
 
 export function AssetsHeader() {
-  return <PageHeader eyebrow={ASSETS_COPY.eyebrow} title={ASSETS_COPY.title} description={ASSETS_COPY.description} />;
+  return <PageHeader title={ASSETS_COPY.title} description={ASSETS_COPY.description} />;
 }

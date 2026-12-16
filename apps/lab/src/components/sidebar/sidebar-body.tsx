@@ -17,7 +17,6 @@ export function SidebarBody({
   inlineAccount = false,
   config,
   balance = 0,
-  balanceSlot,
 }: SidebarBodyProps) {
   const isActive = useIsActive();
   const { primaryLinks, secondaryLinks, accountLinks } = useMemo(() => hydrateSidebarLinks(config), [config]);
@@ -53,18 +52,12 @@ export function SidebarBody({
         />
 
         {expanded && inlineAccount ? (
-          <SidebarInlineAccount
-            onNavigate={onNavigate}
-            balance={balance}
-            balanceSlot={balanceSlot}
-            accountLinks={accountLinks}
-          />
+          <SidebarInlineAccount onNavigate={onNavigate} balance={balance} accountLinks={accountLinks} />
         ) : (
           <SidebarAccountTrigger
             expanded={expanded}
             showToggle={showToggle}
             balance={balance}
-            balanceSlot={balanceSlot}
             accountLinks={accountLinks}
           />
         )}

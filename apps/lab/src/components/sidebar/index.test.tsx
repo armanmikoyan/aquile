@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Sidebar } from ".";
+import { resetLiveBalance, setLiveBalance } from "./balance-store";
 import { MobileSidebar } from "./mobile-sidebar";
 import { TooltipProvider } from "@/ui/tooltip";
 import { fetchMock, routerMock, setPathname } from "~/vitest.setup";
@@ -44,6 +45,10 @@ function mockSession(email = "arman@wildscape.ai", avatarUrl: string | null = nu
     }),
   );
 }
+
+afterEach(() => {
+  resetLiveBalance();
+});
 
 describe("sidebar rail", () => {
   it("lists the primary destinations", () => {
@@ -112,7 +117,7 @@ describe("sidebar rail", () => {
 });
 
 describe("sidebar profile menu", () => {
-  it("keeps the balance and settings inside the profile", async () => {
+  it("keeps the credits, top up and settings inside the profile", async () => {
     mockSession();
     renderSidebar(true);
     expect(await screen.findByText("arman@wildscape.ai")).toBeInTheDocument();
@@ -122,13 +127,97 @@ describe("sidebar profile menu", () => {
     expect(within(menu).getByText("Account")).toBeInTheDocument();
     expect(within(menu).getByText("arman@wildscape.ai")).toBeInTheDocument();
     expect(within(menu).queryByText("Arman Mikoyan")).not.toBeInTheDocument();
+    expect(within(menu).getByText("Credits")).toBeInTheDocument();
+    const balance = menu.querySelector("[data-credit-balance]");
+    expect(balance).toHaveClass("font-semibold", "text-foreground");
+    expect(balance).toHaveTextContent("$10.54 left");
+    expect(menu.querySelectorAll("[data-credit-dot]")).toHaveLength(20);
+    expect(menu.querySelectorAll('[data-credit-dot][data-filled="true"]')).toHaveLength(1);
+    expect(menu.querySelector('[data-credit-dot]:not([data-filled="true"])')).toHaveClass("bg-foreground/20");
 
-    const balance = within(menu).getByRole("menuitem", { name: /Balance/ });
-    expect(balance).toHaveAttribute("href", "/settings/billing");
-    expect(balance).toHaveTextContent("$10.54");
+    const topUp = within(menu).getByRole("link", { name: /Top up credit/ });
+    expect(topUp).toHaveAttribute("href", "/pricing#top-ups");
+    expect(topUp).toHaveTextContent("Get");
 
     expect(within(menu).getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "/settings/account");
     expect(within(menu).getByRole("menuitem", { name: /Sign out/ })).toBeInTheDocument();
+  });
+
+  it("draws a balance ring around the account avatar", async () => {
+    mockSession();
+    renderSidebar(true);
+
+    const trigger = await screen.findByRole("button", { name: "Account menu" });
+    const avatar = trigger.querySelector("[data-account-avatar]");
+    const ring = trigger.querySelector("[data-balance-ring]");
+
+    expect(avatar).toHaveAttribute("data-balance", "10.54");
+    expect(ring).toBeInTheDocument();
+    expect(parseFloat(ring?.getAttribute("stroke-dashoffset") ?? "")).toBeCloseTo(98.95, 1);
+  });
+
+  it("adds a colored row for each $1,000 and fills new dots when the balance changes", async () => {
+    mockSession();
+    const ui = (balance: number) => (
+      <TooltipProvider>
+        <Sidebar expanded onToggle={vi.fn()} balance={balance} />
+      </TooltipProvider>
+    );
+    const { rerender } = render(ui(10.54));
+    await screen.findByText("arman@wildscape.ai");
+    await userEvent.hover(screen.getByRole("button", { name: "Account menu" }));
+
+    const menu = await screen.findByRole("menu");
+    expect(menu.querySelectorAll("[data-credit-row]")).toHaveLength(1);
+
+    rerender(ui(1100.54));
+
+    await waitFor(() =>
+      expect(screen.getByRole("menu").querySelector("[data-credit-balance]")).toHaveTextContent("$1,100.54 left"),
+    );
+    const rows = screen.getByRole("menu").querySelectorAll("[data-credit-row]");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.querySelectorAll('[data-filled="true"]')).toHaveLength(20);
+    expect(rows[0]?.querySelector('[data-filled="true"]')).toHaveClass("bg-brand");
+    expect(rows[1]?.querySelectorAll('[data-filled="true"]')).toHaveLength(3);
+    expect(rows[1]?.querySelector('[data-filled="true"]')).toHaveClass("bg-brand");
+  });
+
+  it("caps the credit dots at five rows for large balances", async () => {
+    mockSession();
+    render(
+      <TooltipProvider>
+        <Sidebar expanded onToggle={vi.fn()} balance={9_000} />
+      </TooltipProvider>,
+    );
+    await screen.findByText("arman@wildscape.ai");
+    await userEvent.hover(screen.getByRole("button", { name: "Account menu" }));
+
+    const menu = await screen.findByRole("menu");
+    expect(menu.querySelectorAll("[data-credit-row]")).toHaveLength(5);
+    expect(menu.querySelectorAll("[data-credit-dot]")).toHaveLength(100);
+    expect(menu.querySelectorAll('[data-credit-dot][data-filled="true"]')).toHaveLength(100);
+  });
+
+  it("updates the account credits immediately when the live balance changes", async () => {
+    mockSession();
+    renderSidebar(true);
+    await screen.findByText("arman@wildscape.ai");
+    await userEvent.hover(screen.getByRole("button", { name: "Account menu" }));
+
+    expect(screen.getByRole("menu").querySelector("[data-credit-balance]")).toHaveTextContent("$10.54 left");
+
+    act(() => setLiveBalance(1_100.54));
+
+    await waitFor(() =>
+      expect(screen.getByRole("menu").querySelector("[data-credit-balance]")).toHaveTextContent("$1,100.54 left"),
+    );
+    const rows = screen.getByRole("menu").querySelectorAll("[data-credit-row]");
+    expect(rows).toHaveLength(2);
+    expect(rows[1]?.querySelectorAll('[data-filled="true"]')).toHaveLength(3);
+    for (const dot of screen.getByRole("menu").querySelectorAll('[data-credit-dot][data-filled="true"]')) {
+      expect(dot).toHaveClass("bg-brand");
+    }
   });
 
   it("shows the stored avatar instead of the placeholder mark", async () => {
@@ -219,10 +308,11 @@ describe("sidebar profile menu", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent?.trim()),
-    ).toEqual([expect.stringContaining("Balance"), "Settings", "Sign out"]);
+    ).toEqual(["Settings", "Sign out"]);
+    expect(menu.querySelector("[data-credit-balance]")).toHaveTextContent("$10.54 left");
   });
 
-  it("never mentions credits", () => {
+  it("never mentions credits without a session", () => {
     renderSidebar(true);
     expect(screen.queryByText(/credit/i)).not.toBeInTheDocument();
   });
@@ -259,7 +349,9 @@ describe("mobile drawer", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Account menu" }));
 
     const panel = await screen.findByRole("dialog");
-    expect(within(panel).getByRole("link", { name: /Balance/ })).toHaveAttribute("href", "/settings/billing");
+    expect(within(panel).getByText("Credits")).toBeInTheDocument();
+    expect(panel.querySelector("[data-credit-balance]")).toHaveTextContent("$10.54 left");
+    expect(within(panel).getByRole("link", { name: /Top up credit/ })).toHaveAttribute("href", "/pricing#top-ups");
     expect(within(panel).getByRole("link", { name: "Settings" })).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: /Sign out/ })).toBeVisible();
   });
@@ -269,10 +361,10 @@ describe("mobile drawer", () => {
     renderDrawer(true);
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "Account menu" }));
-    expect(await screen.findByRole("link", { name: /Balance/ })).toBeVisible();
+    expect(await screen.findByRole("link", { name: /Top up credit/ })).toBeVisible();
 
     fireEvent.keyDown(document, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("link", { name: /Balance/ })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("link", { name: /Top up credit/ })).not.toBeInTheDocument());
   });
 
   it("closes the inline account when the page is tapped elsewhere", async () => {
@@ -280,11 +372,11 @@ describe("mobile drawer", () => {
     renderDrawer(true);
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "Account menu" }));
-    expect(await screen.findByRole("link", { name: /Balance/ })).toBeVisible();
+    expect(await screen.findByRole("link", { name: /Top up credit/ })).toBeVisible();
 
     await userEvent.click(document.body);
 
-    expect(screen.queryByRole("link", { name: /Balance/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Top up credit/ })).not.toBeInTheDocument();
   });
 
   it("links to login without a session", async () => {

@@ -1,8 +1,9 @@
 -- One row per Paddle checkout for a USD balance top-up. The ledger credits the
 -- payment once; credited_at records that so a replayed webhook is a no-op.
--- amount_cents is the amount we asked Paddle to charge before tax; amount_micros
--- is the balance credit (USD cents -> USD micros). RLS is enabled without public
--- policies; the engine owns all reads and writes.
+-- amount_cents is the full top-up added to the balance; the processing fee and
+-- tax are added at checkout and stored in raw. amount_micros is the balance
+-- credit (USD cents -> USD micros). RLS is enabled without public policies; the
+-- engine owns all reads and writes.
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.users (id) on delete cascade,

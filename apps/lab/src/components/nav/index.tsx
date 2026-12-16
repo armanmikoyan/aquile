@@ -8,19 +8,11 @@ import { cn } from "cn";
 import { NAV_COPY } from "./constants";
 import { hydrateMegaMenus, useMegaMenu } from "./hooks";
 import { MegaMenuPanel } from "./mega-menu-panel";
-import { NavBalance } from "./nav-balance";
 import { NavMenuLinks } from "./nav-menu-links";
 import { NavNotifications } from "./nav-notifications";
 import type { TopNavProps } from "./types";
 
-export function TopNav({
-  onOpenMenu,
-  menuButtonRef,
-  menus: serialized,
-  balance = 0,
-  notifications = [],
-  sessionSlot,
-}: TopNavProps) {
+export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notifications = [] }: TopNavProps) {
   const menus = useMemo(() => hydrateMegaMenus(serialized), [serialized]);
   const menu = useMegaMenu(menus[0]?.key);
   const activeMenu = menus.find((item) => item.key === menu.openMenu) ?? null;
@@ -63,7 +55,6 @@ export function TopNav({
           <NavMenuLinks menus={menus} menu={menu} />
 
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 lg:flex-none">
-            {sessionSlot ?? <NavBalance balance={balance} />}
             <NavNotifications notifications={notifications} />
           </div>
         </div>

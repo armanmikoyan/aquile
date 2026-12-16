@@ -2,10 +2,11 @@
 
 import { SignInIcon as LogIn, UserCircleIcon as UserRound } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
-import { AVATAR_FRAME_CLASS, AVATAR_PLACEHOLDER_CLASS } from "./constants";
+import { BalanceRing } from "./balance-ring";
+import { AVATAR_PLACEHOLDER_CLASS } from "./constants";
 import type { AccountAvatarProps } from "./types";
 
-export function AccountAvatar({ avatarUrl, variant = "user" }: AccountAvatarProps) {
+export function AccountAvatar({ avatarUrl, variant = "user", balance }: AccountAvatarProps) {
   if (variant === "loading") {
     return <span className={cn(AVATAR_PLACEHOLDER_CLASS, "skeleton-pulse")} />;
   }
@@ -18,26 +19,35 @@ export function AccountAvatar({ avatarUrl, variant = "user" }: AccountAvatarProp
     );
   }
 
-  if (avatarUrl) {
-    return (
-      <span className={AVATAR_FRAME_CLASS}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- remote provider avatar, no loader needed */}
-        <img
-          src={avatarUrl}
-          alt=""
-          width={28}
-          height={28}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          className="size-full object-cover"
-        />
-      </span>
-    );
-  }
-
   return (
-    <span className={cn(AVATAR_FRAME_CLASS, "grid place-items-center bg-surface-hover text-foreground/70")}>
-      <UserRound className="size-3.5" strokeWidth={2} data-avatar-placeholder />
+    <span
+      data-account-avatar={balance !== undefined ? "" : undefined}
+      data-balance={balance}
+      data-avatar-url={balance !== undefined ? (avatarUrl ?? "") : undefined}
+      className="relative flex size-7 shrink-0 items-center justify-center"
+    >
+      <span
+        className={cn(
+          "size-full overflow-hidden rounded-full",
+          !avatarUrl && "grid place-items-center bg-surface-hover text-foreground/70",
+        )}
+      >
+        {avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- remote provider avatar, no loader needed
+          <img
+            src={avatarUrl}
+            alt=""
+            width={28}
+            height={28}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="size-full object-cover"
+          />
+        ) : (
+          <UserRound className="size-3.5" strokeWidth={2} data-avatar-placeholder />
+        )}
+      </span>
+      {balance !== undefined ? <BalanceRing balance={balance} /> : null}
     </span>
   );
 }

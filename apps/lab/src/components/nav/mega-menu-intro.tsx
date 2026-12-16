@@ -7,7 +7,6 @@ export function MegaMenuIntro({ menu, onClose }: MegaMenuIntroProps) {
   return (
     <div className="flex flex-col border-b border-border p-5">
       <div>
-        <div className="mb-3 text-xs text-muted-foreground">{menu.eyebrow}</div>
         <h2 className="text-[1.375rem] font-medium leading-[1.15] tracking-[-0.03em]">{menu.title}</h2>
         <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted-foreground">{menu.description}</p>
       </div>

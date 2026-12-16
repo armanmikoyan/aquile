@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AuthGate } from "@/components/auth/auth-gate";
 import type { Notification } from "@/components/nav/types";
 import { SettingsNotificationsPane } from "@/components/settings/settings-notifications-pane";
 import { SettingsNotificationsSkeleton } from "@/components/settings/settings-skeleton";
@@ -17,8 +18,10 @@ async function NotificationsContent() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<SettingsNotificationsSkeleton />}>
-      <NotificationsContent />
-    </Suspense>
+    <AuthGate>
+      <Suspense fallback={<SettingsNotificationsSkeleton />}>
+        <NotificationsContent />
+      </Suspense>
+    </AuthGate>
   );
 }

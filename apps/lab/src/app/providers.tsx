@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Provider } from "jotai";
 import { LikeBurstLayer } from "@/components/favorites/like-burst";
+import { AccountSpotlightLayer } from "@/components/sidebar/account-spotlight";
 import { MediaResync } from "@/components/media-resync";
 import { MediaViewerProvider } from "@/components/media-viewer";
 import { NavigationProgress } from "@/components/navigation-progress";
@@ -21,6 +22,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <RouteWarmup />
       <MediaResync />
       <LikeBurstLayer />
+      <AccountSpotlightLayer />
       <MediaViewerProvider>
         <TooltipProvider delayDuration={180}>{children}</TooltipProvider>
       </MediaViewerProvider>

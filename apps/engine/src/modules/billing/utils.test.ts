@@ -5,6 +5,7 @@ import {
   mapTransactionRow,
   microsFromCents,
   parseTopUpBody,
+  processingFeeCents,
   reserveKey,
   settleKey,
   topUpKey,
@@ -45,6 +46,13 @@ describe("billing utils", () => {
 
   it("converts cents to micros", () => {
     expect(microsFromCents(500)).toBe(5_000_000);
+  });
+
+  it("grosses up the processing fee so Paddle's fee leaves the full top-up", () => {
+    expect(processingFeeCents(500)).toBe(46);
+    expect(processingFeeCents(5_000)).toBe(181);
+    expect(processingFeeCents(10_000)).toBe(330);
+    expect(processingFeeCents(1_000_000)).toBe(29_898);
   });
 
   it("maps a payment row", () => {

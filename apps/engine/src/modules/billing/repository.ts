@@ -10,6 +10,8 @@ import type {
   Payment,
   PaymentRow,
   TransactionRow,
+  UsageSummary,
+  UsageSummaryRow,
 } from "./types";
 import { mapBalanceRow, mapPaymentRow, mapTransactionRow } from "./utils";
 
@@ -179,4 +181,32 @@ export async function listForUser(userId: string, limit: number, afterId: string
   );
 
   return rows.map(mapTransactionRow);
+}
+
+/** Net generation spend across the ledger, from captures minus refunds. */
+export async function getUsageSummary(userId: string, db: Transaction = pool): Promise<UsageSummary> {
+  const rows = await db.query<UsageSummaryRow>(
+    `select
+       coalesce(sum(case
+         when created_at >= date_trunc('day', now() at time zone 'UTC') at time zone 'UTC'
+           then case when type = 'capture' then amount_micros when type = 'refund' then -amount_micros else 0 end
+         else 0
+       end), 0) as today_micros,
+       coalesce(sum(case
+         when created_at >= date_trunc('month', now() at time zone 'UTC') at time zone 'UTC'
+           then case when type = 'capture' then amount_micros when type = 'refund' then -amount_micros else 0 end
+         else 0
+       end), 0) as month_micros,
+       coalesce(sum(case when type = 'capture' then amount_micros when type = 'refund' then -amount_micros else 0 end), 0) as all_time_micros
+     from transactions
+     where user_id = $1`,
+    [userId],
+  );
+  const row = rows[0];
+
+  return {
+    todayMicros: Math.max(0, toSafeInteger(row?.today_micros ?? 0)),
+    monthMicros: Math.max(0, toSafeInteger(row?.month_micros ?? 0)),
+    allTimeMicros: Math.max(0, toSafeInteger(row?.all_time_micros ?? 0)),
+  };
 }

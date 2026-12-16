@@ -11,13 +11,12 @@ import { PricingTopUps } from "./pricing-top-ups";
 
 import type { PricingModelsProps, TopUpPack } from "./types";
 
-export function Pricing({ topUpPacks, models }: PricingModelsProps & { topUpPacks?: TopUpPack[] }) {
+export function Pricing({ topUpPacks, models, paddleClientToken }: PricingModelsProps & { topUpPacks?: TopUpPack[] }) {
   return (
     <PageShell className="py-8 sm:py-10">
       <section className="flex flex-col justify-between gap-8 pb-8 lg:flex-row lg:items-end">
         <div className="max-w-192">
-          <p className="text-xs text-muted-foreground">{PRICING_COPY.hero.eyebrow}</p>
-          <h1 className="mt-3 text-balance text-[2rem] font-medium leading-[1.02] tracking-[-0.045em] text-brand sm:text-[2.375rem]">
+          <h1 className="text-balance text-[2rem] font-medium leading-[1.02] tracking-[-0.045em] text-brand sm:text-[2.375rem]">
             {PRICING_COPY.hero.titleBefore}
             {PRICING_COPY.hero.titleAccent}
             {PRICING_COPY.hero.titleAfter}
@@ -42,7 +41,7 @@ export function Pricing({ topUpPacks, models }: PricingModelsProps & { topUpPack
       </section>
 
       <section id="top-ups" className="mt-12 scroll-mt-20">
-        <PricingTopUps packs={topUpPacks} models={models} />
+        <PricingTopUps packs={topUpPacks} models={models} paddleClientToken={paddleClientToken} />
       </section>
 
       <div id="model-rates" className="mt-14 scroll-mt-20">

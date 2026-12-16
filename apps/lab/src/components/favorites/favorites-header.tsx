@@ -7,7 +7,6 @@ import { FAVORITES_COPY } from "./constants";
 export function FavoritesHeader() {
   return (
     <PageHeader
-      eyebrow={FAVORITES_COPY.eyebrow}
       title={FAVORITES_COPY.title}
       description={FAVORITES_COPY.description}
       action={

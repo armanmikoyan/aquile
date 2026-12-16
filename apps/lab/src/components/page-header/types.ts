@@ -7,6 +7,4 @@ export type HeadingProps = {
   className?: string;
 };
 
-export type PageHeaderProps = HeadingProps & {
-  eyebrow?: string;
-};
+export type PageHeaderProps = HeadingProps;

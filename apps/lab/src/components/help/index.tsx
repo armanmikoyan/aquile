@@ -12,7 +12,6 @@ export function Help() {
   return (
     <PageShell>
       <PageHeader
-        eyebrow={HELP_COPY.eyebrow}
         title={HELP_COPY.title}
         description={HELP_COPY.description}
         action={

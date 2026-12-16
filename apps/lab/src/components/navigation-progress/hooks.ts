@@ -8,9 +8,11 @@ import {
   MAX_PROGRESS_MS,
   NAVIGATION_SETTLED_EVENT,
   NAVIGATION_START_EVENT,
+  RAMP_PROGRESS,
   SHOW_DELAY_MS,
   START_PROGRESS,
   TRICKLE_MS,
+  nextProgress,
 } from "./constants";
 
 export function useNavigationProgress() {
@@ -77,8 +79,9 @@ export function useNavigationProgress() {
       if (!running.current) return;
 
       setVisible(true);
+      setProgress(RAMP_PROGRESS);
       trickle.current = window.setInterval(() => {
-        setProgress((value) => Math.min(90, value + Math.max(1, (90 - value) * 0.08)));
+        setProgress(nextProgress);
       }, TRICKLE_MS);
     }, SHOW_DELAY_MS);
     safety.current = window.setTimeout(finish, MAX_PROGRESS_MS);

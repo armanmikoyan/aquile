@@ -1,9 +1,9 @@
 import { Link } from "@/components/link";
-import { CoinsIcon as Coins, SignOutIcon as LogOut, PlusIcon as Plus } from "@phosphor-icons/react/ssr";
+import { SignOutIcon as LogOut } from "@phosphor-icons/react/ssr";
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/ui/dropdown-menu";
-import { formatUSD } from "@/components/pricing/utils";
 import { ACCOUNT_LINKS, ACCOUNT_MENU_COPY } from "./constants";
 import { AccountAvatar } from "./account-avatar";
+import { CreditsCard } from "./credits-card";
 import type { AccountMenuProps } from "./types";
 
 export function AccountMenu({
@@ -12,7 +12,6 @@ export function AccountMenu({
   email,
   avatarUrl,
   balance = 0,
-  balanceSlot,
   accountLinks = ACCOUNT_LINKS,
   onSignOut,
   onPointerEnter,
@@ -38,14 +37,9 @@ export function AccountMenu({
         </span>
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
-      <DropdownMenuItem asChild>
-        <Link href="/settings/billing">
-          <Coins className="size-4 text-muted-foreground" />
-          <span className="flex-1">{ACCOUNT_MENU_COPY.balance}</span>
-          <span className="tabular-nums font-normal text-foreground">{balanceSlot ?? formatUSD(balance)}</span>
-          <Plus className="size-3.5 text-muted-foreground" />
-        </Link>
-      </DropdownMenuItem>
+      <div className="px-1 py-1">
+        <CreditsCard balance={balance} />
+      </div>
       <DropdownMenuSeparator />
       {accountLinks.map((item) => (
         <DropdownMenuItem key={item.label} asChild>

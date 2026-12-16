@@ -44,7 +44,6 @@ export interface SiteNavModelSeed {
 export interface SiteMegaMenuSeed {
   key: "image" | "video" | "audio";
   label: string;
-  eyebrow: string;
   title: string;
   description: string;
   href: string;

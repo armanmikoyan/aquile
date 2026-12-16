@@ -15,6 +15,7 @@ export type PricingModelSet = {
 
 export type PricingModelsProps = {
   models?: ModelOption[];
+  paddleClientToken?: string;
 };
 
 export type AmountControlProps = {
@@ -22,15 +23,23 @@ export type AmountControlProps = {
   onAmountChange: (amount: number) => void;
 };
 
-export type PricingCustomTopUpProps = PricingModelSet & AmountControlProps;
+export type PricingCustomTopUpProps = PricingModelSet &
+  AmountControlProps & {
+    paddleClientToken?: string;
+  };
 
 export type PricingTopUpAmountProps = AmountControlProps;
 
 export type PricingTopUpEstimateProps = PricingModelSet & {
   amount: number;
+  paddleClientToken?: string;
 };
 
-export type TopUpCheckoutResult = { ok: true; checkoutUrl: string } | { ok: false; status: number; message: string };
+export type TopUpCheckoutResult =
+  | { ok: true; transactionId: string; checkoutUrl: string; feeCents: number }
+  | { ok: false; status: number; message: string };
+
+export type TopUpConfirmResult = { ok: true; balance: number } | { ok: false; status: number; message: string };
 
 export type ModelRow = {
   kind: GenerationKind;

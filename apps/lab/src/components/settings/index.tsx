@@ -7,7 +7,7 @@ import type { SettingsProps } from "./types";
 export function Settings({ children }: SettingsProps) {
   return (
     <PageShell>
-      <PageHeader eyebrow={SETTINGS_COPY.eyebrow} title={SETTINGS_COPY.title} description={SETTINGS_COPY.description} />
+      <PageHeader title={SETTINGS_COPY.title} description={SETTINGS_COPY.description} />
       <div className="mt-5 grid gap-4 lg:grid-cols-[9.75rem_1fr]">
         <SettingsNav />
         <div className="min-w-0 overflow-hidden rounded-xl bg-surface">{children}</div>

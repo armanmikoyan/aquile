@@ -1,6 +1,6 @@
 import type { ParseResult } from "@/shared/types";
 import { isRecord, parseFailure, toIsoString, toSafeInteger } from "@/shared/utils";
-import { BILLING_ERRORS, CURRENCY, TOP_UP } from "./constants";
+import { BILLING_ERRORS, CURRENCY, PROCESSING_FEE, TOP_UP } from "./constants";
 import type { Balance, BalanceRow, LedgerEntry, Payment, PaymentRow, TransactionRow, TransactionView } from "./types";
 
 /** The ledger key that holds a generation's price once. */
@@ -33,6 +33,14 @@ export function parseTopUpBody(body: unknown): ParseResult<number> {
 /** USD cents to the ledger's USD micros. */
 export function microsFromCents(cents: number): number {
   return cents * 10_000;
+}
+
+export function processingFeeCents(amountCents: number): number {
+  const { rateBps, fixedCents } = PROCESSING_FEE;
+  const numerator = amountCents * rateBps + fixedCents * 10_000;
+  const denominator = 10_000 - rateBps;
+
+  return Math.ceil(numerator / denominator);
 }
 
 export function mapPaymentRow(row: PaymentRow): Payment {

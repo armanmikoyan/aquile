@@ -44,7 +44,6 @@ export const MEGA_MENUS: MegaMenu[] = [
   {
     key: "image",
     label: "Image",
-    eyebrow: "Image generation",
     title: "Images with a point of view",
     description: "Art-direct a frame with references, precise ratios and production-ready detail.",
     href: "/create/image",
@@ -244,7 +243,6 @@ export const MEGA_MENUS: MegaMenu[] = [
   {
     key: "video",
     label: "Video",
-    eyebrow: "Motion generation",
     title: "Shots that hold up in the edit",
     description: "Generate cinematic motion from an image or a prompt, then keep the good takes.",
     href: "/create/video",
@@ -452,7 +450,6 @@ export const MEGA_MENUS: MegaMenu[] = [
   {
     key: "audio",
     label: "Audio",
-    eyebrow: "Audio generation",
     title: "Sound that carries the cut",
     description: "Generate voice, score and effects, then mix them into the scene.",
     href: "/create/audio",

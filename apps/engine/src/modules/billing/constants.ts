@@ -13,9 +13,17 @@ export const TOP_UP = {
   maxDollars: 10_000,
 } as const;
 
+export const PROCESSING_FEE = {
+  rateBps: 290,
+  fixedCents: 30,
+} as const;
+
 export const BILLING_ERRORS = {
   insufficientFunds: "Your balance is too low for this generation. Top up and try again.",
   invalidTopUp: "Send { amount } as a whole number of dollars from $5 to $10,000.",
   invalidWebhook: "The payment notification could not be verified.",
   checkoutUnavailable: "Checkout is unavailable right now. Try again in a moment.",
+  paymentNotFound: "Payment not found.",
+  paymentPending: "The payment is still being confirmed. Try again in a moment.",
+  paymentVerificationFailed: "The payment could not be confirmed right now. Try again in a moment.",
 } as const;

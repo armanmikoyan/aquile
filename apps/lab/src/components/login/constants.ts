@@ -40,7 +40,6 @@ export const loginErrors: LoginErrors = {
 };
 
 export const loginCopy = {
-  brand: "Wildscape.ai",
   heroTitleBefore: "A studio for",
   heroTitleAccent: "directed frames",
   heroDescription: "Image and motion generation with real direction. No subscription, just pay for the work you make.",

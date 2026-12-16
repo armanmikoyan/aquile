@@ -13,13 +13,7 @@ import { AccountMenu } from "./account-menu";
 import { RailTooltip } from "./rail-tooltip";
 import type { SidebarAccountTriggerProps } from "./types";
 
-export function SidebarAccountTrigger({
-  expanded,
-  showToggle,
-  balance = 0,
-  balanceSlot,
-  accountLinks,
-}: SidebarAccountTriggerProps) {
+export function SidebarAccountTrigger({ expanded, showToggle, balance = 0, accountLinks }: SidebarAccountTriggerProps) {
   const { user, loading } = useSessionUser();
   const { signOut, pending } = useSignOut();
   const loginHref = useLoginHref();
@@ -68,7 +62,7 @@ export function SidebarAccountTrigger({
           onPointerEnter={openMenu}
           onPointerLeave={closeSoon}
         >
-          <AccountAvatar avatarUrl={user.avatarUrl} />
+          <AccountAvatar avatarUrl={user.avatarUrl} balance={balance} />
           <AccountRowLabel visible={expanded}>{user.email ?? ACCOUNT_MENU_COPY.account}</AccountRowLabel>
         </button>
       </DropdownMenuTrigger>
@@ -78,7 +72,6 @@ export function SidebarAccountTrigger({
         email={user.email}
         avatarUrl={user.avatarUrl}
         balance={balance}
-        balanceSlot={balanceSlot}
         accountLinks={accountLinks}
         onSignOut={signOut}
         onPointerEnter={cancelClose}

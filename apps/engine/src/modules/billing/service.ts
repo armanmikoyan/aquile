@@ -1,11 +1,20 @@
 import { transaction } from "@/infra/database";
+import type { Transaction } from "@/infra/database/types";
 import { logger } from "@/infra/logger";
 import type { PageQuery } from "@/shared/types";
-import { badRequest, paymentRequired, toPage } from "@/shared/utils";
+import { badRequest, conflict, notFound, paymentRequired, toPage } from "@/shared/utils";
 import { BILLING_ERRORS, CURRENCY, PAYMENT_PROVIDER } from "./constants";
 import * as paddle from "./providers/paddle";
 import * as repository from "./repository";
-import type { Balance, ReserveRequest, Settlement, TopUpCheckout, TopUpCredit, TransactionPage } from "./types";
+import type {
+  Balance,
+  CompletedPayment,
+  ReserveRequest,
+  Settlement,
+  TopUpCheckout,
+  TopUpCredit,
+  TransactionPage,
+} from "./types";
 import { microsFromCents, reserveKey, settleKey, topUpKey, toTransactionView } from "./utils";
 
 export async function getBalance(userId: string): Promise<Balance> {
@@ -13,9 +22,13 @@ export async function getBalance(userId: string): Promise<Balance> {
 }
 
 export async function listTransactions(userId: string, query: PageQuery): Promise<TransactionPage> {
-  const page = toPage(await repository.listForUser(userId, query.limit + 1, query.cursor), query.limit);
+  const [rows, summary] = await Promise.all([
+    repository.listForUser(userId, query.limit + 1, query.cursor),
+    repository.getUsageSummary(userId),
+  ]);
+  const page = toPage(rows, query.limit);
 
-  return { transactions: page.items.map(toTransactionView), nextCursor: page.nextCursor };
+  return { transactions: page.items.map(toTransactionView), nextCursor: page.nextCursor, summary };
 }
 
 /** Credit a confirmed payment; the same reference never credits twice. */
@@ -52,7 +65,40 @@ export async function createTopUp(userId: string, amountCents: number): Promise<
     logger.warn({ err: error, userId }, "Could not record the started checkout");
   }
 
-  return { checkoutUrl: checkout.checkoutUrl };
+  return { transactionId: checkout.transactionId, checkoutUrl: checkout.checkoutUrl, feeCents: checkout.feeCents };
+}
+
+async function creditCompletedPayment(payment: CompletedPayment, tx: Transaction): Promise<void> {
+  await repository.upsertPayment(
+    {
+      userId: payment.userId,
+      provider: PAYMENT_PROVIDER,
+      providerTransactionId: payment.transactionId,
+      providerCustomerId: payment.customerId,
+      status: "completed",
+      amountMicros: microsFromCents(payment.amountCents),
+      amountCents: payment.amountCents,
+      currency: CURRENCY,
+      checkoutUrl: null,
+      raw: payment.raw,
+    },
+    tx,
+  );
+
+  const credited = await repository.markPaymentCredited(payment.transactionId, tx);
+
+  if (!credited) return;
+
+  await repository.insertEntry(
+    {
+      userId: credited.userId,
+      generationId: null,
+      type: "top_up",
+      amountMicros: credited.amountMicros,
+      idempotencyKey: topUpKey(`${PAYMENT_PROVIDER}:${payment.transactionId}`),
+    },
+    tx,
+  );
 }
 
 /**
@@ -69,37 +115,25 @@ export async function handlePaddleWebhook(rawBody: string, signature: string): P
 
   if (!payment) return;
 
-  await transaction(async (tx) => {
-    await repository.upsertPayment(
-      {
-        userId: payment.userId,
-        provider: PAYMENT_PROVIDER,
-        providerTransactionId: payment.transactionId,
-        providerCustomerId: payment.customerId,
-        status: "completed",
-        amountMicros: microsFromCents(payment.amountCents),
-        amountCents: payment.amountCents,
-        currency: CURRENCY,
-        checkoutUrl: null,
-        raw: payment.raw,
-      },
-      tx,
-    );
+  await transaction((tx) => creditCompletedPayment(payment, tx));
+}
 
-    const credited = await repository.markPaymentCredited(payment.transactionId, tx);
+/**
+ * Confirm a completed checkout synchronously with Paddle and return the
+ * current balance. This closes the race between the client's success event
+ * and the webhook; both paths share the same idempotent credit claim.
+ */
+export async function confirmTopUp(userId: string, transactionId: string): Promise<Balance> {
+  const payment = await paddle.completedCheckout(transactionId);
 
-    if (!credited) return;
+  if (!payment) throw conflict(BILLING_ERRORS.paymentPending);
 
-    await repository.insertEntry(
-      {
-        userId: credited.userId,
-        generationId: null,
-        type: "top_up",
-        amountMicros: credited.amountMicros,
-        idempotencyKey: topUpKey(`${PAYMENT_PROVIDER}:${payment.transactionId}`),
-      },
-      tx,
-    );
+  if (payment.userId !== userId) throw notFound(BILLING_ERRORS.paymentNotFound);
+
+  return transaction(async (tx) => {
+    await creditCompletedPayment(payment, tx);
+
+    return repository.getBalance(userId, tx);
   });
 }
 

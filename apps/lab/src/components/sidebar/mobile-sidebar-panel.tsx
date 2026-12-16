@@ -5,14 +5,7 @@ import { SIDEBAR_COPY } from "./constants";
 import { SidebarBody } from "./sidebar-body";
 import type { MobileSidebarPanelProps } from "./types";
 
-export function MobileSidebarPanel({
-  panelRef,
-  overlayRef,
-  onClose,
-  config,
-  balance = 0,
-  balanceSlot,
-}: MobileSidebarPanelProps) {
+export function MobileSidebarPanel({ panelRef, overlayRef, onClose, config, balance = 0 }: MobileSidebarPanelProps) {
   return (
     <div className="fixed inset-0 z-90 lg:hidden">
       <button
@@ -50,7 +43,6 @@ export function MobileSidebarPanel({
             onNavigate={onClose}
             config={config}
             balance={balance}
-            balanceSlot={balanceSlot}
           />
         </div>
       </div>

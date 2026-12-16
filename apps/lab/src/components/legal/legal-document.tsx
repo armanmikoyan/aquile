@@ -8,7 +8,6 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
   return (
     <PageShell>
       <PageHeader
-        eyebrow={document.eyebrow}
         title={document.title}
         description={document.description}
         action={

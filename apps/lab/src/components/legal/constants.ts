@@ -1,12 +1,11 @@
 import type { LegalDocument } from "./types";
 
 export const LEGAL_UPDATED = {
-  label: "17 November 2026",
-  iso: "2026-11-17",
+  label: "16 December 2026",
+  iso: "2026-12-16",
 };
 
 export const PRIVACY_DOCUMENT: LegalDocument = {
-  eyebrow: "Legal",
   title: "Privacy policy",
   description:
     "What the studio collects, why it keeps it and the choices you have over your prompts, frames and account.",
@@ -120,7 +119,6 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
 };
 
 export const TERMS_DOCUMENT: LegalDocument = {
-  eyebrow: "Legal",
   title: "Terms of service",
   description: "The agreement behind your account, the balance you spend and the frames you make.",
   updated: LEGAL_UPDATED.label,
@@ -151,6 +149,15 @@ export const TERMS_DOCUMENT: LegalDocument = {
         "Your balance does not expire. There is no subscription, no seat count and no monthly minimum.",
         "Prices can change, but a change never affects a generation you have already been charged for.",
         "Payments, tax and invoices are handled by Paddle. Where the law gives you a refund right on unused balance, email billing@wildscape.ai and we will process it.",
+      ],
+    },
+    {
+      id: "tax",
+      title: "Taxes and invoices",
+      paragraphs: [
+        "Paddle acts as our merchant of record and handles payment processing, tax and invoices. Applicable sales tax, VAT or GST is calculated by Paddle at checkout based on your billing location and added to the total before you confirm payment.",
+        "The top-up amount, processing fee and any tax are shown separately at checkout. Only the top-up amount is added to your balance; the processing fee and tax are not credited to your balance.",
+        "Paddle provides the receipt or invoice for each completed payment. If you need help with a tax document or billing detail, contact support@wildscape.ai.",
       ],
     },
     {

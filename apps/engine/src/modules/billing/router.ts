@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { auth } from "@/modules/auth";
-import { createTopUp, getBalance, listTransactions, paddleWebhook } from "./controller";
+import { confirmTopUp, createTopUp, getBalance, listTransactions, paddleWebhook } from "./controller";
 
 const router = Router();
 
@@ -13,5 +13,6 @@ router.use(auth.requireAuth);
 router.get("/", getBalance);
 router.get("/transactions", listTransactions);
 router.post("/top-ups", createTopUp);
+router.post("/top-ups/:transactionId/confirm", confirmTopUp);
 
 export default router;

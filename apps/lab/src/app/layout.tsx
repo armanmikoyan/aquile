@@ -1,4 +1,5 @@
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { io } from "next/cache";
 import type { Metadata, Viewport } from "next";
 import { Providers } from "@/app/providers";
 import { AppShell, type AppShellChrome } from "@/app/shell";
@@ -6,10 +7,8 @@ import { SOCIAL_SRC } from "@/components/brand/constants";
 import { GoogleOneTap } from "@/components/auth/google-one-tap";
 import { CookieConsent } from "@/components/cookie-consent";
 import type { EngineBalance } from "@/components/billing/types";
-import { NavBalance, NavBalanceSkeleton } from "@/components/nav/nav-balance";
 import { menuModelsFromOfferings } from "@/components/nav/models";
 import type { SerializedMegaMenu } from "@/components/nav/types";
-import { formatUSD } from "@/components/pricing/utils";
 import { EMPTY_SITE } from "@/components/site/constants";
 import type { SitePayload } from "@/components/site/types";
 import type { OfferingsResponse } from "@/components/studio/types";
@@ -56,17 +55,11 @@ export const viewport: Viewport = {
 };
 
 async function balance(): Promise<number> {
+  await io();
+
   const data = await engineGet<{ balance: EngineBalance }>(ENGINE_PATHS.balance);
 
   return microsToUSD(data?.balance.availableMicros ?? 0);
-}
-
-async function NavSession() {
-  return <NavBalance balance={await balance()} />;
-}
-
-async function SidebarBalance() {
-  return <>{formatUSD(await balance())}</>;
 }
 
 /**
@@ -102,21 +95,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body>
         <Providers>
-          <AppShell
-            chromePromise={loadChrome()}
-            navSession={
-              <Suspense fallback={<NavBalanceSkeleton />}>
-                <NavSession />
-              </Suspense>
-            }
-            sidebarBalance={
-              <Suspense
-                fallback={<span className="inline-block h-3.5 w-11 skeleton-pulse rounded bg-surface-raised" />}
-              >
-                <SidebarBalance />
-              </Suspense>
-            }
-          >
+          <AppShell chromePromise={loadChrome()} balancePromise={balance()}>
             {children}
           </AppShell>
           <GoogleOneTap />

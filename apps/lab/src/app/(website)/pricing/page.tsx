@@ -22,6 +22,7 @@ async function PricingContent() {
     <Pricing
       topUpPacks={(site ?? EMPTY_SITE).entries.pricing?.topUpPacks}
       models={offerings?.offerings.map(toModelOption) ?? []}
+      paddleClientToken={process.env.PADDLE_CLIENT_TOKEN ?? ""}
     />
   );
 }

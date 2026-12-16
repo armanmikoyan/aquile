@@ -8,7 +8,6 @@ import { EXPLORE_COPY } from "./constants";
 export function ExploreHeader() {
   return (
     <PageHeader
-      eyebrow={EXPLORE_COPY.eyebrow}
       title={EXPLORE_COPY.title}
       description={EXPLORE_COPY.description}
       action={

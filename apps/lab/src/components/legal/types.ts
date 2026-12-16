@@ -6,7 +6,6 @@ export type LegalSection = {
 };
 
 export type LegalDocument = {
-  eyebrow: string;
   title: string;
   description: string;
   updated: string;

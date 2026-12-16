@@ -15,8 +15,8 @@ export function UsageTransactionRow({ transaction }: UsageTransactionRowProps) {
         <p className="truncate text-xs font-medium">{transaction.title}</p>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">{transaction.detail}</p>
       </div>
-      <div className="hidden w-24 shrink-0 text-right sm:block">
-        <p className="text-xs text-muted-foreground">{transaction.date}</p>
+      <div className="hidden shrink-0 text-right sm:block">
+        <p className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{transaction.date}</p>
       </div>
       <div className="w-16 shrink-0 text-right">
         <p

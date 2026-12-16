@@ -13,7 +13,6 @@ export const PRICING_POINTS = ["No monthly fee", "Balance never expires", "Comme
 
 export const PRICING_COPY = {
   hero: {
-    eyebrow: "Pay as you go",
     titleBefore: "Every ",
     titleAccent: "second",
     titleAfter: " at the model's price",
@@ -24,7 +23,8 @@ export const PRICING_COPY = {
   },
   topUps: {
     title: "Top-ups",
-    description: "Add any amount from $5. One-time payment, no recurring charge.",
+    description:
+      "Add any amount from $5. One-time payment, no recurring charge. The full top-up goes to your balance; a processing fee and applicable tax are added at checkout.",
     secure: "Secure checkout · instant delivery",
     select: "Select",
     popular: "Most popular",
@@ -51,6 +51,13 @@ export const PRICING_COPY = {
       image: "Image",
       topUp: "Top up",
       opening: "Opening checkout…",
+      modalTitle: "Top up",
+      confirmTitle: "Confirm payment method",
+      confirmDescription: "Choose how to pay — your balance updates instantly.",
+      summaryTopUp: "Top-up",
+      summaryFee: "Payment processing fee",
+      summaryTax: "Tax",
+      summaryTotal: "Total",
       amountLabel: "Custom top-up amount",
       decreaseAmount: "Decrease amount",
       increaseAmount: "Increase amount",
@@ -89,7 +96,7 @@ export const PRICING_FAQS = [
   {
     question: "How does billing work?",
     answer:
-      "Pay as you go in US dollars. Add funds whenever you need them, and every video is charged by the second at the rate shown before you start.",
+      "Pay as you go in US dollars. Add funds whenever you need them; the full top-up goes to your balance, while a processing fee and applicable tax are added at checkout. Every video is charged by the second at the rate shown before you start.",
   },
   {
     question: "Is there a subscription?",
@@ -125,6 +132,9 @@ export const TOP_UP_MODES: { value: GenerationKind; label: string }[] = [
   { value: "video", label: PRICING_COPY.topUps.custom.video },
   { value: "image", label: PRICING_COPY.topUps.custom.image },
 ];
+
+export const TOP_UP_CONFIRM_RETRY_DELAYS_MS = [0, 250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 8000];
+export const TOP_UP_BALANCE_REFRESH_DELAYS_MS = [2000, 4000, 8000, 12000, 16000, 20000, 24000, 30000, 40000];
 
 export const TICK_COUNT = 64;
 export const TICK_STEP = 360 / TICK_COUNT;

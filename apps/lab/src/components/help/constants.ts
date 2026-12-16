@@ -25,8 +25,38 @@ export const HELP_QUESTIONS = [
       "You pay in US dollars from one balance used across every image and video model. The price is shown in the composer before you generate.",
   },
   {
+    question: "How do top-ups work?",
+    answer:
+      "Choose any amount from $5 to $10,000 and pay once. The top-up is added to your USD balance, which never expires and works across every model. There is no subscription or recurring charge. A processing fee and any applicable tax are shown at checkout before you pay.",
+  },
+  {
     question: "Can I keep an unused balance?",
     answer: "Yes. Your balance never expires and there is no subscription.",
+  },
+  {
+    question: "Who calculates tax and provides receipts?",
+    answer:
+      "Paddle is our merchant of record and handles payment, tax and invoices. Applicable tax is calculated at checkout based on your billing location and added to the total. Paddle provides the receipt or invoice for each completed payment.",
+  },
+  {
+    question: "Why is there a payment processing fee?",
+    answer:
+      "Each top-up includes a separate processing fee that covers the cost of collecting the payment. It is shown on its own line at checkout alongside any tax. Only the top-up amount is added to your balance; the fee and tax are not credited.",
+  },
+  {
+    question: "Which payment methods can I use?",
+    answer:
+      "Checkout supports cards, Apple Pay and Google Pay through Paddle. Payment details are entered in Paddle's secure checkout and never reach our servers.",
+  },
+  {
+    question: "When is my balance charged for a generation?",
+    answer:
+      "When a generation starts, its price is held from your available balance. The hold is captured only if the generation succeeds, and is released automatically if it fails, so you are not charged for a failed run.",
+  },
+  {
+    question: "What if a payment fails or I need a refund?",
+    answer:
+      "A failed payment is not credited to your balance. If you were charged but your balance did not update, contact support with your payment receipt and we can trace it. Unused balance refunds are handled under our Terms of Service; email billing@wildscape.ai.",
   },
   {
     question: "What sizes can I generate?",
@@ -46,7 +76,6 @@ export const HELP_QUESTIONS = [
 ];
 
 export const HELP_COPY = {
-  eyebrow: "Support",
   title: "Help center",
   description: "Short answers, working examples and a real person when you need one.",
   contactSupport: "Contact support",

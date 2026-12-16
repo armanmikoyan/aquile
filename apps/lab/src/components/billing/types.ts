@@ -26,6 +26,24 @@ export type EngineTransaction = {
   createdAt: string;
 };
 
+export type EngineUsageSummary = {
+  todayMicros: number;
+  monthMicros: number;
+  allTimeMicros: number;
+};
+
+export type EngineTransactionPage = {
+  transactions: EngineTransaction[];
+  nextCursor: string | null;
+  summary: EngineUsageSummary;
+};
+
+export type UsageSummary = {
+  today: number;
+  month: number;
+  allTime: number;
+};
+
 export type TransactionDisplay = Pick<UsageTransaction, "kind" | "title" | "status"> & {
   credit: boolean;
 };

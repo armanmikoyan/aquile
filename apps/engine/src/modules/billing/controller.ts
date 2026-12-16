@@ -42,6 +42,22 @@ export async function createTopUp(request: Request, response: Response) {
   response.status(201).json(checkout);
 }
 
+export async function confirmTopUp(request: Request, response: Response) {
+  const auth = request.auth;
+
+  if (!auth) throw unauthorized();
+
+  const transactionId = request.params.transactionId;
+
+  if (typeof transactionId !== "string" || transactionId.trim() === "") {
+    throw badRequest(BILLING_ERRORS.paymentNotFound);
+  }
+
+  const balance = await service.confirmTopUp(auth.userId, transactionId);
+
+  response.status(200).json({ balance });
+}
+
 export async function paddleWebhook(request: Request, response: Response) {
   const signature = request.header("Paddle-Signature");
   const rawBody = request.rawBody;

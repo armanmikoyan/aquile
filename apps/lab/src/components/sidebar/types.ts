@@ -25,7 +25,6 @@ export type AccountMenuProps = {
   email: string | null;
   avatarUrl?: string | null;
   balance?: number;
-  balanceSlot?: ReactNode;
   accountLinks?: NavLink[];
   onSignOut: () => void;
   onPointerEnter?: () => void;
@@ -36,6 +35,7 @@ export type AccountMenuProps = {
 export type AccountAvatarProps = {
   avatarUrl?: string | null;
   variant?: "user" | "loading" | "login";
+  balance?: number;
 };
 
 export type AccountRowLabelProps = {
@@ -46,10 +46,9 @@ export type AccountRowLabelProps = {
 export type SidebarProps = Pick<SidebarToggleProps, "expanded" | "onToggle"> & {
   config?: SiteSidebarEntry | null;
   balance?: number;
-  balanceSlot?: ReactNode;
 };
 
-export type SidebarBodyProps = Pick<SidebarProps, "expanded" | "config" | "balance" | "balanceSlot"> & {
+export type SidebarBodyProps = Pick<SidebarProps, "expanded" | "config" | "balance"> & {
   showToggle?: boolean;
   onNavigate?: () => void;
   inlineAccount?: boolean;
@@ -61,7 +60,6 @@ export type MobileSidebarProps = {
   returnFocusRef?: RefObject<HTMLButtonElement | null>;
   config?: SiteSidebarEntry | null;
   balance?: number;
-  balanceSlot?: ReactNode;
 };
 
 export type NavLink = Pick<SidebarItemProps, "label" | "href" | "icon" | "iconClassName">;
@@ -96,14 +94,12 @@ export type SidebarLinksProps = {
 export type SidebarInlineAccountProps = {
   onNavigate?: () => void;
   balance?: number;
-  balanceSlot?: ReactNode;
   accountLinks?: NavLink[];
 };
 
 export type SidebarInlinePaneProps = {
   pending: boolean;
   balance?: number;
-  balanceSlot?: ReactNode;
   accountLinks?: NavLink[];
   onNavigate?: () => void;
   onSignOut: () => void;
@@ -111,7 +107,6 @@ export type SidebarInlinePaneProps = {
 
 export type SidebarAccountTriggerProps = SidebarExpandedState & {
   balance?: number;
-  balanceSlot?: ReactNode;
   accountLinks?: NavLink[];
 };
 
@@ -121,5 +116,4 @@ export type MobileSidebarPanelProps = {
   onClose: () => void;
   config?: SiteSidebarEntry | null;
   balance?: number;
-  balanceSlot?: ReactNode;
 };

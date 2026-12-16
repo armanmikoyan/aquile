@@ -39,7 +39,6 @@ export const SETTINGS_NAV: {
 ];
 
 export const SETTINGS_COPY = {
-  eyebrow: "Account",
   title: "Settings",
   description: "Your account, balance and the notifications tied to your generations.",
   save: {

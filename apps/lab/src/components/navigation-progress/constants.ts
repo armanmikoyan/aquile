@@ -8,9 +8,18 @@ export const FADE_MS = 150;
 
 export const MAX_PROGRESS_MS = 10_000;
 
-export const TRICKLE_MS = 180;
+export const TRICKLE_MS = 200;
 
-export const START_PROGRESS = 8;
+export const START_PROGRESS = 0;
+
+export const RAMP_PROGRESS = 40;
+
+export const TRICKLE_CEILING = 95;
+
+export function nextProgress(value: number): number {
+  const step = value < 50 ? 4 : value < 70 ? 2 : value < 85 ? 1 : 0.5;
+  return Math.min(TRICKLE_CEILING, value + step);
+}
 
 /** A link or `router.push` caller started a navigation. */
 export const NAVIGATION_START_EVENT = "wildscape:navigation-start";

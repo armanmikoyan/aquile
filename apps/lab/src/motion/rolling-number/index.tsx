@@ -23,7 +23,7 @@ export function RollingNumber({
 
   return (
     <span className={cn("inline-flex items-center tabular-nums", className)}>
-      {prefix ? <span className="tabular-nums font-normal">{prefix}</span> : null}
+      {prefix ? <span className="tabular-nums">{prefix}</span> : null}
       {integerPart
         .split("")
         .map((digit, index) =>

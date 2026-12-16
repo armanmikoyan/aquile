@@ -21,7 +21,7 @@ export function NavigationProgress() {
       }`}
     >
       <div
-        className="h-full origin-left transition-transform duration-200 ease-out will-change-transform"
+        className="h-full origin-left transition-transform duration-200 ease-linear will-change-transform"
         style={{ ...FILL, transform: `scaleX(${progress / 100})` }}
       />
     </div>

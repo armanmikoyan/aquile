@@ -1,7 +1,6 @@
 import type { MediaSourceFilter } from "@/components/media-card/types";
 
 export const ASSETS_COPY = {
-  eyebrow: "Studio",
   title: "Assets",
   description: "Images, video and audio in your account. Every generation can use them as an input.",
   dropTitle: "Drop files here or click to upload",

@@ -45,9 +45,22 @@ export type NewEntry = Omit<LedgerEntry, "id" | "createdAt">;
 
 export type TransactionView = Omit<LedgerEntry, "userId" | "idempotencyKey">;
 
+export interface UsageSummary {
+  todayMicros: number;
+  monthMicros: number;
+  allTimeMicros: number;
+}
+
+export interface UsageSummaryRow {
+  today_micros: string | number;
+  month_micros: string | number;
+  all_time_micros: string | number;
+}
+
 export interface TransactionPage {
   transactions: TransactionView[];
   nextCursor: string | null;
+  summary: UsageSummary;
 }
 
 export interface ReserveRequest {
@@ -67,11 +80,14 @@ export interface TopUpCredit {
 export interface Checkout {
   transactionId: string;
   checkoutUrl: string;
+  feeCents: number;
 }
 
-/** The one thing the lab needs to send the payer to the provider. */
+/** The one thing the lab needs to open the provider checkout for a top-up. */
 export interface TopUpCheckout {
+  transactionId: string;
   checkoutUrl: string;
+  feeCents: number;
 }
 
 export interface Payment {

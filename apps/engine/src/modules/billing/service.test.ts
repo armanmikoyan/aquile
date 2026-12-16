@@ -10,12 +10,14 @@ const repositoryMock = vi.hoisted(() => ({
   insertPayment: vi.fn(),
   upsertPayment: vi.fn(),
   markPaymentCredited: vi.fn(),
+  getUsageSummary: vi.fn(),
 }));
 
 const paddleMock = vi.hoisted(() => ({
   createCheckout: vi.fn(),
   verifyWebhook: vi.fn(),
   completedPayment: vi.fn(),
+  completedCheckout: vi.fn(),
 }));
 
 const tx = vi.hoisted(() => ({ query: vi.fn() }));
@@ -56,6 +58,7 @@ describe("billing service", () => {
     repositoryMock.insertPayment.mockResolvedValue(null);
     repositoryMock.upsertPayment.mockResolvedValue(undefined);
     repositoryMock.markPaymentCredited.mockResolvedValue(null);
+    repositoryMock.getUsageSummary.mockResolvedValue({ todayMicros: 0, monthMicros: 0, allTimeMicros: 0 });
   });
 
   describe("reserve", () => {
@@ -121,6 +124,7 @@ describe("billing service", () => {
       paddleMock.createCheckout.mockResolvedValue({
         transactionId: "txn_1",
         checkoutUrl: "https://checkout.paddle.test/txn_1",
+        feeCents: 46,
       });
 
       const result = await service.createTopUp(USER, 500);
@@ -138,18 +142,25 @@ describe("billing service", () => {
         checkoutUrl: "https://checkout.paddle.test/txn_1",
         raw: null,
       });
-      expect(result).toEqual({ checkoutUrl: "https://checkout.paddle.test/txn_1" });
+      expect(result).toEqual({
+        transactionId: "txn_1",
+        checkoutUrl: "https://checkout.paddle.test/txn_1",
+        feeCents: 46,
+      });
     });
 
     it("still returns the checkout when the payment row cannot be saved", async () => {
       paddleMock.createCheckout.mockResolvedValue({
         transactionId: "txn_1",
         checkoutUrl: "https://checkout.paddle.test/txn_1",
+        feeCents: 46,
       });
       repositoryMock.insertPayment.mockRejectedValue(new Error("database down"));
 
       await expect(service.createTopUp(USER, 500)).resolves.toEqual({
+        transactionId: "txn_1",
         checkoutUrl: "https://checkout.paddle.test/txn_1",
+        feeCents: 46,
       });
     });
   });
@@ -215,6 +226,71 @@ describe("billing service", () => {
     });
   });
 
+  describe("confirmTopUp", () => {
+    it("verifies a completed checkout with Paddle, credits it once and returns the new balance", async () => {
+      paddleMock.completedCheckout.mockResolvedValue(completedPayment);
+      repositoryMock.markPaymentCredited.mockResolvedValue({ userId: USER, amountMicros: 5_000_000 });
+      repositoryMock.getBalance.mockResolvedValue({ availableMicros: 6_000_000, reservedMicros: 0, currency: "USD" });
+
+      await expect(service.confirmTopUp(USER, "txn_1")).resolves.toEqual({
+        availableMicros: 6_000_000,
+        reservedMicros: 0,
+        currency: "USD",
+      });
+
+      expect(paddleMock.completedCheckout).toHaveBeenCalledWith("txn_1");
+      expect(repositoryMock.upsertPayment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: USER,
+          providerTransactionId: "txn_1",
+          status: "completed",
+          amountCents: 500,
+        }),
+        tx,
+      );
+      expect(repositoryMock.markPaymentCredited).toHaveBeenCalledWith("txn_1", tx);
+      expect(repositoryMock.insertEntry).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: USER,
+          type: "top_up",
+          amountMicros: 5_000_000,
+          idempotencyKey: "top-up:paddle:txn_1",
+        }),
+        tx,
+      );
+      expect(repositoryMock.getBalance).toHaveBeenCalledWith(USER, tx);
+    });
+
+    it("returns the current balance without crediting twice when the webhook already credited it", async () => {
+      paddleMock.completedCheckout.mockResolvedValue(completedPayment);
+      repositoryMock.markPaymentCredited.mockResolvedValue(null);
+
+      await service.confirmTopUp(USER, "txn_1");
+
+      expect(repositoryMock.upsertPayment).toHaveBeenCalled();
+      expect(repositoryMock.insertEntry).not.toHaveBeenCalled();
+      expect(repositoryMock.getBalance).toHaveBeenCalledWith(USER, tx);
+    });
+
+    it("does not write when Paddle says the transaction is not completed yet", async () => {
+      paddleMock.completedCheckout.mockResolvedValue(null);
+
+      await expect(service.confirmTopUp(USER, "txn_1")).rejects.toMatchObject({ status: 409 });
+      expect(repositoryMock.upsertPayment).not.toHaveBeenCalled();
+      expect(repositoryMock.insertEntry).not.toHaveBeenCalled();
+    });
+
+    it("never credits another user's transaction", async () => {
+      paddleMock.completedCheckout.mockResolvedValue(completedPayment);
+
+      await expect(service.confirmTopUp("22222222-2222-4222-8222-222222222222", "txn_1")).rejects.toMatchObject({
+        status: 404,
+      });
+      expect(repositoryMock.upsertPayment).not.toHaveBeenCalled();
+      expect(repositoryMock.insertEntry).not.toHaveBeenCalled();
+    });
+  });
+
   describe("capture and release", () => {
     it.each([
       ["capture" as const, service.capture],
@@ -249,6 +325,7 @@ describe("billing service", () => {
       const page = await service.listTransactions(USER, { limit: 1, cursor: null });
 
       expect(repositoryMock.listForUser).toHaveBeenCalledWith(USER, 2, null);
+      expect(repositoryMock.getUsageSummary).toHaveBeenCalledWith(USER);
       expect(page).toEqual({
         transactions: [
           {
@@ -260,6 +337,7 @@ describe("billing service", () => {
           },
         ],
         nextCursor: hold.id,
+        summary: { todayMicros: 0, monthMicros: 0, allTimeMicros: 0 },
       });
     });
   });

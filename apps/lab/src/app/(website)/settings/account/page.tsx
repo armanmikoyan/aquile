@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AuthGate } from "@/components/auth/auth-gate";
 import { SettingsAccountPane } from "@/components/settings/settings-account-pane";
 import { SettingsAccountSkeleton } from "@/components/settings/settings-skeleton";
 import type { User } from "@/components/settings/types";
@@ -17,8 +18,10 @@ async function AccountContent() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<SettingsAccountSkeleton />}>
-      <AccountContent />
-    </Suspense>
+    <AuthGate>
+      <Suspense fallback={<SettingsAccountSkeleton />}>
+        <AccountContent />
+      </Suspense>
+    </AuthGate>
   );
 }

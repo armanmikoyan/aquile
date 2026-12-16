@@ -12,12 +12,7 @@ import { useDismiss } from "./hooks";
 import { SidebarInlinePane } from "./sidebar-inline-pane";
 import type { SidebarInlineAccountProps } from "./types";
 
-export function SidebarInlineAccount({
-  onNavigate,
-  balance = 0,
-  balanceSlot,
-  accountLinks,
-}: SidebarInlineAccountProps) {
+export function SidebarInlineAccount({ onNavigate, balance = 0, accountLinks }: SidebarInlineAccountProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { user, loading } = useSessionUser();
@@ -56,7 +51,6 @@ export function SidebarInlineAccount({
         <SidebarInlinePane
           pending={pending}
           balance={balance}
-          balanceSlot={balanceSlot}
           accountLinks={accountLinks}
           onNavigate={onNavigate}
           onSignOut={() => {
@@ -74,7 +68,7 @@ export function SidebarInlineAccount({
         onClick={() => setOpen((value) => !value)}
         className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-muted-foreground outline-none transition-colors hover:text-foreground"
       >
-        <AccountAvatar avatarUrl={user.avatarUrl} />
+        <AccountAvatar avatarUrl={user.avatarUrl} balance={balance} />
         <AccountRowLabel>{user.email ?? ACCOUNT_MENU_COPY.account}</AccountRowLabel>
         <ChevronDown
           className={cn(

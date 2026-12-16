@@ -8,7 +8,7 @@ describe("legal documents", () => {
     const { container } = render(<PrivacyPolicy />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeInTheDocument();
-    expect(screen.getByText(/17 November 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/16 December 2026/)).toBeInTheDocument();
 
     for (const section of PRIVACY_DOCUMENT.sections) {
       expect(container.querySelector(`#${section.id}`)).not.toBeNull();

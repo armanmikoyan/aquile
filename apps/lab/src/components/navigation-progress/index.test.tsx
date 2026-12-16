@@ -1,7 +1,14 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NavigationProgress } from ".";
-import { FADE_MS, HOLD_MS, NAVIGATION_SETTLED_EVENT, NAVIGATION_START_EVENT, SHOW_DELAY_MS } from "./constants";
+import {
+  FADE_MS,
+  HOLD_MS,
+  NAVIGATION_SETTLED_EVENT,
+  NAVIGATION_START_EVENT,
+  SHOW_DELAY_MS,
+  nextProgress,
+} from "./constants";
 import { setPathname } from "~/vitest.setup";
 
 const bar = () => document.querySelector("[data-navigation-progress]") as HTMLElement;
@@ -14,6 +21,15 @@ describe("navigation progress", () => {
   afterEach(() => {
     vi.useRealTimers();
     setPathname("/");
+  });
+
+  it("trickles quickly at first and slows toward the ceiling", () => {
+    expect(nextProgress(40)).toBe(44);
+    expect(nextProgress(50)).toBe(52);
+    expect(nextProgress(70)).toBe(71);
+    expect(nextProgress(85)).toBe(85.5);
+    expect(nextProgress(94.5)).toBe(95);
+    expect(nextProgress(95)).toBe(95);
   });
 
   it("stays hidden on first paint", () => {
@@ -32,6 +48,26 @@ describe("navigation progress", () => {
       vi.advanceTimersByTime(SHOW_DELAY_MS);
     });
     expect(bar()).toHaveClass("opacity-100");
+  });
+
+  it("ramps from zero to forty percent before trickling", () => {
+    render(<NavigationProgress />);
+    const fill = bar().firstElementChild as HTMLElement;
+
+    act(() => {
+      window.dispatchEvent(new Event("wildscape:navigation-start"));
+    });
+    expect(fill.style.transform).toBe("scaleX(0)");
+
+    act(() => {
+      vi.advanceTimersByTime(SHOW_DELAY_MS);
+    });
+    expect(fill.style.transform).toBe("scaleX(0.4)");
+
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(fill.style.transform).toBe("scaleX(0.44)");
   });
 
   it("finishes when a link reports its navigation settled", () => {

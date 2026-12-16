@@ -4,6 +4,7 @@ import { logger } from "@/infra/logger";
 import { httpError, isUuid } from "@/shared/utils";
 import { BILLING_ERRORS, CURRENCY, TOP_UP } from "../constants";
 import type { Checkout, CompletedPayment } from "../types";
+import { processingFeeCents } from "../utils";
 
 let client: Paddle | undefined;
 
@@ -25,6 +26,7 @@ export async function createCheckout({
   userId: string;
   amountCents: number;
 }): Promise<Checkout> {
+  const feeCents = processingFeeCents(amountCents);
   const transaction = await paddle()
     .transactions.create({
       items: [
@@ -35,10 +37,21 @@ export async function createCheckout({
             name: "Aquile balance",
             description: `Balance top-up of $${(amountCents / 100).toFixed(2)} USD`,
             unitPrice: { amount: String(amountCents), currencyCode: CURRENCY },
+            taxMode: "account_setting",
+          },
+        },
+        {
+          quantity: 1,
+          price: {
+            productId: config.paddleProductId(),
+            name: "Payment processing fee",
+            description: `Payment processing fee for the $${(amountCents / 100).toFixed(2)} top-up`,
+            unitPrice: { amount: String(feeCents), currencyCode: CURRENCY },
+            taxMode: "account_setting",
           },
         },
       ],
-      customData: { userId, amountCents },
+      customData: { userId, amountCents, processingFeeCents: feeCents },
       currencyCode: CURRENCY,
     })
     .catch((error: unknown) => {
@@ -51,18 +64,32 @@ export async function createCheckout({
 
   if (!checkoutUrl) throw httpError(502, BILLING_ERRORS.checkoutUnavailable);
 
-  return { transactionId: transaction.id, checkoutUrl };
+  return { transactionId: transaction.id, checkoutUrl, feeCents };
 }
 
 export function verifyWebhook(rawBody: string, signature: string): Promise<EventEntity> {
   return paddle().webhooks.unmarshal(rawBody, config.paddleWebhookSecret(), signature);
 }
 
-/** The completed top-up in a signed event, or null for any event we do not credit. */
-export function completedPayment(event: EventEntity): CompletedPayment | null {
-  if (event.eventType !== EventName.TransactionCompleted) return null;
+type CompletedTransactionSource = {
+  id: string;
+  status: string;
+  customerId?: string | null;
+  customData?: Record<string, unknown> | null;
+  currencyCode: string;
+  items: { price?: { productId?: string | null } | null }[];
+  details?: {
+    totals?: {
+      subtotal?: string | number | null;
+      total?: string | number | null;
+      grandTotal?: string | number | null;
+      discount?: string | number | null;
+      credit?: string | number | null;
+    } | null;
+  } | null;
+};
 
-  const { data } = event;
+function completedTransaction(data: CompletedTransactionSource, raw: unknown): CompletedPayment | null {
   const userId = data.customData?.userId;
   const amountCents = data.customData?.amountCents;
 
@@ -85,16 +112,43 @@ export function completedPayment(event: EventEntity): CompletedPayment | null {
 
   const totals = data.details?.totals;
 
-  if (!totals || Number(totals.subtotal) !== amountCents) return null;
+  if (!totals) return null;
 
-  // A discount or store credit would pay less than the balance being credited.
+  const subtotal = Number(totals.subtotal ?? totals.total);
+  const paid = Number(totals.grandTotal ?? totals.total);
+  const minimumSubtotal = amountCents + processingFeeCents(amountCents);
+
+  if (!Number.isFinite(subtotal) || subtotal < minimumSubtotal) return null;
+
+  if (!Number.isFinite(paid) || paid < subtotal) return null;
+
   if (Number(totals.discount ?? 0) !== 0 || Number(totals.credit ?? 0) !== 0) return null;
 
   return {
     transactionId: data.id,
     userId,
-    customerId: data.customerId,
+    customerId: data.customerId ?? null,
     amountCents,
-    raw: event,
+    raw,
   };
+}
+
+/** The completed top-up in a signed event, or null for any event we do not credit. */
+export function completedPayment(event: EventEntity): CompletedPayment | null {
+  if (event.eventType !== EventName.TransactionCompleted) return null;
+
+  return completedTransaction(event.data as unknown as CompletedTransactionSource, event);
+}
+
+/** Ask Paddle directly whether a checkout completed, so the credit does not wait for the webhook. */
+export async function completedCheckout(transactionId: string): Promise<CompletedPayment | null> {
+  const transaction = await paddle()
+    .transactions.get(transactionId)
+    .catch((error: unknown) => {
+      logger.error({ err: error, transactionId }, "Paddle transaction lookup failed");
+
+      throw httpError(502, BILLING_ERRORS.paymentVerificationFailed);
+    });
+
+  return completedTransaction(transaction as unknown as CompletedTransactionSource, transaction);
 }

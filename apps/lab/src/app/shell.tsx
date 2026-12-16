@@ -17,52 +17,52 @@ export type AppShellChrome = {
 export type AppShellProps = {
   children: ReactNode;
   chromePromise: Promise<AppShellChrome>;
-  navSession?: ReactNode;
-  sidebarBalance?: ReactNode;
+  balancePromise: Promise<number>;
 };
 
 type ChromeSidebarProps = {
   chromePromise: Promise<AppShellChrome>;
+  balancePromise: Promise<number>;
   expanded: boolean;
   onToggle: () => void;
-  balanceSlot?: ReactNode;
 };
 
-function ChromeSidebar({ chromePromise, expanded, onToggle, balanceSlot }: ChromeSidebarProps) {
+function ChromeSidebar({ chromePromise, balancePromise, expanded, onToggle }: ChromeSidebarProps) {
   const { sidebar } = use(chromePromise);
+  const balance = use(balancePromise);
 
-  return <Sidebar expanded={expanded} onToggle={onToggle} config={sidebar} balanceSlot={balanceSlot} />;
+  return <Sidebar expanded={expanded} onToggle={onToggle} config={sidebar} balance={balance} />;
 }
 
 type ChromeTopNavProps = {
   chromePromise: Promise<AppShellChrome>;
   onOpenMenu: () => void;
   menuButtonRef: RefObject<HTMLButtonElement | null>;
-  sessionSlot?: ReactNode;
 };
 
-function ChromeTopNav({ chromePromise, onOpenMenu, menuButtonRef, sessionSlot }: ChromeTopNavProps) {
+function ChromeTopNav({ chromePromise, onOpenMenu, menuButtonRef }: ChromeTopNavProps) {
   const { navMenus } = use(chromePromise);
 
-  return <TopNav onOpenMenu={onOpenMenu} menuButtonRef={menuButtonRef} menus={navMenus} sessionSlot={sessionSlot} />;
+  return <TopNav onOpenMenu={onOpenMenu} menuButtonRef={menuButtonRef} menus={navMenus} />;
 }
 
 type ChromeMobileSidebarProps = {
   chromePromise: Promise<AppShellChrome>;
+  balancePromise: Promise<number>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   returnFocusRef: RefObject<HTMLButtonElement | null>;
-  balanceSlot?: ReactNode;
 };
 
 function ChromeMobileSidebar({
   chromePromise,
+  balancePromise,
   open,
   onOpenChange,
   returnFocusRef,
-  balanceSlot,
 }: ChromeMobileSidebarProps) {
   const { sidebar } = use(chromePromise);
+  const balance = use(balancePromise);
 
   return (
     <MobileSidebar
@@ -70,12 +70,12 @@ function ChromeMobileSidebar({
       onOpenChange={onOpenChange}
       returnFocusRef={returnFocusRef}
       config={sidebar}
-      balanceSlot={balanceSlot}
+      balance={balance}
     />
   );
 }
 
-export function AppShell({ children, chromePromise, navSession, sidebarBalance }: AppShellProps) {
+export function AppShell({ children, chromePromise, balancePromise }: AppShellProps) {
   const pathname = usePathname();
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -93,46 +93,30 @@ export function AppShell({ children, chromePromise, navSession, sidebarBalance }
   return (
     <div className="min-h-screen">
       <div className="mx-auto flex min-h-screen w-full max-w-480">
-        <Suspense
-          fallback={<Sidebar expanded={sidebarExpanded} onToggle={toggleSidebar} balanceSlot={sidebarBalance} />}
-        >
+        <Suspense fallback={<Sidebar expanded={sidebarExpanded} onToggle={toggleSidebar} />}>
           <ChromeSidebar
             chromePromise={chromePromise}
+            balancePromise={balancePromise}
             expanded={sidebarExpanded}
             onToggle={toggleSidebar}
-            balanceSlot={sidebarBalance}
           />
         </Suspense>
         <div className="flex min-w-0 flex-1 flex-col">
-          <Suspense
-            fallback={<TopNav onOpenMenu={openMobileNav} menuButtonRef={menuButtonRef} sessionSlot={navSession} />}
-          >
-            <ChromeTopNav
-              chromePromise={chromePromise}
-              onOpenMenu={openMobileNav}
-              menuButtonRef={menuButtonRef}
-              sessionSlot={navSession}
-            />
+          <Suspense fallback={<TopNav onOpenMenu={openMobileNav} menuButtonRef={menuButtonRef} />}>
+            <ChromeTopNav chromePromise={chromePromise} onOpenMenu={openMobileNav} menuButtonRef={menuButtonRef} />
           </Suspense>
           {children}
         </div>
       </div>
       <Suspense
-        fallback={
-          <MobileSidebar
-            open={mobileNavOpen}
-            onOpenChange={setMobileNavOpen}
-            returnFocusRef={menuButtonRef}
-            balanceSlot={sidebarBalance}
-          />
-        }
+        fallback={<MobileSidebar open={mobileNavOpen} onOpenChange={setMobileNavOpen} returnFocusRef={menuButtonRef} />}
       >
         <ChromeMobileSidebar
           chromePromise={chromePromise}
+          balancePromise={balancePromise}
           open={mobileNavOpen}
           onOpenChange={setMobileNavOpen}
           returnFocusRef={menuButtonRef}
-          balanceSlot={sidebarBalance}
         />
       </Suspense>
     </div>

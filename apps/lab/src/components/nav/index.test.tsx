@@ -12,7 +12,7 @@ import { markNotificationReadMock } from "~/vitest.setup";
 function renderTopNav(onOpenMenu = vi.fn()) {
   const utils = render(
     <TooltipProvider>
-      <TopNav onOpenMenu={onOpenMenu} balance={10.54} notifications={testNotifications} />
+      <TopNav onOpenMenu={onOpenMenu} notifications={testNotifications} />
     </TooltipProvider>,
   );
   return { ...utils, onOpenMenu };
@@ -247,11 +247,9 @@ describe("top nav", () => {
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the balance in the bar and opens billing", () => {
+  it("does not render a balance link in the bar", () => {
     renderTopNav();
-    const pill = screen.getByRole("link", { name: /balance/i });
-    expect(pill).toHaveAttribute("href", "/settings/billing");
-    expect(pill).toHaveTextContent("$10.54");
+    expect(screen.queryByRole("link", { name: /balance/i })).not.toBeInTheDocument();
   });
 });
 
@@ -276,7 +274,7 @@ describe("notifications", () => {
   it("shows an empty message when there are no notifications", async () => {
     render(
       <TooltipProvider>
-        <TopNav onOpenMenu={vi.fn()} balance={0} notifications={[]} />
+        <TopNav onOpenMenu={vi.fn()} notifications={[]} />
       </TooltipProvider>,
     );
     await userEvent.click(screen.getByRole("button", { name: "Notifications" }));
