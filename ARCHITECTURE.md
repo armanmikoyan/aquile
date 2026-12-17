@@ -363,8 +363,9 @@ feature component and its logic, and nothing else.
 - **Navigation stays honest.** Prefetched routes commit instantly; the bar is
   only the fallback for a slow one. It appears after 120ms, holds briefly at
   full width and fades in 150ms, so a route that commits sooner never shows
-  it. Links come from `@/components/link`, which reports Next's own
-  `useLinkStatus` pending state to the bar; `router.push` callers dispatch
+  it. Links come from `@/components/link`, which starts the bar on valid
+  path-changing clicks and reports Next's own `useLinkStatus` pending state
+  for settling; `router.push` callers dispatch
   `NAVIGATION_START_EVENT`, and back/forward ends on the pathname commit.
   `staleTimes` keeps recent routes in the client cache. Signing out drives the
   same bar, held for 1.5s, instead of blocking the screen with a modal.

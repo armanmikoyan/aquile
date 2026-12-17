@@ -23,6 +23,7 @@ import {
 } from "@/components/studio/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
 import { SearchInput } from "@/ui/search-input";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
 import { MODEL_BADGE_TONES, MODEL_PICKER_COPY } from "./constants";
 import { ModelLogo } from "./model-logo";
 import { ModelMark } from "./model-mark";
@@ -39,6 +40,8 @@ type ModelPickerProps = {
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
   className?: string;
+  isUnavailable?: (model: ModelOption) => boolean;
+  unavailableTooltip?: (model: ModelOption) => string;
 };
 
 const FEATURED = "featured";
@@ -55,9 +58,15 @@ export function ModelPicker({
   side = "right",
   align = "start",
   className,
+  isUnavailable,
+  unavailableTooltip,
 }: ModelPickerProps) {
   const [open, setOpen] = useState(false);
   const select = (id: string) => {
+    const model = models.find((item) => item.id === id);
+
+    if (model && isUnavailable?.(model)) return;
+
     onChange(id);
     setOpen(false);
   };
@@ -78,9 +87,23 @@ export function ModelPicker({
         )}
       >
         {variant === "detailed" ? (
-          <DetailedPicker models={models} value={value} footer={footer} onSelect={select} />
+          <DetailedPicker
+            models={models}
+            value={value}
+            footer={footer}
+            isUnavailable={isUnavailable}
+            unavailableTooltip={unavailableTooltip}
+            onSelect={select}
+          />
         ) : (
-          <ListPicker models={models} value={value} footer={footer} onSelect={select} />
+          <ListPicker
+            models={models}
+            value={value}
+            footer={footer}
+            isUnavailable={isUnavailable}
+            unavailableTooltip={unavailableTooltip}
+            onSelect={select}
+          />
         )}
       </PopoverContent>
     </Popover>
@@ -91,11 +114,15 @@ function ListPicker({
   models,
   value,
   footer,
+  isUnavailable,
+  unavailableTooltip,
   onSelect,
 }: {
   models: readonly ModelOption[];
   value: string;
   footer?: ReactNode;
+  isUnavailable?: (model: ModelOption) => boolean;
+  unavailableTooltip?: (model: ModelOption) => string;
   onSelect: (id: string) => void;
 }) {
   const searchRef = useRef<HTMLInputElement>(null);
@@ -129,17 +156,37 @@ function ListPicker({
           ) : (
             <>
               <SectionLabel>{MODEL_PICKER_COPY.results}</SectionLabel>
-              <ModelList models={results} value={value} onSelect={onSelect} />
+              <ModelList
+                models={results}
+                value={value}
+                isUnavailable={isUnavailable}
+                unavailableTooltip={unavailableTooltip}
+                onSelect={onSelect}
+              />
             </>
           )
         ) : (
           <>
             <SectionLabel>{MODEL_PICKER_COPY.featured}</SectionLabel>
-            <ModelList models={featured} value={value} onSelect={onSelect} />
+            <ModelList
+              models={featured}
+              value={value}
+              isUnavailable={isUnavailable}
+              unavailableTooltip={unavailableTooltip}
+              onSelect={onSelect}
+            />
             {rest.length > 0 ? (
               <SectionLabel className="mt-2.5 border-t border-border pt-2.5">{MODEL_PICKER_COPY.all}</SectionLabel>
             ) : null}
-            {rest.length > 0 ? <ModelList models={rest} value={value} onSelect={onSelect} /> : null}
+            {rest.length > 0 ? (
+              <ModelList
+                models={rest}
+                value={value}
+                isUnavailable={isUnavailable}
+                unavailableTooltip={unavailableTooltip}
+                onSelect={onSelect}
+              />
+            ) : null}
           </>
         )}
       </div>
@@ -152,16 +199,28 @@ function ListPicker({
 function ModelList({
   models,
   value,
+  isUnavailable,
+  unavailableTooltip,
   onSelect,
 }: {
   models: readonly ModelOption[];
   value: string;
+  isUnavailable?: (model: ModelOption) => boolean;
+  unavailableTooltip?: (model: ModelOption) => string;
   onSelect: (id: string) => void;
 }) {
   return (
     <div className="space-y-1">
       {models.map((model) => (
-        <ModelRow key={model.id} model={model} selected={model.id === value} onSelect={onSelect} plainMark />
+        <ModelRow
+          key={model.id}
+          model={model}
+          selected={model.id === value}
+          unavailable={isUnavailable?.(model)}
+          unavailableTooltip={unavailableTooltip?.(model)}
+          onSelect={onSelect}
+          plainMark
+        />
       ))}
     </div>
   );
@@ -202,11 +261,15 @@ function DetailedPicker({
   models,
   value,
   footer,
+  isUnavailable,
+  unavailableTooltip,
   onSelect,
 }: {
   models: readonly ModelOption[];
   value: string;
   footer?: ReactNode;
+  isUnavailable?: (model: ModelOption) => boolean;
+  unavailableTooltip?: (model: ModelOption) => string;
   onSelect: (id: string) => void;
 }) {
   const searchRef = useRef<HTMLInputElement>(null);
@@ -360,6 +423,8 @@ function DetailedPicker({
                     key={model.id}
                     model={model}
                     selected={model.id === value}
+                    unavailable={isUnavailable?.(model)}
+                    unavailableTooltip={unavailableTooltip?.(model)}
                     detailed={category === FEATURED || searching}
                     showVendor={showVendor}
                     minimal
@@ -382,6 +447,8 @@ function DetailedPicker({
                         key={model.id}
                         model={model}
                         selected={model.id === value}
+                        unavailable={isUnavailable?.(model)}
+                        unavailableTooltip={unavailableTooltip?.(model)}
                         showVendor={showVendor}
                         minimal
                         onPreview={previewModel}
@@ -441,6 +508,8 @@ function CategoryButton({
 function ModelRow({
   model,
   selected,
+  unavailable = false,
+  unavailableTooltip,
   detailed = false,
   showVendor = true,
   minimal = false,
@@ -451,6 +520,8 @@ function ModelRow({
 }: {
   model: ModelOption;
   selected: boolean;
+  unavailable?: boolean;
+  unavailableTooltip?: string;
   detailed?: boolean;
   showVendor?: boolean;
   minimal?: boolean;
@@ -459,24 +530,26 @@ function ModelRow({
   onPreviewEnd?: () => void;
   onSelect: (id: string) => void;
 }) {
-  return (
+  const row = (
     <button
       type="button"
+      disabled={unavailable}
       aria-pressed={selected}
       onClick={() => onSelect(model.id)}
-      onPointerEnter={onPreview ? () => onPreview(model.id) : undefined}
+      onPointerEnter={!unavailable && onPreview ? () => onPreview(model.id) : undefined}
       onPointerOut={
-        onPreviewEnd
+        !unavailable && onPreviewEnd
           ? (event) => {
               if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
               onPreviewEnd();
             }
           : undefined
       }
-      onFocus={onPreview ? () => onPreview(model.id) : undefined}
+      onFocus={!unavailable && onPreview ? () => onPreview(model.id) : undefined}
       className={cn(
-        "group/model flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left outline-none transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover",
-        selected && "bg-surface-hover",
+        "group/model flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left outline-none transition-colors",
+        unavailable ? "cursor-not-allowed opacity-60" : "hover:bg-surface-hover focus-visible:bg-surface-hover",
+        selected && !unavailable && "bg-surface-hover",
       )}
     >
       {minimal ? (
@@ -493,12 +566,13 @@ function ModelRow({
               "truncate text-xs",
               selected
                 ? "font-semibold text-foreground"
-                : "font-medium text-muted-foreground group-hover/model:text-foreground",
+                : cn("font-medium text-muted-foreground", !unavailable && "group-hover/model:text-foreground"),
             )}
           >
             {model.displayName}
           </span>
           {model.badge ? <ModelBadge label={model.badge} /> : null}
+          {unavailable ? <ModelBadge label={MODEL_PICKER_COPY.unavailable} /> : null}
           {selected ? <Check weight="bold" className="size-3.5 shrink-0 text-brand" /> : null}
         </span>
         {showVendor ? (
@@ -537,6 +611,19 @@ function ModelRow({
       </span>
     </button>
   );
+
+  if (!unavailable || !unavailableTooltip) return row;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="block cursor-not-allowed">{row}</span>
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={6}>
+        {unavailableTooltip}
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
 function ModelBadge({ label }: { label: string }) {
@@ -554,6 +641,8 @@ function ModelBadge({ label }: { label: string }) {
 
 function ModelDetails({ model }: { model: ModelOption }) {
   const caps = model.capabilities;
+  const resolutions = caps.resolutions.filter((resolution) => resolution !== "Original");
+  const aspectRatios = caps.aspectRatios.filter((ratio) => ratio !== "Original");
 
   return (
     <aside aria-label={MODEL_PICKER_COPY.detailsLabel} className={DETAILS_PANE}>
@@ -594,16 +683,20 @@ function ModelDetails({ model }: { model: ModelOption }) {
             label={MODEL_PICKER_COPY.audio}
             value={caps.audio ? MODEL_PICKER_COPY.nativeAudio : MODEL_PICKER_COPY.silent}
           />
-          <Spec
-            icon={<PricingIcon weight="bold" className="size-3.5 text-current" />}
-            label={MODEL_PICKER_COPY.resolutions}
-            value={caps.resolutions.join(" · ") || "—"}
-          />
-          <Spec
-            icon={<Crop weight="bold" className="size-3.5" />}
-            label={MODEL_PICKER_COPY.aspectRatios}
-            value={caps.aspectRatios.join(" · ") || "—"}
-          />
+          {resolutions.length > 0 ? (
+            <Spec
+              icon={<PricingIcon weight="bold" className="size-3.5 text-current" />}
+              label={MODEL_PICKER_COPY.resolutions}
+              value={resolutions.join(" · ")}
+            />
+          ) : null}
+          {aspectRatios.length > 0 ? (
+            <Spec
+              icon={<Crop weight="bold" className="size-3.5" />}
+              label={MODEL_PICKER_COPY.aspectRatios}
+              value={aspectRatios.join(" · ")}
+            />
+          ) : null}
           <Spec
             icon={<UploadSimple weight="bold" className="size-3.5" />}
             label={MODEL_PICKER_COPY.inputs}

@@ -3,7 +3,6 @@
 import { useAtom } from "jotai";
 import { usePathname } from "next/navigation";
 import {
-  ArrowLeftIcon as ArrowLeft,
   CaretDownIcon as ChevronDown,
   ClockIcon as Clock,
   ClockCounterClockwiseIcon as ClockCounterClockwise,
@@ -13,6 +12,7 @@ import {
   PlusIcon as Plus,
   QuestionMarkIcon as QuestionMark,
 } from "@phosphor-icons/react/ssr";
+import { NAV_FEATURE_ICONS } from "@/components/nav/constants";
 import { PricingIcon } from "@/components/sidebar/pricing-icon";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { Button } from "@/ui/button";
@@ -26,12 +26,11 @@ import {
   STUDIO_COPY,
   STUDIO_LABELS,
   STUDIO_TASKS,
-  TAB_SLOTS,
   TASK_FIELDS,
+  TASK_ICON_KEYS,
 } from "./constants";
 import { StudioPreviewEmpty } from "./studio-preview-empty";
 import { previewTabAtom } from "./state";
-import { slotHint, slotLabel } from "./utils";
 import type { GenerationMode } from "./types";
 
 function modeFromPath(pathname: string): GenerationMode {
@@ -79,70 +78,62 @@ export function StudioSkeleton() {
         audio: false,
         consent: false,
       };
-  const slots = activeTask ? (TAB_SLOTS[activeTask] ?? []) : [];
-  const hasReferences = fields.inputs && slots.length > 0;
+  const hasReferences = fields.inputs;
 
   return (
     <div className="flex min-h-[calc(100vh-3rem)] flex-col lg:h-[calc(100vh-3rem)] lg:min-h-180 lg:overflow-hidden">
-      <div className="flex h-12 shrink-0 items-center gap-3 bg-background px-3 sm:px-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-7 place-items-center rounded-lg text-muted-foreground">
-            <ArrowLeft weight="bold" className="size-3.5" />
-          </span>
-          <span className="hidden shrink-0 whitespace-nowrap text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:inline">
-            {STUDIO_LABELS[mode]}
-          </span>
-          {taskTabs.length > 0 ? (
-            <div className="ml-0.5 flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-lg bg-surface-inset p-0.5 sm:ml-1">
-              {taskTabs.map((tab) => (
+      <div className="flex min-h-14 shrink-0 items-center gap-3 bg-background px-3 py-2 sm:px-4">
+        <span className="hidden shrink-0 whitespace-nowrap text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:inline">
+          {STUDIO_LABELS[mode]}
+        </span>
+        {taskTabs.length > 0 ? (
+          <div
+            role="group"
+            aria-label={STUDIO_LABELS[mode]}
+            className="flex min-w-0 items-center gap-1 overflow-x-auto rounded-xl bg-surface-inset p-1"
+          >
+            {taskTabs.map((tab) => {
+              const selected = activeTask === tab.task;
+              const Icon = NAV_FEATURE_ICONS[TASK_ICON_KEYS[tab.task]];
+
+              return (
                 <span
                   key={tab.task}
                   className={cn(
-                    "flex h-6 shrink-0 items-center rounded-md px-1.5 text-[0.6875rem] font-medium whitespace-nowrap text-muted-foreground sm:px-2.5 sm:text-xs",
-                    activeTask === tab.task && "bg-surface-hover text-foreground",
+                    "flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-[color,background-color] sm:px-3.5 sm:text-[0.8125rem]",
+                    selected ? "bg-brand/10 text-brand backdrop-blur-lg" : "text-muted-foreground",
                   )}
                 >
+                  {Icon ? (
+                    <Icon
+                      weight="bold"
+                      aria-hidden
+                      className={cn("size-3.5 shrink-0", selected ? "text-brand" : "text-current opacity-70")}
+                    />
+                  ) : null}
                   {tab.label}
                 </span>
-              ))}
-            </div>
-          ) : null}
-        </div>
+              );
+            })}
+          </div>
+        ) : null}
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="flex w-full shrink-0 flex-col bg-surface lg:my-3 lg:ml-3 lg:w-90 lg:overflow-hidden lg:rounded-lg">
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            {fields.inputs && slots.length > 0 ? (
+            {hasReferences ? (
               <div className="mt-5">
                 <p className="flex items-center gap-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                   <Images weight="bold" className="size-3.5" />
                   {STUDIO_COPY.controls.library}
                 </p>
-                {slots.map((slot) => (
-                  <div key={slot.role} className="mt-4 first:mt-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-xs font-medium text-foreground/80">
-                          {activeTask ? slotLabel(activeTask, slot.role) : null}
-                        </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          {activeTask ? slotHint(activeTask, slot.role) : null}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <span className="font-mono text-[0.6875rem] text-muted-foreground">0/{slot.max}</span>
-                        <StudioFieldBadge required={slot.min > 0} />
-                      </div>
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <span className="flex size-17.5 flex-col items-center justify-center gap-1.5 rounded-lg bg-surface-inset text-muted-foreground">
-                        <Plus weight="bold" className="size-3.5" />
-                        <span className="text-xs">{STUDIO_COPY.controls.add}</span>
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <span className="flex size-17.5 flex-col items-center justify-center gap-1.5 rounded-lg bg-surface-inset text-muted-foreground">
+                    <Plus weight="bold" className="size-3.5" />
+                    <span className="text-xs">{STUDIO_COPY.controls.add}</span>
+                  </span>
+                </div>
               </div>
             ) : null}
 
@@ -222,12 +213,13 @@ export function StudioSkeleton() {
         </div>
 
         <section className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-6">
-            <div className="pt-2 sm:pt-3">
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-4 sm:pb-6">
+            <div className="px-3 pt-2 sm:px-4">
               <SegmentedTabs
                 value={previewTab}
                 onValueChange={setPreviewTab}
                 ariaLabel={STUDIO_COPY.preview.title}
+                appearance="studio"
                 options={[
                   { value: "guide" as const, label: STUDIO_COPY.preview.tabs.guide, icon: QuestionMark },
                   {
@@ -239,7 +231,7 @@ export function StudioSkeleton() {
               />
             </div>
 
-            <div className="pt-2 sm:pt-3">
+            <div className="px-4 pt-2 sm:px-6 sm:pt-3">
               {previewTab === "guide" ? (
                 <StudioPreviewEmpty mode={mode} task={activeTask} taskLabel={taskLabel} />
               ) : (

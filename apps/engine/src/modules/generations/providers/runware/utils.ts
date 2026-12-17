@@ -5,6 +5,7 @@ import {
   RUNWARE_AUDIO_TYPES,
   RUNWARE_FALLBACK_TYPES,
   RUNWARE_PROMPT_HANDLE,
+  RUNWARE_SPECIALIZED_TASK_TYPES,
   RUNWARE_TASK_TYPES,
   RUNWARE_URL_FIELDS,
   RUNWARE_VIDEO_TYPES,
@@ -87,6 +88,16 @@ export function cleanPrompt(prompt: string | null): string | null {
   return cleaned || null;
 }
 
+function specializedTaskType(task: string | null): string | null {
+  return task ? (RUNWARE_SPECIALIZED_TASK_TYPES[task] ?? null) : null;
+}
+
+function upscaleFactor(resolution: string): number | null {
+  const match = /^(\d+(?:\.\d+)?)x$/i.exec(resolution.trim());
+
+  return match ? Number.parseFloat(match[1]!) : null;
+}
+
 /** Map catalog roles to the nested Runware `inputs` fields. */
 export function providerInputs(job: ProviderJob): Record<string, unknown> | undefined {
   const inputs: Record<string, unknown> = {};
@@ -108,6 +119,12 @@ export function providerInputs(job: ProviderJob): Record<string, unknown> | unde
       case "reference_image":
         referenceImages.push(input.url);
         break;
+      case "source_image":
+        add("image", input.url);
+        break;
+      case "mask_image":
+        add("maskImage", input.url);
+        break;
       case "source_video":
         add("video", input.url);
         break;
@@ -117,7 +134,7 @@ export function providerInputs(job: ProviderJob): Record<string, unknown> | unde
       case "reference_audio":
         if (
           job.settings.mode === "audio" &&
-          job.settings.task === "audio_to_audio" &&
+          (job.settings.task === "audio_to_audio" || job.settings.task === "voice_change") &&
           isSingleAudioModel(job.providerModelKey)
         ) {
           add("audio", input.url);
@@ -139,12 +156,13 @@ export function providerInputs(job: ProviderJob): Record<string, unknown> | unde
 }
 
 function isSingleAudioModel(providerModelKey: string): boolean {
-  return /ace-step|heygen|inworld|speech|voice/i.test(providerModelKey);
+  return /ace-step|heygen|inworld|speech|voice|clone|fishaudio|qwen/i.test(providerModelKey);
 }
 
 export function buildRunwareTask(job: ProviderJob, id: string): Record<string, unknown> {
-  const { mode, resolution, aspectRatio, durationSeconds, audio } = job.settings;
-  const taskType = RUNWARE_TASK_TYPES[mode as keyof typeof RUNWARE_TASK_TYPES] ?? "imageInference";
+  const { mode, resolution, aspectRatio, durationSeconds, audio, task } = job.settings;
+  const specialized = specializedTaskType(task);
+  const taskType = specialized ?? RUNWARE_TASK_TYPES[mode as keyof typeof RUNWARE_TASK_TYPES] ?? "imageInference";
   const request: Record<string, unknown> = {
     taskType,
     taskUUID: id,
@@ -153,15 +171,26 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
   };
   const prompt = cleanPrompt(job.prompt);
 
-  if (prompt) request.positivePrompt = prompt;
+  if (prompt && !specialized) request.positivePrompt = prompt;
 
-  if (mode === "image" || mode === "video") {
+  if (
+    !specialized &&
+    (mode === "image" || mode === "video") &&
+    resolution !== "Original" &&
+    aspectRatio !== "Original"
+  ) {
     const dimensions = dimensionsFor(mode, resolution, aspectRatio);
 
     if (dimensions) {
       request.width = dimensions.width;
       request.height = dimensions.height;
     }
+  }
+
+  if (task === "upscale") {
+    const factor = upscaleFactor(resolution);
+
+    if (factor !== null) request.upscaleFactor = factor;
   }
 
   if (mode === "video" || mode === "audio") {
@@ -224,7 +253,10 @@ function contentTypeFor(response: Response, job: ProviderJob): string {
 
 export function toOutputFile(job: ProviderJob, response: Response, body: Buffer): OutputFile {
   const contentType = contentTypeFor(response, job);
-  const dimensions = dimensionsFor(job.settings.mode, job.settings.resolution, job.settings.aspectRatio);
+  const specialized = Boolean(specializedTaskType(job.settings.task));
+  const dimensions = specialized
+    ? null
+    : dimensionsFor(job.settings.mode, job.settings.resolution, job.settings.aspectRatio);
   const durationMs =
     (job.settings.mode === "video" || job.settings.mode === "audio") && job.settings.durationSeconds !== null
       ? job.settings.durationSeconds * 1000
@@ -236,6 +268,6 @@ export function toOutputFile(job: ProviderJob, response: Response, body: Buffer)
     width: dimensions?.width ?? null,
     height: dimensions?.height ?? null,
     durationMs,
-    aspectRatio: job.settings.mode === "audio" ? null : storedAspect(job.settings.aspectRatio),
+    aspectRatio: job.settings.mode === "audio" || specialized ? null : storedAspect(job.settings.aspectRatio),
   };
 }

@@ -12,12 +12,15 @@ export interface RunwareProperty {
   maximum?: number;
   minItems?: number;
   maxItems?: number;
+  const?: unknown;
+  required?: string[];
   properties?: Record<string, RunwareProperty>;
   oneOf?: RunwareProperty[];
 }
 
 export interface RunwareTaskSchema {
   properties?: Record<string, RunwareProperty>;
+  required?: string[];
   allOf?: unknown[];
 }
 

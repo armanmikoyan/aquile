@@ -17,9 +17,15 @@ import { ReferenceHoverVideo } from "@/components/media-reference/hover-video";
 import { PricingIcon } from "@/components/sidebar/pricing-icon";
 import { formatUSD } from "@/components/pricing/utils";
 import { Button } from "@/ui/button";
-import { ASPECT_RATIOS, STUDIO_COPY } from "./constants";
+import { STUDIO_COPY } from "./constants";
 import { REFERENCE_MENTION_CLASS, StudioReferencePreview, useReferenceHover } from "./studio-reference-preview";
-import { formatDuration, referenceEntries, splitPromptReferences, type StudioReference } from "./utils";
+import {
+  aspectRatioLabel,
+  formatDuration,
+  referenceEntries,
+  splitPromptReferences,
+  type StudioReference,
+} from "./utils";
 import type { StudioScopedProps } from "./types";
 
 function PreviewReference({ reference }: { reference: StudioReference }) {
@@ -71,7 +77,7 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
   const item = render.output;
   const settings = render.settings;
   const price = formatUSD(render.price);
-  const aspectLabel = ASPECT_RATIOS.find((ratio) => ratio.value === settings.aspectRatio)?.label;
+  const aspectLabel = aspectRatioLabel(settings.aspectRatio);
   const downloadSrc = item?.src ?? null;
   const references = referenceEntries(render.inputs, studio.assets, studio.presets);
   const referenceByLabel = new Map(references.map((reference) => [reference.label, reference]));

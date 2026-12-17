@@ -123,8 +123,8 @@ export function toModelCapabilities(capabilities: ProviderCapabilities): ModelCa
     durationsSeconds: capabilities.durationsSeconds,
     aspectRatios: capabilities.aspectRatios,
     audio: capabilities.audio,
-    tasks: (capabilities.tasks ?? []).filter(isGenerationTask),
-    inputSlots: (capabilities.inputSlots ?? []).filter(isInputSlot).map((slot) => ({ ...slot })),
+    tasks: capabilities.tasks.filter(isGenerationTask),
+    inputSlots: capabilities.inputSlots.filter(isInputSlot).map((slot) => ({ ...slot })),
   };
 }
 
@@ -182,7 +182,7 @@ export function validateModelCapabilities(
     };
   }
 
-  if (!capabilities.resolutions.includes(settings.resolution)) {
+  if (capabilities.resolutions.length > 0 && !capabilities.resolutions.includes(settings.resolution)) {
     return {
       ok: false,
       code: "unsupported_resolution",
@@ -190,7 +190,7 @@ export function validateModelCapabilities(
     };
   }
 
-  if (!capabilities.aspectRatios.includes(settings.aspectRatio)) {
+  if (capabilities.aspectRatios.length > 0 && !capabilities.aspectRatios.includes(settings.aspectRatio)) {
     return {
       ok: false,
       code: "unsupported_aspect_ratio",
@@ -235,7 +235,7 @@ export function validateModelCapabilities(
     };
   }
 
-  if (settings.task && capabilities.tasks.length > 0 && !capabilities.tasks.includes(settings.task as GenerationTask)) {
+  if (settings.task && !capabilities.tasks.includes(settings.task as GenerationTask)) {
     return {
       ok: false,
       code: "unsupported_task",
@@ -266,7 +266,7 @@ export interface InputWithKind {
 /**
  * Check the files a client attached against the task the model will run: each
  * role must exist, carry the right kind, stay within its count, and the task's
- * required roles must all be present. Models synced before slots existed pass.
+ * required roles must all be present.
  */
 export function validateModelInputs(
   model: CatalogModel,
@@ -274,9 +274,6 @@ export function validateModelInputs(
   inputs: readonly InputWithKind[],
 ): { ok: true } | { ok: false; code: string; message: string } {
   const slots = model.capabilities.inputSlots;
-
-  if (slots.length === 0) return { ok: true };
-
   const chosen: GenerationTask | null = task ? (isGenerationTask(task) ? task : null) : null;
 
   if (task && !chosen) {
@@ -334,10 +331,9 @@ export function validateModelInputs(
   if (chosen) {
     for (const role of TASK_INPUT_ROLES[chosen]) {
       const slot = byRole.get(role);
+      const required = slot ? Math.max(1, slot.min) : 1;
 
-      if (!slot) continue;
-
-      if ((counts.get(role) ?? 0) < Math.max(1, slot.min)) {
+      if ((counts.get(role) ?? 0) < required) {
         return {
           ok: false,
           code: "missing_input",

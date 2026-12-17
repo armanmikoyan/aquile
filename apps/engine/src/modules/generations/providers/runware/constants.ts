@@ -18,6 +18,13 @@ export const RUNWARE_TASK_TYPES: Readonly<Record<GenerationMode, string>> = {
   audio: "audioInference",
 };
 
+/** Image transforms that use a specialized Runware task instead of imageInference. */
+export const RUNWARE_SPECIALIZED_TASK_TYPES: Readonly<Record<string, string>> = {
+  upscale: "upscale",
+  remove_background: "removeBackground",
+  vectorize: "vectorize",
+};
+
 export const RUNWARE_URL_FIELDS: Readonly<Record<GenerationMode, string>> = {
   image: "imageURL",
   video: "videoURL",

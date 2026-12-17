@@ -1,7 +1,9 @@
 import { Link } from "@/components/link";
+import { cn } from "cn";
 import type { MenuFeature } from "./types";
 
 const BAR_COUNT = 22;
+const COLUMN_CLASSES = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" } as const;
 
 function barHeight(index: number, seed: number) {
   const wave = Math.abs(
@@ -29,8 +31,8 @@ function barTiming(index: number, cardIndex: number) {
 
 /**
  * Audio gets its own preview language: each card carries its own glyph and its
- * own waveform, so the row reads as four different sounds rather than one
- * pattern repeated. Image and video keep their still-frame previews.
+ * own waveform, so the row reads as distinct sounds rather than one pattern
+ * repeated. Image and video keep their still-frame previews.
  */
 export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFeature[]; onClose: () => void }) {
   const cards = features.slice(0, 4);
@@ -38,7 +40,7 @@ export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFea
   if (cards.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-4 gap-2 p-4">
+    <div className={cn("grid gap-2 p-4", COLUMN_CLASSES[cards.length as 1 | 2 | 3 | 4])}>
       {cards.map((feature, cardIndex) => {
         const Icon = feature.icon;
 

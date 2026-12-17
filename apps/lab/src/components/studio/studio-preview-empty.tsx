@@ -5,7 +5,13 @@ import {
   WaveformIcon as AudioLines,
   FilmSlateIcon as Clapperboard,
   ImageIcon,
+  MicrophoneIcon as Microphone,
+  MusicNoteIcon as MusicNote,
+  PencilSimpleIcon as PencilSimple,
+  ArrowsOutIcon as ArrowsOut,
+  CornersOutIcon as Maximize2,
   ScissorsIcon as Scissors,
+  SlidersHorizontalIcon as SlidersHorizontal,
   SparkleIcon as Sparkles,
   UserCircleIcon as UserRound,
   MagicWandIcon as Wand2,
@@ -24,7 +30,14 @@ const TASK_ICONS: Record<GenerationTask, typeof Sparkles> = {
   audio_to_video: AudioLines,
   text_to_image: ImageIcon,
   image_to_image: Wand2,
+  inpaint: PencilSimple,
+  upscale: Maximize2,
+  remove_background: Scissors,
+  vectorize: ArrowsOut,
   text_to_audio: AudioLines,
+  text_to_speech: Microphone,
+  text_to_music: MusicNote,
+  voice_change: SlidersHorizontal,
   image_to_audio: AudioLines,
   audio_to_audio: AudioLines,
   video_to_audio: AudioLines,
@@ -40,7 +53,7 @@ export function StudioPreviewEmpty({
   taskLabel?: string;
 }) {
   const guide = task ? TASK_GUIDES[task] : AUDIO_GUIDE;
-  const title = taskLabel ?? (mode === "audio" ? "Create Audio" : "Start creating");
+  const title = taskLabel ?? (mode === "audio" ? "Text to Speech" : "Start creating");
   const Icon = task ? TASK_ICONS[task] : AudioLines;
   const reduceMotion = useReducedMotion();
   const showIcon = mode === "audio";

@@ -2,6 +2,7 @@ import { formatUSDRate } from "@/components/pricing/utils";
 import { MEDIA_CARD_COPY } from "@/components/media-card/constants";
 import { assetSource } from "@/components/media-card/utils";
 import type { MediaItem, MediaKind } from "@/components/media-card/types";
+import type { StudioTaskTab } from "./constants";
 import type {
   EngineAssetView,
   EngineGenerationView,
@@ -16,25 +17,65 @@ import type {
   StudioRender,
 } from "./types";
 import {
-  ASPECT_RATIOS,
   DURATION_SPOKEN_UNIT,
   MICROS_PER_USD,
   MODEL_BADGES,
   PRICE_UNIT_SUFFIX,
   QUOTE_KIND,
-  TAB_SLOTS,
+  STUDIO_TASKS,
   TASK_ROLES,
 } from "./constants";
 
-export function aspectRatiosFor(model: ModelOption) {
-  return ASPECT_RATIOS.filter((ratio) => model.capabilities.aspectRatios.includes(ratio.value));
+export type AspectRatioOption = {
+  value: string;
+  label: string;
+  width: string;
+  height: string;
+};
+
+function parseAspectRatio(value: string) {
+  const match = /^\s*(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)\s*$/.exec(value);
+  if (!match) return null;
+
+  const width = Number.parseFloat(match[1]!);
+  const height = Number.parseFloat(match[2]!);
+
+  return width > 0 && height > 0 ? { width, height } : null;
 }
 
-export function durationsFor(model: ModelOption) {
+export function aspectRatioLabel(value: string) {
+  const ratio = parseAspectRatio(value);
+  if (!ratio) return value === "Original" ? "Original" : "Custom";
+
+  if (ratio.width === ratio.height) return "Square";
+
+  return ratio.width > ratio.height ? "Landscape" : "Portrait";
+}
+
+export function aspectRatioOption(value: string): AspectRatioOption {
+  const ratio = parseAspectRatio(value);
+  const label = aspectRatioLabel(value);
+
+  if (!ratio) return { value, label, width: "0.75rem", height: "0.75rem" };
+
+  const longest = "1rem";
+  const shortest = `${(Math.min(ratio.width, ratio.height) / Math.max(ratio.width, ratio.height)).toFixed(3)}rem`;
+
+  return ratio.width >= ratio.height
+    ? { value, label, width: longest, height: shortest }
+    : { value, label, width: shortest, height: longest };
+}
+
+/** Every ratio the model advertises, in catalog order, with only shape metadata derived. */
+export function aspectRatiosFor(model: Pick<ModelOption, "capabilities">) {
+  return model.capabilities.aspectRatios.map(aspectRatioOption);
+}
+
+export function durationsFor(model: Pick<ModelOption, "capabilities">) {
   return model.capabilities.durationsSeconds;
 }
 
-export function resolutionsFor(model: ModelOption) {
+export function resolutionsFor(model: Pick<ModelOption, "capabilities">) {
   return model.capabilities.resolutions;
 }
 
@@ -122,7 +163,7 @@ export function filterModels(models: readonly ModelOption[], query: string) {
       ...model.capabilities.modes,
       ...model.capabilities.inputs,
       ...model.capabilities.resolutions,
-      ...(model.capabilities.tasks ?? []),
+      ...model.capabilities.tasks,
     ]
       .join(" ")
       .toLowerCase()
@@ -130,45 +171,29 @@ export function filterModels(models: readonly ModelOption[], query: string) {
   );
 }
 
-/** Synced tasks win; before a sync, infer from mode and which input kinds the model accepts. */
-export function supportsModelTask(model: ModelOption, task: GenerationTask) {
-  const tasks = model.capabilities.tasks;
-  const inputs = model.capabilities.inputs;
-
-  if (tasks && tasks.length > 0) return tasks.includes(task);
-
-  switch (task) {
-    case "text_to_video":
-      return model.capabilities.modes.includes("video");
-    case "text_to_image":
-      return model.capabilities.modes.includes("image");
-    case "text_to_audio":
-      return model.capabilities.modes.includes("audio");
-    case "video_to_video":
-    case "motion_control":
-      return model.capabilities.modes.includes("video") && inputs.includes("video");
-    case "video_to_audio":
-      return model.capabilities.modes.includes("audio") && inputs.includes("video");
-    case "audio_to_audio":
-      return model.capabilities.modes.includes("audio") && inputs.includes("audio");
-    case "image_to_audio":
-      return model.capabilities.modes.includes("audio") && inputs.includes("image");
-    default:
-      return inputs.includes("image") || inputs.includes("audio");
-  }
+/** Tasks come only from the catalog; presentation order lives in STUDIO_TASKS. */
+export function supportsModelTask(model: Pick<ModelOption, "capabilities">, task: GenerationTask) {
+  return model.capabilities.tasks.includes(task);
 }
 
-/** The slots a task reads, in the order the engine expects them. */
+/** Only tasks an active model in this studio can run, in the studio's presentation order. */
+export function availableTaskTabs(
+  mode: GenerationMode,
+  models: readonly Pick<ModelOption, "capabilities">[],
+): (StudioTaskTab & { enabled: true })[] {
+  return STUDIO_TASKS[mode]
+    .filter((tab) => models.some((model) => supportsModelTask(model, tab.task)))
+    .map((tab) => ({ ...tab, enabled: true }));
+}
+
+/** The catalog slots a task reads, ordered by the task's roles. */
 export function inputSlotsForTask(model: ModelOption, task: GenerationTask): InputSlot[] {
   const roles = TASK_ROLES[task];
-  const declared = (model.capabilities.inputSlots ?? []).filter((slot) => roles.includes(slot.role));
 
-  if (declared.length > 0) return declared;
-
-  return TAB_SLOTS[task] ?? [];
+  return roles.flatMap((role) => model.capabilities.inputSlots.filter((slot) => slot.role === role));
 }
 
-/** Create Video becomes reference-to-video once images are attached. */
+/** Create Video becomes the catalog's reference-image task once references are attached. */
 export function resolveGenerationTask(tab: GenerationTask, inputs: readonly { role: string }[]): GenerationTask {
   if (tab === "text_to_video" && inputs.some((input) => input.role === "reference_image")) return "reference_image";
 
@@ -366,6 +391,8 @@ const ROLE_LABELS: Record<InputRole, string> = {
   first_frame: "First frame",
   last_frame: "Last frame",
   reference_image: "Reference images",
+  source_image: "Source image",
+  mask_image: "Mask image",
   source_video: "Source video",
   reference_video: "Reference video",
   reference_audio: "Audio",
@@ -375,6 +402,8 @@ const ROLE_HINTS: Record<InputRole, string> = {
   first_frame: "The frame the shot opens on.",
   last_frame: "The frame the shot ends on.",
   reference_image: "Optional — guide the look or subject.",
+  source_image: "The image to transform.",
+  mask_image: "White marks the area to replace.",
   source_video: "The clip to edit.",
   reference_video: "A clip that carries the motion.",
   reference_audio: "Optional — guide the soundtrack.",
@@ -384,6 +413,7 @@ export function slotLabel(task: GenerationTask, role: InputRole): string {
   if (task === "motion_control" && role === "reference_video") return "Motion video";
   if (task === "motion_control" && role === "reference_image") return "Character image";
   if (task === "motion_control" && role === "source_video") return "Motion video";
+  if (task === "inpaint" && role === "reference_image") return "Source image";
 
   return ROLE_LABELS[role];
 }
@@ -391,6 +421,11 @@ export function slotLabel(task: GenerationTask, role: InputRole): string {
 export function slotHint(task: GenerationTask, role: InputRole): string {
   if (task === "motion_control" && role === "reference_video") return "A 3–30s clip of one person.";
   if (task === "motion_control" && role === "reference_image") return "A photo that shows the face and body.";
+  if (task === "inpaint" && role === "reference_image") return "The image to edit.";
+  if (task === "inpaint" && role === "mask_image") return "White marks the area to replace.";
+  if (task === "upscale" && role === "source_image") return "The image to enlarge.";
+  if (task === "remove_background" && role === "source_image") return "The image to separate from its background.";
+  if (task === "vectorize" && role === "source_image") return "The image to trace into vectors.";
 
   return ROLE_HINTS[role];
 }

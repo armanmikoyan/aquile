@@ -1,18 +1,12 @@
 "use client";
 
 import { Suspense, use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useHydrateAtoms } from "jotai/utils";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/sidebar";
 import { MobileSidebar } from "@/components/sidebar/mobile-sidebar";
 import { TopNav } from "@/components/nav";
-import type { SerializedMegaMenu } from "@/components/nav/types";
-import type { SiteSidebarEntry } from "@/components/site/types";
-
-/** Chrome data resolved at request time, shared by the nav, sidebar and drawer. */
-export type AppShellChrome = {
-  navMenus?: SerializedMegaMenu[];
-  sidebar?: SiteSidebarEntry | null;
-};
+import { shellChromeAtom, type AppShellChrome } from "./shell-state";
 
 export type AppShellProps = {
   children: ReactNode;
@@ -76,6 +70,7 @@ function ChromeMobileSidebar({
 }
 
 export function AppShell({ children, chromePromise, balancePromise }: AppShellProps) {
+  useHydrateAtoms([[shellChromeAtom, chromePromise]]);
   const pathname = usePathname();
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);

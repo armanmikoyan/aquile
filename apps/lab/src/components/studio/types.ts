@@ -19,7 +19,14 @@ export type GenerationTask =
   | "audio_to_video"
   | "text_to_image"
   | "image_to_image"
+  | "inpaint"
+  | "upscale"
+  | "remove_background"
+  | "vectorize"
   | "text_to_audio"
+  | "text_to_speech"
+  | "text_to_music"
+  | "voice_change"
   | "image_to_audio"
   | "audio_to_audio"
   | "video_to_audio";
@@ -28,6 +35,8 @@ export type InputRole =
   | "first_frame"
   | "last_frame"
   | "reference_image"
+  | "source_image"
+  | "mask_image"
   | "source_video"
   | "reference_video"
   | "reference_audio";
@@ -61,8 +70,8 @@ export type ModelCapabilities = {
   durationsSeconds: number[];
   aspectRatios: string[];
   audio: boolean;
-  tasks?: GenerationTask[];
-  inputSlots?: InputSlot[];
+  tasks: GenerationTask[];
+  inputSlots: InputSlot[];
 };
 
 export type ModelVendor = {

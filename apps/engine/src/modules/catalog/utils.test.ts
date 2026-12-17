@@ -198,7 +198,23 @@ describe("catalog utils", () => {
     ).toEqual({ ok: true, model: imageModel });
   });
 
-  it("does not reject a task before the model has a synced task list", () => {
+  it("accepts resolution and aspect values when the model has not synced options", () => {
+    const unsynced: CatalogModelWithCost = {
+      ...imageModel,
+      capabilities: { ...imageModel.capabilities, resolutions: [], aspectRatios: [] },
+    };
+
+    expect(
+      validateModelCapabilities(unsynced, {
+        mode: "image",
+        resolution: "Original",
+        aspectRatio: "Original",
+        audio: false,
+      }),
+    ).toEqual({ ok: true, model: unsynced });
+  });
+
+  it("rejects a task the model does not declare", () => {
     expect(
       validateModelCapabilities(videoModel, {
         mode: "video",
@@ -207,7 +223,7 @@ describe("catalog utils", () => {
         aspectRatio: "16:9",
         task: "motion_control",
       }),
-    ).toEqual({ ok: true, model: videoModel });
+    ).toMatchObject({ ok: false, code: "unsupported_task" });
   });
 
   it("rejects inactive models and unsupported capabilities", () => {
@@ -333,5 +349,40 @@ describe("catalog input validation", () => {
       ok: false,
       code: "unsupported_task",
     });
+  });
+
+  it("validates inpaint source and mask and image utility transforms", () => {
+    const inpaint = {
+      ...slotted,
+      capabilities: {
+        ...slotted.capabilities,
+        tasks: ["inpaint" as const],
+        inputSlots: [
+          { role: "reference_image" as const, kind: "image" as const, min: 1, max: 14 },
+          { role: "mask_image" as const, kind: "image" as const, min: 1, max: 1 },
+        ],
+      },
+    };
+    const upscale = {
+      ...imageModel,
+      capabilities: {
+        ...imageModel.capabilities,
+        tasks: ["upscale" as const],
+        inputSlots: [{ role: "source_image" as const, kind: "image" as const, min: 1, max: 1 }],
+      },
+    };
+
+    expect(
+      validateModelInputs(inpaint, "inpaint", [
+        { role: "reference_image", kind: "image" },
+        { role: "mask_image", kind: "image" },
+      ]),
+    ).toEqual({ ok: true });
+    expect(validateModelInputs(inpaint, "inpaint", [{ role: "reference_image", kind: "image" }])).toMatchObject({
+      ok: false,
+      code: "missing_input",
+    });
+    expect(validateModelInputs(upscale, "upscale", [{ role: "source_image", kind: "image" }])).toEqual({ ok: true });
+    expect(validateModelInputs(upscale, "upscale", [])).toMatchObject({ ok: false, code: "missing_input" });
   });
 });

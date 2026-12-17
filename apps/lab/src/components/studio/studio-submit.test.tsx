@@ -664,8 +664,9 @@ describe("studio generation submit", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: /Basic Model/ }));
 
     expect(screen.queryByText("Reference images")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Edit Video" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Motion Control" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Edit Video" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Motion Control" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reference Image" })).toBeInTheDocument();
 
     await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "a lighthouse");
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
@@ -948,7 +949,7 @@ describe("studio generation submit", () => {
           mode: "audio",
           resolution: "MP3",
           durationSeconds: null,
-          task: "text_to_audio",
+          task: "text_to_speech",
         }),
       }),
     );
@@ -959,7 +960,7 @@ describe("studio generation submit", () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
 
     renderStudio("audio", [audio]);
-    await userEvent.click(screen.getByRole("button", { name: "Transform Audio" }));
+    await userEvent.click(screen.getByRole("button", { name: "Voice Change" }));
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(await screen.findByRole("button", { name: "Voiceover" }));
     await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "warmer tone");
@@ -967,7 +968,7 @@ describe("studio generation submit", () => {
 
     expect(submitGenerationMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        settings: expect.objectContaining({ mode: "audio", task: "audio_to_audio" }),
+        settings: expect.objectContaining({ mode: "audio", task: "voice_change" }),
         inputs: [{ assetId: "audio-1", role: "reference_audio" }],
       }),
     );
@@ -1038,7 +1039,7 @@ describe("studio generation submit", () => {
           resolution: "MP3",
           aspectRatio: "1:1",
           durationSeconds: 5,
-          task: "text_to_audio",
+          task: "text_to_speech",
         }),
       }),
     );

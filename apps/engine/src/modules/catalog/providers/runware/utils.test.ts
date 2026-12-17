@@ -35,6 +35,19 @@ const seedance = schema(
   },
 );
 
+function specialized(taskType: string, inputs: Record<string, object> = { image: {} }, extra: object = {}) {
+  return schema(
+    { "x-capabilities": ["image-to-image"] },
+    {
+      properties: {
+        taskType: { const: taskType },
+        inputs: { properties: inputs },
+        ...extra,
+      },
+    },
+  );
+}
+
 describe("runware utils", () => {
   it("reads resolution and aspect ratio from size preset titles", () => {
     expect(sizePresets(seedance.components.schemas.RequestBody.items.allOf)).toEqual([
@@ -84,6 +97,90 @@ describe("runware utils", () => {
         { role: "reference_video", kind: "video", min: 1, max: 1 },
         { role: "reference_audio", kind: "audio", min: 1, max: 1 },
       ],
+    });
+  });
+
+  it("classifies speech, music and voice-change models for the studio features", () => {
+    const speech = schema(
+      { "x-capabilities": ["text-to-audio", "audio-to-audio"] },
+      {
+        properties: {
+          inputs: { properties: { referenceAudios: { maxItems: 3 } } },
+          outputFormat: { type: "string", enum: ["MP3", "WAV"] },
+        },
+      },
+    );
+    const music = schema(
+      { "x-capabilities": ["text-to-audio"] },
+      {
+        properties: {
+          inputs: { properties: {} },
+          outputFormat: { type: "string", enum: ["MP3", "WAV"] },
+        },
+      },
+    );
+
+    expect(toCapabilities(speech, "minimax:speech@2.8").tasks).toEqual([
+      "text_to_audio",
+      "audio_to_audio",
+      "text_to_speech",
+      "voice_change",
+    ]);
+    expect(toCapabilities(music, "minimax:music@2.6").tasks).toEqual(["text_to_audio", "text_to_music"]);
+  });
+
+  it("derives inpaint from a mask plus reference images without treating generic tags as utility tasks", () => {
+    const nano = schema(
+      { "x-capabilities": ["text-to-image", "image-to-image", "edit"] },
+      {
+        properties: {
+          taskType: { const: "imageInference" },
+          inputs: {
+            properties: {
+              maskImage: {},
+              referenceImages: { maxItems: 14 },
+              referenceVideos: { maxItems: 10 },
+            },
+          },
+        },
+      },
+    );
+    const generic = schema(
+      { "x-capabilities": ["text-to-image", "image-to-image", "upscale", "vectorize"] },
+      { properties: { inputs: { properties: { referenceImages: { maxItems: 2 } } } } },
+    );
+
+    expect(toCapabilities(nano)).toMatchObject({
+      tasks: ["text_to_image", "image_to_image", "reference_image", "inpaint"],
+      inputSlots: [
+        { role: "reference_image", kind: "image", min: 1, max: 14 },
+        { role: "mask_image", kind: "image", min: 1, max: 1 },
+        { role: "reference_video", kind: "video", min: 1, max: 10 },
+      ],
+    });
+    expect(toCapabilities(generic).tasks).toEqual(["text_to_image", "image_to_image", "reference_image"]);
+  });
+
+  it("reads specialized Runware utility tasks from taskType and their image inputs", () => {
+    expect(
+      toCapabilities(specialized("upscale", { image: {} }, { upscaleFactor: { type: "integer", enum: [2, 4] } })),
+    ).toEqual({
+      modes: ["image"],
+      inputs: ["image"],
+      resolutions: ["2x", "4x"],
+      durationsSeconds: [],
+      aspectRatios: ["Original"],
+      audio: false,
+      tasks: ["upscale"],
+      inputSlots: [{ role: "source_image", kind: "image", min: 1, max: 1 }],
+    });
+    expect(toCapabilities(specialized("removeBackground"))).toMatchObject({
+      resolutions: ["Original"],
+      tasks: ["remove_background"],
+    });
+    expect(toCapabilities(specialized("vectorize"))).toMatchObject({
+      resolutions: ["Original"],
+      tasks: ["vectorize"],
     });
   });
 

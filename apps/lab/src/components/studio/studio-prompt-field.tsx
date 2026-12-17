@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { CopyIcon as Copy } from "@phosphor-icons/react/ssr";
 import { MediaPoster } from "@/components/media-poster";
+import { Button } from "@/ui/button";
 import { Textarea } from "@/ui/textarea";
 import { cn } from "cn";
 import { STUDIO_COPY } from "./constants";
@@ -184,6 +186,12 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
     });
   }
 
+  function copyPrompt() {
+    if (!promptText) return;
+
+    void navigator.clipboard?.writeText(promptText);
+  }
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (!open) return;
 
@@ -226,7 +234,20 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
         >
           {STUDIO_COPY.controls.prompt}
         </label>
-        <StudioFieldBadge required={studio.inputs.length === 0} missing={invalid} />
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label={STUDIO_COPY.controls.copyPrompt}
+            disabled={!promptText}
+            onClick={copyPrompt}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <Copy weight="bold" className="size-3.5" />
+          </Button>
+          <StudioFieldBadge required={studio.inputs.length === 0} missing={invalid} />
+        </div>
       </div>
       <div className="mt-2 overflow-hidden rounded-lg bg-surface-inset">
         <div className="relative">

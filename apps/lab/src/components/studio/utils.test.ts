@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { testMediaItems } from "@/test/fixtures";
 import type { EngineAssetView, EngineGenerationView, ModelOption, Offering } from "./types";
-import { ASPECT_RATIOS } from "./constants";
 import {
+  aspectRatioLabel,
   aspectRatiosFor,
   attachmentAsset,
   durationIndex,
@@ -43,6 +43,8 @@ const model = (overrides: Partial<ModelOption> = {}): ModelOption => ({
     durationsSeconds: [4, 5, 6],
     aspectRatios: ["16:9", "9:16", "1:1"],
     audio: false,
+    tasks: ["text_to_video"],
+    inputSlots: [],
   },
   vendor: { id: "bytedance", name: "ByteDance", logoUrl: null },
   unit: "per_second",
@@ -117,47 +119,80 @@ describe("supportsModelTask", () => {
         resolutions: ["MP3"],
         durationsSeconds: [5],
         aspectRatios: ["1:1"],
+        tasks: ["text_to_speech", "text_to_music", "voice_change"],
       },
     });
 
-  it("infers audio tasks from mode and input kinds before a sync", () => {
-    expect(supportsModelTask(audioModel(["audio"]), "text_to_audio")).toBe(true);
-    expect(supportsModelTask(audioModel(["audio"]), "audio_to_audio")).toBe(true);
+  it("uses only the tasks declared by the catalog", () => {
+    expect(supportsModelTask(audioModel(["audio"]), "text_to_speech")).toBe(true);
+    expect(supportsModelTask(audioModel(["audio"]), "text_to_music")).toBe(true);
+    expect(supportsModelTask(audioModel(["audio"]), "voice_change")).toBe(true);
     expect(supportsModelTask(audioModel(["audio"]), "image_to_audio")).toBe(false);
     expect(supportsModelTask(audioModel(["audio"]), "video_to_audio")).toBe(false);
-    expect(supportsModelTask(audioModel(["image"]), "image_to_audio")).toBe(true);
-    expect(supportsModelTask(audioModel(["video"]), "video_to_audio")).toBe(true);
-    expect(supportsModelTask(audioModel(["video"]), "audio_to_audio")).toBe(false);
-    expect(supportsModelTask(model(), "text_to_audio")).toBe(false);
-    expect(supportsModelTask(audioModel(["audio"]), "text_to_video")).toBe(false);
-    expect(supportsModelTask(audioModel(["image"]), "reference_image")).toBe(true);
-    expect(supportsModelTask(audioModel(["video"]), "reference_image")).toBe(false);
+    expect(supportsModelTask(audioModel(["image"]), "text_to_speech")).toBe(true);
+    expect(supportsModelTask(model(), "text_to_speech")).toBe(false);
+    expect(supportsModelTask(model(), "text_to_video")).toBe(true);
+    expect(supportsModelTask({ capabilities: { ...model().capabilities, tasks: [] } }, "text_to_video")).toBe(false);
   });
 
-  it("uses synced tasks when present", () => {
-    const synced = model({
-      capabilities: { ...model().capabilities, tasks: ["text_to_audio", "audio_to_audio"] },
+  it("handles image utility tasks only when the catalog declares them", () => {
+    const basicImage = model({
+      capabilities: {
+        ...model().capabilities,
+        modes: ["image"],
+        inputs: ["image"],
+        resolutions: ["1 MP"],
+        durationsSeconds: [],
+        tasks: ["text_to_image", "image_to_image", "reference_image"],
+        inputSlots: [{ role: "reference_image", kind: "image", min: 1, max: 9 }],
+      },
+    });
+    const inpaint = model({
+      capabilities: {
+        ...basicImage.capabilities,
+        tasks: ["text_to_image", "image_to_image", "inpaint"],
+        inputSlots: [
+          { role: "reference_image", kind: "image", min: 1, max: 14 },
+          { role: "mask_image", kind: "image", min: 1, max: 1 },
+        ],
+      },
+    });
+    const vectorize = model({
+      capabilities: {
+        ...basicImage.capabilities,
+        resolutions: ["Original"],
+        aspectRatios: ["Original"],
+        tasks: ["vectorize"],
+        inputSlots: [{ role: "source_image", kind: "image", min: 1, max: 1 }],
+      },
     });
 
-    expect(supportsModelTask(synced, "text_to_audio")).toBe(true);
-    expect(supportsModelTask(synced, "video_to_video")).toBe(false);
+    expect(supportsModelTask(inpaint, "inpaint")).toBe(true);
+    expect(supportsModelTask(vectorize, "vectorize")).toBe(true);
+    expect(supportsModelTask(inpaint, "vectorize")).toBe(false);
+    expect(supportsModelTask(basicImage, "upscale")).toBe(false);
+    expect(supportsModelTask(basicImage, "inpaint")).toBe(false);
+    expect(inputSlotsForTask(inpaint, "inpaint")).toEqual([
+      { role: "reference_image", kind: "image", min: 1, max: 14 },
+      { role: "mask_image", kind: "image", min: 1, max: 1 },
+    ]);
+    expect(inputSlotsForTask(vectorize, "vectorize")).toEqual([
+      { role: "source_image", kind: "image", min: 1, max: 1 },
+    ]);
+    expect(inputSlotsForTask(basicImage, "vectorize")).toEqual([]);
   });
 
-  it("uses task slots for audio tasks", () => {
+  it("returns only the catalog slots a task reads", () => {
     const audio = audioModel(["audio"]);
-    expect(inputSlotsForTask(audio, "text_to_audio")).toEqual([]);
-    expect(inputSlotsForTask(audio, "audio_to_audio")).toEqual([
-      { role: "reference_audio", kind: "audio", min: 1, max: 3 },
-    ]);
-    expect(inputSlotsForTask(audio, "image_to_audio")[0]).toMatchObject({ role: "reference_image", kind: "image" });
-    expect(inputSlotsForTask(audio, "video_to_audio")[0]).toMatchObject({ role: "source_video", kind: "video" });
+    expect(inputSlotsForTask(audio, "text_to_speech")).toEqual([]);
+    expect(inputSlotsForTask(audio, "voice_change")).toEqual([]);
     const withSlots = model({
       capabilities: {
         ...audio.capabilities,
         inputSlots: [{ role: "reference_audio", kind: "audio", min: 1, max: 1 }],
       },
     });
-    expect(inputSlotsForTask(withSlots, "audio_to_audio")).toEqual([
+    expect(inputSlotsForTask(withSlots, "voice_change")).toEqual([
       { role: "reference_audio", kind: "audio", min: 1, max: 1 },
     ]);
   });
@@ -318,6 +353,12 @@ describe("formatting", () => {
     expect(slotLabel("motion_control", "reference_image")).toBe("Character image");
     expect(slotLabel("motion_control", "source_video")).toBe("Motion video");
     expect(slotLabel("text_to_video", "reference_video")).toBe("Reference video");
+    expect(slotLabel("inpaint", "reference_image")).toBe("Source image");
+    expect(slotLabel("inpaint", "mask_image")).toBe("Mask image");
+    expect(slotLabel("upscale", "source_image")).toBe("Source image");
+    expect(slotHint("inpaint", "reference_image")).toContain("image to edit");
+    expect(slotHint("inpaint", "mask_image")).toContain("White marks");
+    expect(slotHint("vectorize", "source_image")).toContain("trace");
     expect(slotHint("motion_control", "reference_video")).toContain("3–30s");
     expect(slotHint("motion_control", "reference_image")).toContain("face and body");
     expect(slotHint("text_to_video", "reference_audio")).toContain("soundtrack");
@@ -465,11 +506,31 @@ describe("generation history", () => {
 });
 
 describe("generation presets", () => {
-  it("lists six aspect ratios including landscape and portrait", () => {
-    expect(ASPECT_RATIOS).toHaveLength(6);
-    const values = ASPECT_RATIOS.map((ratio) => ratio.value);
-    expect(values).toEqual(expect.arrayContaining(["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]));
-    expect(new Set(values).size).toBe(6);
+  it("keeps every aspect ratio the model advertises", () => {
+    const values = [
+      "1:1",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9",
+      "4:1",
+      "1:4",
+      "8:1",
+      "1:8",
+    ];
+    const ratios = aspectRatiosFor(model({ capabilities: { ...model().capabilities, aspectRatios: values } }));
+
+    expect(ratios.map((ratio) => ratio.value)).toEqual(values);
+    expect(ratios[0]).toMatchObject({ label: "Square" });
+    expect(ratios[1]).toMatchObject({ label: "Landscape" });
+    expect(ratios[2]).toMatchObject({ label: "Portrait" });
+    expect(aspectRatioLabel("9:16")).toBe("Portrait");
+    expect(aspectRatioLabel("21:9")).toBe("Landscape");
   });
 
   it("only exposes settings the selected model advertises", () => {

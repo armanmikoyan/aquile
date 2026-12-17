@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { testOfferings } from "@/test/fixtures";
-import { menuModelsFromOfferings } from "./models";
+import { TASK_GUIDES } from "@/components/studio/constants";
+import { menuFeaturesFromOfferings, menuMode, menuModelsFromOfferings } from "./models";
 
 describe("menuModelsFromOfferings", () => {
   it("lists the offered models for a menu's mode in catalog order", () => {
@@ -30,5 +31,57 @@ describe("menuModelsFromOfferings", () => {
     expect(menuModelsFromOfferings(undefined, "video")).toEqual([]);
     expect(menuModelsFromOfferings([], "video")).toEqual([]);
     expect(menuModelsFromOfferings(testOfferings, "unknown")).toEqual([]);
+  });
+});
+
+describe("menuFeaturesFromOfferings", () => {
+  it("mirrors the studio tasks offered for that mode", () => {
+    const offerings = testOfferings.map((offering) => ({
+      ...offering,
+      model: {
+        ...offering.model,
+        capabilities: {
+          ...offering.model.capabilities,
+          tasks: ["text_to_video" as const, "image_to_video" as const],
+        },
+      },
+    }));
+
+    expect(menuFeaturesFromOfferings(offerings, "video")).toEqual([
+      {
+        name: "Create Video",
+        description: TASK_GUIDES.text_to_video.body,
+        href: "/create/video?task=text_to_video&model=aquile-motion-2",
+        icon: "film",
+      },
+      {
+        name: "Image to Video",
+        description: TASK_GUIDES.image_to_video.body,
+        href: "/create/video?task=image_to_video&model=aquile-motion-2",
+        icon: "image",
+      },
+    ]);
+  });
+
+  it("uses the capabilities advertised by the image models", () => {
+    const offerings = testOfferings.map((offering) => ({
+      ...offering,
+      model: {
+        ...offering.model,
+        capabilities: {
+          ...offering.model.capabilities,
+          tasks: ["text_to_image" as const, "inpaint" as const, "remove_background" as const],
+        },
+      },
+    }));
+
+    expect(menuFeaturesFromOfferings(offerings, "image").map((feature) => feature.href)).toEqual([
+      "/create/image?task=text_to_image&model=aquile-image-2",
+      "/create/image?task=inpaint&model=aquile-image-2",
+      "/create/image?task=remove_background&model=aquile-image-2",
+    ]);
+    expect(menuFeaturesFromOfferings(offerings, "unknown")).toEqual([]);
+    expect(menuMode("audio")).toBe("audio");
+    expect(menuMode("unknown")).toBeNull();
   });
 });

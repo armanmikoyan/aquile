@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NAVIGATION_SETTLED_EVENT, NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
 import { Link } from ".";
@@ -54,5 +54,29 @@ describe("Link", () => {
 
     expect(settled).not.toHaveBeenCalled();
     window.removeEventListener(NAVIGATION_SETTLED_EVENT, settled);
+  });
+
+  it("starts the bar on a path-changing click even when the link unmounts immediately", () => {
+    const started = vi.fn();
+    window.addEventListener(NAVIGATION_START_EVENT, started);
+
+    const { unmount, getByRole } = render(<Link href="/pricing">Pricing</Link>);
+    fireEvent.click(getByRole("link", { name: "Pricing" }));
+    unmount();
+
+    expect(started).toHaveBeenCalledTimes(1);
+    window.removeEventListener(NAVIGATION_START_EVENT, started);
+  });
+
+  it("does not start the bar for same-path query changes", () => {
+    const started = vi.fn();
+    window.addEventListener(NAVIGATION_START_EVENT, started);
+    const path = window.location.pathname;
+
+    render(<Link href={`${path}?task=text_to_audio`}>Task</Link>);
+    fireEvent.click(screen.getByRole("link", { name: "Task" }));
+
+    expect(started).not.toHaveBeenCalled();
+    window.removeEventListener(NAVIGATION_START_EVENT, started);
   });
 });

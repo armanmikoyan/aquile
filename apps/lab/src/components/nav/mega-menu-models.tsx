@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Link } from "@/components/link";
 import {
   CaretDownIcon,
@@ -27,26 +28,6 @@ const BADGE_TONE: Record<string, string> = {
   Top: "bg-heart/12 text-heart",
 };
 
-const VENDOR_LOGOS: Record<string, string> = {
-  Google: "/brand/providers/google.png",
-  ByteDance: "/brand/providers/bytedance.png",
-  OpenAI: "/brand/providers/openai.png",
-  "Black Forest Labs": "/brand/providers/black-forest-labs.png",
-  Ideogram: "/brand/providers/ideogram.png",
-  "Kling AI": "/brand/providers/kling.png",
-  Alibaba: "/brand/providers/alibaba.png",
-  MiniMax: "/brand/providers/minimax.png",
-  xAI: "/brand/providers/xai.svg",
-  Lightricks: "/brand/providers/lightricks.png",
-  Recraft: "/brand/providers/recraft.png",
-  Vidu: "/brand/providers/vidu.png",
-  PixVerse: "/brand/providers/pixverse.png",
-  "Inworld AI": "/brand/providers/inworld.png",
-  "Fish Audio": "/brand/providers/fish-audio.png",
-  HeyGen: "/brand/providers/heygen.png",
-  Mirelo: "/brand/providers/mirelo.png",
-};
-
 const HIGHLIGHTS: Record<string, { icon: PhosphorIcon; label: string }[]> = {
   image: [
     { icon: FrameCornersIcon, label: "High-resolution output" },
@@ -66,17 +47,11 @@ const HIGHLIGHTS: Record<string, { icon: PhosphorIcon; label: string }[]> = {
 };
 
 function logoFor(model: MenuModel) {
-  return model.logo ?? (model.vendor ? VENDOR_LOGOS[model.vendor] : undefined);
+  return model.logo;
 }
 
 function colorLogoFor(model: MenuModel) {
-  const src = logoFor(model);
-  const name = src
-    ?.split("/")
-    .pop()
-    ?.replace(/\.(png|svg)$/, "");
-
-  return name ? `/brand/providers/color/${name}.png` : undefined;
+  return model.logo;
 }
 
 function ModelBadge({ label }: { label: string }) {
@@ -105,25 +80,13 @@ function ModelMark({ model }: { model: MenuModel }) {
   }
 
   return (
-    <span className="grid size-4.5 shrink-0 place-items-center">
-      <span
-        aria-hidden
-        className={cn(
-          "block shrink-0 bg-muted-foreground transition-[background-color,scale] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-hover:bg-brand-secondary group-focus-visible:scale-115 group-focus-visible:bg-brand-secondary motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100",
-          "size-4.5",
-        )}
-        style={{
-          maskImage: `url(${src})`,
-          WebkitMaskImage: `url(${src})`,
-          maskSize: "contain",
-          WebkitMaskSize: "contain",
-          maskRepeat: "no-repeat",
-          WebkitMaskRepeat: "no-repeat",
-          maskPosition: "center",
-          WebkitMaskPosition: "center",
-        }}
-      />
-    </span>
+    <Image
+      src={src}
+      alt=""
+      width={18}
+      height={18}
+      className="size-4.5 shrink-0 object-contain transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-focus-visible:scale-115 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
+    />
   );
 }
 
@@ -134,13 +97,7 @@ function ModelLogo({ model, className }: { model: MenuModel; className?: string 
     return <SparkleIcon weight="bold" className={cn("size-6 text-muted-foreground", className)} />;
   }
 
-  return (
-    <span
-      aria-hidden
-      className={cn("block rounded-full bg-cover bg-center bg-no-repeat", className)}
-      style={{ backgroundImage: `url(${src})` }}
-    />
-  );
+  return <Image src={src} alt="" width={48} height={48} className={cn("object-contain", className)} />;
 }
 
 export function MegaMenuModelCard({ model, mode }: { model: MenuModel; mode: string }) {
@@ -178,7 +135,7 @@ function ModelRow({
   onShow: (element: HTMLElement) => void;
   onHover: (model: MenuModel, element: HTMLElement) => void;
 }) {
-  const href = mode === "audio" ? "/create/audio" : `/create/${mode}?model=${model.slug}`;
+  const href = `/create/${mode}?model=${model.slug}`;
 
   return (
     <Link

@@ -42,10 +42,23 @@ export const RUNWARE_TASKS: Readonly<Record<string, string>> = {
   "video-to-audio": "video_to_audio",
 };
 
+/** Specialized Runware tasks use their own taskType and request shape. */
+export const RUNWARE_SPECIALIZED_TASKS: Readonly<Record<string, string>> = {
+  upscale: "upscale",
+  removeBackground: "remove_background",
+  vectorize: "vectorize",
+};
+
 export const RUNWARE_COST_UNITS: Readonly<Record<string, string>> = {
   durationSecond: "per_second",
   output: "per_image",
 };
+
+/** Speech models get the text-to-speech task in addition to the provider tag. */
+export const RUNWARE_SPEECH_MODELS = /speech|tts|voice|clone|seed-audio|fishaudio|inworld|heygen|qwen.*customvoice/i;
+
+/** Music models get the music task in addition to the provider tag. */
+export const RUNWARE_MUSIC_MODELS = /music|lyria|score|ace-step|suno|udio/i;
 
 export const RUNWARE_INPUT_KINDS: ReadonlyArray<readonly [string, RegExp]> = [
   ["image", /image/i],
