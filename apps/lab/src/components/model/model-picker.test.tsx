@@ -1,7 +1,9 @@
+import type { ReactElement } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { testModels } from "@/test/fixtures";
+import { TooltipProvider } from "@/ui/tooltip";
 import { ModelPicker } from "./model-picker";
 
 const videoModels = testModels.filter((model) => model.capabilities.modes.includes("video"));
@@ -22,6 +24,10 @@ async function openPicker() {
   return screen.findByRole("dialog", { name: "Choose a model" });
 }
 
+function renderWithTooltip(ui: ReactElement) {
+  return render(<TooltipProvider delayDuration={0}>{ui}</TooltipProvider>);
+}
+
 describe("model picker", () => {
   it("opens on the selected model's vendor", async () => {
     renderPicker();
@@ -32,6 +38,21 @@ describe("model picker", () => {
     expect(within(nav).getByRole("button", { name: /Aquile/ })).toHaveAttribute("aria-pressed", "true");
     expect(within(dialog).getByRole("button", { name: /Aquile Motion 2/ })).toBeInTheDocument();
     expect(within(dialog).getAllByText("Native audio").length).toBeGreaterThan(0);
+  });
+
+  it("opens on the selected model's group when it has no vendor", async () => {
+    const orphan = { ...videoModels[0], id: "orphan", slug: "orphan", displayName: "Orphan Model", vendor: null };
+    render(
+      <ModelPicker variant="detailed" models={[videoModels[0], orphan]} value={orphan.id} onChange={vi.fn()}>
+        <button type="button">Open models</button>
+      </ModelPicker>,
+    );
+
+    const dialog = await openPicker();
+    const nav = within(dialog).getByRole("navigation", { name: "Model groups" });
+
+    expect(within(nav).getByRole("button", { name: /Other/ })).toHaveAttribute("aria-pressed", "true");
+    expect(within(dialog).getByRole("button", { name: /Orphan Model/ })).toBeInTheDocument();
   });
 
   it("searches every model and picks the chosen one", async () => {
@@ -123,9 +144,37 @@ describe("model picker", () => {
     expect(within(dialog).queryByRole("button", { name: /Seedance/ })).not.toBeInTheDocument();
   });
 
+  it("disables models unavailable for the active task with a badge", async () => {
+    const onChange = vi.fn();
+    renderWithTooltip(
+      <ModelPicker
+        variant="detailed"
+        models={videoModels}
+        value={videoModels[0].id}
+        isUnavailable={(model) => model.id === videoModels[1].id}
+        unavailableTooltip={() => "This model can't perform this task."}
+        onChange={onChange}
+      >
+        <button type="button">Open models</button>
+      </ModelPicker>,
+    );
+
+    const dialog = await openPicker();
+    await userEvent.click(within(dialog).getByRole("button", { name: /All models/ }));
+
+    const unavailable = within(dialog).getByRole("button", { name: /Seedance/ });
+    expect(unavailable).toBeDisabled();
+    expect(within(unavailable).getByText("Uncapable")).toBeInTheDocument();
+    await userEvent.hover(unavailable);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("This model can't perform this task.");
+    fireEvent.click(unavailable);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(within(dialog).getByRole("button", { name: /Aquile Motion 2/ })).toBeEnabled();
+  });
+
   it("shows promotional badges on models", async () => {
     const badged = { ...videoModels[1], badge: "Top" };
-    render(
+    renderWithTooltip(
       <ModelPicker variant="detailed" models={[videoModels[0], badged]} value={videoModels[0].id} onChange={vi.fn()}>
         <button type="button">Open models</button>
       </ModelPicker>,
@@ -140,7 +189,7 @@ describe("model picker", () => {
 
 describe("model picker list", () => {
   function renderList(onChange = vi.fn()) {
-    render(
+    renderWithTooltip(
       <ModelPicker models={testModels} value={testModels[0].id} onChange={onChange}>
         <button type="button">Open models</button>
       </ModelPicker>,
@@ -148,6 +197,27 @@ describe("model picker list", () => {
 
     return onChange;
   }
+
+  it("disables unavailable models in the compact picker", async () => {
+    const onChange = vi.fn();
+    renderWithTooltip(
+      <ModelPicker
+        models={testModels}
+        value={testModels[0].id}
+        isUnavailable={(model) => model.id === testModels[1].id}
+        onChange={onChange}
+      >
+        <button type="button">Open models</button>
+      </ModelPicker>,
+    );
+
+    const dialog = await openPicker();
+    const unavailable = within(dialog).getByRole("button", { name: /Seedance/ });
+    expect(unavailable).toBeDisabled();
+    expect(within(unavailable).getByText("Uncapable")).toBeInTheDocument();
+    fireEvent.click(unavailable);
+    expect(onChange).not.toHaveBeenCalled();
+  });
 
   it("groups the models into featured and all models without a details pane", async () => {
     renderList();
@@ -187,7 +257,7 @@ describe("model picker list", () => {
   });
 
   it("renders a custom footer", async () => {
-    render(
+    renderWithTooltip(
       <ModelPicker models={testModels} value={testModels[0].id} onChange={vi.fn()} footer={<span>Compare models</span>}>
         <button type="button">Open models</button>
       </ModelPicker>,

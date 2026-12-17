@@ -1,18 +1,43 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { testMediaItems, testNotifications } from "@/test/fixtures";
+import { testMediaItems, testNotifications, testOfferings } from "@/test/fixtures";
 import { TopNav } from ".";
 import { MegaMenuModels } from "./mega-menu-models";
 import { MEGA_MENUS } from "./constants";
+import { menuFeaturesFromOfferings, menuModelsFromOfferings } from "./models";
 import type { SerializedMegaMenu } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
 import { markNotificationReadMock } from "~/vitest.setup";
 
-function renderTopNav(onOpenMenu = vi.fn()) {
+function menusFromOfferings(offerings = testOfferings): SerializedMegaMenu[] {
+  return MEGA_MENUS.map((menu) => ({
+    ...menu,
+    features: menuFeaturesFromOfferings(offerings, menu.key),
+    models: menuModelsFromOfferings(offerings, menu.key),
+    previews: [],
+  }));
+}
+
+function menusWithImageModels(count = 7) {
+  const base = testOfferings[2]!;
+  const offerings = Array.from({ length: count }, (_, index) => ({
+    ...base,
+    model: {
+      ...base.model,
+      id: `image-model-${index + 1}`,
+      slug: `image-model-${index + 1}`,
+      name: `Image Model ${index + 1}`,
+    },
+  }));
+
+  return menusFromOfferings(offerings);
+}
+
+function renderTopNav(onOpenMenu = vi.fn(), menus = menusFromOfferings()) {
   const utils = render(
     <TooltipProvider>
-      <TopNav onOpenMenu={onOpenMenu} notifications={testNotifications} />
+      <TopNav onOpenMenu={onOpenMenu} menus={menus} notifications={testNotifications} />
     </TooltipProvider>,
   );
   return { ...utils, onOpenMenu };
@@ -31,6 +56,29 @@ describe("top nav", () => {
     }
   });
 
+  it("keeps the audio menu the same width as the other menus", () => {
+    renderTopNav();
+    const header = screen.getByRole("banner");
+    const audio = screen.getByRole("link", { name: "Audio" }).parentElement as HTMLElement;
+    const rect = (left: number, width: number): DOMRect => ({
+      x: left,
+      y: 0,
+      width,
+      height: 48,
+      top: 0,
+      right: left + width,
+      bottom: 48,
+      left,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(header, "getBoundingClientRect").mockReturnValue(rect(0, 1200));
+    vi.spyOn(audio, "getBoundingClientRect").mockReturnValue(rect(180, 60));
+
+    fireEvent.mouseEnter(audio);
+    const panel = screen.getByRole("banner").querySelector(".menu-enter")?.parentElement as HTMLElement;
+    expect(panel).toHaveStyle({ width: "760px", left: "8px" });
+  });
+
   it("opens the info panel for a tool on hover", () => {
     renderTopNav();
     const image = screen.getByRole("link", { name: "Image" });
@@ -40,9 +88,8 @@ describe("top nav", () => {
   });
 
   it("renders the preview images from the hydrated menus", () => {
-    const menus: SerializedMegaMenu[] = MEGA_MENUS.map((menu) => ({
+    const menus = menusFromOfferings().map((menu) => ({
       ...menu,
-      features: menu.features.map(({ name, description, href }) => ({ name, description, href, icon: "image" })),
       previews: [testMediaItems[0]],
     }));
 
@@ -61,34 +108,40 @@ describe("top nav", () => {
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
 
     expect(screen.getAllByText("Models").length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /Nano Banana 3/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Aquile Image 2/ })).toHaveAttribute(
       "href",
-      "/create/image?model=nano-banana-3",
+      "/create/image?model=aquile-image-2",
     );
 
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Video" }).parentElement as HTMLElement);
-    expect(screen.getByRole("link", { name: /Seedance 2.5/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Aquile Motion 2/ })).toHaveAttribute(
       "href",
-      "/create/video?model=seedance-2-5",
+      "/create/video?model=aquile-motion-2",
     );
   });
 
   it("starts with five models and expands the rest from More", async () => {
-    renderTopNav();
+    const menus = menusWithImageModels();
+
+    render(
+      <TooltipProvider>
+        <TopNav onOpenMenu={vi.fn()} menus={menus} />
+      </TooltipProvider>,
+    );
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
 
-    expect(screen.queryByRole("link", { name: /Recraft V4.1/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Image Model 6/ })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "More models" }));
 
-    expect(screen.getByRole("link", { name: /Recraft V4.1/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Image Model 6/ })).toHaveAttribute(
       "href",
-      "/create/image?model=recraft-v4-1",
+      "/create/image?model=image-model-6",
     );
     expect(screen.getByRole("button", { name: "Less models" })).toHaveAttribute("aria-expanded", "true");
 
     await userEvent.click(screen.getByRole("button", { name: "Less models" }));
-    expect(screen.queryByRole("link", { name: /Recraft V4.1/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Image Model 6/ })).not.toBeInTheDocument();
   });
 
   it("lists audio models without a coming soon badge", () => {
@@ -96,17 +149,30 @@ describe("top nav", () => {
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Audio" }).parentElement as HTMLElement);
 
     expect(screen.queryByText("Soon")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Seed Audio 1.0/ })).toHaveAttribute("href", "/create/audio");
-
-    fireEvent.click(screen.getByRole("button", { name: "More models" }));
-    const aceStep = screen.getByRole("link", { name: /ACE-Step 1.5 Turbo/ });
-    expect(aceStep.querySelector("svg")).toHaveClass("group-hover:scale-115", "group-hover:text-brand-secondary");
+    expect(screen.getByRole("link", { name: /Aquile Voice/ })).toHaveAttribute(
+      "href",
+      "/create/audio?model=aquile-voice",
+    );
+    const score = screen.getByRole("link", { name: /Aquile Score/ });
+    expect(score.querySelector("svg")).toHaveClass("group-hover:scale-115", "group-hover:text-brand-secondary");
+    const preview = screen
+      .getAllByRole("link", { name: /Text to Speech/ })
+      .find((link) => link.querySelector(".audio-wave-bar"));
+    expect(preview?.parentElement).toHaveClass("grid-cols-2");
+    expect(preview?.firstElementChild).toHaveClass("h-28");
+    expect(screen.queryByRole("link", { name: /Image to Audio/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Video to Audio/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Create Music/ })[0]).toHaveAttribute(
+      "href",
+      "/create/audio?task=text_to_music&model=aquile-score",
+    );
+    expect(screen.queryByRole("link", { name: /Voice Change/ })).not.toBeInTheDocument();
   });
 
   it("only holds the vertical band open after Less", () => {
     vi.useFakeTimers();
     try {
-      renderTopNav();
+      renderTopNav(vi.fn(), menusWithImageModels());
       const image = screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement;
       fireEvent.mouseEnter(image);
       expect(screen.getByRole("link", { name: /Text to image/ })).toBeInTheDocument();
@@ -137,7 +203,7 @@ describe("top nav", () => {
   it("closes when leaving the held band to the left of the header-relative panel", () => {
     vi.useFakeTimers();
     try {
-      renderTopNav();
+      renderTopNav(vi.fn(), menusWithImageModels());
       const header = screen.getByRole("banner");
       const image = screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement;
       const rect = (left: number, width: number): DOMRect => ({
@@ -176,18 +242,38 @@ describe("top nav", () => {
   });
 
   it("starts with five features and expands the rest from More", async () => {
-    renderTopNav();
+    const features = Array.from({ length: 6 }, (_, index) => ({
+      name: `Image Feature ${index + 1}`,
+      description: "A feature.",
+      href: `/create/image?task=text_to_image&model=aquile-image-2&variant=${index + 1}`,
+      icon: "image",
+    }));
+    const menus = menusFromOfferings().map((menu) => (menu.key === "image" ? { ...menu, features } : menu));
+
+    render(
+      <TooltipProvider>
+        <TopNav onOpenMenu={vi.fn()} menus={menus} />
+      </TooltipProvider>,
+    );
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
 
-    expect(screen.queryByRole("link", { name: /Upscale/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Image Feature 1/ })).toHaveAttribute(
+      "href",
+      "/create/image?task=text_to_image&model=aquile-image-2&variant=1",
+    );
+    expect(screen.getByRole("link", { name: /Image Feature 5/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Image Feature 6/ })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "More features" }));
 
-    expect(screen.getByRole("link", { name: /Upscale/ })).toHaveAttribute("href", "/create/image");
+    expect(screen.getByRole("link", { name: /Image Feature 6/ })).toHaveAttribute(
+      "href",
+      "/create/image?task=text_to_image&model=aquile-image-2&variant=6",
+    );
     expect(screen.getByRole("button", { name: "Less features" })).toHaveAttribute("aria-expanded", "true");
 
     await userEvent.click(screen.getByRole("button", { name: "Less features" }));
-    await waitFor(() => expect(screen.queryByRole("link", { name: /Upscale/ })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("link", { name: /Image Feature 6/ })).not.toBeInTheDocument());
   });
 
   it("keeps a short model list compact without a More control", () => {
@@ -224,9 +310,9 @@ describe("top nav", () => {
     renderTopNav();
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
 
-    fireEvent.pointerEnter(screen.getByRole("link", { name: /Nano Banana 3/ }));
+    fireEvent.pointerEnter(screen.getByRole("link", { name: /Aquile Image 2/ }));
 
-    expect(screen.getByText("Google's flagship image model for detailed edits and text.")).toBeInTheDocument();
+    expect(screen.getByText("Everyday images at 1 megapixel.")).toBeInTheDocument();
   });
 
   it("skips the model column when there are no models", () => {
@@ -241,7 +327,7 @@ describe("top nav", () => {
 
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Video" }).parentElement as HTMLElement);
 
-    expect(screen.getByRole("link", { name: /Text to video/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Create Video/ })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Text to image/ })).not.toBeInTheDocument();
   });
 

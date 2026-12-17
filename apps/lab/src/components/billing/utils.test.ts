@@ -16,7 +16,7 @@ describe("toTransaction", () => {
       id: "txn_1",
       kind: "video",
       title: "Generation charge",
-      detail: "Generation · gen_1234",
+      detail: "Generation gen_1234",
       status: "Completed",
     });
     expect(toTransaction(charge).amount).toMatch(/^−\$1\.25$/);

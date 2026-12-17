@@ -5,9 +5,10 @@ import {
   WaveformIcon as AudioLines,
   FilmSlateIcon as Clapperboard,
   ImageIcon,
+  MicrophoneIcon as Microphone,
+  MusicNoteIcon as MusicNote,
   ScissorsIcon as Scissors,
   SparkleIcon as Sparkles,
-  UserCircleIcon as UserRound,
   MagicWandIcon as Wand2,
 } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
@@ -20,14 +21,11 @@ const TASK_ICONS: Record<GenerationTask, typeof Sparkles> = {
   image_to_video: ImageIcon,
   first_last_frame: ImageIcon,
   video_to_video: Scissors,
-  motion_control: UserRound,
-  audio_to_video: AudioLines,
   text_to_image: ImageIcon,
   image_to_image: Wand2,
   text_to_audio: AudioLines,
-  image_to_audio: AudioLines,
-  audio_to_audio: AudioLines,
-  video_to_audio: AudioLines,
+  text_to_speech: Microphone,
+  text_to_music: MusicNote,
 };
 
 export function StudioPreviewEmpty({
@@ -40,7 +38,7 @@ export function StudioPreviewEmpty({
   taskLabel?: string;
 }) {
   const guide = task ? TASK_GUIDES[task] : AUDIO_GUIDE;
-  const title = taskLabel ?? (mode === "audio" ? "Create Audio" : "Start creating");
+  const title = taskLabel ?? (mode === "audio" ? "Text to Speech" : "Start creating");
   const Icon = task ? TASK_ICONS[task] : AudioLines;
   const reduceMotion = useReducedMotion();
   const showIcon = mode === "audio";

@@ -1,11 +1,11 @@
 import { Provider } from "jotai";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testMediaItems, testModels } from "@/test/fixtures";
 import { Studio } from ".";
 import { StudioSkeleton } from "./studio-skeleton";
-import type { GenerationMode } from "./types";
+import type { GenerationMode, ModelOption } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
 import { fetchMock, setPathname, setSearchParams } from "~/vitest.setup";
 
@@ -32,7 +32,27 @@ async function renderStudio(mode: GenerationMode = "video", models = testModels,
 const priced = (amount: string) => (_: string, node: Element | null) =>
   node?.textContent === amount && Boolean(node?.classList.contains("tabular-nums"));
 
+function imageTaskModels(): ModelOption[] {
+  const base = testModels.find((model) => model.capabilities.modes.includes("image"));
+  if (!base) throw new Error("Expected an image model fixture");
+  const textOnly: ModelOption = {
+    ...base,
+    id: "mdl_text_only",
+    slug: "text-only-image",
+    displayName: "Text Only Image",
+    capabilities: {
+      ...base.capabilities,
+      tasks: ["text_to_image"],
+      inputSlots: [],
+    },
+  };
+
+  return [textOnly, base];
+}
+
 afterEach(() => {
+  setSearchParams("");
+  window.history.replaceState(null, "", "/");
   vi.restoreAllMocks();
 });
 
@@ -41,6 +61,7 @@ describe("studio", () => {
     await renderStudio("video");
     expect(screen.getByText("Video Studio")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: GENERATE_LABEL.video })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Audio to Video" })).not.toBeInTheDocument();
   });
 
   it("opens in image mode", async () => {
@@ -55,10 +76,20 @@ describe("studio", () => {
     expect(screen.getByRole("button", { name: GENERATE_LABEL.audio })).toBeInTheDocument();
     expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
     expect(screen.getByText("Format")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Create Audio" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Transform Audio" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Text to Speech" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create Music" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Voice Change" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Image to Audio" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Video to Audio" })).not.toBeInTheDocument();
+  });
+
+  it("styles the active task with the brand tint", async () => {
+    await renderStudio("video");
+
+    const active = screen.getByRole("button", { name: "Create Video" });
+    const group = screen.getByRole("group", { name: "Video Studio" });
+    expect(active).toHaveClass("bg-brand/10", "text-brand");
+    expect(group.querySelector('[data-slot="tab-indicator"]')).toBeNull();
   });
 
   it("seeds the prompt from a shared hook", async () => {
@@ -68,14 +99,117 @@ describe("studio", () => {
     expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveValue("A freediver descends through sunlight");
   });
 
+  it("opens the requested image task with a compatible model", async () => {
+    setSearchParams("task=image_to_image&model=text-only-image");
+    await renderStudio("image", imageTaskModels());
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Image to image" })).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
+    expect(screen.getByText("Reference images")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Prompt" })).toBeInTheDocument();
+  });
+
+  it("switches to a compatible model when choosing a task the current model cannot perform", async () => {
+    await renderStudio("image", imageTaskModels());
+
+    const imageToImageTab = screen.getByRole("button", { name: "Image to image" });
+    expect(imageToImageTab).toBeEnabled();
+    await userEvent.click(imageToImageTab);
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Image to image" })).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.click(screen.getByRole("button", { name: "Aquile Image 2" }));
+    const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
+    const unavailableRows = within(dialog).getAllByRole("button", { name: /Text Only Image/ });
+    for (const row of unavailableRows) {
+      expect(row).toBeDisabled();
+      expect(within(row).getByText("Uncapable")).toBeInTheDocument();
+    }
+    expect(within(dialog).getByRole("button", { name: /Aquile Image 2/ })).toBeEnabled();
+    await userEvent.hover(unavailableRows[0]);
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("This model can't perform Image to image.");
+  });
+
+  it("hides aspect and resolution dropdowns when the model has no options", async () => {
+    const base = imageTaskModels()[1];
+    const noShapeOptions = {
+      ...base,
+      id: "mdl_no_shape",
+      displayName: "No Shape Options",
+      capabilities: {
+        ...base.capabilities,
+        tasks: ["text_to_image" as const],
+        inputSlots: [],
+        aspectRatios: [],
+        resolutions: [],
+      },
+    };
+
+    await renderStudio("image", [noShapeOptions]);
+
+    expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
+    expect(screen.queryByText("Resolution")).not.toBeInTheDocument();
+  });
+
+  it("hides the resolution dropdown when Original is the only option", async () => {
+    const base = imageTaskModels()[1];
+    const fixedOriginal = {
+      ...base,
+      id: "mdl_original",
+      displayName: "Fixed Original",
+      capabilities: {
+        ...base.capabilities,
+        tasks: ["text_to_image" as const],
+        inputSlots: [],
+        resolutions: ["Original"],
+      },
+    };
+
+    await renderStudio("image", [fixedOriginal]);
+
+    expect(screen.queryByText("Resolution")).not.toBeInTheDocument();
+  });
+
+  it("renders a task model without aspect ratios without crashing", async () => {
+    const base = imageTaskModels()[1];
+    const noAspect = {
+      ...base,
+      id: "mdl_no_aspect",
+      displayName: "No Aspect Image",
+      capabilities: { ...base.capabilities, tasks: ["image_to_image" as const], aspectRatios: [] },
+    };
+
+    await renderStudio("image", [noAspect]);
+
+    expect(screen.getByRole("button", { name: "No Aspect Image" })).toBeInTheDocument();
+    expect(screen.getByText("Reference images")).toBeInTheDocument();
+  });
+
+  it("keeps a requested model when it supports the requested image task", async () => {
+    setSearchParams("task=image_to_image&model=aquile-image-2&prompt=Replace%20the%20sky");
+    await renderStudio("image", imageTaskModels());
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Image to image" })).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
+    expect(screen.getByText("Reference images")).toBeInTheDocument();
+    expect(screen.getByText("1–9 images. Guide the edit")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveValue("Replace the sky");
+  });
+
   it("offers video tasks instead of repeating the nav's modes", async () => {
     await renderStudio("video");
 
     expect(screen.getByRole("button", { name: "Create Video" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Edit Video" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Motion Control" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "First & Last Frame" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Motion Control" })).not.toBeInTheDocument();
 
-    const links = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+    const links = screen.queryAllByRole("link").map((link) => link.getAttribute("href"));
     expect(links).not.toContain("/create/video");
     expect(links).not.toContain("/create/image");
   });
@@ -106,6 +240,31 @@ describe("studio", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: /Seedance/ }));
 
     expect((await screen.findAllByText(priced("$0.45"))).length).toBeGreaterThan(0);
+    expect(window.location.search).toBe("?task=text_to_video&model=seedance");
+  });
+
+  it("updates the task query param when switching studio tabs", async () => {
+    await renderStudio("image", imageTaskModels());
+
+    await userEvent.click(screen.getByRole("button", { name: "Image to image" }));
+
+    await waitFor(() => expect(window.location.search).toBe("?task=image_to_image&model=aquile-image-2"));
+  });
+
+  it("fills and normalizes task and model query params from a model-only link", async () => {
+    setSearchParams("model=seedance");
+    await renderStudio("video");
+
+    await waitFor(() => expect(window.location.search).toBe("?task=text_to_video&model=seedance"));
+  });
+
+  it("selects the task an audio model supports from a model-only link", async () => {
+    setSearchParams("model=aquile-score");
+    await renderStudio("audio");
+
+    await waitFor(() => expect(window.location.search).toBe("?task=text_to_music&model=aquile-score"));
+    expect(screen.getByRole("button", { name: "Create Music" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Aquile Score" })).toBeInTheDocument();
   });
 
   it("lists audio models with their rates", async () => {
@@ -135,25 +294,81 @@ describe("studio", () => {
   it("shows the aspect ratio presets", async () => {
     await renderStudio("video");
     await userEvent.click(screen.getByRole("button", { name: /16:9/ }));
-    expect(screen.getByText("Landscape")).toBeInTheDocument();
-    expect(screen.getByText("Portrait")).toBeInTheDocument();
+    expect(screen.getAllByText("Landscape").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Portrait").length).toBeGreaterThan(0);
+  });
+
+  it("lists every aspect ratio advertised by the model", async () => {
+    const ratios = [
+      "1:1",
+      "16:9",
+      "9:16",
+      "4:3",
+      "3:4",
+      "3:2",
+      "2:3",
+      "21:9",
+      "5:4",
+      "4:5",
+      "1:2",
+      "4:1",
+      "8:1",
+      "1:4",
+    ];
+    const base = testModels.find((model) => model.capabilities.modes.includes("video"));
+    if (!base) throw new Error("Expected a video model fixture");
+    const custom: ModelOption = {
+      ...base,
+      id: "mdl_all_ratios",
+      displayName: "All Ratios",
+      capabilities: { ...base.capabilities, aspectRatios: ratios },
+    };
+
+    await renderStudio("video", [custom]);
+    await userEvent.click(screen.getByRole("button", { name: /^16:9/ }));
+    const menu = await screen.findByRole("menu");
+
+    for (const ratio of ratios) expect(within(menu).getByText(ratio)).toBeInTheDocument();
   });
 
   it("gives each video task its own controls", async () => {
     await renderStudio("video");
 
     expect(screen.getByText("Reference images")).toBeInTheDocument();
+    expect(screen.getByText("Up to 9 images. Guide the look or subject")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Copy prompt" })).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Prompt" })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image to Video" }));
 
-    expect(screen.getByText("Motion video")).toBeInTheDocument();
-    expect(screen.getByText("Character image")).toBeInTheDocument();
+    expect(screen.getByText("First frame")).toBeInTheDocument();
+    expect(screen.getByText("1 image. Starting image")).toBeInTheDocument();
+    expect(screen.queryByText("Reference images")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Prompt" })).toBeInTheDocument();
     expect(screen.queryByText("Inputs")).not.toBeInTheDocument();
     expect(screen.queryByText(/Type @/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("textbox", { name: "Prompt" })).not.toBeInTheDocument();
-    expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
-    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(screen.getByText("Aspect ratio")).toBeInTheDocument();
+  });
+
+  it("explains the required reference range on the Reference Image task", async () => {
+    await renderStudio("video");
+    await userEvent.click(screen.getByRole("button", { name: "Reference Image" }));
+
+    expect(screen.getByText("Reference images")).toBeInTheDocument();
+    expect(screen.getByText("1–9 images. Guide the look, subject or style")).toBeInTheDocument();
+    expect(screen.queryByText("0/9")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Required").length).toBeGreaterThan(0);
+  });
+
+  it("requires both frames on the First & Last Frame task", async () => {
+    await renderStudio("video");
+    await userEvent.click(screen.getByRole("button", { name: "First & Last Frame" }));
+
+    expect(screen.getByText("First frame")).toBeInTheDocument();
+    expect(screen.getByText("1 image. Starting image")).toBeInTheDocument();
+    expect(screen.getByText("Last frame")).toBeInTheDocument();
+    expect(screen.getByText("1 image. Ending image")).toBeInTheDocument();
+    expect(screen.queryByText("Optional")).not.toBeInTheDocument();
   });
 
   it("explains the selected task until a take is chosen", async () => {
@@ -162,35 +377,48 @@ describe("studio", () => {
     expect(screen.getByText("Describe a shot and the model generates an original clip.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Play preview" })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image to Video" }));
 
-    expect(screen.getByText("Transfer motion from a short clip onto a character image.")).toBeInTheDocument();
-    expect(screen.getByText("Add motion")).toBeInTheDocument();
-    expect(screen.getByText("Add a character")).toBeInTheDocument();
+    expect(screen.getByText("Turn a still image into a moving shot.")).toBeInTheDocument();
+    expect(screen.getByText("Add a frame")).toBeInTheDocument();
+    expect(screen.getByText("Describe motion")).toBeInTheDocument();
     expect(screen.queryByText("Describe the shot")).not.toBeInTheDocument();
     expect(screen.queryByText("Describe a shot and the model generates an original clip.")).not.toBeInTheDocument();
   });
 
-  it("uses motion-control clips that match its inputs", async () => {
+  it("uses guide clips that match the task's steps", async () => {
     const { container } = await renderStudio("video");
 
-    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image to Video" }));
 
     const clips = [...container.querySelectorAll("video")].map((video) => video.getAttribute("src"));
-    expect(clips).toEqual(["/studio/guides/motion.mp4", "/studio/guides/character.mp4", "/studio/guides/generate.mp4"]);
+    expect(clips).toEqual([
+      "/studio/guides/references.mp4",
+      "/studio/guides/prompt.mp4",
+      "/studio/guides/generate.mp4",
+    ]);
   });
 
   it("switches between how it works and my generations", async () => {
     await renderStudio("video");
 
-    expect(screen.getByRole("tab", { name: /How it works/ })).toHaveAttribute("aria-selected", "true");
+    const guideTab = screen.getByRole("tab", { name: /How it works/ });
+    const tablist = screen.getByRole("tablist", { name: "Preview" });
+    expect(tablist).toHaveClass("rounded-xl", "relative");
+    expect(guideTab).toHaveAttribute("aria-selected", "true");
+    expect(guideTab).toHaveClass("text-brand");
+    expect(tablist.querySelectorAll('[data-slot="tab-indicator"]')).toHaveLength(1);
+    expect(tablist.querySelector('[data-slot="tab-indicator"]')).toHaveClass("bg-brand/10");
     expect(screen.queryByRole("tab", { name: /Output/ })).not.toBeInTheDocument();
     expect(screen.getByText("Describe a shot and the model generates an original clip.")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
 
-    expect(screen.getByRole("tab", { name: /My generations/ })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Nothing rendered yet")).toBeInTheDocument();
+    const generationsTab = screen.getByRole("tab", { name: /My generations/ });
+    expect(generationsTab).toHaveAttribute("aria-selected", "true");
+    expect(generationsTab).toHaveClass("text-brand");
+    expect(tablist.querySelectorAll('[data-slot="tab-indicator"]')).toHaveLength(1);
+    expect(await screen.findByText("Nothing rendered yet")).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /Output/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Describe a shot and the model generates an original clip.")).not.toBeInTheDocument();
   });
@@ -200,6 +428,18 @@ describe("studio", () => {
 
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
 
+    expect(await screen.findByText("Nothing rendered yet")).toBeInTheDocument();
+  });
+
+  it("keeps my generations open when changing feature tab", async () => {
+    await renderStudio("video");
+
+    await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
+    await screen.findByText("Nothing rendered yet");
+
+    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+
+    expect(screen.getByRole("tab", { name: /My generations/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Nothing rendered yet")).toBeInTheDocument();
   });
 
@@ -208,14 +448,14 @@ describe("studio", () => {
 
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
 
+    expect(await screen.findByText("Nothing rendered yet")).toBeInTheDocument();
     expect(screen.queryByText("Recent takes")).not.toBeInTheDocument();
     expect(screen.queryByText("Motion Clip 01")).not.toBeInTheDocument();
-    expect(screen.getByText("Nothing rendered yet")).toBeInTheDocument();
   });
 
-  it("returns home from its back control", async () => {
+  it("has no back control in its header", async () => {
     await renderStudio("video");
-    expect(screen.getByRole("link", { name: "Back home" })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("link", { name: "Back home" })).not.toBeInTheDocument();
   });
 
   it("does not sell credits", async () => {

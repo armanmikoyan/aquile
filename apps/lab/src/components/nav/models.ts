@@ -1,4 +1,6 @@
-import type { SiteNavModelSeed } from "@/components/site/types";
+import { TASK_GUIDES, TASK_ICON_KEYS, type StudioTaskTab } from "@/components/studio/constants";
+import { availableTaskTabs, supportsModelTask } from "@/components/studio/utils";
+import type { SiteNavFeatureSeed, SiteNavModelSeed } from "@/components/site/types";
 import type { GenerationMode, Offering } from "@/components/studio/types";
 
 const MENU_MODES: Record<string, GenerationMode> = {
@@ -6,6 +8,10 @@ const MENU_MODES: Record<string, GenerationMode> = {
   video: "video",
   audio: "audio",
 };
+
+export function menuMode(menuKey: string): GenerationMode | null {
+  return MENU_MODES[menuKey] ?? null;
+}
 
 /**
  * The mega menu shows the same priced catalog as the studio and pricing table,
@@ -15,7 +21,7 @@ export function menuModelsFromOfferings(
   offerings: readonly Offering[] | undefined,
   menuKey: string,
 ): SiteNavModelSeed[] {
-  const mode = MENU_MODES[menuKey];
+  const mode = menuMode(menuKey);
 
   if (!mode) return [];
 
@@ -25,6 +31,35 @@ export function menuModelsFromOfferings(
       name: model.name,
       slug: model.slug,
       vendor: model.vendor?.name,
+      ...(model.vendor?.logoUrl ? { logo: model.vendor.logoUrl } : {}),
       description: model.summary,
     }));
+}
+
+function featureSeed(mode: GenerationMode, task: StudioTaskTab, modelSlug?: string): SiteNavFeatureSeed {
+  const params = new URLSearchParams({ task: task.task });
+  if (modelSlug) params.set("model", modelSlug);
+
+  return {
+    name: task.label,
+    description: TASK_GUIDES[task.task].body,
+    href: `/create/${mode}?${params.toString()}`,
+    icon: TASK_ICON_KEYS[task.task],
+  };
+}
+
+/** Every feature the studio can currently run, derived from its offered models. */
+export function menuFeaturesFromOfferings(
+  offerings: readonly Offering[] | undefined,
+  menuKey: string,
+): SiteNavFeatureSeed[] {
+  const mode = menuMode(menuKey);
+
+  if (!mode) return [];
+
+  const models = (offerings ?? []).map(({ model }) => model).filter((model) => model.capabilities.modes.includes(mode));
+
+  return availableTaskTabs(mode, models).map((task) =>
+    featureSeed(mode, task, models.find((model) => supportsModelTask(model, task.task))?.slug),
+  );
 }

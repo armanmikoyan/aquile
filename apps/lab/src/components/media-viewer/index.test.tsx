@@ -204,12 +204,12 @@ describe("media viewer", () => {
   it("plays an attached video in place on hover", async () => {
     const generation = {
       id: "gggggggg-gggg-4ggg-8ggg-gggggggggggg",
-      prompt: "Use @Video 1 as the motion",
+      prompt: "Use @Video 1 as the source",
       modelId: "mdl_video",
       inputs: [
         {
           assetId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-          role: "reference_video",
+          role: "source_video",
           kind: "video" as const,
         },
       ],

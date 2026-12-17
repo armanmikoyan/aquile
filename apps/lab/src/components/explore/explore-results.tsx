@@ -52,7 +52,7 @@ export function ExploreResults({
       <div className="mb-3 flex items-center justify-between">
         <p className="text-xs text-muted-foreground">
           {filtered.length} {filtered.length === 1 ? EXPLORE_RESULTS_COPY.frame : EXPLORE_RESULTS_COPY.frames}
-          {kind !== "all" ? ` · ${kind}` : ""}
+          {kind !== "all" ? ` (${kind})` : ""}
         </p>
       </div>
 

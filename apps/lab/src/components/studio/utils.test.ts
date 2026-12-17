@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { testMediaItems } from "@/test/fixtures";
 import type { EngineAssetView, EngineGenerationView, ModelOption, Offering } from "./types";
-import { ASPECT_RATIOS } from "./constants";
 import {
+  aspectRatioLabel,
   aspectRatiosFor,
   attachmentAsset,
   durationIndex,
@@ -26,6 +26,8 @@ import {
   spokenDuration,
   slotHint,
   slotLabel,
+  slotLimit,
+  slotSummary,
   splitPromptReferences,
   supportsModelTask,
   toModelOption,
@@ -43,6 +45,8 @@ const model = (overrides: Partial<ModelOption> = {}): ModelOption => ({
     durationsSeconds: [4, 5, 6],
     aspectRatios: ["16:9", "9:16", "1:1"],
     audio: false,
+    tasks: ["text_to_video"],
+    inputSlots: [],
   },
   vendor: { id: "bytedance", name: "ByteDance", logoUrl: null },
   unit: "per_second",
@@ -117,48 +121,74 @@ describe("supportsModelTask", () => {
         resolutions: ["MP3"],
         durationsSeconds: [5],
         aspectRatios: ["1:1"],
+        tasks: ["text_to_speech", "text_to_music"],
       },
     });
 
-  it("infers audio tasks from mode and input kinds before a sync", () => {
-    expect(supportsModelTask(audioModel(["audio"]), "text_to_audio")).toBe(true);
-    expect(supportsModelTask(audioModel(["audio"]), "audio_to_audio")).toBe(true);
-    expect(supportsModelTask(audioModel(["audio"]), "image_to_audio")).toBe(false);
-    expect(supportsModelTask(audioModel(["audio"]), "video_to_audio")).toBe(false);
-    expect(supportsModelTask(audioModel(["image"]), "image_to_audio")).toBe(true);
-    expect(supportsModelTask(audioModel(["video"]), "video_to_audio")).toBe(true);
-    expect(supportsModelTask(audioModel(["video"]), "audio_to_audio")).toBe(false);
-    expect(supportsModelTask(model(), "text_to_audio")).toBe(false);
-    expect(supportsModelTask(audioModel(["audio"]), "text_to_video")).toBe(false);
-    expect(supportsModelTask(audioModel(["image"]), "reference_image")).toBe(true);
-    expect(supportsModelTask(audioModel(["video"]), "reference_image")).toBe(false);
+  it("uses only the tasks declared by the catalog", () => {
+    expect(supportsModelTask(audioModel([]), "text_to_speech")).toBe(true);
+    expect(supportsModelTask(audioModel([]), "text_to_music")).toBe(true);
+    expect(supportsModelTask(audioModel(["image"]), "text_to_speech")).toBe(true);
+    expect(supportsModelTask(model(), "text_to_speech")).toBe(false);
+    expect(supportsModelTask(model(), "text_to_video")).toBe(true);
+    expect(supportsModelTask({ capabilities: { ...model().capabilities, tasks: [] } }, "text_to_video")).toBe(false);
   });
 
-  it("uses synced tasks when present", () => {
-    const synced = model({
-      capabilities: { ...model().capabilities, tasks: ["text_to_audio", "audio_to_audio"] },
+  it("handles image tasks only when the catalog declares them", () => {
+    const basicImage = model({
+      capabilities: {
+        ...model().capabilities,
+        modes: ["image"],
+        inputs: ["image"],
+        resolutions: ["1 MP"],
+        durationsSeconds: [],
+        tasks: ["text_to_image", "image_to_image", "reference_image"],
+        inputSlots: [{ role: "reference_image", kind: "image", min: 1, max: 9 }],
+      },
+    });
+    const imageInput = model({
+      capabilities: {
+        ...basicImage.capabilities,
+        inputSlots: [{ role: "reference_image", kind: "image", min: 1, max: 14 }],
+      },
     });
 
-    expect(supportsModelTask(synced, "text_to_audio")).toBe(true);
-    expect(supportsModelTask(synced, "video_to_video")).toBe(false);
+    expect(supportsModelTask(imageInput, "image_to_image")).toBe(true);
+    expect(supportsModelTask(imageInput, "reference_image")).toBe(true);
+    expect(supportsModelTask(basicImage, "text_to_video")).toBe(false);
+    expect(inputSlotsForTask(imageInput, "image_to_image")).toEqual([
+      { role: "reference_image", kind: "image", min: 1, max: 14 },
+    ]);
+    expect(inputSlotsForTask(basicImage, "text_to_video")).toEqual([]);
   });
 
-  it("uses task slots for audio tasks", () => {
-    const audio = audioModel(["audio"]);
-    expect(inputSlotsForTask(audio, "text_to_audio")).toEqual([]);
-    expect(inputSlotsForTask(audio, "audio_to_audio")).toEqual([
-      { role: "reference_audio", kind: "audio", min: 1, max: 3 },
-    ]);
-    expect(inputSlotsForTask(audio, "image_to_audio")[0]).toMatchObject({ role: "reference_image", kind: "image" });
-    expect(inputSlotsForTask(audio, "video_to_audio")[0]).toMatchObject({ role: "source_video", kind: "video" });
+  it("returns only the catalog slots a task reads", () => {
+    const audio = audioModel([]);
+    expect(inputSlotsForTask(audio, "text_to_speech")).toEqual([]);
     const withSlots = model({
       capabilities: {
         ...audio.capabilities,
-        inputSlots: [{ role: "reference_audio", kind: "audio", min: 1, max: 1 }],
+        inputSlots: [{ role: "reference_image", kind: "image", min: 1, max: 1 }],
       },
     });
-    expect(inputSlotsForTask(withSlots, "audio_to_audio")).toEqual([
-      { role: "reference_audio", kind: "audio", min: 1, max: 1 },
+    expect(inputSlotsForTask(withSlots, "text_to_speech")).toEqual([]);
+  });
+
+  it("requires both frames on the First & Last Frame task", () => {
+    const frameModel = model({
+      capabilities: {
+        ...model().capabilities,
+        tasks: ["first_last_frame"],
+        inputSlots: [
+          { role: "first_frame", kind: "image", min: 1, max: 1 },
+          { role: "last_frame", kind: "image", min: 0, max: 1 },
+        ],
+      },
+    });
+
+    expect(inputSlotsForTask(frameModel, "first_last_frame")).toEqual([
+      { role: "first_frame", kind: "image", min: 1, max: 1 },
+      { role: "last_frame", kind: "image", min: 1, max: 1 },
     ]);
   });
 
@@ -241,8 +271,8 @@ describe("referenceEntries", () => {
       [
         { assetId: testMediaItems[1].id, role: "first_frame" },
         { assetId: testMediaItems[3].id, role: "last_frame" },
-        { assetId: testMediaItems[0].id, role: "reference_video" },
-        { assetId: testMediaItems[2].id, role: "source_video" },
+        { assetId: testMediaItems[2].id, role: "reference_image" },
+        { assetId: testMediaItems[0].id, role: "source_video" },
       ],
       testMediaItems,
     );
@@ -250,12 +280,12 @@ describe("referenceEntries", () => {
     expect(entries.map((entry) => entry.label)).toEqual(["@Image 1", "@Image 2", "@Video 1", "@Video 2"]);
   });
 
-  it("labels audio references and skips ones missing from the library", () => {
+  it("labels audio assets and skips ones missing from the library", () => {
     const audio = { ...testMediaItems[1], id: "audio-1", kind: "audio" as const, title: "Voiceover" };
     const entries = referenceEntries(
       [
-        { assetId: audio.id, role: "reference_audio" },
-        { assetId: "missing", role: "reference_audio" },
+        { assetId: audio.id, role: "reference_image" },
+        { assetId: "missing", role: "reference_image" },
       ],
       [audio],
     );
@@ -265,7 +295,7 @@ describe("referenceEntries", () => {
 
   it("splits prompt references and leaves unknown handles as text", () => {
     const audio = { ...testMediaItems[1], id: "audio-1", kind: "audio" as const, title: "Voiceover" };
-    const entries = referenceEntries([{ assetId: audio.id, role: "reference_audio" }], [audio]);
+    const entries = referenceEntries([{ assetId: audio.id, role: "reference_image" }], [audio]);
     const parts = splitPromptReferences(
       "Use @Audio 1 with @Image 9",
       new Map(entries.map((entry) => [entry.label, entry])),
@@ -282,7 +312,7 @@ describe("referenceEntries", () => {
 
   it("resolves system presets that are not in the user library", () => {
     const preset = { ...testMediaItems[0], id: "system-preset" };
-    const entries = referenceEntries([{ assetId: preset.id, role: "reference_video" }], [], [preset]);
+    const entries = referenceEntries([{ assetId: preset.id, role: "source_video" }], [], [preset]);
 
     expect(entries).toEqual([expect.objectContaining({ asset: preset, label: "@Video 1" })]);
   });
@@ -314,13 +344,29 @@ describe("formatting", () => {
     expect(attachmentAsset(testMediaItems, "  ")).toBeNull();
     expect(attachmentAsset(testMediaItems, "motion clip 01.mp4")).toBe(testMediaItems[0]);
     expect(attachmentAsset(testMediaItems, "missing.mp4")).toBeNull();
-    expect(slotLabel("motion_control", "reference_video")).toBe("Motion video");
-    expect(slotLabel("motion_control", "reference_image")).toBe("Character image");
-    expect(slotLabel("motion_control", "source_video")).toBe("Motion video");
-    expect(slotLabel("text_to_video", "reference_video")).toBe("Reference video");
-    expect(slotHint("motion_control", "reference_video")).toContain("3–30s");
-    expect(slotHint("motion_control", "reference_image")).toContain("face and body");
-    expect(slotHint("text_to_video", "reference_audio")).toContain("soundtrack");
+    expect(slotLabel("text_to_video", "first_frame")).toBe("First frame");
+    expect(slotLabel("text_to_video", "last_frame")).toBe("Last frame");
+    expect(slotLabel("reference_image", "reference_image")).toBe("Reference images");
+    expect(slotLabel("video_to_video", "source_video")).toBe("Source video");
+    expect(slotHint("reference_image", "reference_image")).toBe("Guide the look, subject or style");
+    expect(slotHint("image_to_image", "reference_image")).toBe("Guide the edit");
+    expect(slotHint("text_to_video", "reference_image")).toBe("Guide the look or subject");
+    expect(slotHint("image_to_video", "first_frame")).toBe("Starting image");
+    expect(slotHint("video_to_video", "source_video")).toBe("Clip to edit");
+  });
+
+  it("explains each slot's range and purpose in a short summary", () => {
+    expect(slotLimit({ role: "reference_image", kind: "image", min: 1, max: 30 })).toBe("1–30 images");
+    expect(slotLimit({ role: "reference_image", kind: "image", min: 1, max: 1 })).toBe("1 image");
+    expect(slotLimit({ role: "source_video", kind: "video", min: 0, max: 5 })).toBe("Up to 5 videos");
+    expect(slotLimit({ role: "first_frame", kind: "image", min: 0, max: 1 })).toBe("Up to 1 image");
+    expect(slotLimit({ role: "reference_image", kind: "image", min: 1, max: 3 })).toBe("1–3 images");
+    expect(slotSummary("reference_image", { role: "reference_image", kind: "image", min: 1, max: 9 })).toBe(
+      "1–9 images. Guide the look, subject or style",
+    );
+    expect(slotSummary("first_last_frame", { role: "last_frame", kind: "image", min: 1, max: 1 })).toBe(
+      "1 image. Ending image",
+    );
   });
 });
 
@@ -465,11 +511,43 @@ describe("generation history", () => {
 });
 
 describe("generation presets", () => {
-  it("lists six aspect ratios including landscape and portrait", () => {
-    expect(ASPECT_RATIOS).toHaveLength(6);
-    const values = ASPECT_RATIOS.map((ratio) => ratio.value);
-    expect(values).toEqual(expect.arrayContaining(["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]));
-    expect(new Set(values).size).toBe(6);
+  it("keeps every aspect ratio the model advertises", () => {
+    const values = [
+      "1:1",
+      "3:2",
+      "2:3",
+      "4:3",
+      "3:4",
+      "4:5",
+      "5:4",
+      "9:16",
+      "16:9",
+      "21:9",
+      "4:1",
+      "1:4",
+      "8:1",
+      "1:8",
+    ];
+    const ratios = aspectRatiosFor(model({ capabilities: { ...model().capabilities, aspectRatios: values } }));
+
+    expect(ratios.map((ratio) => ratio.value)).toEqual(values);
+    expect(ratios[0]).toMatchObject({ label: "Square" });
+    expect(ratios[1]).toMatchObject({ label: "Landscape" });
+    expect(ratios[2]).toMatchObject({ label: "Portrait" });
+    expect(aspectRatioLabel("9:16")).toBe("Portrait");
+    expect(aspectRatioLabel("21:9")).toBe("Landscape");
+  });
+
+  it("labels non-ratio aspect values as Original or Custom", () => {
+    const [original, custom] = aspectRatiosFor(
+      model({ capabilities: { ...model().capabilities, aspectRatios: ["Original", "0:0"] } }),
+    );
+
+    expect(original).toMatchObject({ label: "Original", width: "0.75rem", height: "0.75rem" });
+    expect(custom).toMatchObject({ label: "Custom", width: "0.75rem", height: "0.75rem" });
+    expect(aspectRatioLabel("Original")).toBe("Original");
+    expect(aspectRatioLabel("weird")).toBe("Custom");
+    expect(aspectRatioLabel("16:0")).toBe("Custom");
   });
 
   it("only exposes settings the selected model advertises", () => {

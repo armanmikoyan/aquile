@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useStore, type WritableAtom } from "jotai";
+import { useSetAtom, useStore, type WritableAtom } from "jotai";
 import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
 import { appendUniqueMedia } from "@/components/media-card/utils";
 import type { MediaItem } from "@/components/media-card/types";
@@ -21,7 +21,7 @@ import type {
   StudioValidation,
   SubmitGenerationInput,
 } from "./types";
-import { ASPECT_RATIOS, DEFAULT_TASK, MAX_ACTIVE_RENDERS, STUDIO_COPY, STUDIO_TASKS, TASK_FIELDS } from "./constants";
+import { MAX_ACTIVE_RENDERS, STUDIO_COPY, STUDIO_TASKS, TASK_FIELDS } from "./constants";
 import {
   deleteGeneration,
   getActiveGenerations,
@@ -31,8 +31,10 @@ import {
   submitGeneration,
 } from "./actions";
 import {
+  aspectRatioLabel,
   aspectRatiosFor,
   attachmentAsset,
+  availableTaskTabs,
   durationsFor,
   formatDuration,
   generationToRender,
@@ -88,13 +90,13 @@ export function useSelectedModel(mode: GenerationMode, catalog: readonly ModelOp
     if (!selectedModel) return;
 
     const caps = selectedModel.capabilities;
-    if (!caps.aspectRatios.includes(aspect)) {
+    if (caps.aspectRatios.length > 0 && !caps.aspectRatios.includes(aspect)) {
       setAspect(caps.aspectRatios[0]);
     }
     if (caps.durationsSeconds.length > 0 && !caps.durationsSeconds.includes(duration)) {
       setDuration(caps.durationsSeconds[0]);
     }
-    if (!caps.resolutions.includes(resolution)) {
+    if (caps.resolutions.length > 0 && !caps.resolutions.includes(resolution)) {
       setResolution(caps.resolutions[0]);
     }
     if (!caps.audio && audio) {
@@ -120,6 +122,28 @@ export function useGenerationCost(model: ModelOption | null): Quote {
 const RENDERS_STORAGE_PREFIX = "studio:renders:v3";
 const RENDER_POLL_MS = 2000;
 const RENDER_POLL_RETRY_MS = 5000;
+const EMPTY_MEDIA: MediaItem[] = [];
+const EMPTY_RENDERS: StudioRender[] = [];
+const EMPTY_TAKES: StudioTake[] = [];
+
+export function syncStudioQuery(task: GenerationTask | null, modelSlug: string | null) {
+  const params = new URLSearchParams();
+  if (task) params.set("task", task);
+  if (modelSlug) params.set("model", modelSlug);
+
+  for (const [key, value] of new URLSearchParams(window.location.search)) {
+    if (key !== "task" && key !== "model") params.append(key, value);
+  }
+
+  const query = params.toString();
+  if (query === window.location.search.slice(1)) return;
+
+  window.history.replaceState(
+    null,
+    "",
+    `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+  );
+}
 
 type StoredRenders = {
   renders: StudioRender[];
@@ -154,12 +178,12 @@ export function useStudio(
   initialMode: GenerationMode,
   activeModels: ModelOption[],
   selectedModel: ModelOption,
-  takes: StudioTake[] = [],
-  presets: MediaItem[] = [],
-  initialAssets: MediaItem[] = [],
-  initialFavorites: MediaItem[] = [],
+  takes: StudioTake[] = EMPTY_TAKES,
+  presets: MediaItem[] = EMPTY_MEDIA,
+  initialAssets: MediaItem[] = EMPTY_MEDIA,
+  initialFavorites: MediaItem[] = EMPTY_MEDIA,
   credits = 0,
-  initialGenerations: StudioRender[] = [],
+  initialGenerations: StudioRender[] = EMPTY_RENDERS,
   initialGenerationsCursor: string | null = null,
   initialAssetsCursor: string | null = null,
   initialFavoritesCursor: string | null = null,
@@ -174,6 +198,8 @@ export function useStudio(
   const [duration, setDuration] = useSharedState(durationAtom);
   const [resolution, setResolution] = useSharedState(resolutionAtom);
   const [audio, setAudio] = useSharedState(audioAtom);
+  const safeAspect = aspect || selectedModel.capabilities.aspectRatios[0] || "1:1";
+  const safeResolution = resolution || selectedModel.capabilities.resolutions[0] || "Original";
   const [inputRefs, setInputs] = useSharedState(inputsAtom);
   const [consent, setConsent] = useSharedState(consentAtom);
   const [submission, setSubmission] = useState<StudioSubmission>({ status: "idle" });
@@ -185,7 +211,7 @@ export function useStudio(
   });
   const idempotencyKey = useRef<string | null>(null);
   const [activeId, setActiveId] = useState("");
-  const [previewTab, setPreviewTab] = useSharedState(previewTabAtom);
+  const setPreviewTab = useSetAtom(previewTabAtom);
   const [renders, setRenders] = useState<StudioRender[]>(initialGenerations);
   const [activeRenderId, setActiveRenderId] = useState("");
   const [historyCursor, setHistoryCursor] = useState(initialGenerationsCursor);
@@ -207,6 +233,60 @@ export function useStudio(
   const loadingFavoritesRef = useRef(false);
   const storageKey = `${RENDERS_STORAGE_PREFIX}:${initialMode}`;
   const skipPersist = useRef(true);
+  const skipInitialData = useRef(true);
+
+  useEffect(() => {
+    if (skipInitialData.current) {
+      skipInitialData.current = false;
+      return;
+    }
+
+    if (
+      initialGenerations.length === 0 &&
+      initialGenerationsCursor === null &&
+      initialAssets.length === 0 &&
+      initialAssetsCursor === null &&
+      initialFavorites.length === 0 &&
+      initialFavoritesCursor === null
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+
+      if (initialGenerations.length > 0 || initialGenerationsCursor !== null) {
+        initialGenerationsRef.current = mergeRenders(initialGenerationsRef.current, initialGenerations);
+        setRenders((current) => mergeRenders(current, initialGenerations));
+        historyCursorRef.current = initialGenerationsCursor;
+        setHistoryCursor(initialGenerationsCursor);
+      }
+
+      if (initialAssets.length > 0 || initialAssetsCursor !== null) {
+        setAssets((current) => appendUniqueMedia(current, initialAssets));
+        assetsCursorRef.current = initialAssetsCursor;
+        setAssetsCursor(initialAssetsCursor);
+      }
+
+      if (initialFavorites.length > 0 || initialFavoritesCursor !== null) {
+        setFavorites((current) => appendUniqueMedia(current, initialFavorites));
+        favoritesCursorRef.current = initialFavoritesCursor;
+        setFavoritesCursor(initialFavoritesCursor);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    initialAssets,
+    initialAssetsCursor,
+    initialFavorites,
+    initialFavoritesCursor,
+    initialGenerations,
+    initialGenerationsCursor,
+  ]);
 
   useEffect(() => {
     const stored = readStoredRenders(storageKey);
@@ -246,12 +326,13 @@ export function useStudio(
     }
   }, [renders, activeRenderId, storageKey]);
 
-  useEffect(() => {
-    const allowed = STUDIO_TASKS[initialMode];
-    const fallback = DEFAULT_TASK[initialMode];
+  const taskTabs = useMemo(() => availableTaskTabs(initialMode, activeModels), [initialMode, activeModels]);
 
-    if (!allowed.some((tab) => tab.task === task) && task !== fallback) setTaskValue(fallback);
-  }, [initialMode, task, setTaskValue]);
+  useEffect(() => {
+    setTaskValue((current) =>
+      current && taskTabs.some((tab) => tab.task === current) ? current : (taskTabs[0]?.task ?? null),
+    );
+  }, [taskTabs, setTaskValue]);
 
   const setTask = useCallback(
     (next: GenerationTask | null) => {
@@ -261,42 +342,50 @@ export function useStudio(
       setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
       setActiveId("");
       setActiveRenderId("");
-      setPreviewTab("guide");
 
-      if (!next) return;
+      if (!next) {
+        syncStudioQuery(null, selectedModel.slug);
+        return;
+      }
 
-      const model = activeModels.find((item) => supportsModelTask(item, next));
+      const fallback = activeModels.find((item) => supportsModelTask(item, next));
+      const nextModel = fallback && !supportsModelTask(selectedModel, next) ? fallback : selectedModel;
 
-      if (model && !supportsModelTask(selectedModel, next)) setModel(model.id);
+      if (nextModel !== selectedModel) setModel(nextModel.id);
+      syncStudioQuery(next, nextModel.slug);
     },
-    [activeModels, selectedModel, setConsent, setInputs, setModel, setPreviewTab, setTaskValue],
-  );
-
-  const taskTabs = useMemo(
-    () =>
-      STUDIO_TASKS[initialMode].map((tab) => ({
-        ...tab,
-        enabled: supportsModelTask(selectedModel, tab.task),
-      })),
-    [initialMode, selectedModel],
+    [activeModels, selectedModel, setConsent, setInputs, setModel, setTaskValue],
   );
 
   const resolvedTask = useMemo(() => {
-    const preferred =
-      task && STUDIO_TASKS[initialMode].some((tab) => tab.task === task) ? task : DEFAULT_TASK[initialMode];
+    const preferred = task && taskTabs.some((tab) => tab.task === task) ? task : (taskTabs[0]?.task ?? null);
 
-    if (preferred && supportsModelTask(selectedModel, preferred)) return preferred;
+    if (!preferred || supportsModelTask(selectedModel, preferred)) return preferred;
 
-    return STUDIO_TASKS[initialMode].find((tab) => supportsModelTask(selectedModel, tab.task))?.task ?? preferred;
-  }, [initialMode, selectedModel, task]);
+    return taskTabs.find((tab) => supportsModelTask(selectedModel, tab.task))?.task ?? null;
+  }, [selectedModel, task, taskTabs]);
+
+  const changeModel = useCallback(
+    (id: string) => {
+      setModel(id);
+      const model = activeModels.find((item) => item.id === id);
+      if (model) syncStudioQuery(resolvedTask, model.slug);
+    },
+    [activeModels, resolvedTask, setModel],
+  );
 
   const taskSlots = useMemo(() => {
     if (!resolvedTask) return [];
 
     const slots = inputSlotsForTask(selectedModel, resolvedTask);
 
-    if (resolvedTask === "text_to_video" && !supportsModelTask(selectedModel, "reference_image")) {
-      return slots.filter((slot) => slot.role !== "reference_image");
+    if (resolvedTask === "text_to_video" && supportsModelTask(selectedModel, "reference_image")) {
+      const references = inputSlotsForTask(selectedModel, "reference_image").map((slot) => ({
+        ...slot,
+        min: 0,
+      }));
+
+      return [...slots, ...references.filter((slot) => !slots.some((existing) => existing.role === slot.role))];
     }
 
     return slots;
@@ -496,7 +585,7 @@ export function useStudio(
       setPrompt(render.prompt);
       setModel(render.modelId);
       setTaskValue(render.settings.task);
-      setAspect(render.settings.aspectRatio);
+      setAspect(render.settings.aspectRatio || "1:1");
       setResolution(render.settings.resolution);
       if (render.settings.durationSeconds !== null) setDuration(render.settings.durationSeconds);
       setAudio(render.settings.audio);
@@ -505,8 +594,22 @@ export function useStudio(
       setActiveId("");
       setActiveRenderId("");
       setPreviewTab("guide");
+      const model = activeModels.find((item) => item.id === render.modelId) ?? selectedModel;
+      syncStudioQuery(render.settings.task, model.slug);
     },
-    [setAudio, setAspect, setDuration, setInputs, setModel, setPreviewTab, setPrompt, setResolution, setTaskValue],
+    [
+      activeModels,
+      selectedModel,
+      setAudio,
+      setAspect,
+      setDuration,
+      setInputs,
+      setModel,
+      setPreviewTab,
+      setPrompt,
+      setResolution,
+      setTaskValue,
+    ],
   );
 
   const selectedRender = renders.find((item) => item.id === activeRenderId) ?? null;
@@ -556,14 +659,14 @@ export function useStudio(
 
     const settings: SubmitGenerationInput["settings"] = {
       mode: initialMode,
-      resolution,
-      aspectRatio: aspect,
+      resolution: safeResolution,
+      aspectRatio: safeAspect,
       durationSeconds:
         initialMode === "image" || (initialMode === "audio" && selectedModel.capabilities.durationsSeconds.length === 0)
           ? null
           : duration,
       audio,
-      task: resolveGenerationTask(resolvedTask ?? "text_to_video", inputs),
+      task: resolvedTask ? resolveGenerationTask(resolvedTask, inputs) : null,
     };
     const key = idempotencyKey.current ?? crypto.randomUUID();
     const localId = crypto.randomUUID();
@@ -654,8 +757,8 @@ export function useStudio(
     prompt,
     initialMode,
     selectedModel,
-    resolution,
-    aspect,
+    safeResolution,
+    safeAspect,
     duration,
     audio,
     resolvedTask,
@@ -801,20 +904,22 @@ export function useStudio(
   const active = takes.find((item) => item.id === activeId) ?? null;
   const isVideo = initialMode === "video";
   const isAudio = initialMode === "audio";
-  const vertical = aspect === "9:16" || aspect === "3:4";
-  const cinema = aspect === "21:9";
-  const cssAspect = aspect.replace(":", " / ");
+  const vertical = safeAspect === "9:16" || safeAspect === "3:4";
+  const cinema = safeAspect === "21:9";
+  const cssAspect = safeAspect.replace(":", " / ");
 
   return {
     prompt,
     setPrompt,
-    setModel,
+    setModel: changeModel,
     task: resolvedTask,
     setTask,
     taskTabs,
     taskSlots,
     taskFields,
-    taskLabel: STUDIO_TASKS[initialMode].find((tab) => tab.task === resolvedTask)?.label,
+    taskLabel:
+      taskTabs.find((tab) => tab.task === resolvedTask)?.label ??
+      STUDIO_TASKS[initialMode].find((tab) => tab.task === resolvedTask)?.label,
     inputs,
     assets,
     favorites,
@@ -828,19 +933,14 @@ export function useStudio(
     removeInput,
     consent,
     setConsent,
-    aspect,
+    aspect: safeAspect,
     setAspect,
     duration,
     durationLabel: formatDuration(duration),
     setDuration,
-    resolution,
+    resolution: safeResolution,
     setResolution,
-    resolutionLabel:
-      resolvedTask === "motion_control"
-        ? STUDIO_COPY.controls.quality
-        : isAudio
-          ? STUDIO_COPY.controls.format
-          : STUDIO_COPY.controls.resolution,
+    resolutionLabel: isAudio ? STUDIO_COPY.controls.format : STUDIO_COPY.controls.resolution,
     audio,
     setAudio,
     credits,
@@ -862,8 +962,6 @@ export function useStudio(
     loadMoreGenerations,
     hasMoreGenerations: Boolean(historyCursor),
     loadingHistory,
-    previewTab,
-    setPreviewTab,
     activeModels,
     selectedModel,
     aspectOptions: aspectRatiosFor(selectedModel),
@@ -879,6 +977,6 @@ export function useStudio(
     vertical,
     cinema,
     cssAspect,
-    aspectLabel: ASPECT_RATIOS.find((ratio) => ratio.value === aspect)?.label,
+    aspectLabel: aspectRatioLabel(safeAspect),
   };
 }

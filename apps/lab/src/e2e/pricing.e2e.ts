@@ -26,7 +26,7 @@ test.describe("pricing", () => {
     await expect(page.getByRole("heading", { name: "Aquile Image 2" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Aquile Motion 2" })).toHaveCount(0);
     await expect(page.getByText("$0.07", { exact: true })).toBeVisible();
-    await expect(page.getByText("Volume 10+ $0.06 · 50+ $0.05")).toBeVisible();
+    await expect(page.getByText("Volume 10+ $0.06, 50+ $0.05")).toBeVisible();
   });
 
   test("scrolls to the rates without running the route loader", async ({ page }) => {

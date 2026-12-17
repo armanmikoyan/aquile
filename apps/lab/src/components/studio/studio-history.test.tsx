@@ -112,8 +112,8 @@ describe("studio generation history", () => {
 
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
 
-    expect(screen.getByText("All generations")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "first prompt" })).toBeInTheDocument();
+    expect(await screen.findByText("All generations")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "first prompt" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "second prompt" })).toBeInTheDocument();
     expect(getGenerationsMock).toHaveBeenCalledWith("video", "cursor-1");
   });
@@ -124,7 +124,7 @@ describe("studio generation history", () => {
 
     renderStudio([first], null);
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Remove generation" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Remove generation" }));
     await userEvent.click(screen.getByRole("button", { name: "Confirm remove" }));
 
     await waitFor(() => expect(deleteGenerationMock).toHaveBeenCalledWith(id));
@@ -137,7 +137,7 @@ describe("studio generation history", () => {
 
     renderStudio([first], null);
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Remove generation" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Remove generation" }));
     await userEvent.click(screen.getByRole("button", { name: "Confirm remove" }));
 
     await waitFor(() => expect(deleteGenerationMock).toHaveBeenCalled());

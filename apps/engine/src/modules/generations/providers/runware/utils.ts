@@ -92,12 +92,6 @@ export function providerInputs(job: ProviderJob): Record<string, unknown> | unde
   const inputs: Record<string, unknown> = {};
   const frames: string[] = [];
   const referenceImages: string[] = [];
-  const referenceVideos: string[] = [];
-  const referenceAudios: string[] = [];
-
-  function add(key: string, value: string) {
-    inputs[key] = value;
-  }
 
   for (const input of job.inputs) {
     switch (input.role) {
@@ -109,21 +103,7 @@ export function providerInputs(job: ProviderJob): Record<string, unknown> | unde
         referenceImages.push(input.url);
         break;
       case "source_video":
-        add("video", input.url);
-        break;
-      case "reference_video":
-        referenceVideos.push(input.url);
-        break;
-      case "reference_audio":
-        if (
-          job.settings.mode === "audio" &&
-          job.settings.task === "audio_to_audio" &&
-          isSingleAudioModel(job.providerModelKey)
-        ) {
-          add("audio", input.url);
-        } else {
-          referenceAudios.push(input.url);
-        }
+        inputs.video = input.url;
         break;
       default:
         break;
@@ -132,14 +112,8 @@ export function providerInputs(job: ProviderJob): Record<string, unknown> | unde
 
   if (frames.length > 0) inputs.frameImages = frames;
   if (referenceImages.length > 0) inputs.referenceImages = referenceImages;
-  if (referenceVideos.length > 0) inputs.referenceVideos = referenceVideos;
-  if (referenceAudios.length > 0) inputs.referenceAudios = referenceAudios;
 
   return Object.keys(inputs).length > 0 ? inputs : undefined;
-}
-
-function isSingleAudioModel(providerModelKey: string): boolean {
-  return /ace-step|heygen|inworld|speech|voice/i.test(providerModelKey);
 }
 
 export function buildRunwareTask(job: ProviderJob, id: string): Record<string, unknown> {
@@ -155,7 +129,7 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
 
   if (prompt) request.positivePrompt = prompt;
 
-  if (mode === "image" || mode === "video") {
+  if ((mode === "image" || mode === "video") && resolution !== "Original" && aspectRatio !== "Original") {
     const dimensions = dimensionsFor(mode, resolution, aspectRatio);
 
     if (dimensions) {

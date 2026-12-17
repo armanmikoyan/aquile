@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REFRESH_COOKIE, SESSION_COOKIE } from "@/app/api/auth/constants";
+import { OAUTH_COOKIE } from "@/app/api/auth/oauth/constants";
 import { fetchMock } from "~/vitest.setup";
 import { proxy } from "./proxy";
 
@@ -86,6 +87,21 @@ describe("session refresh", () => {
 
     expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(response.cookies.get(REFRESH_COOKIE)).toBeUndefined();
+  });
+});
+
+describe("oauth callback fallback", () => {
+  it("forwards a code on the home page to the callback route while an oauth flow is pending", async () => {
+    const response = await proxy(request("/?code=abc", { [OAUTH_COOKIE]: "pending" }));
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("http://localhost:3000/api/auth/callback?code=abc");
+  });
+
+  it("leaves the home page alone without a pending oauth flow", async () => {
+    const response = await proxy(request("/?code=abc"));
+
+    expect(response.headers.get("x-middleware-next")).toBe("1");
   });
 });
 

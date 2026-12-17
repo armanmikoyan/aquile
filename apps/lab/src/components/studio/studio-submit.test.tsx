@@ -383,20 +383,21 @@ describe("studio generation submit", () => {
     renderStudio("video", testMediaItems, testModels, 10.54, "Image Frame 02.png");
 
     await waitFor(() => expect(screen.getByText("Reference images")).toBeInTheDocument());
-    expect(screen.getByText("1/9")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove Image Frame 02" })).toBeInTheDocument();
   });
 
   it("shows how many references a slot takes and closes the picker when full", async () => {
     renderStudio();
     await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
 
-    expect(screen.getByText("0/9")).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
-    expect(screen.getByRole("region", { name: /Reference/ })).toHaveTextContent("Choose up to 9 from your assets.");
+    expect(screen.getByRole("region", { name: /Reference/ })).toHaveTextContent(
+      "Up to 9 images. Guide the look or subject",
+    );
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
 
-    expect(screen.getByText("1/9")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove Image Frame 02" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: /Reference/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(screen.queryByRole("region", { name: /Reference/ })).not.toBeInTheDocument();
@@ -423,13 +424,13 @@ describe("studio generation submit", () => {
 
   it("keeps the add button visible but disabled when a slot is full", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
 
-    const add = screen.getByRole("button", { name: "Add reference: Motion video" });
+    const add = screen.getByRole("button", { name: "Add reference: Source video" });
     await userEvent.click(add);
     await userEvent.click(screen.getByRole("button", { name: "Motion Clip 01" }));
 
-    expect(screen.getByRole("button", { name: "Add reference: Motion video" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Add reference: Source video" })).toBeDisabled();
   });
 
   it("filters references by source and search", async () => {
@@ -493,8 +494,8 @@ describe("studio generation submit", () => {
 
   it("plays video assets while hovered", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
-    await userEvent.click(screen.getByRole("button", { name: "Add reference: Motion video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
     const tile = screen.getByRole("button", { name: "Motion Clip 01" });
     expect(tile.querySelector("video")).toBeNull();
@@ -540,8 +541,8 @@ describe("studio generation submit", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
-    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
-    await userEvent.click(screen.getByRole("button", { name: "Add reference: Motion video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
     expect(await screen.findByRole("button", { name: "Motion Clip 11" })).toBeInTheDocument();
     expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" });
@@ -611,7 +612,7 @@ describe("studio generation submit", () => {
 
     expect(screen.getByRole("button", { name: "Upload" })).toBeInTheDocument();
     expect(screen.getByText("No image uploads yet")).toBeInTheDocument();
-    expect(screen.getByText("Upload an image file to use it as a reference.")).toBeInTheDocument();
+    expect(screen.getByText("Upload an image file.")).toBeInTheDocument();
 
     const input = document.querySelector('[data-studio-picker] input[type="file"]') as HTMLInputElement;
     expect(input).toHaveAttribute("accept", "image/png,image/jpeg,image/webp");
@@ -664,8 +665,9 @@ describe("studio generation submit", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: /Basic Model/ }));
 
     expect(screen.queryByText("Reference images")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Edit Video" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Motion Control" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Edit Video" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "First & Last Frame" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reference Image" })).toBeInTheDocument();
 
     await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "a lighthouse");
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
@@ -678,43 +680,37 @@ describe("studio generation submit", () => {
     );
   });
 
-  it("submits Motion Control with its motion clip and character image", async () => {
+  it("submits Reference Image with its attached image", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
 
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Reference Image" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "a lighthouse");
 
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
-    await userEvent.click(screen.getByRole("button", { name: "Motion Clip 01" }));
-
-    await userEvent.click(screen.getByRole("button", { name: "Add reference: Character image" }));
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
 
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
 
     expect(submitGenerationMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        settings: expect.objectContaining({ task: "motion_control" }),
-        inputs: [
-          { assetId: "01", role: "reference_video" },
-          { assetId: "02", role: "reference_image" },
-        ],
+        settings: expect.objectContaining({ task: "reference_image" }),
+        inputs: [{ assetId: "02", role: "reference_image" }],
       }),
     );
   });
 
-  it("marks Motion Control fields until its inputs are present", async () => {
+  it("marks Reference Image fields until its inputs are present", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
 
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Reference Image" }));
+    await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "a lighthouse");
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
 
     expect(submitGenerationMock).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
-    await userEvent.click(screen.getByRole("button", { name: "Motion Clip 01" }));
-    await userEvent.click(screen.getByRole("button", { name: "Add reference: Character image" }));
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
 
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
@@ -948,27 +944,8 @@ describe("studio generation submit", () => {
           mode: "audio",
           resolution: "MP3",
           durationSeconds: null,
-          task: "text_to_audio",
+          task: "text_to_speech",
         }),
-      }),
-    );
-  });
-
-  it("submits audio transforms with an attached audio asset", async () => {
-    const audio = { ...testMediaItems[1]!, id: "audio-1", kind: "audio" as const, title: "Voiceover" };
-    submitGenerationMock.mockResolvedValue({ ok: true, generation });
-
-    renderStudio("audio", [audio]);
-    await userEvent.click(screen.getByRole("button", { name: "Transform Audio" }));
-    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
-    await userEvent.click(await screen.findByRole("button", { name: "Voiceover" }));
-    await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "warmer tone");
-    await userEvent.click(screen.getByRole("button", { name: GENERATE.audio }));
-
-    expect(submitGenerationMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        settings: expect.objectContaining({ mode: "audio", task: "audio_to_audio" }),
-        inputs: [{ assetId: "audio-1", role: "reference_audio" }],
       }),
     );
   });
@@ -991,8 +968,8 @@ describe("studio generation submit", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
-    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
-    await userEvent.click(screen.getByRole("button", { name: "Add reference: Motion video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
     await waitFor(() => expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" }));
     expect(screen.queryByRole("button", { name: "Motion Clip 11" })).not.toBeInTheDocument();
@@ -1016,8 +993,8 @@ describe("studio generation submit", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
-    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
-    await userEvent.click(screen.getByRole("button", { name: "Add reference: Motion video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
     await waitFor(() => expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" }));
     expect(screen.queryByRole("button", { name: "Motion Clip 11" })).not.toBeInTheDocument();
@@ -1038,7 +1015,7 @@ describe("studio generation submit", () => {
           resolution: "MP3",
           aspectRatio: "1:1",
           durationSeconds: 5,
-          task: "text_to_audio",
+          task: "text_to_speech",
         }),
       }),
     );

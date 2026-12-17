@@ -14,8 +14,10 @@ export function StudioControls({ studio }: StudioScopedProps) {
   const { taskFields } = studio;
   const promptAtBottom = taskFields.prompt;
   const prompt = taskFields.prompt ? <StudioPromptField studio={studio} /> : null;
-  const hasShape = taskFields.aspect || taskFields.resolution;
-  const pairedShape = taskFields.aspect && taskFields.resolution;
+  const showAspect = taskFields.aspect && studio.aspectOptions.length > 0;
+  const showResolution = taskFields.resolution && studio.resolutionOptions.some((option) => option !== "Original");
+  const hasShape = showAspect || showResolution;
+  const pairedShape = showAspect && showResolution;
 
   return (
     <aside className="flex w-full shrink-0 flex-col bg-surface lg:my-3 lg:ml-3 lg:w-90 lg:overflow-hidden lg:rounded-lg">
@@ -25,8 +27,8 @@ export function StudioControls({ studio }: StudioScopedProps) {
         <StudioModelField studio={studio} />
         {hasShape ? (
           <div className={cn("mt-5 grid gap-3 [&>div]:mt-0", pairedShape && "grid-cols-2")}>
-            {taskFields.aspect ? <StudioAspectField studio={studio} /> : null}
-            {taskFields.resolution ? <StudioResolutionField studio={studio} /> : null}
+            {showAspect ? <StudioAspectField studio={studio} /> : null}
+            {showResolution ? <StudioResolutionField studio={studio} /> : null}
           </div>
         ) : null}
         {taskFields.duration && studio.durationOptions.length > 0 ? <StudioDurationField studio={studio} /> : null}

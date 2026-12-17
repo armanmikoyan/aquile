@@ -83,6 +83,6 @@ export const HELP_COPY = {
   stuckTitle: "Need more help?",
   stuckDescription:
     "Send us a prompt, a generation ID or a screen recording. A real person from the studio replies within one working day.",
-  hours: "Mon–Fri · 09:00–18:00 CET",
+  hours: "Mon–Fri, 09:00–18:00 CET",
   status: "Online",
 };

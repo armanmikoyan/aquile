@@ -1,13 +1,4 @@
-import type { GenerationMode, GenerationTask, InputSlot, PriceUnit } from "@/components/studio/types";
-
-export const ASPECT_RATIOS = [
-  { value: "16:9", label: "Landscape", shape: "h-2.25 w-4" },
-  { value: "9:16", label: "Portrait", shape: "h-4 w-2.25" },
-  { value: "1:1", label: "Square", shape: "size-3" },
-  { value: "4:3", label: "Classic", shape: "h-3 w-4" },
-  { value: "3:4", label: "Editorial", shape: "h-4 w-3" },
-  { value: "21:9", label: "Cinema", shape: "h-1.75 w-4.5" },
-];
+import type { GenerationMode, GenerationTask, InputRole, PriceUnit } from "@/components/studio/types";
 
 export const QUOTE_URL = "/api/pricing/quote";
 export const QUOTE_KIND = "create";
@@ -36,27 +27,44 @@ export type StudioTaskTab = {
   label: string;
 };
 
-/** The ways to use a studio; the nav already carries image, video and audio. */
+/** Every workflow the engine can run, in the order each studio should present it. */
 export const STUDIO_TASKS: Record<GenerationMode, readonly StudioTaskTab[]> = {
   video: [
     { task: "text_to_video", label: "Create Video" },
     { task: "video_to_video", label: "Edit Video" },
-    { task: "motion_control", label: "Motion Control" },
+    { task: "image_to_video", label: "Image to Video" },
+    { task: "first_last_frame", label: "First & Last Frame" },
+    { task: "reference_image", label: "Reference Image" },
   ],
   image: [
-    { task: "text_to_image", label: "Create Image" },
-    { task: "image_to_image", label: "Edit Image" },
+    { task: "text_to_image", label: "Text to image" },
+    { task: "image_to_image", label: "Image to image" },
+    { task: "reference_image", label: "Reference image" },
   ],
   audio: [
-    { task: "text_to_audio", label: "Create Audio" },
-    { task: "audio_to_audio", label: "Transform Audio" },
+    { task: "text_to_speech", label: "Text to Speech" },
+    { task: "text_to_music", label: "Create Music" },
   ],
+};
+
+/** Icon keys understood by the navigation's feature icon registry. */
+export const TASK_ICON_KEYS: Record<GenerationTask, string> = {
+  text_to_video: "film",
+  image_to_video: "image",
+  first_last_frame: "camera",
+  video_to_video: "clapperboard",
+  reference_image: "blocks",
+  text_to_image: "image",
+  image_to_image: "blocks",
+  text_to_audio: "mic",
+  text_to_speech: "mic",
+  text_to_music: "music",
 };
 
 export const DEFAULT_TASK: Record<GenerationMode, GenerationTask | null> = {
   video: "text_to_video",
   image: "text_to_image",
-  audio: "text_to_audio",
+  audio: "text_to_speech",
 };
 
 export type TaskFieldSet = {
@@ -107,25 +115,7 @@ export const TASK_FIELDS: Record<GenerationTask, TaskFieldSet> = {
     audio: true,
     consent: false,
   },
-  motion_control: {
-    prompt: false,
-    inputs: true,
-    aspect: false,
-    duration: false,
-    resolution: true,
-    audio: false,
-    consent: false,
-  },
   reference_image: {
-    prompt: true,
-    inputs: true,
-    aspect: true,
-    duration: true,
-    resolution: true,
-    audio: true,
-    consent: false,
-  },
-  audio_to_video: {
     prompt: true,
     inputs: true,
     aspect: true,
@@ -161,77 +151,41 @@ export const TASK_FIELDS: Record<GenerationTask, TaskFieldSet> = {
     audio: false,
     consent: false,
   },
-  image_to_audio: {
+  text_to_speech: {
     prompt: true,
-    inputs: true,
+    inputs: false,
     aspect: false,
     duration: true,
     resolution: true,
     audio: false,
     consent: false,
   },
-  audio_to_audio: {
+  text_to_music: {
     prompt: true,
-    inputs: true,
+    inputs: false,
     aspect: false,
     duration: true,
     resolution: true,
     audio: false,
     consent: false,
   },
-  video_to_audio: {
-    prompt: true,
-    inputs: true,
-    aspect: false,
-    duration: true,
-    resolution: true,
-    audio: false,
-    consent: false,
-  },
-};
-
-/**
- * The slots a tab asks for when a model predates the synced slot list.
- * Mirrors Runware's request schema (referenceImages maxItems, referenceVideos
- * and so on); catalog:sync replaces these with each model's real slots.
- */
-export const TAB_SLOTS: Partial<Record<GenerationTask, InputSlot[]>> = {
-  text_to_video: [{ role: "reference_image", kind: "image", min: 0, max: 9 }],
-  image_to_video: [{ role: "first_frame", kind: "image", min: 1, max: 1 }],
-  first_last_frame: [
-    { role: "first_frame", kind: "image", min: 1, max: 1 },
-    { role: "last_frame", kind: "image", min: 0, max: 1 },
-  ],
-  video_to_video: [{ role: "source_video", kind: "video", min: 1, max: 1 }],
-  motion_control: [
-    { role: "reference_video", kind: "video", min: 1, max: 1 },
-    { role: "reference_image", kind: "image", min: 1, max: 1 },
-  ],
-  reference_image: [{ role: "reference_image", kind: "image", min: 1, max: 9 }],
-  image_to_image: [{ role: "reference_image", kind: "image", min: 1, max: 1 }],
-  image_to_audio: [{ role: "reference_image", kind: "image", min: 0, max: 10 }],
-  audio_to_audio: [{ role: "reference_audio", kind: "audio", min: 1, max: 3 }],
-  video_to_audio: [{ role: "source_video", kind: "video", min: 1, max: 1 }],
 };
 
 /** The roles each task reads, so a slot field only offers the relevant files. */
-export const TASK_ROLES: Record<GenerationTask, readonly string[]> = {
+export const TASK_ROLES: Record<GenerationTask, readonly InputRole[]> = {
   text_to_video: [],
   image_to_video: ["first_frame"],
   first_last_frame: ["first_frame", "last_frame"],
   video_to_video: ["source_video"],
-  motion_control: ["reference_video", "reference_image"],
   reference_image: ["reference_image"],
-  audio_to_video: ["reference_audio"],
   text_to_image: [],
   image_to_image: ["reference_image"],
   text_to_audio: [],
-  image_to_audio: ["reference_image"],
-  audio_to_audio: ["reference_audio"],
-  video_to_audio: ["source_video"],
+  text_to_speech: [],
+  text_to_music: [],
 };
 
-export type GuideClip = "prompt" | "references" | "motion" | "character" | "generate";
+export type GuideClip = "prompt" | "references" | "generate";
 
 export type TaskGuideStep = {
   title: string;
@@ -255,11 +209,11 @@ export const TASK_GUIDES: Record<GenerationTask, TaskGuide> = {
     ],
   },
   reference_image: {
-    body: "Describe a shot and guide it with images from your assets.",
+    body: "Describe what you want and guide it with reference images.",
     steps: [
-      { title: "Describe the shot", detail: "Subject, camera, light and motion.", clip: "prompt" },
+      { title: "Describe it", detail: "Subject, style, light and mood.", clip: "prompt" },
       { title: "Add references", detail: "Images steer the subject or style.", clip: "references" },
-      { title: "Generate", detail: "Pick a model, length and resolution.", clip: "generate" },
+      { title: "Generate", detail: "Pick a model and output settings.", clip: "generate" },
     ],
   },
   image_to_video: {
@@ -273,7 +227,7 @@ export const TASK_GUIDES: Record<GenerationTask, TaskGuide> = {
   first_last_frame: {
     body: "Set the first and last frame, then let the model fill the motion.",
     steps: [
-      { title: "Add frames", detail: "A start frame and an optional end frame.", clip: "references" },
+      { title: "Add frames", detail: "A start frame and an end frame.", clip: "references" },
       { title: "Describe motion", detail: "How the shot moves between them.", clip: "prompt" },
       { title: "Generate", detail: "Pick a model, length and resolution.", clip: "generate" },
     ],
@@ -283,22 +237,6 @@ export const TASK_GUIDES: Record<GenerationTask, TaskGuide> = {
     steps: [
       { title: "Choose a clip", detail: "Pick a source video from assets.", clip: "references" },
       { title: "Describe the edit", detail: "Restyle, replace, extend or remove.", clip: "prompt" },
-      { title: "Generate", detail: "Pick a model and output length.", clip: "generate" },
-    ],
-  },
-  motion_control: {
-    body: "Transfer motion from a short clip onto a character image.",
-    steps: [
-      { title: "Add motion", detail: "A 3–30s clip with one person.", clip: "motion" },
-      { title: "Add a character", detail: "A clear face and body photo.", clip: "character" },
-      { title: "Confirm and generate", detail: "Permission is required.", clip: "generate" },
-    ],
-  },
-  audio_to_video: {
-    body: "Build a video around an audio track.",
-    steps: [
-      { title: "Add audio", detail: "Choose a track from assets.", clip: "references" },
-      { title: "Describe visuals", detail: "What should follow the sound.", clip: "prompt" },
       { title: "Generate", detail: "Pick a model and output length.", clip: "generate" },
     ],
   },
@@ -326,27 +264,19 @@ export const TASK_GUIDES: Record<GenerationTask, TaskGuide> = {
       { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
     ],
   },
-  image_to_audio: {
-    body: "Turn an image into a matching soundscape or voice.",
+  text_to_speech: {
+    body: "Turn a script into natural narration or character voices.",
     steps: [
-      { title: "Add an image", detail: "Choose a frame from assets.", clip: "references" },
-      { title: "Describe the sound", detail: "Mood, texture and pacing.", clip: "prompt" },
-      { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
+      { title: "Write the script", detail: "Paste the lines you want spoken.", clip: "prompt" },
+      { title: "Pick a voice", detail: "Choose the model and voice style.", clip: "generate" },
+      { title: "Generate", detail: "Pick a length and audio format.", clip: "generate" },
     ],
   },
-  audio_to_audio: {
-    body: "Transform or restyle an existing track.",
+  text_to_music: {
+    body: "Describe the score, mood or instruments and generate original music.",
     steps: [
-      { title: "Add audio", detail: "Choose a clip from assets.", clip: "references" },
-      { title: "Describe the edit", detail: "Style, instruments or mood.", clip: "prompt" },
-      { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
-    ],
-  },
-  video_to_audio: {
-    body: "Create sound effects or a score for a clip.",
-    steps: [
-      { title: "Add a clip", detail: "Choose a video from assets.", clip: "references" },
-      { title: "Describe the sound", detail: "What should follow the picture.", clip: "prompt" },
+      { title: "Describe the track", detail: "Genre, instruments and mood.", clip: "prompt" },
+      { title: "Pick a format", detail: "Match the output to your edit.", clip: "generate" },
       { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
     ],
   },
@@ -356,8 +286,6 @@ export const TASK_GUIDES: Record<GenerationTask, TaskGuide> = {
 export const GUIDE_CLIPS = {
   prompt: { src: "/studio/guides/prompt.mp4", poster: "/studio/guides/prompt.jpg" },
   references: { src: "/studio/guides/references.mp4", poster: "/studio/guides/references.jpg" },
-  motion: { src: "/studio/guides/motion.mp4", poster: "/studio/guides/motion.jpg" },
-  character: { src: "/studio/guides/character.mp4", poster: "/studio/guides/character.jpg" },
   generate: { src: "/studio/guides/generate.mp4", poster: "/studio/guides/generate.jpg" },
 } as const;
 
@@ -375,14 +303,12 @@ export const GENERATIONS_PAGE_SIZE = 20;
 
 export const STUDIO_COPY = {
   header: {
-    backHome: "Back home",
     video: "Video",
     image: "Image",
     audio: "Audio",
   },
   controls: {
     prompt: "Prompt",
-    quality: "Quality",
     placeholders: {
       video: "Describe the shot, subject and movement",
       image: "Describe the frame, light and lens",
@@ -399,9 +325,9 @@ export const STUDIO_COPY = {
       audio: "No audio uploads yet",
     },
     noUploadsBodyByKind: {
-      image: "Upload an image file to use it as a reference.",
-      video: "Upload a video file to use it as a reference.",
-      audio: "Upload an audio file to use it as a reference.",
+      image: "Upload an image file.",
+      video: "Upload a video file.",
+      audio: "Upload an audio file.",
     },
     openAssets: "Open assets",
     upload: "Upload",
@@ -418,7 +344,6 @@ export const STUDIO_COPY = {
     optional: "Optional",
     remove: "Remove",
     done: "Done",
-    upTo: "Up to",
     selected: "selected",
     search: "Search assets",
     noMatches: "No assets match this filter.",
@@ -434,10 +359,6 @@ export const STUDIO_COPY = {
     referenceAssets: "@assets",
     noReferences: "No attached assets yet.",
     noMatchingReferences: "No matching references.",
-    character: "Character image",
-    motion: "Motion video",
-    source: "Source video",
-    referenceImage: "Reference image",
     clear: "Clear",
     model: "Model",
     aspectRatio: "Aspect ratio",
@@ -493,7 +414,7 @@ export const STUDIO_COPY = {
       confirmRemove: "Confirm remove",
       cancel: "Cancel",
       retry: "Try again",
-      audioFeature: "Create Audio",
+      audioFeature: "Text to Speech",
       model: "Model",
       cost: "Cost",
       nativeAudio: "Native",

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { publicOrigin } from "@/app/api/auth/origin";
 import { engineRequest } from "@/lib/engine";
 import { ENGINE_AUTH_PATHS } from "@/app/api/auth/constants";
 import { clearOAuthCookie, readOAuthCookie } from "@/app/api/auth/oauth/cookies";
@@ -6,7 +7,7 @@ import { setSessionCookies } from "@/app/api/auth/cookies";
 import type { AuthSession } from "@/app/api/auth/types";
 
 function redirectToLogin(request: NextRequest, error: string, next?: string) {
-  const login = new URL("/login", request.url);
+  const login = new URL("/login", publicOrigin(request));
   login.searchParams.set("error", error);
   if (next) login.searchParams.set("next", next);
 
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
 
   if (!result.ok) return redirectToLogin(request, "callback", oauth.next);
 
-  const response = NextResponse.redirect(new URL(oauth.next, request.url));
+  const response = NextResponse.redirect(new URL(oauth.next, publicOrigin(request)));
   setSessionCookies(response, result.data);
   clearOAuthCookie(response);
 

@@ -63,9 +63,6 @@ export function StudioCostFooter({ studio }: StudioScopedProps) {
         {studio.submission.status === "submitting"
           ? STUDIO_COPY.controls.queuing
           : STUDIO_COPY.controls.generate[studio.mode]}
-        <span aria-hidden className="opacity-60">
-          ·
-        </span>
         <span className="inline-flex w-9 shrink-0 justify-center">
           <StudioCost cost={studio.cost} />
         </span>

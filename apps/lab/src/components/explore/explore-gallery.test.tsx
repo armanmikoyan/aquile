@@ -55,7 +55,7 @@ describe("explore gallery", () => {
     render(<ExploreGallery items={catalogue} />);
     await userEvent.click(screen.getByRole("tab", { name: /^Video/ }));
 
-    expect(counter()).toHaveTextContent(/· video/);
+    expect(counter()).toHaveTextContent(/\(video\)/);
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
   });
 

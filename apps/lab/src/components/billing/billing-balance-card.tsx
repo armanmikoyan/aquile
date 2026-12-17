@@ -52,7 +52,7 @@ export function BillingBalanceCard({
           </span>
           <p className="mt-2 tabular-nums text-2xl leading-none tracking-[-0.03em]">{formatUSD(balance)}</p>
           <p className="mt-2 text-xs text-muted-foreground">
-            {BILLING_COPY.balance.currency} · {BILLING_COPY.balance.note}
+            {BILLING_COPY.balance.currency}. {BILLING_COPY.balance.note}
           </p>
         </div>
         <div>

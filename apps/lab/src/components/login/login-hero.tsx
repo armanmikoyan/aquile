@@ -1,4 +1,4 @@
-import { FilmSlateIcon as Clapperboard, ArrowsOutIcon as Maximize } from "@phosphor-icons/react/ssr";
+import { FilmSlateIcon as Clapperboard, ImageIcon } from "@phosphor-icons/react/ssr";
 import { LogoLockup } from "@/components/brand";
 import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
@@ -50,8 +50,8 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
                 {loginCopy.motion}
               </span>
               <span className="flex items-center gap-1.5 text-xs text-foreground/70">
-                <Maximize weight="bold" className="size-3 text-foreground/70" />
-                {loginCopy.upscale}
+                <ImageIcon weight="bold" className="size-3 text-foreground/70" />
+                {loginCopy.image}
               </span>
             </div>
           </div>

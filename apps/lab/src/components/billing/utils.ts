@@ -17,7 +17,7 @@ export function toTransaction(entry: EngineTransaction): UsageTransaction {
     kind: display.kind,
     title: display.title,
     detail: entry.generationId
-      ? `${BILLING_COPY.usage.generation} · ${entry.generationId.slice(0, 8)}`
+      ? `${BILLING_COPY.usage.generation} ${entry.generationId.slice(0, 8)}`
       : BILLING_COPY.usage.account,
     date,
     amount: `${display.credit ? "+" : "−"}${formatUSD(microsToUSD(entry.amountMicros))}`,

@@ -4,7 +4,7 @@ export const ASSETS_COPY = {
   title: "Assets",
   description: "Images, video and audio in your account. Every generation can use them as an input.",
   dropTitle: "Drop files here or click to upload",
-  dropHint: "Images, video or audio · up to 50 MB per file",
+  dropHint: "Images, video or audio, up to 50 MB per file",
   sourceLabel: "Source",
   sourceFilterLabel: "Filter by source",
   filteredEmptyTitle: "No assets in this filter",

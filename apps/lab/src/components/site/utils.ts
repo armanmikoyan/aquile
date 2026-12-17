@@ -1,8 +1,8 @@
 import type { MediaItem } from "@/components/media-card/types";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
-import type { AudioTake } from "@/components/studio/types";
+import type { GenerationMode, StudioTake } from "@/components/studio/types";
 import { SITE_CACHE_VERSION } from "./constants";
-import type { SiteAsset, SiteAudioTakeSeed, SiteEntries, SiteMediaSeed } from "./types";
+import type { SiteAsset, SiteAudioTakeSeed, SiteEntries, SiteMediaSeed, SitePayload } from "./types";
 
 /** The engine path for the given site entries. */
 export function sitePath(keys: readonly (keyof SiteEntries)[]): string {
@@ -90,11 +90,11 @@ export function resolvePresetItems(
 export function resolveAudioTakes(
   seeds: readonly SiteAudioTakeSeed[] | undefined,
   assets: Record<string, SiteAsset>,
-): AudioTake[] {
+): StudioTake[] {
   if (!seeds) return [];
 
   return seeds
-    .map((seed): AudioTake | null => {
+    .map((seed): StudioTake | null => {
       const poster = assets[seed.posterAssetId];
       if (!poster) return null;
 
@@ -107,7 +107,15 @@ export function resolveAudioTakes(
         createdAt: seed.createdAt,
       };
     })
-    .filter((item): item is AudioTake => item !== null);
+    .filter((item): item is StudioTake => item !== null);
+}
+
+export function studioTakes(mode: GenerationMode, site: SitePayload): StudioTake[] {
+  const studio = site.entries.studio;
+
+  if (mode === "audio") return resolveAudioTakes(studio?.audioTakes, site.assets);
+
+  return resolveMediaItems(mode === "video" ? studio?.videoTakes : studio?.imageTakes, site.assets);
 }
 
 /** Distribute mixed-aspect items into equal-width columns by always picking the shortest column. */

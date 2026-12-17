@@ -100,7 +100,7 @@ export function useNavigationProgress() {
     finish();
   }, [pathname, finish]);
 
-  // Links report through `useLinkStatus` (see `@/components/link`), and
+  // Links start the bar on a valid click (see `@/components/link`), and
   // `router.push` callers dispatch the start event themselves. Back/forward
   // has no link, so popstate starts the bar and the pathname commit ends it.
   useEffect(() => {

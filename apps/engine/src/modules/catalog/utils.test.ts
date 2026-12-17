@@ -198,16 +198,32 @@ describe("catalog utils", () => {
     ).toEqual({ ok: true, model: imageModel });
   });
 
-  it("does not reject a task before the model has a synced task list", () => {
+  it("accepts resolution and aspect values when the model has not synced options", () => {
+    const unsynced: CatalogModelWithCost = {
+      ...imageModel,
+      capabilities: { ...imageModel.capabilities, resolutions: [], aspectRatios: [] },
+    };
+
+    expect(
+      validateModelCapabilities(unsynced, {
+        mode: "image",
+        resolution: "Original",
+        aspectRatio: "Original",
+        audio: false,
+      }),
+    ).toEqual({ ok: true, model: unsynced });
+  });
+
+  it("rejects a task the model does not declare", () => {
     expect(
       validateModelCapabilities(videoModel, {
         mode: "video",
         resolution: "1080p",
         durationSeconds: 6,
         aspectRatio: "16:9",
-        task: "motion_control",
+        task: "reference_image",
       }),
-    ).toEqual({ ok: true, model: videoModel });
+    ).toMatchObject({ ok: false, code: "unsupported_task" });
   });
 
   it("rejects inactive models and unsupported capabilities", () => {
@@ -287,11 +303,12 @@ describe("catalog input validation", () => {
     ...videoModel,
     capabilities: {
       ...videoModel.capabilities,
-      tasks: ["text_to_video", "video_to_video", "motion_control"],
+      tasks: ["text_to_video", "video_to_video", "reference_image", "first_last_frame"],
       inputSlots: [
         { role: "source_video", kind: "video", min: 1, max: 1 },
-        { role: "reference_video", kind: "video", min: 1, max: 1 },
-        { role: "reference_image", kind: "image", min: 1, max: 1 },
+        { role: "reference_image", kind: "image", min: 1, max: 9 },
+        { role: "first_frame", kind: "image", min: 1, max: 1 },
+        { role: "last_frame", kind: "image", min: 1, max: 1 },
       ],
     },
   };
@@ -301,12 +318,30 @@ describe("catalog input validation", () => {
     expect(validateModelInputs(slotted, "video_to_video", [{ role: "source_video", kind: "video" }])).toEqual({
       ok: true,
     });
+    expect(validateModelInputs(slotted, "reference_image", [{ role: "reference_image", kind: "image" }])).toEqual({
+      ok: true,
+    });
     expect(
-      validateModelInputs(slotted, "motion_control", [
-        { role: "reference_video", kind: "video" },
-        { role: "reference_image", kind: "image" },
+      validateModelInputs(slotted, "first_last_frame", [
+        { role: "first_frame", kind: "image" },
+        { role: "last_frame", kind: "image" },
       ]),
     ).toEqual({ ok: true });
+  });
+
+  it("enforces each slot's maximum count", () => {
+    const image = { role: "reference_image" as const, kind: "image" as const };
+
+    expect(
+      validateModelInputs(
+        slotted,
+        "reference_image",
+        Array.from({ length: 10 }, () => image),
+      ),
+    ).toMatchObject({
+      ok: false,
+      code: "unsupported_input",
+    });
   });
 
   it("rejects missing, extra, or wrong-kind files", () => {
@@ -314,7 +349,7 @@ describe("catalog input validation", () => {
       ok: false,
       code: "missing_input",
     });
-    expect(validateModelInputs(slotted, "motion_control", [{ role: "reference_video", kind: "video" }])).toMatchObject({
+    expect(validateModelInputs(slotted, "first_last_frame", [{ role: "first_frame", kind: "image" }])).toMatchObject({
       ok: false,
       code: "missing_input",
     });
@@ -329,7 +364,7 @@ describe("catalog input validation", () => {
   });
 
   it("rejects a task the model does not declare", () => {
-    expect(validateModelInputs(slotted, "audio_to_video", [])).toMatchObject({
+    expect(validateModelInputs(slotted, "image_to_image", [{ role: "reference_image", kind: "image" }])).toMatchObject({
       ok: false,
       code: "unsupported_task",
     });

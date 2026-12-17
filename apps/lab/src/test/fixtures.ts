@@ -14,6 +14,26 @@ const AUDIO_FORMATS = ["MP3", "WAV"];
 const NO_RULES: Rules = { tiers: [], resolutionMultipliers: {}, audioMultiplier: 1, discountPercent: 0 };
 const EXAMPLE_VIDEO_SECONDS = 6;
 
+const VIDEO_TASKS = [
+  "text_to_video",
+  "video_to_video",
+  "image_to_video",
+  "first_last_frame",
+  "reference_image",
+] as const;
+const IMAGE_TASKS = ["text_to_image", "image_to_image", "reference_image"] as const;
+const AUDIO_SPEECH_TASKS = ["text_to_speech"] as const;
+const AUDIO_MUSIC_TASKS = ["text_to_music"] as const;
+
+const VIDEO_SLOTS = [
+  { role: "first_frame" as const, kind: "image" as const, min: 1, max: 1 },
+  { role: "last_frame" as const, kind: "image" as const, min: 0, max: 1 },
+  { role: "reference_image" as const, kind: "image" as const, min: 1, max: 9 },
+  { role: "source_video" as const, kind: "video" as const, min: 1, max: 1 },
+];
+const IMAGE_SLOTS = [{ role: "reference_image" as const, kind: "image" as const, min: 1, max: 9 }];
+const AUDIO_SLOTS: never[] = [];
+
 function price(
   unit: Offering["price"]["unit"],
   unitPriceMicros: number,
@@ -48,6 +68,8 @@ export const testOfferings: Offering[] = [
         durationsSeconds: [4, 5, 6, 8, 12],
         aspectRatios: VIDEO_ASPECTS,
         audio: true,
+        tasks: [...VIDEO_TASKS],
+        inputSlots: VIDEO_SLOTS,
       },
     },
     price: price("per_second", 85_000, { resolutionMultipliers: { "1080p": 1.5 } }),
@@ -66,6 +88,8 @@ export const testOfferings: Offering[] = [
         durationsSeconds: [5, 6, 10],
         aspectRatios: ["16:9", "9:16", "1:1"],
         audio: false,
+        tasks: [...VIDEO_TASKS],
+        inputSlots: VIDEO_SLOTS,
       },
     },
     price: price("per_second", 90_000),
@@ -84,6 +108,8 @@ export const testOfferings: Offering[] = [
         durationsSeconds: [],
         aspectRatios: IMAGE_ASPECTS,
         audio: false,
+        tasks: [...IMAGE_TASKS],
+        inputSlots: IMAGE_SLOTS,
       },
     },
     price: price("per_image", 70_000, {
@@ -107,6 +133,8 @@ export const testOfferings: Offering[] = [
         durationsSeconds: [],
         aspectRatios: IMAGE_ASPECTS,
         audio: false,
+        tasks: [...IMAGE_TASKS],
+        inputSlots: IMAGE_SLOTS,
       },
     },
     price: price("per_image", 120_000),
@@ -120,11 +148,13 @@ export const testOfferings: Offering[] = [
       vendor: AQUILE,
       capabilities: {
         modes: ["audio"],
-        inputs: ["audio"],
+        inputs: [],
         resolutions: AUDIO_FORMATS,
         durationsSeconds: [5, 10, 15, 30],
         aspectRatios: ["1:1"],
         audio: false,
+        tasks: [...AUDIO_SPEECH_TASKS],
+        inputSlots: AUDIO_SLOTS,
       },
     },
     price: price("per_second", 18_000),
@@ -138,11 +168,13 @@ export const testOfferings: Offering[] = [
       vendor: AQUILE,
       capabilities: {
         modes: ["audio"],
-        inputs: ["audio"],
+        inputs: [],
         resolutions: AUDIO_FORMATS,
         durationsSeconds: [15, 30, 45, 60],
         aspectRatios: ["1:1"],
         audio: false,
+        tasks: [...AUDIO_MUSIC_TASKS],
+        inputSlots: [],
       },
     },
     price: price("per_second", 24_000),
@@ -196,7 +228,7 @@ export const testTransactions: UsageTransaction[] = [
     id: "txn_1",
     kind: "video",
     title: "Generation charge",
-    detail: "Video generation · 6s · 1080p",
+    detail: "Video generation, 6s, 1080p",
     date: "Today, 14:32",
     amount: "−$0.51",
     status: "Completed",
@@ -214,7 +246,7 @@ export const testTransactions: UsageTransaction[] = [
     id: "txn_3",
     kind: "refund",
     title: "Failed generation refund",
-    detail: "Generation · automatic refund",
+    detail: "Generation, automatic refund",
     date: "Oct 26, 19:03",
     amount: "+$0.51",
     status: "Refunded",

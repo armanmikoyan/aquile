@@ -70,21 +70,64 @@ describe("runware utils", () => {
       durationsSeconds: [4, 5, 6, 7],
       aspectRatios: ["16:9", "9:16", "1:1"],
       audio: true,
-      tasks: [
-        "text_to_video",
-        "image_to_video",
-        "video_to_video",
-        "reference_image",
-        "motion_control",
-        "audio_to_video",
-      ],
+      tasks: ["text_to_video", "image_to_video", "video_to_video", "reference_image"],
       inputSlots: [
         { role: "first_frame", kind: "image", min: 1, max: 1 },
         { role: "reference_image", kind: "image", min: 1, max: 1 },
-        { role: "reference_video", kind: "video", min: 1, max: 1 },
-        { role: "reference_audio", kind: "audio", min: 1, max: 1 },
       ],
     });
+  });
+
+  it("classifies speech and music models for the studio features", () => {
+    const speech = schema(
+      { "x-capabilities": ["text-to-audio", "audio-to-audio"] },
+      {
+        properties: {
+          inputs: { properties: { referenceAudios: { maxItems: 3 } } },
+          outputFormat: { type: "string", enum: ["MP3", "WAV"] },
+        },
+      },
+    );
+    const music = schema(
+      { "x-capabilities": ["text-to-audio"] },
+      {
+        properties: {
+          inputs: { properties: {} },
+          outputFormat: { type: "string", enum: ["MP3", "WAV"] },
+        },
+      },
+    );
+
+    expect(toCapabilities(speech, "minimax:speech@2.8").tasks).toEqual(["text_to_audio", "text_to_speech"]);
+    expect(toCapabilities(music, "minimax:music@2.6").tasks).toEqual(["text_to_audio", "text_to_music"]);
+  });
+
+  it("ignores removed utility tasks, masks and reference media inputs", () => {
+    const nano = schema(
+      { "x-capabilities": ["text-to-image", "image-to-image", "edit"] },
+      {
+        properties: {
+          taskType: { const: "imageInference" },
+          inputs: {
+            properties: {
+              maskImage: {},
+              referenceImages: { maxItems: 14 },
+              referenceVideos: { maxItems: 10 },
+            },
+          },
+        },
+      },
+    );
+    const generic = schema(
+      { "x-capabilities": ["text-to-image", "image-to-image", "upscale", "vectorize"] },
+      { properties: { inputs: { properties: { referenceImages: { maxItems: 2 } } } } },
+    );
+
+    expect(toCapabilities(nano)).toMatchObject({
+      tasks: ["text_to_image", "image_to_image", "reference_image"],
+      inputSlots: [{ role: "reference_image", kind: "image", min: 1, max: 14 }],
+    });
+    expect(toCapabilities(generic).tasks).toEqual(["text_to_image", "image_to_image", "reference_image"]);
   });
 
   it("falls back to preset resolutions when the schema has no resolution enum", () => {
@@ -150,6 +193,7 @@ describe("runware utils", () => {
       vendor: null,
     });
     expect(toSyncUpdate("vendor:model@1", schema({ "x-status": "deprecated" })).active).toBe(false);
+    expect(toSyncUpdate("vendor:model@1", schema({ "x-capabilities": ["upscale"] })).active).toBe(false);
     expect(toSyncUpdate("vendor:model@1", seedance).active).toBe(true);
   });
 });

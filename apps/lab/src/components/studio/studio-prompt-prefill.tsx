@@ -1,39 +1,67 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { promptAtom, selectedModelAtom } from "./state";
-import { useSharedState } from "./hooks";
-import type { ModelOption } from "./types";
+import { promptAtom, selectedModelAtom, taskAtom } from "./state";
+import { syncStudioQuery, useSharedState } from "./hooks";
+import { STUDIO_TASKS } from "./constants";
+import { supportsModelTask } from "./utils";
+import type { GenerationMode, ModelOption } from "./types";
 
 /**
- * Prefills the composer from `?prompt=`, so the assets empty state can hand a
- * ready-made prompt to the studio. The search param is runtime data, so the
- * reader sits behind its own boundary and never blocks the static shell.
+ * Prefills the composer from `?task=`, `?prompt=` and `?model=`. Menu links
+ * carry both a task and optionally a model, and the assets empty state hands
+ * over a ready-made prompt. The search param is runtime data, so the reader
+ * sits behind its own boundary and never blocks the static shell.
  */
-function PromptPrefill({ models }: { models: readonly ModelOption[] }) {
+function PromptPrefill({ models, mode }: { models: readonly ModelOption[]; mode: GenerationMode }) {
   const searchParams = useSearchParams();
   const prompt = searchParams.get("prompt");
   const modelSlug = searchParams.get("model");
+  const taskSlug = searchParams.get("task");
   const [, setPrompt] = useSharedState(promptAtom);
   const [, setModel] = useSharedState(selectedModelAtom);
+  const [, setTask] = useSharedState(taskAtom);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (prompt) setPrompt(prompt);
   }, [prompt, setPrompt]);
 
-  useEffect(() => {
-    const match = models.find((model) => model.slug === modelSlug);
-    if (match) setModel(match.id);
-  }, [models, modelSlug, setModel]);
+  useLayoutEffect(() => {
+    const requestedTask = STUDIO_TASKS[mode].find((tab) => tab.task === taskSlug)?.task;
+    const requestedModel = models.find((model) => model.slug === modelSlug);
+    const requestedModelTask = requestedModel
+      ? STUDIO_TASKS[mode].find((tab) => supportsModelTask(requestedModel, tab.task))?.task
+      : undefined;
+    const task =
+      requestedTask ??
+      requestedModelTask ??
+      STUDIO_TASKS[mode].find((tab) => models.some((model) => supportsModelTask(model, tab.task)))?.task;
+
+    if (!task) {
+      if (requestedModel) setModel(requestedModel.id);
+      return;
+    }
+
+    const model =
+      requestedModel && supportsModelTask(requestedModel, task)
+        ? requestedModel
+        : models.find((item) => supportsModelTask(item, task));
+
+    if (!model) return;
+
+    setModel(model.id);
+    setTask(task);
+    syncStudioQuery(task, model.slug);
+  }, [mode, modelSlug, models, setModel, setTask, taskSlug]);
 
   return null;
 }
 
-export function StudioPromptPrefill({ models = [] }: { models?: readonly ModelOption[] }) {
+export function StudioPromptPrefill({ models = [], mode }: { models?: readonly ModelOption[]; mode: GenerationMode }) {
   return (
     <Suspense fallback={null}>
-      <PromptPrefill models={models} />
+      <PromptPrefill models={models} mode={mode} />
     </Suspense>
   );
 }

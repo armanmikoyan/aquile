@@ -7,13 +7,26 @@ import { Button } from "@/ui/button";
 import { STUDIO_COPY } from "./constants";
 import { StudioField } from "./studio-field";
 import type { StudioScopedProps } from "./types";
+import { supportsModelTask } from "./utils";
 
 export function StudioModelField({ studio }: StudioScopedProps) {
   const model = studio.selectedModel;
+  const task = studio.task;
+  const isUnavailable = (option: (typeof studio.activeModels)[number]) =>
+    Boolean(task && !supportsModelTask(option, task));
 
   return (
     <StudioField label={STUDIO_COPY.controls.model} icon={<Cpu weight="bold" className="size-3.5" />}>
-      <ModelPicker variant="detailed" models={studio.activeModels} value={model.id} onChange={studio.setModel}>
+      <ModelPicker
+        variant="detailed"
+        models={studio.activeModels}
+        value={model.id}
+        isUnavailable={isUnavailable}
+        unavailableTooltip={() =>
+          studio.taskLabel ? `This model can't perform ${studio.taskLabel}.` : "This model can't perform this task."
+        }
+        onChange={studio.setModel}
+      >
         <Button
           type="button"
           variant="ghost"

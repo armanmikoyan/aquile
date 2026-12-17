@@ -44,8 +44,8 @@ export const loginCopy = {
   heroTitleAccent: "directed frames",
   heroDescription: "Image and motion generation with real direction. No subscription, just pay for the work you make.",
   motion: "Motion 2",
-  upscale: "4K upscale",
-  copyright: "© 2026 Wildscape.ai · Pay as you go",
+  image: "Image editing",
+  copyright: "© 2026 Wildscape.ai. Pay as you go",
   backToStudio: "Back to studio",
   title: "Sign in to Wildscape",
   emailLabel: "Email",
@@ -74,6 +74,6 @@ export const loginCopy = {
   termsAnd: " and ",
   privacy: "Privacy Policy",
   termsAfter: ".",
-  footer: "Pay as you go · balance never expires",
+  footer: "Pay as you go. Balance never expires",
   unreachable: "Could not reach the server. Try again.",
 };

@@ -25,7 +25,7 @@ export function hydrateMegaMenus(menus?: SerializedMegaMenu[]): MegaMenu[] {
 
   return menus.map((menu) => ({
     ...menu,
-    models: menu.models ?? MEGA_MENUS.find((item) => item.key === menu.key)?.models ?? [],
+    models: menu.models ?? [],
     features: menu.features.map((feature) => ({
       name: feature.name,
       description: feature.description,

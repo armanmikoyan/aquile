@@ -25,7 +25,7 @@ export const PRICING_COPY = {
     title: "Top-ups",
     description:
       "Add any amount from $5. One-time payment, no recurring charge. The full top-up goes to your balance; a processing fee and applicable tax are added at checkout.",
-    secure: "Secure checkout · instant delivery",
+    secure: "Secure checkout, instant delivery",
     select: "Select",
     popular: "Most popular",
     currency: "$",

@@ -25,6 +25,7 @@ export const MODEL_BADGE_TONES: Readonly<Record<string, string>> = {
   Top: "bg-heart/12 text-heart",
   Hot: "bg-danger/12 text-danger",
   Soon: "bg-surface-hover text-muted-foreground",
+  Uncapable: "bg-surface-hover text-muted-foreground",
 };
 
 export const MODEL_PICKER_COPY = {
@@ -48,5 +49,6 @@ export const MODEL_PICKER_COPY = {
   audio: "Audio",
   nativeAudio: "Native audio",
   silent: "Silent",
+  unavailable: "Uncapable",
   inputLabels: { image: "Image", video: "Video", audio: "Audio" },
 } as const;

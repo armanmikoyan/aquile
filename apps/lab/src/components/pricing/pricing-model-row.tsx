@@ -23,10 +23,10 @@ export function PricingModelRow({ row: { kind, model } }: PricingModelRowProps) 
         <p className="mt-2 font-mono text-xs text-muted-foreground/80">
           {model.capabilities.resolutions.join(" / ")}
           {isVideo
-            ? ` · ${formatDurationRange(model.capabilities.durationsSeconds)} · ${
+            ? `, ${formatDurationRange(model.capabilities.durationsSeconds)}, ${
                 model.capabilities.audio ? PRICING_COPY.rates.audio : PRICING_COPY.rates.silent
               }`
-            : " · image"}
+            : ", image"}
         </p>
       </div>
 
@@ -51,7 +51,7 @@ export function PricingModelRow({ row: { kind, model } }: PricingModelRowProps) 
         {model.tiers.length > 0 ? (
           <p className="mt-1 text-xs text-muted-foreground">
             {PRICING_COPY.rates.volume}{" "}
-            {model.tiers.map((tier) => `${tier.minQuantity}+ ${formatUSDRate(tier.unitPrice)}`).join(" · ")}
+            {model.tiers.map((tier) => `${tier.minQuantity}+ ${formatUSDRate(tier.unitPrice)}`).join(", ")}
           </p>
         ) : null}
       </div>

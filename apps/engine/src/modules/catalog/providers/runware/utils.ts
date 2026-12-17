@@ -6,7 +6,9 @@ import {
   RUNWARE_INPUT_KINDS,
   RUNWARE_LIVE_STATUS,
   RUNWARE_MODES,
+  RUNWARE_MUSIC_MODELS,
   RUNWARE_PRESET_TITLE,
+  RUNWARE_SPEECH_MODELS,
   RUNWARE_TASKS,
 } from "./constants";
 import type {
@@ -67,8 +69,8 @@ function slotMax(property: RunwareProperty, fallback = 1): number {
 }
 
 /**
- * Turn a model's `inputs` schema into the files the studio asks for: `frameImages`
- * (one image, or first and last), reference images/videos, and reference audio.
+ * Turn a model's `inputs` schema into the files the studio asks for: frames
+ * (first, and last when supported), reference images, and a source video.
  */
 export function inputSlots(properties: Record<string, RunwareProperty>): RunwareInputSlot[] {
   const slots: RunwareInputSlot[] = [];
@@ -87,16 +89,6 @@ export function inputSlots(properties: Record<string, RunwareProperty>): Runware
     slots.push({ role: "source_video", kind: "video", min: 1, max: 1 });
   }
 
-  if (properties.referenceVideos) {
-    slots.push({ role: "reference_video", kind: "video", min: 1, max: slotMax(properties.referenceVideos) });
-  }
-
-  if (properties.referenceAudios) {
-    slots.push({ role: "reference_audio", kind: "audio", min: 1, max: slotMax(properties.referenceAudios) });
-  } else if (properties.audio) {
-    slots.push({ role: "reference_audio", kind: "audio", min: 1, max: 1 });
-  }
-
   return slots;
 }
 
@@ -105,6 +97,7 @@ export function taskVariants(
   tags: readonly string[],
   modes: readonly string[],
   slots: readonly RunwareInputSlot[],
+  providerModelKey = "",
 ): string[] {
   const found = new Set<string>();
 
@@ -122,9 +115,11 @@ export function taskVariants(
   if (hasVideo && roles.has("first_frame") && roles.has("last_frame")) found.add("first_last_frame");
   if ((hasVideo || hasImage) && roles.has("reference_image")) found.add("reference_image");
   if (hasVideo && roles.has("source_video")) found.add("video_to_video");
-  if (hasVideo && roles.has("reference_video")) found.add("motion_control");
-  if (hasVideo && roles.has("reference_audio")) found.add("audio_to_video");
-  if (hasAudio && roles.has("reference_audio")) found.add("audio_to_audio");
+
+  if (hasAudio && found.has("text_to_audio")) {
+    if (RUNWARE_SPEECH_MODELS.test(providerModelKey)) found.add("text_to_speech");
+    if (RUNWARE_MUSIC_MODELS.test(providerModelKey)) found.add("text_to_music");
+  }
 
   if (found.size === 0) {
     if (hasVideo) found.add("text_to_video");
@@ -135,7 +130,7 @@ export function taskVariants(
   return [...found];
 }
 
-export function toCapabilities(schema: RunwareModelSchema): RunwareCapabilities {
+export function toCapabilities(schema: RunwareModelSchema, providerModelKey = ""): RunwareCapabilities {
   const task = schema.components.schemas.RequestBody.items;
   const properties = task.properties ?? {};
   const presets = sizePresets(task.allOf ?? []);
@@ -143,14 +138,15 @@ export function toCapabilities(schema: RunwareModelSchema): RunwareCapabilities 
   const resolutionEnum = properties.resolution?.enum?.filter((value): value is string => typeof value === "string");
   const outputFormats = properties.outputFormat?.enum?.filter((value): value is string => typeof value === "string");
   const modes = unique(tags.flatMap((tag): string[] => (RUNWARE_MODES[tag] ? [RUNWARE_MODES[tag]] : [])));
-  const slots = inputSlots(properties.inputs?.properties ?? {});
+  const inputProperties = properties.inputs?.properties ?? {};
+  const slots = inputSlots(inputProperties);
   const presetsResolution = unique(presets.map((preset) => preset.resolution));
   const presetsAspect = unique(presets.map((preset) => preset.aspectRatio));
   const isAudio = modes.includes("audio");
 
   return {
     modes,
-    inputs: inputKinds(Object.keys(properties.inputs?.properties ?? {})),
+    inputs: inputKinds(Object.keys(inputProperties)),
     resolutions: resolutionEnum?.length
       ? resolutionEnum
       : isAudio && outputFormats?.length
@@ -159,7 +155,7 @@ export function toCapabilities(schema: RunwareModelSchema): RunwareCapabilities 
     durationsSeconds: durationOptions(properties.duration),
     aspectRatios: presetsAspect.length > 0 ? presetsAspect : isAudio ? ["1:1"] : [],
     audio: tags.includes(RUNWARE_AUDIO_CAPABILITY),
-    tasks: taskVariants(tags, modes, slots),
+    tasks: taskVariants(tags, modes, slots, providerModelKey),
     inputSlots: slots,
   };
 }
@@ -191,10 +187,12 @@ export function toVendor(schema: RunwareModelSchema): RunwareVendor | null {
 export function toSyncUpdate(providerModelKey: string, schema: RunwareModelSchema | null): RunwareModelUpdate {
   if (!schema) return { providerModelKey, active: false, capabilities: null, cost: null, vendor: null };
 
+  const capabilities = toCapabilities(schema, providerModelKey);
+
   return {
     providerModelKey,
-    active: schema.info["x-status"] === RUNWARE_LIVE_STATUS,
-    capabilities: toCapabilities(schema),
+    active: schema.info["x-status"] === RUNWARE_LIVE_STATUS && capabilities.tasks.length > 0,
+    capabilities,
     cost: toCost(schema),
     vendor: toVendor(schema),
   };

@@ -285,7 +285,7 @@ describe("media service", () => {
           id: "gggggggg-gggg-4ggg-8ggg-gggggggggggg",
           prompt: "Use @Video 1",
           modelId: "model",
-          inputs: [{ assetId: inputId, role: "reference_video", kind: "video" }],
+          inputs: [{ assetId: inputId, role: "source_video", kind: "video" }],
         },
       });
       repositoryMock.findOwnedReady.mockResolvedValue([input]);

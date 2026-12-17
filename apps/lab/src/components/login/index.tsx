@@ -30,7 +30,7 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
         </div>
 
         <div className="flex flex-1 items-center justify-center px-5 py-10">
-          <div className="w-full max-w-md rounded-2xl bg-surface px-6 py-9 text-sm shadow-[0_2rem_4rem_-2.5rem_rgba(0,0,0,0.75)] lg:text-[0.8125rem]">
+          <div className="w-full max-w-md rounded-2xl bg-surface px-6 py-9 text-sm lg:text-[0.8125rem]">
             <h2 className="text-[1.75rem] font-medium tracking-[-0.05em]">{loginCopy.title}</h2>
 
             <LoginOAuthButtons pending={login.pending} onSelect={(provider) => void login.continueWith(provider)} />

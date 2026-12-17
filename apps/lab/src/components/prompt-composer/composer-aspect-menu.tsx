@@ -14,7 +14,7 @@ import { cn } from "cn";
 import type { ComposerProps } from "./types";
 
 export function ComposerAspectMenu({ composer: { aspect, setAspect, aspectOptions } }: ComposerProps) {
-  const shape = aspectOptions.find((ratio) => ratio.value === aspect)?.shape ?? "h-3 w-4";
+  const shape = aspectOptions.find((ratio) => ratio.value === aspect);
 
   return (
     <DropdownMenu>
@@ -25,7 +25,10 @@ export function ComposerAspectMenu({ composer: { aspect, setAspect, aspectOption
           size="lg"
           className="gap-1.5 font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground"
         >
-          <span className={cn("rounded-xs border border-current opacity-80", shape)} />
+          <span
+            className="rounded-xs border border-current opacity-80"
+            style={{ width: shape?.width ?? "0.75rem", height: shape?.height ?? "0.75rem" }}
+          />
           {aspect}
           <ChevronDown weight="bold" className="size-3 opacity-60" />
         </Button>
@@ -38,7 +41,10 @@ export function ComposerAspectMenu({ composer: { aspect, setAspect, aspectOption
             onSelect={() => setAspect(ratio.value)}
             className={cn("gap-2", aspect === ratio.value && "bg-surface-hover text-foreground")}
           >
-            <span className={cn("rounded-xs border border-current opacity-80", ratio.shape)} />
+            <span
+              className="rounded-xs border border-current opacity-80"
+              style={{ width: ratio.width, height: ratio.height }}
+            />
             <span>{ratio.value}</span>
             <span className="ml-auto text-muted-foreground">{ratio.label}</span>
           </DropdownMenuItem>

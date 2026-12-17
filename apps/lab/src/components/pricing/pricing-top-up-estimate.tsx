@@ -225,7 +225,7 @@ export function PricingTopUpEstimate({
           <p className="mt-1.5 text-xs text-muted-foreground">
             <span className="tabular-nums">{formatUSDRate(rate)}</span>{" "}
             {mode === "video"
-              ? `${PRICING_COPY.rates.perSecond} · ${formatDuration(selectedModel?.example.units ?? 0)} ${PRICING_COPY.rates.each}`
+              ? `${PRICING_COPY.rates.perSecond}, ${formatDuration(selectedModel?.example.units ?? 0)} ${PRICING_COPY.rates.each}`
               : PRICING_COPY.rates.perImage}
           </p>
         </div>

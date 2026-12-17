@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/tabs";
 import { cn } from "cn";
+import { MovingTabIndicator, useMovingTabIndicator } from "@/motion/moving-tab-indicator";
 import { useHaptics } from "@/hooks/use-haptics";
 import type { Icon as LucideIcon } from "@phosphor-icons/react";
 
@@ -13,6 +14,8 @@ type SegmentedTabsOption<T extends string> = {
   count?: number;
 };
 
+type SegmentedTabsAppearance = "default" | "studio";
+
 type SegmentedTabsProps<T extends string> = {
   value: T;
   onValueChange: (value: T) => void;
@@ -21,6 +24,7 @@ type SegmentedTabsProps<T extends string> = {
   className?: string;
   /** Background for the tab rail; defaults to the container surface. */
   listClassName?: string;
+  appearance?: SegmentedTabsAppearance;
   fullWidth?: boolean;
   scrollable?: boolean;
 };
@@ -32,22 +36,30 @@ export function SegmentedTabs<T extends string>({
   ariaLabel,
   className,
   listClassName,
+  appearance = "default",
   fullWidth = false,
   scrollable = false,
 }: SegmentedTabsProps<T>) {
   const { pulse } = useHaptics();
   const pulsed = useRef<T | null>(null);
+  const { containerRef, rect } = useMovingTabIndicator(appearance === "studio" ? value : null);
   const list = (
     <TabsList
+      ref={containerRef}
       aria-label={ariaLabel}
+      appearance={appearance}
       className={cn(
-        "group-data-horizontal/tabs:h-9 gap-0 rounded-lg bg-surface-inset p-0.5 lg:group-data-horizontal/tabs:h-8",
+        appearance === "studio"
+          ? "relative group-data-horizontal/tabs:h-auto gap-1 rounded-xl bg-surface-inset p-1"
+          : "group-data-horizontal/tabs:h-9 gap-0 rounded-lg bg-surface-inset p-0.5 lg:group-data-horizontal/tabs:h-8",
         fullWidth && "flex w-full",
         listClassName,
       )}
     >
+      {appearance === "studio" ? <MovingTabIndicator rect={rect} /> : null}
       {options.map((option) => {
         const Icon = option.icon;
+        const active = option.value === value;
         return (
           <TabsTrigger
             key={option.value}
@@ -56,14 +68,32 @@ export function SegmentedTabs<T extends string>({
             // `aria-controls` would point at a node that never renders.
             aria-controls={undefined}
             className={cn(
-              "flex-none gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-surface-hover data-active:text-foreground lg:px-2.5 lg:text-[0.8125rem]",
+              appearance === "studio"
+                ? cn(
+                    "relative flex h-9 flex-none items-center gap-1.5 rounded-lg px-3 py-0 text-xs font-medium whitespace-nowrap sm:px-3.5 sm:text-[0.8125rem]",
+                    active
+                      ? "text-brand data-active:text-brand data-active:hover:text-brand"
+                      : "text-muted-foreground hover:text-foreground",
+                  )
+                : "flex-none gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-surface-hover data-active:text-foreground lg:px-2.5 lg:text-[0.8125rem]",
               fullWidth && "flex-1",
             )}
           >
-            {Icon ? <Icon weight="bold" className="size-3" /> : null}
-            {option.label}
+            {Icon ? (
+              <Icon
+                weight="bold"
+                aria-hidden
+                className={cn(
+                  appearance === "studio" ? "relative z-10 size-3.5 shrink-0" : "size-3",
+                  appearance === "studio" && (active ? "text-brand" : "text-current opacity-70"),
+                )}
+              />
+            ) : null}
+            <span className="relative z-10">{option.label}</span>
             {typeof option.count === "number" ? (
-              <span className="tabular-nums text-[0.6875rem] text-muted-foreground/60">{option.count}</span>
+              <span className="relative z-10 tabular-nums text-[0.6875rem] text-muted-foreground/60">
+                {option.count}
+              </span>
             ) : null}
           </TabsTrigger>
         );
