@@ -146,8 +146,33 @@ Polish and prove the whole thing.
   reduced-motion passes, media quality rules; seeded-engine Playwright for
   sign-in, upload, quote, generate, notify, history, top-up, the failure path
   and a worker restart.
-- **Done when.** The e2e suite passes against a seeded engine and the loaded
-  states never shift.
+- **Edge-case and production-readiness checklist.** One point at a time, top
+  to bottom:
+  1. **Crash containment** — route `error.tsx`, `global-error.tsx`,
+     `not-found.tsx`, and component boundaries around Studio, nav menus, media
+     viewer and billing, with retry and recovery.
+  2. **Network and request failures** — timeouts, offline and server errors,
+     with failed actions surfaced and clear retry paths instead of dead ends.
+  3. **Auth and session edge cases** — expired sessions, signed-out actions,
+     login `next` redirects, and preserving intent or draft through sign-in.
+  4. **Media failure and loading states** — broken image, video and audio
+     fallbacks, slow loading, and no stuck skeletons or layout shift.
+  5. **Empty states and filters** — Explore, assets, favorites, notifications,
+     billing, and invalid or empty filter results, each with a next action.
+  6. **Loading and skeleton parity** — route-specific skeletons matching final
+     layout; no generic centered loader or content jump.
+  7. **Accessibility, motion and responsive edges** — keyboard and focus
+     behavior, labels, touch targets, overflow, and reduced-motion handling.
+  8. **Rate limiting** — bound abuse on auth, uploads, generations, top-ups and
+     webhooks; return `429` with retry guidance and safe client messaging.
+  9. **Caching** — cache public/static reads, media and repeated catalog/site
+     queries with explicit headers and invalidation; never cache private or
+     session data incorrectly.
+  10. **Analytics** — privacy-safe event taxonomy with consent/opt-out and no
+      PII; track the sign-in → fund → configure → generate → watch → keep
+      funnel plus key failure and performance signals.
+- **Done when.** The checklist is complete, the e2e suite
+  passes against a seeded engine, and loaded states never shift.
 - **Depends on.** P1–P11.
 
 ## Launch blockers to remember
