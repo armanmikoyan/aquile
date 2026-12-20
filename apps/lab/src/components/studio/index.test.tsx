@@ -32,6 +32,12 @@ async function renderStudio(mode: GenerationMode = "video", models = testModels,
 const priced = (amount: string) => (_: string, node: Element | null) =>
   node?.textContent === amount && Boolean(node?.classList.contains("tabular-nums"));
 
+async function selectTask(label: string) {
+  const group = screen.getByRole("group", { name: /Studio$/ });
+  await userEvent.click(within(group).getByRole("button"));
+  await userEvent.click(await screen.findByRole("menuitemradio", { name: label }));
+}
+
 function imageTaskModels(): ModelOption[] {
   const base = testModels.find((model) => model.capabilities.modes.includes("image"));
   if (!base) throw new Error("Expected an image model fixture");
@@ -59,36 +65,46 @@ afterEach(() => {
 describe("studio", () => {
   it("opens in video mode", async () => {
     await renderStudio("video");
-    expect(screen.getByText("Video Studio")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Video Studio" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: GENERATE_LABEL.video })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Audio to Video" })).not.toBeInTheDocument();
   });
 
   it("opens in image mode", async () => {
     await renderStudio("image");
-    expect(screen.getByText("Image Studio")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Image Studio" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: GENERATE_LABEL.image })).toBeInTheDocument();
   });
 
   it("opens in audio mode", async () => {
     await renderStudio("audio");
-    expect(screen.getByText("Audio Studio")).toBeInTheDocument();
+    const group = screen.getByRole("group", { name: "Audio Studio" });
+    expect(group).toHaveTextContent("Text to Speech");
     expect(screen.getByRole("button", { name: GENERATE_LABEL.audio })).toBeInTheDocument();
     expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
     expect(screen.getByText("Format")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Text to Speech" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Create Music" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Voice Change" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Image to Audio" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Video to Audio" })).not.toBeInTheDocument();
+
+    await userEvent.click(within(group).getByRole("button"));
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByRole("menuitemradio", { name: "Text to Speech" })).toHaveAttribute("aria-checked", "true");
+    expect(within(menu).getByRole("menuitemradio", { name: "Create Music" })).toBeInTheDocument();
+    expect(within(menu).queryByRole("menuitemradio", { name: "Voice Change" })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole("menuitemradio", { name: "Image to Audio" })).not.toBeInTheDocument();
+    expect(within(menu).queryByRole("menuitemradio", { name: "Video to Audio" })).not.toBeInTheDocument();
   });
 
-  it("styles the active task with the brand tint", async () => {
+  it("selects the feature from a dropdown", async () => {
     await renderStudio("video");
 
-    const active = screen.getByRole("button", { name: "Create Video" });
     const group = screen.getByRole("group", { name: "Video Studio" });
-    expect(active).toHaveClass("bg-brand/10", "text-brand");
+    const trigger = within(group).getByRole("button", { name: "Create Video" });
+    expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+
+    await userEvent.click(trigger);
+
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByRole("menuitemradio", { name: "Create Video" })).toHaveAttribute("aria-checked", "true");
+    expect(within(menu).getByRole("menuitemradio", { name: "Edit Video" })).toBeEnabled();
     expect(group.querySelector('[data-slot="tab-indicator"]')).toBeNull();
   });
 
@@ -104,7 +120,9 @@ describe("studio", () => {
     await renderStudio("image", imageTaskModels());
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Image to image" })).toHaveAttribute("aria-pressed", "true"),
+      expect(
+        within(screen.getByRole("group", { name: "Image Studio" })).getByRole("button", { name: "Image to image" }),
+      ).toBeInTheDocument(),
     );
     expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
     expect(screen.getByText("Reference images")).toBeInTheDocument();
@@ -114,12 +132,12 @@ describe("studio", () => {
   it("switches to a compatible model when choosing a task the current model cannot perform", async () => {
     await renderStudio("image", imageTaskModels());
 
-    const imageToImageTab = screen.getByRole("button", { name: "Image to image" });
-    expect(imageToImageTab).toBeEnabled();
-    await userEvent.click(imageToImageTab);
+    await selectTask("Image to image");
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument());
-    expect(screen.getByRole("button", { name: "Image to image" })).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(screen.getByRole("group", { name: "Image Studio" })).getByRole("button", { name: "Image to image" }),
+    ).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Aquile Image 2" }));
     const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
@@ -193,7 +211,9 @@ describe("studio", () => {
     await renderStudio("image", imageTaskModels());
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Image to image" })).toHaveAttribute("aria-pressed", "true"),
+      expect(
+        within(screen.getByRole("group", { name: "Image Studio" })).getByRole("button", { name: "Image to image" }),
+      ).toBeInTheDocument(),
     );
     expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
     expect(screen.getByText("Reference images")).toBeInTheDocument();
@@ -204,10 +224,15 @@ describe("studio", () => {
   it("offers video tasks instead of repeating the nav's modes", async () => {
     await renderStudio("video");
 
-    expect(screen.getByRole("button", { name: "Create Video" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Edit Video" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "First & Last Frame" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Motion Control" })).not.toBeInTheDocument();
+    const group = screen.getByRole("group", { name: "Video Studio" });
+    expect(within(group).getByRole("button", { name: "Create Video" })).toHaveAttribute("aria-haspopup", "menu");
+    await userEvent.click(within(group).getByRole("button"));
+
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByRole("menuitemradio", { name: "Create Video" })).toHaveAttribute("aria-checked", "true");
+    expect(within(menu).getByRole("menuitemradio", { name: "Edit Video" })).toBeInTheDocument();
+    expect(within(menu).getByRole("menuitemradio", { name: "First & Last Frame" })).toBeInTheDocument();
+    expect(within(menu).queryByRole("menuitemradio", { name: "Motion Control" })).not.toBeInTheDocument();
 
     const links = screen.queryAllByRole("link").map((link) => link.getAttribute("href"));
     expect(links).not.toContain("/create/video");
@@ -246,7 +271,7 @@ describe("studio", () => {
   it("updates the task query param when switching studio tabs", async () => {
     await renderStudio("image", imageTaskModels());
 
-    await userEvent.click(screen.getByRole("button", { name: "Image to image" }));
+    await selectTask("Image to image");
 
     await waitFor(() => expect(window.location.search).toBe("?task=image_to_image&model=aquile-image-2"));
   });
@@ -263,7 +288,9 @@ describe("studio", () => {
     await renderStudio("audio");
 
     await waitFor(() => expect(window.location.search).toBe("?task=text_to_music&model=aquile-score"));
-    expect(screen.getByRole("button", { name: "Create Music" })).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(screen.getByRole("group", { name: "Audio Studio" })).getByRole("button", { name: "Create Music" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Aquile Score" })).toBeInTheDocument();
   });
 
@@ -339,7 +366,7 @@ describe("studio", () => {
     expect(screen.queryByRole("button", { name: "Copy prompt" })).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Prompt" })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Image to Video" }));
+    await selectTask("Image to Video");
 
     expect(screen.getByText("First frame")).toBeInTheDocument();
     expect(screen.getByText("1 image. Starting image")).toBeInTheDocument();
@@ -352,7 +379,7 @@ describe("studio", () => {
 
   it("explains the required reference range on the Reference Image task", async () => {
     await renderStudio("video");
-    await userEvent.click(screen.getByRole("button", { name: "Reference Image" }));
+    await selectTask("Reference Image");
 
     expect(screen.getByText("Reference images")).toBeInTheDocument();
     expect(screen.getByText("1–9 images. Guide the look, subject or style")).toBeInTheDocument();
@@ -362,7 +389,7 @@ describe("studio", () => {
 
   it("requires both frames on the First & Last Frame task", async () => {
     await renderStudio("video");
-    await userEvent.click(screen.getByRole("button", { name: "First & Last Frame" }));
+    await selectTask("First & Last Frame");
 
     expect(screen.getByText("First frame")).toBeInTheDocument();
     expect(screen.getByText("1 image. Starting image")).toBeInTheDocument();
@@ -377,7 +404,7 @@ describe("studio", () => {
     expect(screen.getByText("Describe a shot and the model generates an original clip.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Play preview" })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Image to Video" }));
+    await selectTask("Image to Video");
 
     expect(screen.getByText("Turn a still image into a moving shot.")).toBeInTheDocument();
     expect(screen.getByText("Add a frame")).toBeInTheDocument();
@@ -389,7 +416,7 @@ describe("studio", () => {
   it("uses guide clips that match the task's steps", async () => {
     const { container } = await renderStudio("video");
 
-    await userEvent.click(screen.getByRole("button", { name: "Image to Video" }));
+    await selectTask("Image to Video");
 
     const clips = [...container.querySelectorAll("video")].map((video) => video.getAttribute("src"));
     expect(clips).toEqual([
@@ -437,7 +464,7 @@ describe("studio", () => {
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
     await screen.findByText("Nothing rendered yet");
 
-    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await selectTask("Edit Video");
 
     expect(screen.getByRole("tab", { name: /My generations/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Nothing rendered yet")).toBeInTheDocument();
@@ -499,11 +526,11 @@ describe("studio skeleton", () => {
       setPathname(path);
       render(<StudioSkeleton />);
 
-      expect(screen.getByText(title)).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: title })).toBeInTheDocument();
       expect(screen.getByText("Prompt")).toBeInTheDocument();
       expect(screen.queryByText("Assets") !== null).toBe(assets);
       expect(screen.queryByText(/Type @/) !== null).toBe(references);
-      expect(screen.getByText(generate, { exact: false })).toBeInTheDocument();
+      expect(screen.getByText(generate, { selector: "button", exact: false })).toBeInTheDocument();
       expect(screen.queryByText("Duration") !== null).toBe(duration);
       expect(screen.queryByText("Format") !== null).toBe(format);
       expect(screen.queryByText("Aspect ratio") !== null).toBe(!format);

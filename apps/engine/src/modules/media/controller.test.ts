@@ -7,6 +7,7 @@ const serviceMock = vi.hoisted(() => ({
   completeUpload: vi.fn(),
   deleteOwnedAsset: vi.fn(),
   getAsset: vi.fn(),
+  getDownload: vi.fn(),
   setFavorite: vi.fn(),
 }));
 
@@ -16,6 +17,7 @@ import {
   addFavorite,
   completeUpload,
   deleteAsset,
+  downloadAsset,
   getAsset,
   listAssets,
   removeFavorite,
@@ -83,6 +85,18 @@ describe("media controller", () => {
     expect(serviceMock.getAsset).toHaveBeenCalledWith(auth.userId, ASSET_ID);
     expect(completed.json).toHaveBeenCalledWith({ asset: { id: ASSET_ID, status: "ready" } });
     expect(read.status).toHaveBeenCalledWith(200);
+  });
+
+  it("returns a ready asset download URL", async () => {
+    serviceMock.getDownload.mockResolvedValue({ id: ASSET_ID, url: "https://storage.test/download" });
+    const { response, status, json } = createResponse();
+    const request = { auth, params: { id: ASSET_ID } } as unknown as Request<{ id: string }>;
+
+    await downloadAsset(request, response);
+
+    expect(serviceMock.getDownload).toHaveBeenCalledWith(auth.userId, ASSET_ID);
+    expect(status).toHaveBeenCalledWith(200);
+    expect(json).toHaveBeenCalledWith({ asset: { id: ASSET_ID, url: "https://storage.test/download" } });
   });
 
   it("saves and clears a favorite", async () => {

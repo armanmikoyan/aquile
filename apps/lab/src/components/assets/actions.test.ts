@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { EngineAsset } from "@/components/media-card/types";
 
 const engineSendMock = vi.hoisted(() => vi.fn());
-const revalidatePathMock = vi.hoisted(() => vi.fn());
+const updateTagMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/engine/data", () => ({ engineSend: engineSendMock }));
-vi.mock("next/cache", () => ({ revalidatePath: revalidatePathMock }));
+vi.mock("next/cache", () => ({ updateTag: updateTagMock }));
 
 import { completeAssetUpload, requestAssetUpload } from "./actions";
 
@@ -51,24 +51,18 @@ describe("asset upload actions", () => {
     });
   });
 
-  it("completes an upload and revalidates the pages that show assets", async () => {
+  it("completes an upload and expires cached user media", async () => {
     engineSendMock.mockResolvedValue({ ok: true, data: { asset } });
 
     await expect(completeAssetUpload(asset.id)).resolves.toEqual({ ok: true, asset });
     expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/media/${asset.id}/complete`, { method: "POST" });
-    expect(revalidatePathMock.mock.calls).toEqual([
-      ["/assets"],
-      ["/favorites"],
-      ["/create/video"],
-      ["/create/image"],
-      ["/create/audio"],
-    ]);
+    expect(updateTagMock).toHaveBeenCalledWith("user-media");
   });
 
-  it("does not revalidate when the upload cannot be completed", async () => {
+  it("does not expire cached media when the upload cannot be completed", async () => {
     engineSendMock.mockResolvedValue({ ok: false, status: 409, message: "Not uploaded." });
 
     await expect(completeAssetUpload(asset.id)).resolves.toEqual({ ok: false, message: "Not uploaded." });
-    expect(revalidatePathMock).not.toHaveBeenCalled();
+    expect(updateTagMock).not.toHaveBeenCalled();
   });
 });

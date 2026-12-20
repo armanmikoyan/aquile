@@ -57,6 +57,7 @@ describe("media service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     storageMock.deleteObject.mockReset();
+    storageMock.publicObjectUrl.mockReset();
     storageMock.presignPutObject.mockResolvedValue("https://storage.test/upload?sig=u");
     storageMock.presignGetObject.mockImplementation(async ({ key }) => `https://storage.test/${key}?sig=d`);
     repositoryMock.insert.mockImplementation(async (asset, completed = false) => ({
@@ -332,6 +333,49 @@ describe("media service", () => {
       repositoryMock.findById.mockResolvedValue(null);
 
       await expect(service.getAsset(OWNER, ASSET_ID)).rejects.toMatchObject({ status: 404 });
+    });
+  });
+
+  describe("getDownload", () => {
+    it("signs the owner's ready asset as an attachment", async () => {
+      repositoryMock.findById.mockResolvedValue(ready);
+
+      const asset = await service.getDownload(OWNER, ASSET_ID);
+
+      expect(storageMock.presignGetObject).toHaveBeenCalledWith({
+        bucket: "media",
+        key: pending.storageKey,
+        expiresIn: 300,
+        responseContentDisposition: `attachment; filename="wildscape-${ASSET_ID}.png"`,
+      });
+      expect(asset.url).toBe(`https://storage.test/${pending.storageKey}?sig=d`);
+    });
+
+    it("presigns shared assets with the attachment header even when they have a public URL", async () => {
+      repositoryMock.findById.mockResolvedValue({ ...ready, ownerUserId: null });
+      storageMock.publicObjectUrl.mockReturnValue(`https://static.test/${ready.storageKey}`);
+
+      await service.getDownload(OTHER, ASSET_ID);
+
+      expect(storageMock.presignGetObject).toHaveBeenCalledWith(
+        expect.objectContaining({
+          bucket: "static",
+          responseContentDisposition: expect.stringContaining("attachment;"),
+        }),
+      );
+    });
+
+    it("rejects another user's, missing, malformed and pending assets without signing", async () => {
+      repositoryMock.findById.mockResolvedValue(ready);
+      await expect(service.getDownload(OTHER, ASSET_ID)).rejects.toMatchObject({ status: 404 });
+
+      repositoryMock.findById.mockResolvedValue(null);
+      await expect(service.getDownload(OWNER, ASSET_ID)).rejects.toMatchObject({ status: 404 });
+      await expect(service.getDownload(OWNER, "not-a-uuid")).rejects.toMatchObject({ status: 404 });
+
+      repositoryMock.findById.mockResolvedValue(pending);
+      await expect(service.getDownload(OWNER, ASSET_ID)).rejects.toMatchObject({ status: 422 });
+      expect(storageMock.presignGetObject).not.toHaveBeenCalled();
     });
   });
 

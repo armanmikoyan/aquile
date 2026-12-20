@@ -21,6 +21,8 @@ export interface PresignPutObjectInput extends ObjectLocation {
 
 export interface PresignGetObjectInput extends ObjectLocation {
   expiresIn: number;
+  /** Set to force a browser download with a suggested filename. */
+  responseContentDisposition?: string;
 }
 
 /** What `HeadObject` reports about a stored object. */

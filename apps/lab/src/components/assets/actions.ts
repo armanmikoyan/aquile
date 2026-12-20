@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { updateTag } from "next/cache";
 import type { EngineAsset } from "@/components/media-card/types";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineSend } from "@/lib/engine/data";
@@ -35,11 +35,7 @@ export async function completeAssetUpload(assetId: string): Promise<CompleteAsse
 
   if (!result.ok) return { ok: false, message: result.message };
 
-  revalidatePath("/assets");
-  revalidatePath("/favorites");
-  revalidatePath("/create/video");
-  revalidatePath("/create/image");
-  revalidatePath("/create/audio");
+  updateTag("user-media");
 
   return { ok: true, asset: result.data.asset };
 }

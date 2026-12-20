@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EngineAsset } from "./types";
-import { shortDate, toMediaItem } from "./utils";
+import { assetDownloadSource, assetSource, shortDate, toMediaItem } from "./utils";
 
 const asset: EngineAsset = {
   id: "ast_1",
@@ -14,6 +14,13 @@ const asset: EngineAsset = {
   createdAt: "2026-03-14T12:00:00.000Z",
   url: "https://media.test/ast_1.mp4",
 };
+
+describe("asset URLs", () => {
+  it("builds stable view and download URLs", () => {
+    expect(assetSource("ast_1")).toBe("/api/media/ast_1");
+    expect(assetDownloadSource("ast_1")).toBe("/api/media/ast_1?download=1");
+  });
+});
 
 describe("shortDate", () => {
   it("formats an ISO timestamp as month and day", () => {

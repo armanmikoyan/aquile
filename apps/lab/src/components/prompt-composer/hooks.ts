@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
+import { uploadAssetFile } from "@/components/assets/upload";
 import { NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
-import type { GenerationMode, ModelOption } from "@/components/studio/types";
+import type { ComposerAttachment, GenerationMode, ModelOption, ModelInputKind } from "@/components/studio/types";
 import { aspectRatiosFor, durationsFor, resolutionsFor } from "@/components/studio/utils";
 import {
   aspectRatioAtom,
@@ -85,28 +87,161 @@ export function useOnScreen<T extends Element>() {
   return { ref, onScreen: inView && tabVisible };
 }
 
+const ACCEPT_BY_KIND: Record<ModelInputKind, string> = {
+  image: "image/png,image/jpeg,image/webp",
+  video: "video/mp4,video/quicktime,video/webm",
+  audio: "audio/mpeg,audio/wav,audio/mp4,audio/ogg,audio/flac",
+};
+
+function defaultAttachmentKinds(mode: GenerationMode): ModelInputKind[] {
+  if (mode === "video") return ["image", "video"];
+  if (mode === "image") return ["image"];
+  return [];
+}
+
+function fileKind(type: string): ModelInputKind | null {
+  const prefix = type.split("/")[0];
+
+  return prefix === "image" || prefix === "video" || prefix === "audio" ? prefix : null;
+}
+
+function pastedFileName(type: string): string {
+  if (type === "image/png") return COMPOSER_COPY.attach.pastedName;
+
+  const extension = type.split("/")[1]?.split("+")[0] ?? "bin";
+
+  return `pasted-reference.${extension === "jpeg" ? "jpg" : extension}`;
+}
+
 export function usePromptComposer(models: readonly ModelOption[]) {
   const router = useRouter();
+  const loginHref = useLoginHref();
+  const { user, loading: sessionLoading } = useSessionUser();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const attachingRef = useRef(false);
   const [mode, setMode] = useSharedState(modeAtom);
   const [prompt, setPrompt] = useSharedState(promptAtom);
   const [aspect, setAspect] = useSharedState(aspectRatioAtom);
   const [duration, setDuration] = useSharedState(durationAtom);
   const [resolution, setResolution] = useSharedState(resolutionAtom);
-  const [attachment, setAttachment] = useSharedState(attachmentAtom);
+  const [attachment, setAttachmentValue] = useSharedState(attachmentAtom);
+  const [attaching, setAttaching] = useState(false);
+  const [attachError, setAttachError] = useState<string | null>(null);
 
-  const { activeModels, selectedModel, setModel } = useSelectedModel(mode, models);
+  const { activeModels, selectedModel, setModel: setSelectedModel } = useSelectedModel(mode, models);
   const aspectOptions = selectedModel ? aspectRatiosFor(selectedModel) : [];
   const durationOptions = selectedModel ? durationsFor(selectedModel) : [];
   const resolutionOptions = selectedModel ? resolutionsFor(selectedModel) : [];
   const modelLabel = selectedModel?.displayName ?? COMPOSER_COPY.noModels;
+  const attachmentKinds = selectedModel?.capabilities.inputs ?? defaultAttachmentKinds(mode);
+  const attachmentAccept = attachmentKinds.map((kind) => ACCEPT_BY_KIND[kind]).join(",");
+  const canAttach = attachmentKinds.length > 0;
+
+  const setAttachment = useCallback(
+    (next: ComposerAttachment | null) => {
+      setAttachError(null);
+      setAttachmentValue(next);
+    },
+    [setAttachmentValue],
+  );
+
+  const setModel = useCallback(
+    (id: string | null) => {
+      setSelectedModel(id);
+
+      const nextModel = (id ? activeModels.find((model) => model.id === id) : null) ?? activeModels[0] ?? null;
+      const nextKinds = nextModel?.capabilities.inputs ?? defaultAttachmentKinds(mode);
+
+      if (attachment?.asset && !nextKinds.includes(attachment.asset.kind)) setAttachment(null);
+    },
+    [activeModels, attachment, mode, setAttachment, setSelectedModel],
+  );
+
+  const attachFile = async (file: File) => {
+    if (attachingRef.current || sessionLoading) return;
+
+    if (!user) {
+      router.push(loginHref);
+      return;
+    }
+
+    const kind = fileKind(file.type);
+
+    if (!kind || !attachmentKinds.includes(kind)) {
+      setAttachError(COMPOSER_COPY.attach.wrongType);
+      return;
+    }
+
+    attachingRef.current = true;
+    setAttaching(true);
+    setAttachError(null);
+
+    try {
+      const result = await uploadAssetFile(file);
+
+      if (result.ok) setAttachment({ name: file.name, asset: result.item });
+      else setAttachError(result.message || COMPOSER_COPY.attach.uploadFailed);
+    } catch {
+      setAttachError(COMPOSER_COPY.attach.uploadFailed);
+    } finally {
+      attachingRef.current = false;
+      setAttaching(false);
+    }
+  };
+
+  const pasteAttachment = async () => {
+    if (attachingRef.current || sessionLoading) return;
+
+    if (!user) {
+      router.push(loginHref);
+      return;
+    }
+
+    const clipboard = typeof navigator === "undefined" ? null : navigator.clipboard;
+
+    if (!clipboard || typeof clipboard.read !== "function") {
+      setAttachError(COMPOSER_COPY.attach.pasteUnavailable);
+      return;
+    }
+
+    setAttachError(null);
+
+    try {
+      const items = await clipboard.read();
+
+      for (const item of items) {
+        const type = item.types.find((candidate) => {
+          const kind = fileKind(candidate);
+
+          return kind !== null && attachmentKinds.includes(kind);
+        });
+
+        if (!type) continue;
+
+        const blob = await item.getType(type);
+
+        await attachFile(new File([blob], pastedFileName(type), { type }));
+        return;
+      }
+
+      setAttachError(COMPOSER_COPY.attach.pasteEmpty);
+    } catch {
+      setAttachError(COMPOSER_COPY.attach.pasteFailed);
+    }
+  };
 
   const switchMode = (next: GenerationMode) => {
     setMode(next);
     setModel(null);
+    setAttachment(null);
   };
 
   const submit = () => {
+    if (attachingRef.current) {
+      setAttachError(COMPOSER_COPY.attach.waitForUpload);
+      return;
+    }
+
     window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
     router.push(`/create/${mode}`);
   };
@@ -126,6 +261,13 @@ export function usePromptComposer(models: readonly ModelOption[]) {
     resolutionOptions,
     attachment,
     setAttachment,
+    attaching,
+    attachError,
+    attachmentAccept,
+    attachmentKinds,
+    canAttach,
+    attachFile,
+    pasteAttachment,
     activeModels,
     selectedModel,
     aspectOptions,

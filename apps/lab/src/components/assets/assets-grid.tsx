@@ -36,7 +36,7 @@ function useColumnCount() {
   return useSyncExternalStore(subscribeToColumnCount, readColumnCount, () => NARROW_COLUMNS);
 }
 
-export function AssetsGrid({ groups, favoriteIds, onFavoriteChange }: AssetsGridProps) {
+export function AssetsGrid({ groups, favoriteIds, onFavoriteChange, onSelect }: AssetsGridProps) {
   const columnCount = useColumnCount();
 
   return (
@@ -60,6 +60,7 @@ export function AssetsGrid({ groups, favoriteIds, onFavoriteChange }: AssetsGrid
                         asset={asset}
                         favorite={favoriteIds.has(asset.assetId ?? asset.id)}
                         onFavoriteChange={(favorite) => onFavoriteChange(asset.assetId ?? asset.id, favorite)}
+                        onSelect={onSelect}
                       />
                     )}
                   </PresenceList>

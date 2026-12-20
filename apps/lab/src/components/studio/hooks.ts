@@ -1,13 +1,13 @@
 "use client";
 
+import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSetAtom, useStore, type WritableAtom } from "jotai";
 import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
 import { appendUniqueMedia } from "@/components/media-card/utils";
 import type { MediaItem } from "@/components/media-card/types";
-import { loadFavoritePage } from "@/components/favorites/actions";
-import { loadMediaPage } from "@/lib/media/actions";
+import { loadFavoritePage, loadMediaPage, getGenerationStatuses, getGenerations } from "@/lib/media/client";
 import type {
   GenerationInputRef,
   GenerationMode,
@@ -17,19 +17,13 @@ import type {
   StudioRender,
   StudioSubmission,
   StudioTake,
+  StudioWorkspaceProps,
   EngineGenerationView,
   StudioValidation,
   SubmitGenerationInput,
 } from "./types";
 import { MAX_ACTIVE_RENDERS, STUDIO_COPY, STUDIO_TASKS, TASK_FIELDS } from "./constants";
-import {
-  deleteGeneration,
-  getActiveGenerations,
-  getGenerations,
-  getGeneration,
-  revalidateUserMedia,
-  submitGeneration,
-} from "./actions";
+import { deleteGeneration, revalidateUserMedia, submitGeneration } from "./actions";
 import {
   aspectRatioLabel,
   aspectRatiosFor,
@@ -174,20 +168,20 @@ function readStoredRenders(key: string): StoredRenders | null {
   }
 }
 
-export function useStudio(
-  initialMode: GenerationMode,
-  activeModels: ModelOption[],
-  selectedModel: ModelOption,
-  takes: StudioTake[] = EMPTY_TAKES,
-  presets: MediaItem[] = EMPTY_MEDIA,
-  initialAssets: MediaItem[] = EMPTY_MEDIA,
-  initialFavorites: MediaItem[] = EMPTY_MEDIA,
-  credits = 0,
-  initialGenerations: StudioRender[] = EMPTY_RENDERS,
-  initialGenerationsCursor: string | null = null,
-  initialAssetsCursor: string | null = null,
-  initialFavoritesCursor: string | null = null,
-) {
+export function useStudio({
+  initialMode,
+  models: activeModels,
+  selectedModel,
+  takes = EMPTY_TAKES,
+  presets = EMPTY_MEDIA,
+  assets: initialAssets = EMPTY_MEDIA,
+  favorites: initialFavorites = EMPTY_MEDIA,
+  balance: credits = 0,
+  initialGenerations = EMPTY_RENDERS,
+  initialGenerationsCursor = null,
+  initialAssetsCursor = null,
+  initialFavoritesCursor = null,
+}: StudioWorkspaceProps) {
   const router = useRouter();
   const loginHref = useLoginHref();
   const { user: signedInUser, loading: sessionLoading } = useSessionUser();
@@ -435,17 +429,33 @@ export function useStudio(
     [setInputs],
   );
 
+  const addAsset = useCallback((asset: MediaItem) => {
+    setAssets((current) => appendUniqueMedia(current, [asset]));
+  }, []);
+
   const [attachment, setAttachment] = useSharedState(attachmentAtom);
 
   useEffect(() => {
     if (!attachment) return;
 
-    const asset = attachmentAsset(assets, attachment);
+    const asset = attachment.asset ?? attachmentAsset(assets, attachment.name);
     const slot = asset ? taskSlots.find((item) => item.kind === asset.kind) : null;
+    let cancelled = false;
 
-    if (asset && slot) addInput(asset.id, slot.role);
-    setAttachment(null);
-  }, [attachment, assets, taskSlots, addInput, setAttachment]);
+    queueMicrotask(() => {
+      if (cancelled) return;
+
+      if (asset && slot) {
+        addAsset(asset);
+        addInput(asset.id, slot.role);
+      }
+      setAttachment(null);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [attachment, assets, taskSlots, addAsset, addInput, setAttachment]);
 
   const resetSubmission = useCallback(() => {
     setSubmission({ status: "idle" });
@@ -777,20 +787,18 @@ export function useStudio(
     setPreviewTab,
   ]);
 
+  const pendingKey = renders
+    .flatMap((item) =>
+      item.generationId && (item.status === "queued" || item.status === "running") ? [item.generationId] : [],
+    )
+    .toSorted()
+    .join(",");
   useEffect(() => {
-    const pending = renders.filter(
-      (item) => item.generationId && (item.status === "queued" || item.status === "running"),
-    );
-
-    if (pending.length === 0) return;
-
+    if (!pendingKey) return;
+    const pendingIds = new Set(pendingKey.split(","));
     let cancelled = false;
     let inFlight = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const pendingIds = new Set(
-      pending.map((item) => item.generationId).filter((id): id is string => typeof id === "string"),
-    );
-
     function schedule(delay: number) {
       if (!cancelled) timer = setTimeout(() => void poll(), delay);
     }
@@ -803,18 +811,13 @@ export function useStudio(
       inFlight = true;
 
       try {
-        const result = await getActiveGenerations();
+        const result = await getGenerationStatuses([...pendingIds]);
 
         if (cancelled) return;
         if (!result.ok) {
           schedule(RENDER_POLL_RETRY_MS);
           return;
         }
-
-        const activeIds = new Set(result.generations.map((generation) => generation.id));
-        const missing = pending
-          .map((item) => item.generationId)
-          .filter((id): id is string => typeof id === "string" && !activeIds.has(id));
 
         function apply(generations: EngineGenerationView[]) {
           if (generations.length === 0) return;
@@ -866,14 +869,6 @@ export function useStudio(
 
         apply(result.generations);
 
-        if (missing.length > 0) {
-          const settled = await Promise.all(missing.map((id) => getGeneration(id)));
-
-          if (cancelled) return;
-
-          apply(settled.flatMap((detail) => (detail.ok ? [detail.generation] : [])));
-        }
-
         schedule(RENDER_POLL_MS);
       } catch {
         schedule(RENDER_POLL_RETRY_MS);
@@ -899,7 +894,7 @@ export function useStudio(
       document.removeEventListener("visibilitychange", wake);
       window.removeEventListener("online", wake);
     };
-  }, [renders]);
+  }, [pendingKey]);
 
   const active = takes.find((item) => item.id === activeId) ?? null;
   const isVideo = initialMode === "video";
@@ -929,6 +924,7 @@ export function useStudio(
     hasMoreFavorites: Boolean(favoritesCursor),
     loadingFavorites,
     loadMoreFavorites,
+    addAsset,
     addInput,
     removeInput,
     consent,
@@ -979,4 +975,40 @@ export function useStudio(
     cssAspect,
     aspectLabel: aspectRatioLabel(safeAspect),
   };
+}
+
+export function useImageGuide(duration: number) {
+  const stage = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (paused || reduced || !stage.current) return;
+    let visible = true;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    function sync() {
+      clearInterval(timer);
+      if (visible && !document.hidden) {
+        timer = setInterval(() => setTick((value) => (value + 1) % duration), 60);
+      }
+    }
+    const observer =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            sync();
+          });
+    observer?.observe(stage.current);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      clearInterval(timer);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [duration, paused, reduced]);
+
+  return { stage, paused, reduced, toggle: () => setPaused((value) => !value), frame: reduced ? duration - 30 : tick };
 }

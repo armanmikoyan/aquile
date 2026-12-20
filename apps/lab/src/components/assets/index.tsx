@@ -1,12 +1,15 @@
 "use client";
 
 import { SquaresFourIcon as LayoutGrid } from "@phosphor-icons/react/ssr";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useSetAtom } from "jotai";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { GenerateEmptyState } from "@/components/generate-empty-state";
 import { appendUniqueMedia } from "@/components/media-card/utils";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { useRemovedAssetIds } from "@/components/media-viewer/removed";
-import { loadMediaPage } from "@/lib/media/actions";
+import { attachmentAtom } from "@/components/studio/state";
+import { loadMediaPage } from "@/lib/media/client";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { PageShell } from "@/ui/page-shell";
@@ -31,9 +34,15 @@ export function Assets({
   favoriteIds?: string[];
   initialCursor?: string | null;
 }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const picking = searchParams.has("pick");
+  const kindsParam = searchParams.get("kinds");
+  const setAttachment = useSetAtom(attachmentAtom);
   const removed = useRemovedAssetIds();
   const [source, setSource] = useState<MediaSourceFilter>("all");
   const [liked, setLiked] = useState(() => new Set(favoriteIds));
+  const [uploads, setUploads] = useState<MediaItem[]>([]);
   const [more, setMore] = useState<MediaItem[]>([]);
   const [cursor, setCursor] = useState(initialCursor);
   const [loading, setLoading] = useState(false);
@@ -41,8 +50,31 @@ export function Assets({
   const loadingRef = useRef(false);
 
   const items = useMemo(
-    () => appendUniqueMedia(assets, more).filter((item) => !removed.has(item.assetId ?? item.id)),
-    [assets, more, removed],
+    () =>
+      appendUniqueMedia(uploads, appendUniqueMedia(assets, more)).filter(
+        (item) => !removed.has(item.assetId ?? item.id),
+      ),
+    [assets, more, removed, uploads],
+  );
+
+  const candidates = useMemo(() => {
+    if (!kindsParam) return items;
+
+    const allowed = new Set(kindsParam.split(","));
+
+    return items.filter((item) => allowed.has(item.kind));
+  }, [items, kindsParam]);
+
+  const addUpload = useCallback((item: MediaItem) => {
+    setUploads((current) => appendUniqueMedia(current, [item]));
+  }, []);
+
+  const pickAsset = useCallback(
+    (asset: MediaItem) => {
+      setAttachment({ name: asset.title, asset });
+      router.push("/");
+    },
+    [router, setAttachment],
   );
 
   const setFavorite = useCallback((assetId: string, favorite: boolean) => {
@@ -92,18 +124,18 @@ export function Assets({
     rearmOn: items.length,
   });
 
-  const visible = filterAssets(items, source);
+  const visible = filterAssets(candidates, source);
   const groups = groupAssetsByDay(visible);
-  const counts = countSources(items);
+  const counts = countSources(candidates);
   const awaitingMore = Boolean(cursor) || loading;
-  const empty = items.length === 0 && !awaitingMore;
+  const empty = candidates.length === 0 && !awaitingMore;
   const filterEmpty = !empty && visible.length === 0 && !awaitingMore;
   const showSkeletons = loading || (visible.length === 0 && awaitingMore);
 
   return (
     <PageShell>
-      <AssetsHeader />
-      <AssetsDropZone />
+      <AssetsHeader picking={picking} />
+      <AssetsDropZone onUploaded={addUpload} />
       <AssetsToolbar source={source} counts={counts} onSourceChange={setSource} />
 
       {empty ? <GenerateEmptyState kind="assets" trending={trending} className="mt-3" /> : null}
@@ -122,7 +154,14 @@ export function Assets({
         />
       ) : null}
 
-      {visible.length ? <AssetsGrid groups={groups} favoriteIds={liked} onFavoriteChange={setFavorite} /> : null}
+      {visible.length ? (
+        <AssetsGrid
+          groups={groups}
+          favoriteIds={liked}
+          onFavoriteChange={setFavorite}
+          onSelect={picking ? pickAsset : undefined}
+        />
+      ) : null}
 
       {showSkeletons ? (
         <div

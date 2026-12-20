@@ -169,6 +169,6 @@ describe("StudioPreviewInfo", () => {
     expect(screen.getByText("a lighthouse")).toBeInTheDocument();
     expect(screen.getByText("5s")).toBeInTheDocument();
     expect(screen.getByText("Audio")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", item.src);
+    expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", `/api/media/${item.id}?download=1`);
   });
 });

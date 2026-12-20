@@ -212,3 +212,11 @@ export async function finish(id: string, attempt: number, outcome: Outcome): Pro
     ),
   );
 }
+
+export async function listByIdsForUser(userId: string, ids: string[]): Promise<Generation[]> {
+  const rows = await query<GenerationRow>(
+    `select ${columns} from generations where user_id = $1 and id = any($2::uuid[])`,
+    [userId, ids],
+  );
+  return rows.map(mapGenerationRow);
+}

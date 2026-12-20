@@ -135,11 +135,22 @@ export function publicObjectUrl({ bucket, key }: ObjectLocation): string | null 
 }
 
 /** A short-lived read URL. Signing is local, so batches cost no round trips. */
-export async function presignGetObject({ bucket, key, expiresIn }: PresignGetObjectInput): Promise<string> {
+export async function presignGetObject({
+  bucket,
+  key,
+  expiresIn,
+  responseContentDisposition,
+}: PresignGetObjectInput): Promise<string> {
   try {
-    return await getSignedUrl(getClient(), new GetObjectCommand({ Bucket: bucketName(bucket), Key: key }), {
-      expiresIn,
-    });
+    return await getSignedUrl(
+      getClient(),
+      new GetObjectCommand({
+        Bucket: bucketName(bucket),
+        Key: key,
+        ...(responseContentDisposition ? { ResponseContentDisposition: responseContentDisposition } : {}),
+      }),
+      { expiresIn },
+    );
   } catch (error) {
     throw storageError("presign a get", error);
   }

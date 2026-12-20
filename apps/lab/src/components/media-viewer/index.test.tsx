@@ -50,7 +50,10 @@ describe("media viewer", () => {
       "href",
       `/create/${owned.kind}?${new URLSearchParams({ prompt: owned.prompt }).toString()}`,
     );
-    expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", owned.src);
+    expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute(
+      "href",
+      `/api/media/${owned.assetId}?download=1`,
+    );
     expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
     expect(screen.getByText(owned.model)).toBeInTheDocument();
   });

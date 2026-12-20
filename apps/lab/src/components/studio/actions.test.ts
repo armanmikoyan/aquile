@@ -1,20 +1,14 @@
+import { historyPath, readGenerations } from "./query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SubmitGenerationInput } from "./types";
 
 const engineSendMock = vi.hoisted(() => vi.fn());
-const revalidatePathMock = vi.hoisted(() => vi.fn());
+const updateTagMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/engine/data", () => ({ engineSend: engineSendMock }));
-vi.mock("next/cache", () => ({ revalidatePath: revalidatePathMock }));
+vi.mock("next/cache", () => ({ updateTag: updateTagMock }));
 
-import {
-  deleteGeneration,
-  getActiveGenerations,
-  getGeneration,
-  getGenerations,
-  revalidateUserMedia,
-  submitGeneration,
-} from "./actions";
+import { deleteGeneration, revalidateUserMedia, submitGeneration } from "./actions";
 
 const input: SubmitGenerationInput = {
   idempotencyKey: "key-1",
@@ -75,42 +69,6 @@ describe("submitGeneration", () => {
   });
 });
 
-describe("getActiveGenerations", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("reads the signed-in user's active generations", async () => {
-    const view = {
-      ...generation,
-      prompt: "a lighthouse",
-      modelId: input.modelId,
-      settings: input.settings,
-      inputs: [],
-      output: null,
-    };
-    engineSendMock.mockResolvedValue({ ok: true, data: { generations: [view] } });
-
-    await expect(getActiveGenerations()).resolves.toEqual({
-      ok: true,
-      generations: [view],
-      nextCursor: null,
-      total: 1,
-    });
-    expect(engineSendMock).toHaveBeenCalledWith("/api/v1/generations?status=active", {});
-  });
-
-  it("passes a read failure through", async () => {
-    engineSendMock.mockResolvedValue({ ok: false, status: 401, message: "Sign in." });
-
-    await expect(getActiveGenerations()).resolves.toEqual({
-      ok: false,
-      status: 401,
-      message: "Sign in.",
-    });
-  });
-});
-
 describe("getGenerations", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -127,7 +85,7 @@ describe("getGenerations", () => {
     };
     engineSendMock.mockResolvedValue({ ok: true, data: { generations: [view], nextCursor: "next-id", total: 5 } });
 
-    await expect(getGenerations("video", null)).resolves.toEqual({
+    await expect(readGenerations(historyPath("video", null))).resolves.toEqual({
       ok: true,
       generations: [view],
       nextCursor: "next-id",
@@ -139,7 +97,7 @@ describe("getGenerations", () => {
   it("passes the cursor and read failure through", async () => {
     engineSendMock.mockResolvedValue({ ok: false, status: 401, message: "Sign in." });
 
-    await expect(getGenerations("image", "next-id")).resolves.toEqual({
+    await expect(readGenerations(historyPath("image", "next-id"))).resolves.toEqual({
       ok: false,
       status: 401,
       message: "Sign in.",
@@ -156,16 +114,10 @@ describe("revalidateUserMedia", () => {
     vi.clearAllMocks();
   });
 
-  it("refreshes every media list after a generation finishes", async () => {
+  it("expires every cached user-media read after a generation finishes", async () => {
     await revalidateUserMedia();
 
-    expect(revalidatePathMock.mock.calls.map(([path]) => path)).toEqual([
-      "/assets",
-      "/favorites",
-      "/create/video",
-      "/create/image",
-      "/create/audio",
-    ]);
+    expect(updateTagMock).toHaveBeenCalledWith("user-media");
   });
 });
 
@@ -179,7 +131,7 @@ describe("deleteGeneration", () => {
 
     await expect(deleteGeneration("gen-1")).resolves.toEqual({ ok: true });
     expect(engineSendMock).toHaveBeenCalledWith("/api/v1/generations/gen-1", { method: "DELETE" });
-    expect(revalidatePathMock).toHaveBeenCalledWith("/assets");
+    expect(updateTagMock).toHaveBeenCalledWith("user-media");
   });
 
   it("passes a delete failure through without revalidating", async () => {
@@ -190,33 +142,6 @@ describe("deleteGeneration", () => {
       status: 409,
       message: "Not finished.",
     });
-    expect(revalidatePathMock).not.toHaveBeenCalled();
-  });
-});
-
-describe("getGeneration", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("reads one generation by id", async () => {
-    const view = {
-      ...generation,
-      prompt: "a lighthouse",
-      modelId: input.modelId,
-      settings: input.settings,
-      inputs: [],
-      output: null,
-    };
-    engineSendMock.mockResolvedValue({ ok: true, data: { generation: view } });
-
-    await expect(getGeneration(generation.id)).resolves.toEqual({ ok: true, generation: view });
-    expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/generations/${generation.id}`, {});
-  });
-
-  it("passes a read failure through", async () => {
-    engineSendMock.mockResolvedValue({ ok: false, status: 404, message: "Not found." });
-
-    await expect(getGeneration(generation.id)).resolves.toEqual({ ok: false, status: 404, message: "Not found." });
+    expect(updateTagMock).not.toHaveBeenCalled();
   });
 });

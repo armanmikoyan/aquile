@@ -1,5 +1,9 @@
 import type { MediaItem, MediaSourceFilter } from "@/components/media-card/types";
 
+export type AssetsDropZoneProps = {
+  onUploaded?: (asset: MediaItem) => void;
+};
+
 export type AssetsToolbarProps = {
   source: MediaSourceFilter;
   counts: Record<MediaSourceFilter, number>;
@@ -16,10 +20,12 @@ export type AssetsGridProps = {
   groups: AssetGroup[];
   favoriteIds: ReadonlySet<string>;
   onFavoriteChange: (assetId: string, favorite: boolean) => void;
+  onSelect?: (asset: MediaItem) => void;
 };
 
 export type AssetTileProps = {
   asset: MediaItem;
   favorite: boolean;
   onFavoriteChange: (favorite: boolean) => void;
+  onSelect?: (asset: MediaItem) => void;
 };

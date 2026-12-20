@@ -10,12 +10,18 @@ import { PromptComposer } from "@/components/prompt-composer";
 import { routerMock } from "~/vitest.setup";
 import { Studio } from ".";
 import { attachmentAtom } from "./state";
-import type { EngineAssetView, EngineGeneration, EngineGenerationView, GenerationMode, GenerationTask } from "./types";
+import type {
+  ComposerAttachment,
+  EngineAssetView,
+  EngineGeneration,
+  EngineGenerationView,
+  GenerationMode,
+  GenerationTask,
+} from "./types";
 
 const submitGenerationMock = vi.hoisted(() => vi.fn());
-const getActiveGenerationsMock = vi.hoisted(() => vi.fn());
+const getGenerationStatusesMock = vi.hoisted(() => vi.fn());
 const getGenerationsMock = vi.hoisted(() => vi.fn());
-const getGenerationMock = vi.hoisted(() => vi.fn());
 const uploadAssetFileMock = vi.hoisted(() => vi.fn());
 const loadMediaPageMock = vi.hoisted(() => vi.fn());
 const authMock = vi.hoisted(() => ({ signedIn: true }));
@@ -45,20 +51,27 @@ vi.mock("@/components/auth/hooks", () => ({
 
 vi.mock("./actions", () => ({
   submitGeneration: submitGenerationMock,
-  getActiveGenerations: getActiveGenerationsMock,
-  getGenerations: getGenerationsMock,
-  getGeneration: getGenerationMock,
   deleteGeneration: vi.fn(),
   revalidateUserMedia: vi.fn(),
 }));
 vi.mock("@/components/assets/upload", () => ({ uploadAssetFile: uploadAssetFileMock }));
-vi.mock("@/lib/media/actions", () => ({ loadMediaPage: loadMediaPageMock }));
+vi.mock("@/lib/media/client", () => ({
+  getGenerationStatuses: getGenerationStatusesMock,
+  getGenerations: getGenerationsMock,
+  loadMediaPage: loadMediaPageMock,
+}));
 
 const GENERATE: Record<GenerationMode, RegExp> = {
   video: /^Generate video/,
   image: /^Generate image/,
   audio: /^Generate audio/,
 };
+
+async function selectTask(label: string) {
+  const group = screen.getByRole("group", { name: /Studio$/ });
+  await userEvent.click(within(group).getByRole("button"));
+  await userEvent.click(await screen.findByRole("menuitemradio", { name: label }));
+}
 
 const generation: EngineGeneration = {
   id: "99999999-9999-4999-8999-999999999999",
@@ -104,12 +117,12 @@ const generationView: EngineGenerationView = {
   output: outputAsset,
 };
 
-function AttachmentSeed({ name }: { name: string }) {
+function AttachmentSeed({ attachment }: { attachment: ComposerAttachment }) {
   const setAttachment = useSetAtom(attachmentAtom);
 
   useEffect(() => {
-    setAttachment(name);
-  }, [name, setAttachment]);
+    setAttachment(attachment);
+  }, [attachment, setAttachment]);
 
   return null;
 }
@@ -141,13 +154,15 @@ function renderStudio(
   assets = testMediaItems,
   models = testModels,
   balance = 10.54,
-  attachment?: string,
+  attachment?: string | ComposerAttachment,
   favorites: MediaItem[] = [],
   presets: MediaItem[] = [],
 ) {
   return render(
     <Provider>
-      {attachment ? <AttachmentSeed name={attachment} /> : null}
+      {attachment ? (
+        <AttachmentSeed attachment={typeof attachment === "string" ? { name: attachment } : attachment} />
+      ) : null}
       <TooltipProvider>
         <Studio
           initialMode={mode}
@@ -173,13 +188,11 @@ describe("studio generation submit", () => {
     authMock.signedIn = true;
     window.sessionStorage.clear();
     submitGenerationMock.mockReset();
-    getActiveGenerationsMock.mockReset();
+    getGenerationStatusesMock.mockReset();
     getGenerationsMock.mockReset();
-    getGenerationMock.mockReset();
     uploadAssetFileMock.mockReset();
     loadMediaPageMock.mockReset();
-    getActiveGenerationsMock.mockResolvedValue({ ok: false, status: 404, message: "not found" });
-    getGenerationMock.mockResolvedValue({ ok: false, status: 404, message: "not found" });
+    getGenerationStatusesMock.mockResolvedValue({ ok: false, status: 404, message: "not found" });
   });
 
   afterEach(() => {
@@ -236,30 +249,18 @@ describe("studio generation submit", () => {
 
   it("moves a queued render to ready when polling completes", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
-    getActiveGenerationsMock.mockResolvedValue({ ok: true, generations: [generationView] });
+    getGenerationStatusesMock.mockResolvedValue({ ok: true, generations: [generationView] });
 
     renderStudio();
     await generate();
 
     expect(await screen.findByRole("link", { name: "Download" })).toBeInTheDocument();
-    expect(getActiveGenerationsMock).toHaveBeenCalledWith();
-  });
-
-  it("reads a finished render after the active filter drops it", async () => {
-    submitGenerationMock.mockResolvedValue({ ok: true, generation });
-    getActiveGenerationsMock.mockResolvedValue({ ok: true, generations: [] });
-    getGenerationMock.mockResolvedValue({ ok: true, generation: generationView });
-
-    renderStudio();
-    await generate();
-
-    expect(await screen.findByRole("link", { name: "Download" })).toBeInTheDocument();
-    expect(getGenerationMock).toHaveBeenCalledWith(generation.id);
+    expect(getGenerationStatusesMock).toHaveBeenCalledWith([generation.id]);
   });
 
   it("does not repoll immediately when a queued render has not changed", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
-    getActiveGenerationsMock.mockResolvedValue({
+    getGenerationStatusesMock.mockResolvedValue({
       ok: true,
       generations: [{ ...generationView, status: "queued", output: null, failureCode: null }],
     });
@@ -267,9 +268,9 @@ describe("studio generation submit", () => {
     renderStudio();
     await generate();
 
-    await waitFor(() => expect(getActiveGenerationsMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(getGenerationStatusesMock).toHaveBeenCalledTimes(1));
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(getActiveGenerationsMock).toHaveBeenCalledTimes(1);
+    expect(getGenerationStatusesMock).toHaveBeenCalledTimes(1);
   });
 
   it("waits to poll while the document is hidden", async () => {
@@ -277,19 +278,19 @@ describe("studio generation submit", () => {
 
     Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
-    getActiveGenerationsMock.mockResolvedValue({ ok: true, generations: [generationView] });
+    getGenerationStatusesMock.mockResolvedValue({ ok: true, generations: [generationView] });
 
     try {
       renderStudio();
       await generate();
       await screen.findByText("Rendering your video…");
       await new Promise((resolve) => setTimeout(resolve, 50));
-      expect(getActiveGenerationsMock).not.toHaveBeenCalled();
+      expect(getGenerationStatusesMock).not.toHaveBeenCalled();
 
       Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
       document.dispatchEvent(new Event("visibilitychange"));
 
-      await waitFor(() => expect(getActiveGenerationsMock).toHaveBeenCalled());
+      await waitFor(() => expect(getGenerationStatusesMock).toHaveBeenCalled());
     } finally {
       if (original) Object.defineProperty(document, "visibilityState", original);
       else Reflect.deleteProperty(document, "visibilityState");
@@ -298,7 +299,7 @@ describe("studio generation submit", () => {
 
   it("shows a failed render and reuses its settings", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
-    getActiveGenerationsMock.mockResolvedValue({
+    getGenerationStatusesMock.mockResolvedValue({
       ok: true,
       generations: [{ ...generationView, status: "failed", output: null, failureCode: "MODEL_ERROR" }],
     });
@@ -386,9 +387,23 @@ describe("studio generation submit", () => {
     expect(screen.getByRole("button", { name: "Remove Image Frame 02" })).toBeInTheDocument();
   });
 
+  it("adds an uploaded home reference even when the studio assets have not refreshed", async () => {
+    const uploaded = {
+      ...testMediaItems[1]!,
+      id: "home-upload",
+      title: "Home Upload",
+      origin: "uploaded" as const,
+    };
+
+    renderStudio("video", [], testModels, 10.54, { name: "frame.png", asset: uploaded });
+
+    await waitFor(() => expect(screen.getByText("Reference images")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Remove Home Upload" })).toBeInTheDocument();
+  });
+
   it("shows how many references a slot takes and closes the picker when full", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
 
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
@@ -405,7 +420,7 @@ describe("studio generation submit", () => {
 
   it("closes the picker from the same add button or an outside click", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
 
     const add = screen.getAllByRole("button", { name: /Add reference/ })[0];
 
@@ -424,7 +439,7 @@ describe("studio generation submit", () => {
 
   it("keeps the add button visible but disabled when a slot is full", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await selectTask("Edit Video");
 
     const add = screen.getByRole("button", { name: "Add reference: Source video" });
     await userEvent.click(add);
@@ -440,7 +455,7 @@ describe("studio generation submit", () => {
     }));
 
     renderStudio("video", assets);
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
     await userEvent.click(screen.getByRole("button", { name: /^Generated/ }));
@@ -460,7 +475,7 @@ describe("studio generation submit", () => {
     }));
 
     renderStudio("video", assets);
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
     const tile = screen.getByRole("button", { name: "Image Frame 02" });
@@ -477,7 +492,7 @@ describe("studio generation submit", () => {
 
   it("keeps an asset loaded after closing and reopening the picker", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
 
     const add = screen.getAllByRole("button", { name: /Add reference/ })[0];
     await userEvent.click(add);
@@ -494,7 +509,7 @@ describe("studio generation submit", () => {
 
   it("plays video assets while hovered", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await selectTask("Edit Video");
     await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
     const tile = screen.getByRole("button", { name: "Motion Clip 01" });
@@ -513,7 +528,7 @@ describe("studio generation submit", () => {
 
   it("picks a reference from favorites", async () => {
     renderStudio("video", testMediaItems, testModels, 10.54, undefined, [testMediaItems[1]!]);
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
     await userEvent.click(screen.getByRole("button", { name: "Favorites" }));
@@ -540,8 +555,8 @@ describe("studio generation submit", () => {
       </Provider>,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
-    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await selectTask("Create Video");
+    await selectTask("Edit Video");
     await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
     expect(await screen.findByRole("button", { name: "Motion Clip 11" })).toBeInTheDocument();
@@ -557,7 +572,7 @@ describe("studio generation submit", () => {
     };
 
     renderStudio("video", [], testModels, 10.54, undefined, [], [preset]);
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Viral" }));
 
@@ -577,7 +592,7 @@ describe("studio generation submit", () => {
     };
 
     renderStudio("video", [], testModels, 10.54, undefined, [], [preset]);
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
     expect(screen.getByRole("button", { name: "All Preset" })).toBeInTheDocument();
@@ -585,7 +600,7 @@ describe("studio generation submit", () => {
 
   it("offers upload and explore when favorites are empty", async () => {
     renderStudio("video", testMediaItems, testModels, 10.54, undefined, []);
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
     await userEvent.click(screen.getByRole("button", { name: "Favorites" }));
@@ -606,7 +621,7 @@ describe("studio generation submit", () => {
     uploadAssetFileMock.mockResolvedValue({ ok: true, item: uploaded });
 
     renderStudio("video", [], testModels, 10.54);
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Uploaded" }));
 
@@ -619,14 +634,19 @@ describe("studio generation submit", () => {
     fireEvent.change(input, { target: { files: [new File(["image"], "frame.png", { type: "image/png" })] } });
 
     await waitFor(() => expect(uploadAssetFileMock).toHaveBeenCalled());
-    expect(await screen.findByRole("button", { name: "Image Upload" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Image Upload" })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Image Upload" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(screen.getByRole("button", { name: "Remove Image Upload" })).toBeInTheDocument();
   });
 
   it("shows every asset again when a filter hides them all", async () => {
     const uploads = testMediaItems.map((asset) => ({ ...asset, origin: "uploaded" as const }));
 
     renderStudio("video", uploads);
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
     await userEvent.click(screen.getByRole("button", { name: /^Generated/ }));
@@ -665,9 +685,10 @@ describe("studio generation submit", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: /Basic Model/ }));
 
     expect(screen.queryByText("Reference images")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Edit Video" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "First & Last Frame" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reference Image" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Video Studio" })).toHaveTextContent("Create Video");
+    await userEvent.click(within(screen.getByRole("group", { name: "Video Studio" })).getByRole("button"));
+    expect(await screen.findByRole("menuitemradio", { name: "Reference Image" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
 
     await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "a lighthouse");
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
@@ -684,7 +705,7 @@ describe("studio generation submit", () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
 
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Reference Image" }));
+    await selectTask("Reference Image");
     await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "a lighthouse");
 
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
@@ -704,7 +725,7 @@ describe("studio generation submit", () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
 
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Reference Image" }));
+    await selectTask("Reference Image");
     await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "a lighthouse");
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
 
@@ -763,7 +784,7 @@ describe("studio generation submit", () => {
 
   it("inserts an @ reference into the prompt", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
@@ -783,7 +804,7 @@ describe("studio generation submit", () => {
 
   it("plays a video reference when its prompt mention is hovered", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await selectTask("Edit Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Motion Clip 01" }));
 
@@ -801,7 +822,7 @@ describe("studio generation submit", () => {
 
   it("clears a prompt reference when its asset is removed", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
@@ -817,7 +838,7 @@ describe("studio generation submit", () => {
 
   it("renumbers remaining prompt references when an earlier asset is removed", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 08" }));
@@ -834,7 +855,7 @@ describe("studio generation submit", () => {
 
   it("adds a space before a reference inserted from the chip", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
@@ -867,7 +888,7 @@ describe("studio generation submit", () => {
 
   it("opens @ references from the prompt button and inserts with the keyboard", async () => {
     renderStudio();
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
@@ -967,8 +988,8 @@ describe("studio generation submit", () => {
       </Provider>,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
-    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await selectTask("Create Video");
+    await selectTask("Edit Video");
     await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
     await waitFor(() => expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" }));
@@ -992,8 +1013,8 @@ describe("studio generation submit", () => {
       </Provider>,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
-    await userEvent.click(screen.getByRole("button", { name: "Edit Video" }));
+    await selectTask("Create Video");
+    await selectTask("Edit Video");
     await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
     await waitFor(() => expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" }));

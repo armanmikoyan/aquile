@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { AUDIO_GUIDE, GUIDE_CLIPS, TASK_GUIDES } from "./constants";
+import { StudioImageGuide } from "./studio-image-guide";
 import type { GenerationTask, GenerationMode } from "./types";
 
 const TASK_ICONS: Record<GenerationTask, typeof Sparkles> = {
@@ -37,10 +38,13 @@ export function StudioPreviewEmpty({
   task: GenerationTask | null;
   taskLabel?: string;
 }) {
-  const guide = task ? TASK_GUIDES[task] : AUDIO_GUIDE;
   const title = taskLabel ?? (mode === "audio" ? "Text to Speech" : "Start creating");
   const Icon = task ? TASK_ICONS[task] : AudioLines;
   const reduceMotion = useReducedMotion();
+  if (task === "text_to_image" || task === "image_to_image" || (mode === "image" && task === "reference_image"))
+    return <StudioImageGuide key={task} title={title} task={task} />;
+
+  const guide = task ? TASK_GUIDES[task] : AUDIO_GUIDE;
   const showIcon = mode === "audio";
 
   return (

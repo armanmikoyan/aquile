@@ -13,6 +13,7 @@ export type TerminalStatus = Extract<GenerationStatus, "succeeded" | "failed">;
 export type GenerationListStatus = GenerationStatus | "active";
 
 export interface GenerationListQuery extends PageQuery {
+  ids?: string[];
   status: GenerationListStatus | null;
   mode: GenerationMode | null;
 }

@@ -1,7 +1,6 @@
 import { PaneHeader } from "@/components/pane-header";
 import { SETTINGS_COPY } from "./constants";
 import { SettingsField } from "./settings-field";
-import { SettingsSaveButton } from "./settings-save-button";
 
 const NOTIFICATION_SLOTS = [0, 1, 2, 3] as const;
 
@@ -27,10 +26,6 @@ export function SettingsAccountSkeleton() {
           <SettingsField label={SETTINGS_COPY.account.createdAt}>
             <span aria-hidden="true" className="mt-1.5 block h-9 w-full skeleton-pulse rounded-lg bg-surface-raised" />
           </SettingsField>
-        </div>
-
-        <div className="flex justify-end border-t border-border pt-4">
-          <SettingsSaveButton />
         </div>
       </div>
     </div>

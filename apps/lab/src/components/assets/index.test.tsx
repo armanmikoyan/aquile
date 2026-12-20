@@ -1,14 +1,27 @@
+import { Provider, useAtomValue } from "jotai";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testMediaItems } from "@/test/fixtures";
 
 const loadMediaPageMock = vi.hoisted(() => vi.fn());
+const uploadAssetFileMock = vi.hoisted(() => vi.fn());
+const authMock = vi.hoisted(() => ({ signedIn: true }));
 
-vi.mock("@/lib/media/actions", () => ({ loadMediaPage: loadMediaPageMock }));
+vi.mock("@/lib/media/client", () => ({ loadMediaPage: loadMediaPageMock }));
+vi.mock("@/components/assets/upload", () => ({ uploadAssetFile: uploadAssetFileMock }));
+vi.mock("@/components/auth/hooks", () => ({
+  useSessionUser: () => ({
+    user: authMock.signedIn ? { id: "user-1", email: "test@example.com" } : null,
+    loading: false,
+  }),
+  useLoginHref: () => "/login",
+}));
 
+import { attachmentAtom } from "@/components/studio/state";
 import { Assets } from ".";
 import { AssetsSkeleton } from "./assets-skeleton";
+import { routerMock, setSearchParams } from "~/vitest.setup";
 
 const assetItems = testMediaItems.slice(0, 6);
 const visibleTiles = () => screen.getAllByRole("img");
@@ -28,9 +41,17 @@ class InViewObserver {
   }
 }
 
+function AttachmentProbe() {
+  const attachment = useAtomValue(attachmentAtom);
+
+  return <span data-testid="attachment">{attachment?.asset?.id ?? ""}</span>;
+}
+
 describe("assets", () => {
   beforeEach(() => {
+    authMock.signedIn = true;
     loadMediaPageMock.mockReset();
+    uploadAssetFileMock.mockReset();
   });
 
   afterEach(() => {
@@ -147,6 +168,110 @@ describe("assets", () => {
       3,
     );
     expect(screen.getByText("Drop files here or click to upload")).toBeInTheDocument();
+  });
+
+  it("uploads selected files and adds them to the grid", async () => {
+    const uploaded = {
+      ...testMediaItems[1]!,
+      id: "uploaded-1",
+      title: "Uploaded Frame",
+      origin: "uploaded" as const,
+      uploadedAt: "2026-12-02T12:00:00.000Z",
+    };
+    const file = new File(["image"], "frame.png", { type: "image/png" });
+    uploadAssetFileMock.mockResolvedValue({ ok: true, item: uploaded });
+
+    const { container } = render(<Assets assets={[]} />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+
+    expect(input).toHaveAttribute("multiple");
+    expect(input).toHaveAttribute("accept", expect.stringContaining("image/png"));
+
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect(await screen.findByRole("img", { name: uploaded.title })).toBeInTheDocument();
+    expect(uploadAssetFileMock).toHaveBeenCalledWith(file);
+    expect(routerMock.refresh).toHaveBeenCalled();
+  });
+
+  it("uploads files dropped on the drop zone", async () => {
+    const uploaded = {
+      ...testMediaItems[1]!,
+      id: "uploaded-2",
+      title: "Dropped Frame",
+      origin: "uploaded" as const,
+    };
+    const file = new File(["image"], "dropped.png", { type: "image/png" });
+    uploadAssetFileMock.mockResolvedValue({ ok: true, item: uploaded });
+
+    render(<Assets assets={[]} />);
+    const zone = screen.getByText("Drop files here or click to upload").closest("label")!;
+    const dataTransfer = { files: [file], types: ["Files"] };
+
+    fireEvent.dragEnter(zone, { dataTransfer });
+    fireEvent.dragOver(zone, { dataTransfer });
+    fireEvent.drop(zone, { dataTransfer });
+
+    expect(await screen.findByRole("img", { name: uploaded.title })).toBeInTheDocument();
+    expect(uploadAssetFileMock).toHaveBeenCalledWith(file);
+  });
+
+  it("reports an upload failure", async () => {
+    uploadAssetFileMock.mockResolvedValue({ ok: false, message: "Too large." });
+
+    const { container } = render(<Assets assets={[]} />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+
+    fireEvent.change(input, {
+      target: { files: [new File(["image"], "huge.png", { type: "image/png" })] },
+    });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Too large.");
+    expect(routerMock.refresh).not.toHaveBeenCalled();
+  });
+
+  it("sends signed-out uploaders to login", async () => {
+    authMock.signedIn = false;
+    const { container } = render(<Assets assets={[]} />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+
+    fireEvent.change(input, {
+      target: { files: [new File(["image"], "frame.png", { type: "image/png" })] },
+    });
+
+    expect(routerMock.push).toHaveBeenCalledWith("/login");
+    expect(uploadAssetFileMock).not.toHaveBeenCalled();
+  });
+
+  it("picks an asset for the composer in picker mode", async () => {
+    setSearchParams("?pick=1");
+    const asset = assetItems[0]!;
+
+    render(
+      <Provider>
+        <Assets assets={[asset]} />
+        <AttachmentProbe />
+      </Provider>,
+    );
+
+    expect(screen.getByText("Choose an image, video or audio clip to attach to your prompt.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to composer" })).toHaveAttribute("href", "/");
+
+    await userEvent.click(screen.getByRole("button", { name: `Choose ${asset.title}` }));
+
+    expect(routerMock.push).toHaveBeenCalledWith("/");
+    expect(screen.getByTestId("attachment")).toHaveTextContent(asset.id);
+  });
+
+  it("only offers assets the selected model accepts in picker mode", () => {
+    setSearchParams("?pick=1&kinds=image");
+    const image = assetItems.find((asset) => asset.kind === "image")!;
+    const video = assetItems.find((asset) => asset.kind === "video")!;
+
+    render(<Assets assets={[image, video]} />);
+
+    expect(screen.getByRole("button", { name: `Choose ${image.title}` })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: `Choose ${video.title}` })).not.toBeInTheDocument();
   });
 
   it("offers a way back when a filter hides every asset", async () => {

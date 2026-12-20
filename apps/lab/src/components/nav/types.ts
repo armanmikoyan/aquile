@@ -75,8 +75,6 @@ export type TopNavProps = {
   notifications?: Notification[];
 };
 
-export type MegaMenuIntroProps = MegaMenuCloseProps;
-
 export type MegaMenuExpandedProps = {
   expanded?: boolean;
   onToggle?: () => void;

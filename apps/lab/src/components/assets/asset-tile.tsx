@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "cn";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { MediaPoster } from "@/components/media-poster";
 import { useMediaViewer } from "@/components/media-viewer";
@@ -8,7 +9,7 @@ import { useMarkMediaLoaded, useMediaLoaded } from "@/components/media-cache";
 import { MediaKindBadge } from "@/ui/media-kind-badge";
 import type { AssetTileProps } from "./types";
 
-export function AssetTile({ asset, favorite, onFavoriteChange }: AssetTileProps) {
+export function AssetTile({ asset, favorite, onFavoriteChange, onSelect }: AssetTileProps) {
   const remembered = useMediaLoaded(asset.id);
   const markLoaded = useMarkMediaLoaded();
   const { openMedia } = useMediaViewer();
@@ -29,9 +30,12 @@ export function AssetTile({ asset, favorite, onFavoriteChange }: AssetTileProps)
         />
         <button
           type="button"
-          aria-label={`View ${asset.title}`}
-          onClick={() => openMedia(asset, { favorite })}
-          className="absolute inset-0 z-[1] cursor-zoom-in rounded-lg focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset focus-visible:outline-none"
+          aria-label={onSelect ? `Choose ${asset.title}` : `View ${asset.title}`}
+          onClick={() => (onSelect ? onSelect(asset) : openMedia(asset, { favorite }))}
+          className={cn(
+            "absolute inset-0 z-[1] rounded-lg focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset focus-visible:outline-none",
+            onSelect ? "cursor-pointer" : "cursor-zoom-in",
+          )}
         />
         {loaded ? (
           <>

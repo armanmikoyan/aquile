@@ -131,8 +131,10 @@ export async function createGeneration(
 export async function listGenerations(userId: string, query: GenerationListQuery): Promise<GenerationPage> {
   const status = query.status;
 
-  if (status === "active") {
-    const active = await repository.listActiveForUser(userId);
+  if (query.ids || status === "active") {
+    const active = query.ids
+      ? await repository.listByIdsForUser(userId, query.ids)
+      : await repository.listActiveForUser(userId);
 
     return { generations: await toViews(active), nextCursor: null, total: active.length };
   }

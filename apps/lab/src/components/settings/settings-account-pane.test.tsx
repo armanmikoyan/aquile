@@ -1,19 +1,18 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { testUser } from "@/test/fixtures";
 import { SettingsAccountPane } from "./settings-account-pane";
 import { SettingsAccountSkeleton, SettingsNotificationsSkeleton } from "./settings-skeleton";
 
 describe("account pane", () => {
-  it("shows the saved email and confirms a save", async () => {
+  it("shows the account email as read-only without a fake save action", () => {
     render(<SettingsAccountPane user={testUser} />);
 
-    expect(screen.getByLabelText("Email")).toHaveValue(testUser.email);
+    const email = screen.getByLabelText("Email");
 
-    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
-
-    expect(screen.getByRole("button", { name: "Saved" })).toBeInTheDocument();
+    expect(email).toHaveValue(testUser.email);
+    expect(email).toHaveAttribute("readonly");
+    expect(screen.queryByRole("button", { name: /Save/ })).not.toBeInTheDocument();
   });
 
   it("renders placeholders when no user session is loaded", () => {

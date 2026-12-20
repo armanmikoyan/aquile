@@ -3,8 +3,12 @@ import type { MediaSourceFilter } from "@/components/media-card/types";
 export const ASSETS_COPY = {
   title: "Assets",
   description: "Images, video and audio in your account. Every generation can use them as an input.",
+  pickDescription: "Choose an image, video or audio clip to attach to your prompt.",
+  pickCancel: "Back to composer",
   dropTitle: "Drop files here or click to upload",
   dropHint: "Images, video or audio, up to 50 MB per file",
+  uploading: "Uploading...",
+  uploadFailed: "The upload did not finish. Try again.",
   sourceLabel: "Source",
   sourceFilterLabel: "Filter by source",
   filteredEmptyTitle: "No assets in this filter",

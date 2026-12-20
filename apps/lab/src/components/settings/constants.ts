@@ -41,15 +41,11 @@ export const SETTINGS_NAV: {
 export const SETTINGS_COPY = {
   title: "Settings",
   description: "Your account, balance and the notifications tied to your generations.",
-  save: {
-    saved: "Saved",
-    action: "Save changes",
-  },
   account: {
     title: "Account",
     description: "The email used for sign-in and generation notifications.",
     email: "Email",
-    emailHint: "Used for sign-in and generation notifications.",
+    emailHint: "Used for sign-in and generation notifications. Changed through your sign-in method.",
     userId: "User ID",
     createdAt: "Created",
     dateLocale: "en-US",

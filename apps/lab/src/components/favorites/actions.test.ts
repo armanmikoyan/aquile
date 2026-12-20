@@ -7,7 +7,8 @@ const updateTagMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/engine/data", () => ({ engineSend: engineSendMock }));
 vi.mock("next/cache", () => ({ updateTag: updateTagMock }));
 
-import { loadFavoritePage, setFavorite } from "./actions";
+import { loadFavoritePage } from "@/lib/media/actions";
+import { setFavorite } from "./actions";
 
 const ASSET = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 

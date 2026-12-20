@@ -8,8 +8,8 @@ const loadFavoritePageMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/components/favorites/actions", () => ({
   setFavorite: setFavoriteMock,
-  loadFavoritePage: loadFavoritePageMock,
 }));
+vi.mock("@/lib/media/client", () => ({ loadFavoritePage: loadFavoritePageMock }));
 vi.mock("@/components/auth/hooks", () => ({
   useSessionUser: () => ({ user: { id: "user-1", email: "test@example.com" }, loading: false }),
   useLoginHref: () => "/login",

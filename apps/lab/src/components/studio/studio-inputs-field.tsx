@@ -441,10 +441,10 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
       return;
     }
 
+    studio.addAsset(result.item);
     setUploads((current) => [result.item, ...current]);
     setSource("uploaded");
     setQuery("");
-    router.refresh();
 
     if (slot.max === 1) {
       studio.addInput(result.item.id, slot.role);

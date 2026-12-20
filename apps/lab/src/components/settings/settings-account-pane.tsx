@@ -2,7 +2,6 @@ import { PaneHeader } from "@/components/pane-header";
 import { Input } from "@/ui/input";
 import { SETTINGS_COPY } from "./constants";
 import { SettingsField } from "./settings-field";
-import { SettingsSaveButton } from "./settings-save-button";
 import type { User } from "./types";
 
 export function SettingsAccountPane({ user = null }: { user?: User | null }) {
@@ -24,8 +23,9 @@ export function SettingsAccountPane({ user = null }: { user?: User | null }) {
           <Input
             id="account-email"
             type="email"
-            defaultValue={user?.email ?? ""}
-            className="mt-1.5 h-9 rounded-lg bg-surface-inset"
+            value={user?.email ?? ""}
+            readOnly
+            className="mt-1.5 h-9 cursor-default rounded-lg bg-surface-inset"
           />
         </SettingsField>
 
@@ -40,10 +40,6 @@ export function SettingsAccountPane({ user = null }: { user?: User | null }) {
               {created}
             </div>
           </SettingsField>
-        </div>
-
-        <div className="flex justify-end border-t border-border pt-4">
-          <SettingsSaveButton />
         </div>
       </div>
     </div>

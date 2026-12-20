@@ -74,6 +74,20 @@ describe("storage", () => {
 
       expect(url.pathname).toBe("/platform-static/site/a.mp4");
       expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
+      expect(url.searchParams.has("response-content-disposition")).toBe(false);
+    });
+
+    it("signs a browser download with its suggested filename", async () => {
+      const url = new URL(
+        await presignGetObject({
+          bucket: "media",
+          key: "owner/asset.png",
+          expiresIn: 300,
+          responseContentDisposition: 'attachment; filename="wildscape-asset.png"',
+        }),
+      );
+
+      expect(url.searchParams.get("response-content-disposition")).toBe('attachment; filename="wildscape-asset.png"');
     });
   });
 

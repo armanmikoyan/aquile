@@ -27,6 +27,14 @@ describe("parseIdempotencyKey", () => {
 });
 
 describe("parseGenerationListQuery", () => {
+  it("deduplicates requested IDs and rejects invalid or mixed batches", () => {
+    expect(parseGenerationListQuery({ ids: [ASSET, ASSET].join(",") })).toMatchObject({
+      ok: true,
+      value: { ids: [ASSET] },
+    });
+    for (const query of [{ ids: "bad" }, { ids: ASSET, status: "active" }, { ids: Array(21).fill(ASSET).join(",") }])
+      expect(parseGenerationListQuery(query).ok).toBe(false);
+  });
   it("reads the page and defaults the status filter", () => {
     expect(parseGenerationListQuery({})).toEqual({
       ok: true,

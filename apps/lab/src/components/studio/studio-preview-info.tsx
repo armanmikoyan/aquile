@@ -12,6 +12,7 @@ import {
   SpeakerHighIcon as SpeakerHigh,
   TrashIcon as Trash,
 } from "@phosphor-icons/react/ssr";
+import { assetDownloadSource } from "@/components/media-card/utils";
 import { MediaPoster } from "@/components/media-poster";
 import { ReferenceHoverVideo } from "@/components/media-reference/hover-video";
 import { PricingIcon } from "@/components/sidebar/pricing-icon";
@@ -78,7 +79,7 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
   const settings = render.settings;
   const price = formatUSD(render.price);
   const aspectLabel = aspectRatioLabel(settings.aspectRatio);
-  const downloadSrc = item?.src ?? null;
+  const downloadSrc = item ? assetDownloadSource(item.assetId ?? item.id) : null;
   const references = referenceEntries(render.inputs, studio.assets, studio.presets);
   const referenceByLabel = new Map(references.map((reference) => [reference.label, reference]));
 

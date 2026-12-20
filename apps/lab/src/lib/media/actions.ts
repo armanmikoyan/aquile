@@ -1,4 +1,5 @@
-"use server";
+import "server-only";
+import { favoritesPath } from "@/lib/favorites/query";
 
 import type { EngineAssetPage, MediaItem } from "@/components/media-card/types";
 import { toMediaItem } from "@/components/media-card/utils";
@@ -18,7 +19,7 @@ export async function loadMediaPage({
   favorite?: boolean;
 }): Promise<MediaPageResult> {
   const result = await engineSend<EngineAssetPage>(
-    mediaPath({ cursor, limit: MEDIA_PAGE_SIZE, ...(favorite ? { favorite: true } : {}) }),
+    favorite ? favoritesPath(cursor) : mediaPath({ cursor, limit: MEDIA_PAGE_SIZE }),
     {},
   );
 
@@ -29,4 +30,7 @@ export async function loadMediaPage({
     items: result.data.assets.map(toMediaItem).filter((item): item is MediaItem => item !== null),
     nextCursor: result.data.nextCursor,
   };
+}
+export function loadFavoritePage(cursor: string | null) {
+  return loadMediaPage({ cursor, favorite: true });
 }

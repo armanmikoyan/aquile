@@ -46,14 +46,28 @@ async function findAsset(assetId: string): Promise<MediaAsset | null> {
 }
 
 /** A ready asset with a URL: the permanent public one when its bucket has it, else a signed one. */
-async function signedView(asset: MediaAsset, ttlSeconds = DOWNLOAD_URL_TTL_SECONDS): Promise<AssetView> {
-  const publicUrl = storage.publicObjectUrl(objectLocation(asset));
+async function signedView(
+  asset: MediaAsset,
+  ttlSeconds = DOWNLOAD_URL_TTL_SECONDS,
+  responseContentDisposition?: string,
+): Promise<AssetView> {
+  const publicUrl = responseContentDisposition ? null : storage.publicObjectUrl(objectLocation(asset));
 
   if (publicUrl) return toAssetView(asset, { url: publicUrl, expiresAt: null });
 
-  const url = await storage.presignGetObject({ ...objectLocation(asset), expiresIn: ttlSeconds });
+  const url = await storage.presignGetObject({
+    ...objectLocation(asset),
+    expiresIn: ttlSeconds,
+    ...(responseContentDisposition ? { responseContentDisposition } : {}),
+  });
 
   return toAssetView(asset, { url, expiresAt: isoAfterSeconds(new Date(), ttlSeconds) });
+}
+
+function downloadDisposition(asset: MediaAsset): string {
+  const extension = mediaType(asset.contentType)?.extension ?? "bin";
+
+  return `attachment; filename="wildscape-${asset.id}.${extension}"`;
 }
 
 /** Sign the reference inputs embedded in a page of assets so the viewer can play them immediately. */
@@ -192,6 +206,17 @@ export async function getAsset(viewerId: string, assetId: string): Promise<Asset
   if (asset.ownerUserId === viewerId) return toAssetView(asset);
 
   throw notFound(MEDIA_ERRORS.notFound);
+}
+
+/** A ready asset as a download: a signed URL whose response asks the browser to save the file. */
+export async function getDownload(viewerId: string, assetId: string): Promise<AssetView> {
+  const asset = await findAsset(assetId);
+
+  if (!asset || !canView(asset, viewerId)) throw notFound(MEDIA_ERRORS.notFound);
+
+  if (!asset.completedAt) throw unprocessable(MEDIA_ERRORS.notReady);
+
+  return signedView(asset, DOWNLOAD_URL_TTL_SECONDS, downloadDisposition(asset));
 }
 
 /** Save or clear a favorite on one of the owner's ready assets. */

@@ -14,9 +14,6 @@ const deleteGenerationMock = vi.hoisted(() => vi.fn());
 
 vi.mock("./actions", () => ({
   submitGeneration: vi.fn(),
-  getActiveGenerations: vi.fn(),
-  getGenerations: getGenerationsMock,
-  getGeneration: vi.fn(),
   deleteGeneration: deleteGenerationMock,
   revalidateUserMedia: vi.fn(),
 }));
@@ -197,3 +194,5 @@ describe("studio generation history", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: "stale prompt" })).not.toBeInTheDocument());
   });
 });
+
+vi.mock("@/lib/media/client", () => ({ getGenerationStatuses: vi.fn(), getGenerations: getGenerationsMock }));

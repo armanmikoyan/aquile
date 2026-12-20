@@ -11,6 +11,7 @@ const repositoryMock = vi.hoisted(() => ({
   deleteFinishedForUser: vi.fn(),
   listForUser: vi.fn(),
   listActiveForUser: vi.fn(),
+  listByIdsForUser: vi.fn(),
   countForUser: vi.fn(),
   markDue: vi.fn(),
   removeUnpaid: vi.fn(),
@@ -104,6 +105,12 @@ describe("generation service", () => {
   });
 
   describe("listGenerations", () => {
+    it("scopes polled IDs to the requesting user", async () => {
+      repositoryMock.listByIdsForUser.mockResolvedValue([]);
+      await service.listGenerations(USER, { limit: 20, cursor: null, status: null, mode: null, ids: [pending.id] });
+      expect(repositoryMock.listByIdsForUser).toHaveBeenCalledWith(USER, [pending.id]);
+      expect(repositoryMock.listActiveForUser).not.toHaveBeenCalled();
+    });
     it("returns every active generation without paginating", async () => {
       repositoryMock.listActiveForUser.mockResolvedValue([]);
 

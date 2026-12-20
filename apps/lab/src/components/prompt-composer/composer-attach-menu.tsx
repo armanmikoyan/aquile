@@ -19,17 +19,24 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
 import { COMPOSER_COPY } from "./constants";
 import type { ComposerProps } from "./types";
 
-export function ComposerAttachMenu({ composer: { fileInputRef, mode, setAttachment } }: ComposerProps) {
+export function ComposerAttachMenu({ composer }: ComposerProps) {
+  const { fileInputRef, attachmentAccept, attachmentKinds, attachFile, attaching, canAttach, pasteAttachment } =
+    composer;
+
+  if (!canAttach) return null;
+
   return (
     <>
       <input
         ref={fileInputRef}
         type="file"
-        accept={mode === "audio" ? "audio/*" : "image/*,video/*"}
+        accept={attachmentAccept}
+        disabled={attaching}
         className="hidden"
         onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) setAttachment(file.name);
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (file) void attachFile(file);
         }}
       />
       <DropdownMenu>
@@ -42,6 +49,7 @@ export function ComposerAttachMenu({ composer: { fileInputRef, mode, setAttachme
                 size="icon-lg"
                 className="text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                 aria-label={COMPOSER_COPY.attach.ariaLabel}
+                disabled={attaching}
               >
                 <Paperclip weight="bold" className="size-3.75" />
               </Button>
@@ -51,16 +59,16 @@ export function ComposerAttachMenu({ composer: { fileInputRef, mode, setAttachme
         </Tooltip>
         <DropdownMenuContent align="start" className="w-56 p-1">
           <DropdownMenuLabel>{COMPOSER_COPY.attach.menuLabel}</DropdownMenuLabel>
-          <DropdownMenuItem onSelect={() => fileInputRef.current?.click()}>
+          <DropdownMenuItem disabled={attaching} onSelect={() => fileInputRef.current?.click()}>
             <Upload weight="bold" className="text-muted-foreground" />
-            {COMPOSER_COPY.attach.upload}
+            {attaching ? COMPOSER_COPY.attach.uploading : COMPOSER_COPY.attach.upload}
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setAttachment(COMPOSER_COPY.attach.pastedName)}>
+          <DropdownMenuItem disabled={attaching} onSelect={() => void pasteAttachment()}>
             <Plus weight="bold" className="text-muted-foreground" />
             {COMPOSER_COPY.attach.paste}
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/assets">
+            <Link href={`/assets?pick=1&kinds=${attachmentKinds.join(",")}`}>
               <Layers3 weight="bold" className="text-muted-foreground" />
               {COMPOSER_COPY.attach.fromLibrary}
             </Link>

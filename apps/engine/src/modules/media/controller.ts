@@ -61,6 +61,16 @@ export async function getAsset(request: Request<{ id: string }>, response: Respo
   response.status(200).json({ asset });
 }
 
+export async function downloadAsset(request: Request<{ id: string }>, response: Response) {
+  const auth = request.auth;
+
+  if (!auth) throw unauthorized();
+
+  const asset = await service.getDownload(auth.userId, request.params.id);
+
+  response.status(200).json({ asset });
+}
+
 export async function addFavorite(request: Request<{ id: string }>, response: Response) {
   const auth = request.auth;
 

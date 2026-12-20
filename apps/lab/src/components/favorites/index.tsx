@@ -12,7 +12,7 @@ import type { MediaItem } from "@/components/media-card/types";
 import { EmptyState } from "@/ui/empty-state";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
-import { loadFavoritePage } from "./actions";
+import { loadFavoritePage } from "@/lib/media/client";
 import { FAVORITES_COPY } from "./constants";
 import { FavoritesHeader } from "./favorites-header";
 import { useFavoriteOverrides } from "./optimistic";

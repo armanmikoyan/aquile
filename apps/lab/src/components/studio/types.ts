@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { MediaItem, MediaKind, MediaOrigin } from "@/components/media-card/types";
 import type { FieldProps } from "@/components/settings/types";
 import type { useStudio } from "./hooks";
-import type { StudioTaskTab } from "./constants";
+import type { IMAGE_TASK_GUIDES, StudioTaskTab } from "./constants";
 
 export type GenerationMode = MediaKind;
 
@@ -156,11 +156,6 @@ export type StudioDurationMenuProps = StudioDurationSliderProps & {
   menuLabel?: boolean;
 };
 
-export type StudioSkeletonLineProps = {
-  width: string;
-  className?: string;
-};
-
 export type StudioWorkspaceProps = StudioProps & {
   models: ModelOption[];
   selectedModel: ModelOption;
@@ -168,6 +163,9 @@ export type StudioWorkspaceProps = StudioProps & {
 
 export type StudioHeaderProps = {
   mode: GenerationMode;
+};
+
+export type StudioTaskTabsProps = StudioHeaderProps & {
   task?: GenerationTask | null;
   taskTabs?: readonly (StudioTaskTab & { enabled: boolean })[];
   onTaskChange?: (task: GenerationTask) => void;
@@ -234,6 +232,12 @@ export type GenerationInputRef = {
   role: InputRole;
 };
 
+/** A reference chosen in the home composer, waiting for the studio to attach it. */
+export type ComposerAttachment = {
+  name: string;
+  asset?: MediaItem;
+};
+
 export type EngineGenerationStatus = "queued" | "running" | "succeeded" | "failed";
 
 /** The accepted generation as `POST /api/v1/generations` returns it. */
@@ -277,10 +281,6 @@ export type EngineGenerationView = EngineGeneration & {
 export type GenerationResponse = {
   generation: EngineGeneration;
 };
-
-export type GetGenerationResult =
-  | { ok: true; generation: EngineGenerationView }
-  | { ok: false; status: number; message: string };
 
 export type GetGenerationsResult =
   | { ok: true; generations: EngineGenerationView[]; nextCursor: string | null; total: number }
@@ -339,4 +339,18 @@ export type StudioValidation = {
   consent: boolean;
   inputs: InputRole[];
   version: number;
+};
+
+export type StudioImageGuideProps = { title: string; task: keyof typeof IMAGE_TASK_GUIDES };
+
+export type GuideFrameProps = { frame: number; guide: (typeof IMAGE_TASK_GUIDES)[StudioImageGuideProps["task"]] };
+export type StudioLibrary = Pick<
+  StudioProps,
+  "assets" | "favorites" | "initialAssetsCursor" | "initialFavoritesCursor"
+>;
+export type StudioRouteProps = {
+  mode: GenerationMode;
+  history: EngineGenerationView[];
+  cursor: string | null;
+  balance: number;
 };

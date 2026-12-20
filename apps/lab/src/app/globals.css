@@ -37,7 +37,7 @@
   --surface-raised: #2c3139;
   --surface-inset: #1e2125;
   --surface-hover: #292e35;
-  --border: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.03);
 }
 
 .dark {

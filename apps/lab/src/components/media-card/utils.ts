@@ -7,6 +7,11 @@ export function assetSource(assetId: string): string {
   return `/api/media/${encodeURIComponent(assetId)}`;
 }
 
+/** The same stable app URL, asking storage to send the file as an attachment. */
+export function assetDownloadSource(assetId: string): string {
+  return `${assetSource(assetId)}?download=1`;
+}
+
 export function shortDate(iso: string): string {
   return new Intl.DateTimeFormat(MEDIA_DATE_LOCALE, { month: "short", day: "numeric" }).format(new Date(iso));
 }

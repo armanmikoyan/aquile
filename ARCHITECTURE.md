@@ -277,8 +277,9 @@ request; `engineSend` writes with it. Endpoint paths live in its
 `constants.ts`.
 
 - **Pages fetch directly.** A page or layout reads the engine and passes props
-  to its feature component; `loading.tsx` is the boundary. Browser code never
-  fetches product data.
+  to its feature component. Stream private reads behind Suspense. Studio shares
+  the library across modes and loads history per mode. Browser code uses the
+  same-origin GET handler for pagination and live generation status only.
 - **Feature folders own the wire shape.** The engine's response types and the
   mappers into UI shapes live in the feature's `types.ts` and `utils.ts`.
 - **Writes are server actions.** A feature's `actions.ts` (`"use server"`)
@@ -289,8 +290,9 @@ request; `engineSend` writes with it. Endpoint paths live in its
   access cookie expires a margin before its token, so the engine never sees a
   stale one. Nothing else refreshes.
 - **`src/app/api` is only what must be a URL:** the auth routes (OAuth
-  redirects, OTP, session, sign-out) and the live price quote, which reprices
-  on every settings change and would queue behind other actions.
+  redirects, OTP, session, sign-out), the live price quote and Studio reads.
+  Studio batches up to 20 generation IDs per request and shares concurrent
+  identical reads. Responses are private and never stored in HTTP caches.
 - The engine composes answers; the lab never joins two responses.
 
 ### Component files

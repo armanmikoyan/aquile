@@ -24,6 +24,22 @@ export function parseGenerationListQuery(query: unknown): ParseResult<Generation
   const status = isRecord(query) ? query.status : undefined;
   const mode = isRecord(query) ? query.mode : undefined;
 
+  if (isRecord(query) && query.ids !== undefined) {
+    const ids = typeof query.ids === "string" ? query.ids.split(",") : [];
+    if (
+      !ids.length ||
+      ids.length > 20 ||
+      !ids.every(isUuid) ||
+      status !== undefined ||
+      mode !== undefined ||
+      query.cursor !== undefined ||
+      query.limit !== undefined
+    ) {
+      return parseFailure("Expected up to 20 generation IDs without other filters.");
+    }
+    return { ok: true, value: { ...page.value, status: null, mode: null, ids: [...new Set(ids)] } };
+  }
+
   let parsedStatus: GenerationListQuery["status"] = null;
   let parsedMode: GenerationListQuery["mode"] = null;
 

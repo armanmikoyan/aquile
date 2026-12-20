@@ -40,6 +40,20 @@ describe("media route", () => {
     expect(response.headers.get("location")).toBe("https://media.test/signed");
   });
 
+  it("routes download requests to the engine download endpoint", async () => {
+    signedIn();
+    engineRequestMock.mockResolvedValue({
+      ok: true,
+      data: { asset: { id: ID, url: "https://media.test/download" } },
+    });
+
+    const response = await GET(new Request("http://lab.test/api/media/id?download=1"), context);
+
+    expect(engineRequestMock).toHaveBeenCalledWith(`/api/v1/media/${ID}/download`, { token: "token" });
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("https://media.test/download");
+  });
+
   it("returns not found when the asset has no signed URL", async () => {
     signedIn();
     engineRequestMock.mockResolvedValue({ ok: true, data: { asset: { id: ID, url: null } } });
