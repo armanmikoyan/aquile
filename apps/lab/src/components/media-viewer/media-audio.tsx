@@ -3,7 +3,7 @@
 import { WaveformIcon as Waveform } from "@phosphor-icons/react/ssr";
 import { useRef, useState } from "react";
 import { StudioAudioWave } from "@/components/studio/studio-audio-wave";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 import { MediaControls } from "./media-controls";
 
 type MediaAudioProps = {

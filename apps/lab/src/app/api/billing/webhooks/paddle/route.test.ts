@@ -1,5 +1,6 @@
+// @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchMock } from "~/vitest.setup";
+import { fetchMock } from "@/test/mocks/fetch";
 import { POST } from "./route";
 
 const URL = "http://localhost:3000/api/billing/webhooks/paddle";

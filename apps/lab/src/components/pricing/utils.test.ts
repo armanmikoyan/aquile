@@ -1,7 +1,9 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { toModelOption } from "@/components/studio/utils";
-import { testOfferings as offerings } from "@/test/fixtures";
-import { formatUSD, formatUSDRate, interleaveRows, modelCapacity, rowsFor } from "./utils";
+import { toModelOption } from "@/lib/catalog/utils";
+import { testOfferings as offerings } from "@/test/fixtures/catalog";
+import { formatUSD, formatUSDRate } from "@/lib/billing/money";
+import { interleaveRows, modelCapacity, rowsFor } from "./utils";
 
 const [motion, seedance, image2, imagePro] = offerings.map(toModelOption);
 

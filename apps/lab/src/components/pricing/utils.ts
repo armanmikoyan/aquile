@@ -1,31 +1,5 @@
-import type { ModelOption } from "@/components/studio/types";
+import type { ModelOption } from "@/lib/catalog/types";
 import type { GenerationKind, ModelRow } from "./types";
-
-export function formatUSD(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(value);
-}
-
-export function formatUSDRate(value: number) {
-  const fractionDigits = Math.round(value * 1000) % 10 === 0 ? 2 : 3;
-
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  }).format(value);
-}
-
-export function amountLabel(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
 
 /** Whole example outputs the amount buys: clips of the example length for video, single images for image models. */
 export function modelCapacity(model: ModelOption | undefined, amount: number) {

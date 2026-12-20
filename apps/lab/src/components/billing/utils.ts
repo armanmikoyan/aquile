@@ -1,16 +1,17 @@
-import { formatUSD } from "@/components/pricing/utils";
-import { microsToUSD } from "@/components/studio/utils";
+import { formatUSD, microsToUSD } from "@/lib/billing/money";
 import { BILLING_COPY, TRANSACTION_DATE_LOCALE, TRANSACTION_DISPLAY } from "./constants";
 import type { EngineTransaction, UsageTransaction } from "./types";
 
+const transactionDate = new Intl.DateTimeFormat(TRANSACTION_DATE_LOCALE, {
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
 export function toTransaction(entry: EngineTransaction): UsageTransaction {
   const display = TRANSACTION_DISPLAY[entry.type];
-  const date = new Intl.DateTimeFormat(TRANSACTION_DATE_LOCALE, {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(entry.createdAt));
+  const date = transactionDate.format(new Date(entry.createdAt));
 
   return {
     id: entry.id,

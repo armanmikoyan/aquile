@@ -1,6 +1,6 @@
 import { CircleNotchIcon as LoaderCircle } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
-import { formatUSD } from "@/components/pricing/utils";
+import { formatUSD } from "@/lib/billing/money";
 import { SKELETON_BAR, STUDIO_COPY } from "./constants";
 import type { StudioCostProps } from "./types";
 

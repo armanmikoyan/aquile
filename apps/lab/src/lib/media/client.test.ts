@@ -1,5 +1,7 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getGenerationStatuses, loadMediaPage } from "./client";
+
 afterEach(() => vi.unstubAllGlobals());
 describe("Studio reads", () => {
   it("shares concurrent polls but requests fresh data next time", async () => {
@@ -11,6 +13,7 @@ describe("Studio reads", () => {
     await getGenerationStatuses(["a", "b"]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
   it("allows retry after a network failure", async () => {
     const fetchMock = vi
       .fn()
@@ -21,6 +24,7 @@ describe("Studio reads", () => {
     await expect(loadMediaPage({ cursor: null })).resolves.toMatchObject({ ok: true });
   });
 });
+
 it("splits large queues at the Engine batch limit", async () => {
   const fetchMock = vi.fn(async () => Response.json({ ok: true, generations: [] }));
   vi.stubGlobal("fetch", fetchMock);

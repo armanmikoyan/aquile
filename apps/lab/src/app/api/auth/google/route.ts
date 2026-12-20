@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { engineRequest, errorResponse } from "@/lib/engine";
-import { ENGINE_AUTH_PATHS } from "@/app/api/auth/constants";
-import { sessionResponse } from "@/app/api/auth/cookies";
-import type { AuthSession } from "@/app/api/auth/types";
+import { ENGINE_AUTH_PATHS } from "@/lib/auth/constants";
+import { sessionResponse } from "@/lib/auth/cookies";
+import type { AuthSession } from "@aquile/contracts/auth";
 
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as { credential?: unknown; nonce?: unknown } | null;

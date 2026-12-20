@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { testMediaItems } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
 import { MediaVideo } from "./media-video";
 
 const video = testMediaItems.find((item) => item.kind === "video")!;

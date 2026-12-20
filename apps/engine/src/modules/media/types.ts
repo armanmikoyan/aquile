@@ -1,3 +1,4 @@
+import type { AssetGeneration } from "@aquile/contracts/media";
 import type { PageQuery } from "@/shared/types";
 import type { ASPECT_RATIOS, ASSET_ORIGINS, ASSET_STATUS, MEDIA_KINDS } from "./constants";
 
@@ -9,20 +10,7 @@ export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 
 export type AssetStatus = (typeof ASSET_STATUS)[keyof typeof ASSET_STATUS];
 
-export interface AssetGenerationInput {
-  assetId: string;
-  role: string;
-  kind: MediaKind | null;
-  url?: string | null;
-}
-
-export interface AssetGeneration {
-  id: string;
-  prompt: string | null;
-  modelId: string;
-  modelName?: string | null;
-  inputs: AssetGenerationInput[];
-}
+export type { AssetGeneration, AssetGenerationInput } from "@aquile/contracts/media";
 
 export interface MediaAsset {
   id: string;

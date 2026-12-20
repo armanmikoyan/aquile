@@ -1,11 +1,14 @@
+import "@/test/setup/media";
+import "@/test/mocks/session";
 import { Provider } from "jotai";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { testModels } from "@/test/fixtures";
+import { testModels } from "@/test/fixtures/catalog";
 import { TooltipProvider } from "@/ui/tooltip";
 import { Studio } from ".";
-import type { EngineGenerationView, StudioRender } from "./types";
+import type { StudioRender } from "./types";
+import type { EngineGenerationView } from "@/lib/generations/types";
 import { generationToRender } from "./utils";
 
 const GENERATE_LABEL = /^Generate video/;

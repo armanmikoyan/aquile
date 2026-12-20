@@ -11,7 +11,8 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
 import { STUDIO_LABELS, TASK_ICON_KEYS } from "./constants";
-import type { GenerationTask, StudioHeaderProps, StudioTaskTabsProps } from "./types";
+import type { StudioHeaderProps, StudioTaskTabsProps } from "./types";
+import type { GenerationTask } from "@/lib/catalog/types";
 
 export function StudioHeader({ mode }: StudioHeaderProps) {
   return (

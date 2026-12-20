@@ -24,6 +24,8 @@
     "catalog:sync:prod": "node dist/sync.js"
   },
   "dependencies": {
+    "@aquile/contracts": "0.1.0",
+    "@aquile/site-content": "0.1.0",
     "@aws-sdk/client-s3": "^3.1181.0",
     "@aws-sdk/s3-request-presigner": "^3.1181.0",
     "@paddle/paddle-node-sdk": "^3.13.0",

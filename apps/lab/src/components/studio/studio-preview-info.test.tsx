@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { testMediaItems } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
 import { TooltipProvider } from "@/ui/tooltip";
 import { StudioPreviewInfo } from "./studio-preview-info";
 import type { StudioRender, StudioState } from "./types";

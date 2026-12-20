@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   // Trace the workspace root so the standalone server carries the monorepo's
   // hoisted dependencies. Without this Next stops at apps/lab and misses them.
   output: "standalone",
+  transpilePackages: ["@aquile/site-content"],
+  // Keep request-time renders on the same public origin as the built HTML.
+  env: { STATIC_ASSETS_HOST: process.env.STATIC_ASSETS_HOST ?? "" },
   outputFileTracingRoot: path.join(__dirname, "../.."),
   experimental: {
     // Keep security-upgrade reminders on for future `next dev` / `next build`.
@@ -61,14 +64,6 @@ const nextConfig: NextConfig = {
   // no animation). Next rejects a bare "*", so allow every host shape instead.
   // Development only — production is unaffected.
   allowedDevOrigins: ["*.*", "*.*.*", "*.*.*.*", "*.local"],
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;

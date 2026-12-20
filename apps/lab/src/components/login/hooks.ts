@@ -10,8 +10,8 @@ import {
   type KeyboardEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-import type { OAuthProvider } from "@/app/api/auth/oauth/types";
-import { safeNext } from "@/app/api/auth/utils";
+import type { OAuthProvider } from "@aquile/contracts/auth";
+import { safeNext } from "@/lib/auth/utils";
 import { SIGNED_IN_EVENT } from "@/components/auth/constants";
 import { navigate, readMessage, startOAuthSignIn } from "@/components/auth/utils";
 import {

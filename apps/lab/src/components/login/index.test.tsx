@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchMock, routerMock } from "~/vitest.setup";
+import { fetchMock } from "@/test/mocks/fetch";
+import { routerMock } from "@/test/mocks/navigation";
 import { navigate } from "@/components/auth/utils";
 import { Login } from ".";
-import { OAUTH_PROVIDERS } from "@/app/api/auth/oauth/constants";
+import { OAUTH_PROVIDERS } from "@/lib/auth/oauth/constants";
 import { loginCopy, RESEND_COOLDOWN_SECONDS, SENDING_PHASE_MS } from "./constants";
 
 vi.mock("@/components/auth/utils", async (importOriginal) => {
@@ -86,7 +87,8 @@ describe("login", () => {
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith("/api/auth/otp", expect.objectContaining({ method: "POST" })),
     );
-    expect(await screen.findByRole("textbox", { name: "Digit 1 of 6" }, { timeout: 2000 })).toHaveFocus();
+    // The code step moves focus in an effect after its inputs mount.
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Digit 1 of 6" })).toHaveFocus(), { timeout: 2000 });
     expect(screen.getByRole("status")).toHaveTextContent("arman@wildscape.ai");
   });
 

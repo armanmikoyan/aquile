@@ -17,6 +17,7 @@ coverage/
 .next/
 .next-build/
 .next-e2e/
+.next-profile/
 out/
 
 # production

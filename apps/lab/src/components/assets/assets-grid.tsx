@@ -1,8 +1,9 @@
 "use client";
 
+import { assetKey } from "@/lib/media/utils";
 import { useSyncExternalStore } from "react";
 import { PresenceList } from "@/motion/presence-list";
-import { aspectRatioNumber, balanceColumns } from "@/components/site/utils";
+import { aspectRatioNumber, balanceColumns } from "@/lib/site/utils";
 import { AssetTile } from "./asset-tile";
 import type { AssetsGridProps } from "./types";
 
@@ -58,8 +59,8 @@ export function AssetsGrid({ groups, favoriteIds, onFavoriteChange, onSelect }: 
                     {(asset) => (
                       <AssetTile
                         asset={asset}
-                        favorite={favoriteIds.has(asset.assetId ?? asset.id)}
-                        onFavoriteChange={(favorite) => onFavoriteChange(asset.assetId ?? asset.id, favorite)}
+                        favorite={favoriteIds.has(assetKey(asset))}
+                        onFavoriteChange={(favorite) => onFavoriteChange(assetKey(asset), favorite)}
                         onSelect={onSelect}
                       />
                     )}

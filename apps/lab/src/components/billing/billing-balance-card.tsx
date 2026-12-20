@@ -1,5 +1,5 @@
 import { CoinsIcon as Coins } from "@phosphor-icons/react/ssr";
-import { formatUSD } from "@/components/pricing/utils";
+import { formatUSD } from "@/lib/billing/money";
 import { BILLING_COPY } from "./constants";
 
 export function BillingBalanceCard({

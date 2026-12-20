@@ -2,7 +2,7 @@
 
 import { cn } from "cn";
 import { useHaptics } from "@/hooks/use-haptics";
-import type { MediaSourceFilter } from "@/components/media-card/types";
+import type { MediaSourceFilter } from "@/lib/media/types";
 import { ASSETS_COPY, SOURCE_FILTERS } from "./constants";
 
 /** A quiet text rail for the second facet: the kind stays the primary tabs. */

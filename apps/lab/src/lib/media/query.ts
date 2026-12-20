@@ -1,5 +1,5 @@
 import { ENGINE_PATHS } from "@/lib/engine/constants";
-import type { MediaKind, MediaOrigin } from "@/components/media-card/types";
+import type { MediaKind, MediaOrigin } from "@/lib/media/types";
 
 /** The engine's default page size, mirrored so cursors line up across callers. */
 export const MEDIA_PAGE_SIZE = 20;

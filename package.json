@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "dev": "npm run dev --workspace @aquile/lab",
@@ -14,7 +15,7 @@
     "catalog:sync": "npm run catalog:sync --workspace @aquile/engine",
     "build": "npm run build --workspace @aquile/lab",
     "start": "npm run start --workspace @aquile/lab --",
-    "lint": "oxlint",
+    "lint": "oxlint && node scripts/check-boundaries.mjs",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",

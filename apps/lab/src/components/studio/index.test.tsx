@@ -1,13 +1,17 @@
+import "@/test/setup/media";
+import "@/test/mocks/session";
 import { Provider } from "jotai";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { testMediaItems, testModels } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
+import { testModels } from "@/test/fixtures/catalog";
 import { Studio } from ".";
 import { StudioSkeleton } from "./studio-skeleton";
-import type { GenerationMode, ModelOption } from "./types";
+import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
 import { TooltipProvider } from "@/ui/tooltip";
-import { fetchMock, setPathname, setSearchParams } from "~/vitest.setup";
+import { fetchMock } from "@/test/mocks/fetch";
+import { setPathname, setSearchParams } from "@/test/mocks/navigation";
 
 const GENERATE_LABEL: Record<GenerationMode, RegExp> = {
   video: /^Generate video/,

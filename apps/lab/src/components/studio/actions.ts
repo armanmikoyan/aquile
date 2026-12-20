@@ -1,16 +1,15 @@
 "use server";
+import { USER_MEDIA_TAG } from "@/lib/media/constants";
 import { updateTag } from "next/cache";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineSend } from "@/lib/engine/data";
-import type {
-  DeleteGenerationResult,
-  GenerationResponse,
-  SubmitGenerationInput,
-  SubmitGenerationResult,
-} from "./types";
+import type { SubmitGenerationInput, SubmitGenerationResult } from "./types";
+import type { DeleteGenerationResult, GenerationResponse } from "@/lib/generations/types";
+
 const IDEMPOTENCY_HEADER = "Idempotency-Key";
+
 export async function revalidateUserMedia(): Promise<void> {
-  updateTag("user-media");
+  updateTag(USER_MEDIA_TAG);
 }
 
 /** Create a generation from the studio; the idempotency key makes a retried press safe. */

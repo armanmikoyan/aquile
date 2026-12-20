@@ -44,11 +44,22 @@ jobs:
       - name: Check required variables
         env:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+          STATIC_ASSETS_HOST: ${{ vars.STATIC_ASSETS_HOST }}
+          R2_STATIC_PUBLIC_URL: ${{ secrets.R2_STATIC_PUBLIC_URL }}
         run: |
           if [ -z "$PRODUCTION_URL" ]; then
             echo "::error::Set PRODUCTION_URL as a repository or production environment variable."
             exit 1
           fi
+
+          # Only the public hostname goes into the image, never storage credentials.
+          host="${STATIC_ASSETS_HOST:-${R2_STATIC_PUBLIC_URL#https://}}"
+          host="${host%/}"
+          if [[ ! "$host" =~ ^[a-z0-9.-]+$ ]]; then
+            echo "::error::Set STATIC_ASSETS_HOST to the public media hostname."
+            exit 1
+          fi
+          echo "SITE_MEDIA_HOST=$host" >> "$GITHUB_ENV"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -81,7 +92,7 @@ jobs:
           build-args: |
             SITE_URL=${{ vars.PRODUCTION_URL }}
             NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
-            STATIC_ASSETS_HOST=${{ vars.STATIC_ASSETS_HOST }}
+            STATIC_ASSETS_HOST=${{ env.SITE_MEDIA_HOST }}
           tags: |
             ${{ env.DOCKER_LAB_IMAGE }}:latest
             ${{ env.DOCKER_LAB_IMAGE }}:${{ github.sha }}

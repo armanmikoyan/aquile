@@ -1,5 +1,6 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { MediaItem, MediaOrigin } from "@/components/media-card/types";
+import type { MediaItem, MediaOrigin } from "@/lib/media/types";
 import { countSources, assetTime, dayLabel, filterAssets, groupAssetsByDay } from "./utils";
 
 function asset(id: string, uploadedAt?: string, origin: MediaOrigin = "uploaded"): MediaItem {

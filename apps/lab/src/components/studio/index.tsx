@@ -1,6 +1,6 @@
 "use client";
 
-import { useSelectedModel } from "./hooks";
+import { useSelectedModel } from "./hooks/use-selected-model";
 import { StudioPromptPrefill } from "./studio-prompt-prefill";
 import { StudioUnavailable } from "./studio-unavailable";
 import { StudioWorkspace } from "./studio-workspace";

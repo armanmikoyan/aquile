@@ -12,9 +12,9 @@ import {
   MagicWandIcon as Wand2,
 } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
-import { AUDIO_GUIDE, GUIDE_CLIPS, TASK_GUIDES } from "./constants";
-import { StudioImageGuide } from "./studio-image-guide";
-import type { GenerationTask, GenerationMode } from "./types";
+import { AUDIO_GUIDE, GUIDE_CLIPS, TASK_GUIDES } from "./guides/guide-constants";
+import { StudioImageGuide } from "./guides/studio-image-guide";
+import type { GenerationTask, GenerationMode } from "@/lib/catalog/types";
 
 const TASK_ICONS: Record<GenerationTask, typeof Sparkles> = {
   text_to_video: Clapperboard,

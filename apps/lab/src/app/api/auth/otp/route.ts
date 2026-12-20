@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { engineRequest, errorResponse } from "@/lib/engine";
-import { ENGINE_AUTH_PATHS } from "@/app/api/auth/constants";
-import type { OtpAccepted } from "@/app/api/auth/types";
+import { ENGINE_AUTH_PATHS } from "@/lib/auth/constants";
+import type { OtpAccepted } from "@/lib/auth/types";
 
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as { email?: unknown } | null;

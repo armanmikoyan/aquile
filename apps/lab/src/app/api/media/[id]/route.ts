@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import type { EngineAsset } from "@/components/media-card/types";
-import { SESSION_COOKIE } from "@/app/api/auth/constants";
+import type { EngineAsset } from "@/lib/media/types";
+import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineRequest, errorResponse } from "@/lib/engine";
 

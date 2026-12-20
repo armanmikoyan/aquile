@@ -30,6 +30,13 @@ export function HomeVideos({ items = [] }: HomeSectionProps) {
                 <HomeMediaTile
                   key={`${item.id}-${index}`}
                   item={item}
+                  sizes={
+                    index === 2
+                      ? "(min-width: 768px) 33vw, 50vw"
+                      : index === VIDEO_GRID_CELLS.length - 1
+                        ? "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 100vw"
+                        : undefined
+                  }
                   ratio={null}
                   className={`h-full ${index === VIDEO_GRID_CELLS.length - 1 ? "col-span-2 md:col-span-1" : ""} ${VIDEO_GRID_CELLS[index]}`}
                 />

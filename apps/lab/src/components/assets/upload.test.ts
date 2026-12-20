@@ -1,5 +1,6 @@
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { EngineAsset } from "@/components/media-card/types";
+import type { EngineAsset } from "@/lib/media/types";
 
 const requestAssetUploadMock = vi.hoisted(() => vi.fn());
 const completeAssetUploadMock = vi.hoisted(() => vi.fn());

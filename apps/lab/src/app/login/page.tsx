@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { REFRESH_COOKIE, SESSION_COOKIE } from "@/app/api/auth/constants";
+import { ENGINE_AUTH_PATHS, SESSION_COOKIE } from "@/lib/auth/constants";
+import type { SessionUser } from "@aquile/contracts/auth";
 import { Login } from "@/components/login";
-import { EMPTY_SITE } from "@/components/site/constants";
-import type { SitePayload } from "@/components/site/types";
-import { resolveMediaItem, resolveMediaItems, sitePath } from "@/components/site/utils";
-import { engineCached } from "@/lib/engine/data";
+import { getSite } from "@/lib/site/query";
+import { resolveMediaItem, resolveMediaItems } from "@/lib/site/utils";
+import { engineRequest } from "@/lib/engine";
 import type { LoginPageProps } from "./types";
 
 export const instant = false;
@@ -17,12 +17,14 @@ export const metadata: Metadata = {
 };
 
 export default async function Page({ searchParams }: LoginPageProps) {
-  const store = await cookies();
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
 
-  if (store.has(SESSION_COOKIE) || store.has(REFRESH_COOKIE)) redirect("/");
+  if (token) {
+    const session = await engineRequest<{ user: SessionUser }>(ENGINE_AUTH_PATHS.session, { token });
+    if (session.ok && session.data.user) redirect("/");
+  }
 
-  const [params, cached] = await Promise.all([searchParams, engineCached<SitePayload>(sitePath(["login"]))]);
-  const site = cached ?? EMPTY_SITE;
+  const [params, site] = await Promise.all([searchParams, getSite("login")]);
   const next = typeof params.next === "string" ? params.next : undefined;
   const error = typeof params.error === "string" ? params.error : undefined;
   const login = site.entries.login;

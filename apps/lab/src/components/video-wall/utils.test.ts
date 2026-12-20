@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { WALL_FAST_SECONDS, WALL_SLOW_SECONDS } from "./constants";
 import { wallColumnDuration } from "./utils";

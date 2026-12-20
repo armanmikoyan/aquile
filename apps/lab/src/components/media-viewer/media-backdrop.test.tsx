@@ -1,8 +1,8 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { testMediaItems } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
 import { MediaBackdrop } from "./media-backdrop";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 
 const image = testMediaItems.find((item) => item.kind === "image")!;
 const audio: MediaItem = { ...image, kind: "audio", poster: undefined };

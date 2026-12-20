@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { REFRESH_COOKIE, SESSION_COOKIE } from "@/app/api/auth/constants";
-import { OAUTH_COOKIE } from "@/app/api/auth/oauth/constants";
-import { fetchMock } from "~/vitest.setup";
+import { REFRESH_COOKIE, SESSION_COOKIE } from "@/lib/auth/constants";
+import { OAUTH_COOKIE } from "@/lib/auth/oauth/constants";
+import { fetchMock } from "@/test/mocks/fetch";
 import { proxy } from "./proxy";
 
 function request(path: string, cookies: Record<string, string> = {}) {

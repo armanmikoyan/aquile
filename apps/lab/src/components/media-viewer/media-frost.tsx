@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { POSTER_FIRST_FRAME } from "@/components/media-poster/constants";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 
 /**
  * The asset's own colors, blurred into a frosted surface. Rendered straight

@@ -1,6 +1,8 @@
+import "@/test/mocks/session";
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { fetchMock, routerMock, setPathname } from "~/vitest.setup";
+import { fetchMock } from "@/test/mocks/fetch";
+import { routerMock, setPathname } from "@/test/mocks/navigation";
 import { AuthGate } from "./auth-gate";
 
 function json(body: unknown, status = 200) {

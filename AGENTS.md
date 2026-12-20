@@ -13,6 +13,9 @@ work.
 
 - For Next.js APIs and conventions, read `node_modules/next/dist/docs/` first;
   this version differs from older releases.
+- Keep features in `apps/lab/src/components` and respect the import boundaries
+  in `ARCHITECTURE.md`, including type-only imports. If a shared contract
+  changes, also run the engine tests.
 - Before calling work done: `npm run check` and `npm run build`.
 
 ## Design system

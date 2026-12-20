@@ -1,27 +1,20 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { testMediaItems } from "@/test/fixtures";
-import type { EngineAssetView, EngineGenerationView, ModelOption, Offering } from "./types";
+import { testMediaItems } from "@/test/fixtures/media";
+import type { EngineAssetView, EngineGenerationView } from "@/lib/generations/types";
+import type { ModelOption, Offering } from "@/lib/catalog/types";
 import {
-  aspectRatioLabel,
-  aspectRatiosFor,
   attachmentAsset,
   durationIndex,
-  durationsFor,
-  featuredModels,
-  filterModels,
   formatDuration,
   formatDurationRange,
   formatRate,
   generationToRender,
-  groupModelsByVendor,
   inputSlotsForTask,
   mergeRenders,
-  modelsForMode,
   outputItem,
-  quoteQuery,
   quoteTotalFor,
   referenceEntries,
-  resolutionsFor,
   resolveGenerationTask,
   spokenDuration,
   slotHint,
@@ -29,9 +22,19 @@ import {
   slotLimit,
   slotSummary,
   splitPromptReferences,
-  supportsModelTask,
-  toModelOption,
 } from "./utils";
+import {
+  aspectRatioLabel,
+  aspectRatiosFor,
+  durationsFor,
+  featuredModels,
+  filterModels,
+  groupModelsByVendor,
+  modelsForMode,
+  resolutionsFor,
+  supportsModelTask,
+} from "@/lib/catalog/options";
+import { toModelOption } from "@/lib/catalog/utils";
 
 const model = (overrides: Partial<ModelOption> = {}): ModelOption => ({
   id: "mdl_test",
@@ -379,46 +382,6 @@ describe("quoteTotalFor", () => {
     expect(
       quoteTotalFor(model({ unit: "per_image", unitPrice: 0.07, discountPercent: 10 }), "1 MP", 99, false),
     ).toBeCloseTo(0.063, 6);
-  });
-});
-
-describe("quoteQuery", () => {
-  it("sends the video settings with the duration", () => {
-    const params = new URLSearchParams(
-      quoteQuery({
-        modelId: "mdl_test",
-        mode: "video",
-        resolution: "1080p",
-        aspectRatio: "16:9",
-        durationSeconds: 5,
-        audio: true,
-      }),
-    );
-
-    expect(Object.fromEntries(params)).toEqual({
-      kind: "create",
-      modelId: "mdl_test",
-      mode: "video",
-      resolution: "1080p",
-      aspectRatio: "16:9",
-      audio: "true",
-      durationSeconds: "5",
-    });
-  });
-
-  it("leaves the duration out for images", () => {
-    const params = new URLSearchParams(
-      quoteQuery({
-        modelId: "mdl_test",
-        mode: "image",
-        resolution: "1 MP",
-        aspectRatio: "1:1",
-        durationSeconds: null,
-        audio: false,
-      }),
-    );
-
-    expect(params.has("durationSeconds")).toBe(false);
   });
 });
 

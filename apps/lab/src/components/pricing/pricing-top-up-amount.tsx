@@ -2,7 +2,7 @@
 
 import { MinusIcon as Minus, PlusIcon as Plus } from "@phosphor-icons/react/ssr";
 import { RollingNumber } from "@/motion/rolling-number";
-import { amountLabel } from "@/components/pricing/utils";
+import { amountLabel } from "@/lib/billing/money";
 import { useHaptics } from "@/hooks/use-haptics";
 import { PRICING_COPY } from "./constants";
 import { QuantityButton } from "./pricing-quantity-button";

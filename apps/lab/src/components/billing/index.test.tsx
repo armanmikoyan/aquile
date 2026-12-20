@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetLiveBalance, setLiveBalance } from "@/components/sidebar/balance-store";
-import { testTransactions } from "@/test/fixtures";
+import { testTransactions } from "@/test/fixtures/billing";
 
 const loadTransactionPageMock = vi.hoisted(() => vi.fn());
 

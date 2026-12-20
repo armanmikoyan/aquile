@@ -5,8 +5,8 @@ import { ArrowUpRightIcon as ArrowUpRight, FilmSlateIcon as Clapperboard, ImageI
 import { cn } from "cn";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
-import { MediaKindBadge } from "@/ui/media-kind-badge";
-import type { MediaItem } from "@/components/media-card/types";
+import { MediaKindBadge } from "@/components/media-card/media-kind-badge";
+import type { MediaItem } from "@/lib/media/types";
 import { Button } from "@/ui/button";
 import { GENERATE_EMPTY_ACTIONS, GENERATE_EMPTY_COPY, type GenerateEmptyKind } from "./constants";
 

@@ -1,5 +1,5 @@
 import type { ElementType, ReactElement, ReactNode, RefObject } from "react";
-import type { SiteSidebarEntry } from "@/components/site/types";
+import type { SiteSidebarEntry } from "@/lib/site/types";
 
 export type SidebarItemProps = {
   label: string;

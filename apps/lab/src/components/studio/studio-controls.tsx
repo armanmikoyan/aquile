@@ -4,7 +4,7 @@ import { StudioAspectField } from "./studio-aspect-field";
 import { StudioCostFooter } from "./studio-cost-footer";
 import { StudioDurationField } from "./studio-duration-field";
 import { StudioTaskSelect } from "./studio-header";
-import { StudioInputsField } from "./studio-inputs-field";
+import { StudioInputsField } from "./inputs/studio-inputs-field";
 import { StudioModelField } from "./studio-model-field";
 import { StudioPromptField } from "./studio-prompt-field";
 import { StudioResolutionField } from "./studio-resolution-field";
@@ -13,8 +13,6 @@ import type { StudioScopedProps } from "./types";
 
 export function StudioControls({ studio }: StudioScopedProps) {
   const { taskFields } = studio;
-  const promptAtBottom = taskFields.prompt;
-  const prompt = taskFields.prompt ? <StudioPromptField studio={studio} /> : null;
   const showAspect = taskFields.aspect && studio.aspectOptions.length > 0;
   const showResolution = taskFields.resolution && studio.resolutionOptions.some((option) => option !== "Original");
   const hasShape = showAspect || showResolution;
@@ -30,7 +28,6 @@ export function StudioControls({ studio }: StudioScopedProps) {
       />
       <aside className="flex min-h-0 flex-1 flex-col bg-surface lg:overflow-hidden lg:rounded-lg">
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          {promptAtBottom ? null : prompt}
           <StudioInputsField studio={studio} />
           <StudioModelField studio={studio} />
           {hasShape ? (
@@ -40,7 +37,11 @@ export function StudioControls({ studio }: StudioScopedProps) {
             </div>
           ) : null}
           {taskFields.duration && studio.durationOptions.length > 0 ? <StudioDurationField studio={studio} /> : null}
-          {promptAtBottom ? <div className="mt-5">{prompt}</div> : null}
+          {taskFields.prompt ? (
+            <div className="mt-5">
+              <StudioPromptField studio={studio} />
+            </div>
+          ) : null}
         </div>
         <StudioCostFooter studio={studio} />
       </aside>

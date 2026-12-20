@@ -1,141 +1,19 @@
+import type {
+  GenerationSettingInput,
+  GenerationInputRef,
+  EngineGenerationStatus,
+  EngineGeneration,
+  EngineGenerationView,
+} from "@/lib/generations/types";
+import type { GenerationMode, GenerationTask, InputRole, StudioTake, ModelOption, Quote } from "@/lib/catalog/types";
 import type { ReactNode } from "react";
-import type { MediaItem, MediaKind, MediaOrigin } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 import type { FieldProps } from "@/components/settings/types";
-import type { useStudio } from "./hooks";
-import type { IMAGE_TASK_GUIDES, StudioTaskTab } from "./constants";
-
-export type GenerationMode = MediaKind;
+import type { useStudio } from "./hooks/use-studio";
+import type { StudioTaskTab } from "./constants";
+import type { IMAGE_TASK_GUIDES } from "./guides/guide-constants";
 
 export type StudioPreviewTab = "guide" | "generations";
-
-/** What a generation does with its inputs, mirroring the engine's task names. */
-export type GenerationTask =
-  | "text_to_video"
-  | "image_to_video"
-  | "first_last_frame"
-  | "video_to_video"
-  | "reference_image"
-  | "text_to_image"
-  | "image_to_image"
-  | "text_to_audio"
-  | "text_to_speech"
-  | "text_to_music";
-
-export type InputRole = "first_frame" | "last_frame" | "reference_image" | "source_video";
-
-export type InputSlot = {
-  role: InputRole;
-  kind: ModelInputKind;
-  min: number;
-  max: number;
-};
-
-export type AudioTake = {
-  id: string;
-  title: string;
-  kind: "audio";
-  poster: string;
-  duration: string;
-  createdAt: string;
-};
-
-export type StudioTake = MediaItem | AudioTake;
-
-export type ModelInputKind = "image" | "video" | "audio";
-
-export type PriceUnit = "per_second" | "per_image";
-
-export type ModelCapabilities = {
-  modes: GenerationMode[];
-  inputs: ModelInputKind[];
-  resolutions: string[];
-  durationsSeconds: number[];
-  aspectRatios: string[];
-  audio: boolean;
-  tasks: GenerationTask[];
-  inputSlots: InputSlot[];
-};
-
-export type ModelVendor = {
-  id: string;
-  name: string;
-  logoUrl: string | null;
-};
-
-/** One entry of the engine's offerings: a model a customer can use now, with its selling price. */
-export type Offering = {
-  model: {
-    id: string;
-    slug: string;
-    name: string;
-    summary: string;
-    vendor: ModelVendor | null;
-    capabilities: ModelCapabilities;
-  };
-  price: {
-    unit: PriceUnit;
-    unitPriceMicros: number;
-    rules: {
-      tiers: { minQuantity: number; unitPriceMicros: number }[];
-      resolutionMultipliers: Record<string, number>;
-      audioMultiplier: number;
-      discountPercent: number;
-    };
-    example: { units: number; totalMicros: number };
-    currency: string;
-  };
-};
-
-/** From `minQuantity` outputs upward, each output costs `unitPrice` dollars. */
-export type VolumeTier = {
-  minQuantity: number;
-  unitPrice: number;
-};
-
-export type OfferingsResponse = {
-  offerings: Offering[];
-};
-
-export type QuoteRequest = {
-  modelId: string;
-  mode: GenerationMode;
-  resolution: string;
-  aspectRatio: string;
-  durationSeconds: number | null;
-  audio: boolean;
-};
-
-export type QuoteResponse = {
-  quote: {
-    totalMicros: number;
-  };
-};
-
-export type ModelOption = {
-  id: string;
-  slug: string;
-  displayName: string;
-  summary: string;
-  vendor: ModelVendor | null;
-  capabilities: ModelCapabilities;
-  /** Promotional label shown in the model picker ("New", "Top", "Hot"). */
-  badge?: string;
-  unit: PriceUnit;
-  unitPrice: number;
-  /** True when resolution or audio raise the price above `unitPrice`. */
-  priceVaries: boolean;
-  tiers: VolumeTier[];
-  resolutionMultipliers: Record<string, number>;
-  audioMultiplier: number;
-  discountPercent: number;
-  example: { units: number; total: number };
-};
-
-/** The last quoted total in dollars; `pending` while a newer quote is on its way. */
-export type Quote = {
-  total: number | null;
-  pending: boolean;
-};
 
 export type StudioCostProps = {
   cost: Quote;
@@ -217,81 +95,10 @@ export type StudioSelectFieldProps = {
   contentClassName?: string;
 };
 
-/** The engine's setting shape for a generation. */
-export type GenerationSettingInput = {
-  mode: GenerationMode;
-  resolution: string;
-  aspectRatio: string;
-  durationSeconds: number | null;
-  audio: boolean;
-  task: GenerationTask | null;
-};
-
-export type GenerationInputRef = {
-  assetId: string;
-  role: InputRole;
-};
-
 /** A reference chosen in the home composer, waiting for the studio to attach it. */
 export type ComposerAttachment = {
   name: string;
   asset?: MediaItem;
-};
-
-export type EngineGenerationStatus = "queued" | "running" | "succeeded" | "failed";
-
-/** The accepted generation as `POST /api/v1/generations` returns it. */
-export type EngineGeneration = {
-  id: string;
-  status: EngineGenerationStatus;
-  priceMicros: number;
-  currency: string;
-  outputAssetId: string | null;
-  failureCode: string | null;
-  createdAt: string;
-  completedAt: string | null;
-};
-
-export type EngineAssetView = {
-  id: string;
-  kind: MediaKind;
-  origin: MediaOrigin;
-  contentType: string;
-  sizeBytes: number;
-  width: number | null;
-  height: number | null;
-  durationMs: number | null;
-  aspectRatio: string | null;
-  favorite?: boolean;
-  createdAt: string;
-  url: string | null;
-  urlExpiresAt: string | null;
-  status: string;
-};
-
-/** The generation as `GET /api/v1/generations/:id` returns it, with signed output. */
-export type EngineGenerationView = EngineGeneration & {
-  prompt: string | null;
-  modelId: string;
-  settings: GenerationSettingInput;
-  inputs: { assetId: string; role: string; url: string | null; kind: MediaKind | null }[];
-  output: EngineAssetView | null;
-};
-
-export type GenerationResponse = {
-  generation: EngineGeneration;
-};
-
-export type GetGenerationsResult =
-  | { ok: true; generations: EngineGenerationView[]; nextCursor: string | null; total: number }
-  | { ok: false; status: number; message: string };
-
-export type DeleteGenerationResult = { ok: true } | { ok: false; status: number; message: string };
-
-export type EngineGenerationPage = {
-  generations: EngineGenerationView[];
-  nextCursor: string | null;
-  total: number;
 };
 
 export type SubmitGenerationInput = {

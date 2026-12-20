@@ -1,7 +1,7 @@
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 import type { MegaMenuPreviewsProps } from "./types";
 
 const ACTION_LABEL: Record<MediaItem["kind"], string> = {
@@ -30,7 +30,6 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
               <MediaPoster
                 item={item}
                 alt={item.title}
-                sizes="160px"
                 className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
               />
               {active && item.kind === "video" ? (

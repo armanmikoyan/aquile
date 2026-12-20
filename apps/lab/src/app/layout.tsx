@@ -1,25 +1,23 @@
+import { SITE_ENTRIES } from "@aquile/site-content";
 import type { ReactNode } from "react";
 import { io } from "next/cache";
 import type { Metadata, Viewport } from "next";
 import { Providers } from "@/app/providers";
 import { AppShell } from "@/app/shell";
-import type { AppShellChrome, AppShellStudio } from "@/app/shell-state";
+import type { AppShellChrome, AppShellStudio } from "@/components/shell/state";
 import { SOCIAL_SRC } from "@/components/brand/constants";
 import { GoogleOneTap } from "@/components/auth/google-one-tap";
 import { CookieConsent } from "@/components/cookie-consent";
-import type { EngineBalance } from "@/components/billing/types";
+import { getBalance } from "@/lib/billing/balance";
 import { menuFeaturesFromOfferings, menuModelsFromOfferings } from "@/components/nav/models";
 import type { SerializedMegaMenu } from "@/components/nav/types";
-import { EMPTY_SITE } from "@/components/site/constants";
-import type { SitePayload } from "@/components/site/types";
-import type { OfferingsResponse } from "@/components/studio/types";
-import { resolveMediaItems, resolvePresetItems, sitePath, studioTakes } from "@/components/site/utils";
-import { microsToUSD, toModelOption } from "@/components/studio/utils";
-import { ENGINE_PATHS } from "@/lib/engine/constants";
-import { engineCached, engineGet } from "@/lib/engine/data";
+import { getSite } from "@/lib/site/query";
+import { getCatalog } from "@/lib/catalog/query";
+import { resolveMediaItems, resolvePresetItems, studioTakes } from "@/lib/site/utils";
 import { INTER, SPACE_MONO } from "@/app/fonts";
 import "./globals.css";
 
+const menus = SITE_ENTRIES.nav?.megaMenus.map((menu) => ({ ...menu, previews: [] }));
 const SITE_URL = process.env.SITE_URL ?? "https://wildscape.ai";
 
 export const metadata: Metadata = {
@@ -58,9 +56,7 @@ export const viewport: Viewport = {
 async function balance(): Promise<number> {
   await io();
 
-  const data = await engineGet<{ balance: EngineBalance }>(ENGINE_PATHS.balance);
-
-  return microsToUSD(data?.balance.availableMicros ?? 0);
+  return (await getBalance()).available;
 }
 
 /**
@@ -69,14 +65,10 @@ async function balance(): Promise<number> {
  * already painted; results are server-cached, so this is not a per-request cost.
  */
 async function loadChrome(): Promise<AppShellChrome> {
-  const [cachedSite, offerings] = await Promise.all([
-    engineCached<SitePayload>(sitePath(["nav", "sidebar", "studio"])),
-    engineCached<OfferingsResponse>(ENGINE_PATHS.offerings),
-  ]);
-  const site = cachedSite ?? EMPTY_SITE;
+  const [site, catalog] = await Promise.all([getSite("nav", "sidebar", "studio"), getCatalog()]);
   const studioEntry = site.entries.studio;
   const studio: AppShellStudio = {
-    models: offerings?.offerings.map(toModelOption) ?? [],
+    models: catalog.models,
     takes: {
       video: studioTakes("video", site),
       image: studioTakes("image", site),
@@ -86,8 +78,8 @@ async function loadChrome(): Promise<AppShellChrome> {
   };
   const navMenus: SerializedMegaMenu[] | undefined = site.entries.nav?.megaMenus.map((menu) => ({
     ...menu,
-    features: menuFeaturesFromOfferings(offerings?.offerings, menu.key),
-    models: menuModelsFromOfferings(offerings?.offerings, menu.key),
+    features: menuFeaturesFromOfferings(catalog.offerings, menu.key),
+    models: menuModelsFromOfferings(catalog.offerings, menu.key),
     previews: resolveMediaItems(menu.previews, site.assets),
   }));
 
@@ -103,7 +95,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body>
         <Providers>
-          <AppShell chromePromise={loadChrome()} balancePromise={balance()}>
+          <AppShell
+            menus={menus}
+            sidebar={SITE_ENTRIES.sidebar}
+            chromePromise={loadChrome()}
+            balancePromise={balance()}
+          >
             {children}
           </AppShell>
           <GoogleOneTap />

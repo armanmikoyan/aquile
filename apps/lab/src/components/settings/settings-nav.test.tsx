@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { setPathname } from "~/vitest.setup";
+import { setPathname } from "@/test/mocks/navigation";
 import { SettingsNav } from "./settings-nav";
 
 describe("settings nav", () => {

@@ -16,7 +16,7 @@ import {
 import { useTopUpEstimate } from "./hooks";
 import { PaddleTopUpDialog } from "./paddle-top-up-dialog";
 import type { PricingTopUpEstimateProps } from "./types";
-import { formatUSDRate } from "./utils";
+import { formatUSDRate } from "@/lib/billing/money";
 import { ModelLogo } from "@/components/model/model-logo";
 import { ModelPicker } from "@/components/model/model-picker";
 import { fireBalanceReward } from "@/components/sidebar/account-spotlight";

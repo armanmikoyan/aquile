@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { testUser } from "@/test/fixtures";
+import { testUser } from "@/test/fixtures/account";
 import { SettingsAccountPane } from "./settings-account-pane";
 import { SettingsAccountSkeleton, SettingsNotificationsSkeleton } from "./settings-skeleton";
 

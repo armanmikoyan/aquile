@@ -37,7 +37,6 @@ export function AssetsDropZone({ onUploaded }: AssetsDropZoneProps) {
     uploadingRef.current = true;
     setUploading(true);
 
-    let uploaded = false;
     let failure: string | null = null;
 
     try {
@@ -46,7 +45,6 @@ export function AssetsDropZone({ onUploaded }: AssetsDropZoneProps) {
           const result = await uploadAssetFile(file);
 
           if (result.ok) {
-            uploaded = true;
             onUploaded?.(result.item);
           } else {
             failure = result.message || ASSETS_COPY.uploadFailed;
@@ -61,7 +59,6 @@ export function AssetsDropZone({ onUploaded }: AssetsDropZoneProps) {
     }
 
     if (failure) setError(failure);
-    if (uploaded) router.refresh();
   }
 
   return (

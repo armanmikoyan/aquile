@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { wallColumnDuration } from "./utils";
 import { useWallColumnCount, useWallLive } from "./hooks";
-import { WALL_COLUMN_VISIBILITY, WALL_REPEAT_DELAY_MS } from "./constants";
+import { WALL_COLUMN_VISIBILITY, WALL_NARROW_COLUMNS, WALL_REPEAT_DELAY_MS } from "./constants";
 import type { VideoWallProps } from "./types";
 import { VideoWallTile } from "./video-wall-tile";
 
@@ -49,8 +49,9 @@ export function VideoWall({ columns = [] }: VideoWallProps) {
                       key={`${repeat}-${item.id}-${index}`}
                       item={item}
                       live={live && (repeat === 0 || repeatLive)}
-                      preload={columnIndex === 0 && index === 0 ? "auto" : "none"}
-                      priority={repeat === 0 && index === 0}
+                      preload={repeat === 0 && columnIndex === 0 && index === 0 ? "auto" : "none"}
+                      priority={repeat === 0 && index === 0 && columnIndex < WALL_NARROW_COLUMNS}
+                      firstPass={repeat === 0}
                     />
                   ))}
                 </div>

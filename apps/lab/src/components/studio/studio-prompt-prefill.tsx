@@ -3,10 +3,11 @@
 import { Suspense, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { promptAtom, selectedModelAtom, taskAtom } from "./state";
-import { syncStudioQuery, useSharedState } from "./hooks";
+import { syncStudioQuery } from "@/components/studio/studio-query";
+import { useSharedState } from "@/hooks/use-shared-state";
 import { STUDIO_TASKS } from "./constants";
-import { supportsModelTask } from "./utils";
-import type { GenerationMode, ModelOption } from "./types";
+import { supportsModelTask } from "@/lib/catalog/options";
+import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
 
 /**
  * Prefills the composer from `?task=`, `?prompt=` and `?model=`. Menu links

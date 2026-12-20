@@ -1,4 +1,4 @@
-import type { MediaSourceFilter } from "@/components/media-card/types";
+import type { MediaSourceFilter } from "@/lib/media/types";
 
 export const ASSETS_COPY = {
   title: "Assets",

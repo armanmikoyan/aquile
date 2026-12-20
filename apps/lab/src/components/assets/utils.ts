@@ -1,5 +1,5 @@
-import { MEDIA_DATE_LOCALE } from "@/components/media-card/constants";
-import type { MediaItem, MediaSourceFilter } from "@/components/media-card/types";
+import { MEDIA_DATE_LOCALE } from "@/lib/media/constants";
+import type { MediaItem, MediaSourceFilter } from "@/lib/media/types";
 import { ASSETS_COPY } from "./constants";
 import type { AssetGroup } from "./types";
 

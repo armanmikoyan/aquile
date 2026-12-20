@@ -20,6 +20,7 @@ import {
   UPLOAD_SWEEP_INTERVAL_MS,
   UPLOAD_URL_TTL_SECONDS,
 } from "./constants";
+import { previewUrl } from "./preview";
 import * as repository from "./repository";
 import type {
   AssetPage,
@@ -55,6 +56,9 @@ async function signedView(
 
   if (publicUrl) return toAssetView(asset, { url: publicUrl, expiresAt: null });
 
+  if (!responseContentDisposition && ttlSeconds === DOWNLOAD_URL_TTL_SECONDS)
+    return toAssetView(asset, await previewUrl(objectLocation(asset)));
+
   const url = await storage.presignGetObject({
     ...objectLocation(asset),
     expiresIn: ttlSeconds,
@@ -78,7 +82,9 @@ async function withGenerationInputUrls(assets: MediaAsset[], viewerId: string): 
     for (const input of asset.generation?.inputs ?? []) inputIds.add(input.assetId);
   }
 
-  const urls = new Map<string, string | null>();
+  const views = await Promise.all(assets.map((asset) => signedView(asset)));
+  const urls = new Map(views.map((view) => [view.id, view.url]));
+  for (const id of urls.keys()) inputIds.delete(id);
 
   if (inputIds.size > 0) {
     const wanted = [...inputIds];
@@ -97,21 +103,17 @@ async function withGenerationInputUrls(assets: MediaAsset[], viewerId: string): 
     }
   }
 
-  return Promise.all(
-    assets.map(async (asset) => {
-      const view = await signedView(asset);
+  return views.map((view) => {
+    if (!view.generation) return view;
 
-      if (!view.generation) return view;
-
-      return {
-        ...view,
-        generation: {
-          ...view.generation,
-          inputs: view.generation.inputs.map((input) => ({ ...input, url: urls.get(input.assetId) ?? null })),
-        },
-      };
-    }),
-  );
+    return {
+      ...view,
+      generation: {
+        ...view.generation,
+        inputs: view.generation.inputs.map((input) => ({ ...input, url: urls.get(input.assetId) ?? null })),
+      },
+    };
+  });
 }
 
 /** Check the declared type and size, then sign a one-time upload to a path the server picks. */

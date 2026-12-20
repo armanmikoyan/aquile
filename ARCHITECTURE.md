@@ -8,7 +8,7 @@ and the conventions that keep them consistent.
 
 ## Parts
 
-Wildscape.ai is one npm workspace with two apps.
+Wildscape.ai uses npm workspaces for two apps and two shared packages.
 
 - **Engine** (`apps/engine`) — the backend. An Express service and its worker:
   validation, pricing, persistence, jobs, outcomes and authentication. It is
@@ -16,6 +16,17 @@ Wildscape.ai is one npm workspace with two apps.
 - **Lab** (`apps/lab`) — the frontend. A Next.js app for the browser and the
   server that renders it: rendering, interaction and client state. It imports
   no Supabase package and holds no Supabase key.
+
+- **Contracts** (`packages/contracts`) provides type-only exports for shared
+  auth, billing, catalog, generation, media and pricing payloads. Keep
+  database rows, provider cost details and view models in the owning app.
+- **Site content** (`packages/site-content`) holds typed public content for
+  Lab and the engine seed. Its page entries, navigation and asset metadata
+  live in separate folders. The package validates references on import.
+
+Consumers declare each workspace dependency and import its public package
+name. Applications communicate over HTTP. The shared packages cannot import
+either application.
 
 ## Engine
 
@@ -199,10 +210,15 @@ sees a key.
 
 ### Site config
 
-Static site configuration — navigation, sidebar, footer, hero wall, ratio
-mosaics, login hero and other seeded entries — lives in `site_entries (key,
-data, updated_at)` and is served read-only by the `site` module at
-`/api/v1/site`. Entries are seeded directly for now with no editorial workflow.
+The source of truth for public content is `packages/site-content`. The package
+contains typed entries, media metadata and storage keys. It has no database
+or storage client. The engine seed uploads or verifies the objects and writes
+the same entries to `site_entries` for the read-only site API. Never put user
+media, signed links, secrets or authoritative billing rules in this package.
+
+Lab resolves keys against the build-time `STATIC_ASSETS_HOST` for prerendering.
+When no hostname is set, media reads use the engine at request time. The
+following describes that API.
 
 - **One batch per page.** `GET /api/v1/site` returns all entries (or a subset
   via `?keys=nav,sidebar,footer`), and `GET /api/v1/site/{key}` returns one.
@@ -267,21 +283,43 @@ extraction cheap; the monolith stays one deployment either way.
 component, so markup and chrome live in `components`. Route groups describe
 chrome, not URLs.
 
+### Import boundaries
+
+`components/<feature>` owns product behavior and presentation. The app
+composes those components. Shared domain types, transformations and data
+access live under `lib/<domain>`. Keep browser-safe helpers separate from
+server-only modules. The following rules include type imports and re-exports.
+
+- `components` cannot import `app`. Shared authentication helpers live under
+  `lib/auth`. Route handlers stay in `app/api`.
+- `lib` cannot import `components`, `app` or `ui`.
+- `ui`, `motion` and generic `hooks` cannot import `app`, `components` or
+  product code in `lib`. For example, the media kind badge belongs to the
+  media card feature.
+- The root lint script runs `scripts/check-boundaries.mjs` after Oxlint.
+  It checks workspace imports and these layers, then detects cycles in
+  local runtime imports. Type-only cycles do not initialize modules.
+
 ### Data flow
 
 `src/lib/engine` is the only code that talks to the engine. It is server-only
 transport and knows no domain: `engineRequest` sends one call;
-`engineCached` serves public reads (site, offerings) from the
+`engineCached` serves public reads (site fallback, offerings) from the
 `"use cache"` store; `engineGet` reads with the session token, deduped per
-request; `engineSend` writes with it. Endpoint paths live in its
+request. `engineSend` forwards authenticated requests for handlers and actions.
+Engine GETs time out after eight seconds. Endpoint paths live in its
 `constants.ts`.
 
 - **Pages fetch directly.** A page or layout reads the engine and passes props
   to its feature component. Stream private reads behind Suspense. Studio shares
-  the library across modes and loads history per mode. Browser code uses the
+  the library across modes and loads history per mode. Assets, Favorites and
+  Studio use the same media pagination hook. The settings layout owns the
+  shared access gate and each page keeps its own loading boundary. Browser code uses the
   same-origin GET handler for pagination and live generation status only.
-- **Feature folders own the wire shape.** The engine's response types and the
-  mappers into UI shapes live in the feature's `types.ts` and `utils.ts`.
+- **Share the API shape once.** Import shared response fields from
+  `@aquile/contracts` subpaths using type imports. Lab maps API data into
+  media items and model options in `lib/media` and `lib/catalog`. Keep
+  presentation props local to their components.
 - **Writes are server actions.** A feature's `actions.ts` (`"use server"`)
   calls `engineSend`; components update optimistically.
 - **`proxy.ts` owns the session.** When the access cookie has expired and a
@@ -297,16 +335,18 @@ request; `engineSend` writes with it. Endpoint paths live in its
 
 ### Component files
 
-Every folder under `src/components` splits by job. `index.tsx` declares the
-feature component and its logic, and nothing else.
+Each folder under `src/components` represents a feature. Keep small features
+flat. Split complex features by responsibility when the parts can be understood
+and tested independently. Studio groups hooks, guides and inputs. The workspace
+hook coordinates submission while history and polling have their own hooks.
 
 | File                   | Holds                                                            |
 | ---------------------- | ---------------------------------------------------------------- |
 | `index.tsx`            | The component and its logic                                      |
-| `types.ts`             | Every `type` and `interface`                                     |
+| `types.ts`             | Feature prop types and shared local interfaces                   |
 | `constants.ts`         | Every named constant, `UPPER_SNAKE_CASE`, including visible copy |
 | `utils.ts`             | Every reusable function, as `function` declarations              |
-| `hooks.ts`             | Custom hooks, `useXxx`, usually returning one object             |
+| `hooks.ts`             | Custom hooks, or individual `hooks/use-*.ts` files               |
 | `state.ts`             | Jotai atoms for state shared beyond one component                |
 | `<feature>-<part>.tsx` | Private subcomponents                                            |
 | `*.test.ts(x)`         | Tests, colocated with the file they cover                        |
@@ -337,8 +377,7 @@ feature component and its logic, and nothing else.
   cards and tiles use `bg-surface-raised`, and hover states use
   `bg-surface-hover`. Never paint a container with a raw `bg-white/*`; the
   variables in `globals.css` own the surface tint.
-- **A model looks the same everywhere.** `ModelOption` is the only model row
-  (boxed mark, name, price chip) in every picker, and `ModelLogo` is the bare
+- **A model looks the same everywhere.** `ModelPicker` owns the shared model rows, and `ModelLogo` is the bare
   mark for a closed trigger or inline mention. Never hand-roll a logo + text
   pair in a dropdown.
 - **Empty surfaces point forward.** A page with no data explains the next
@@ -358,10 +397,10 @@ feature component and its logic, and nothing else.
 
 ### Performance and motion
 
-- **Prefetch on intent, warm when idle.** `<Link>` prefetches what is in view;
-  `RouteWarmup` warms the primary destinations once the app is idle and
-  `usePrefetch` warms programmatic targets on hover or focus. Both skip
-  `saveData` and 2G connections.
+- **Prefetch on intent.** Shared links warm other routes on hover, touch or keyboard
+  focus. Skip slow or metered connections and coalesce repeated intent for ten
+  seconds. Gallery tiles share responsive poster sizes and use the underlying
+  asset ID for readiness even when placements have different IDs.
 - **Navigation stays honest.** Prefetched routes commit instantly; the bar is
   only the fallback for a slow one. It appears after 120ms, holds briefly at
   full width and fades in 150ms, so a route that commits sooner never shows
@@ -369,12 +408,17 @@ feature component and its logic, and nothing else.
   path-changing clicks and reports Next's own `useLinkStatus` pending state
   for settling; `router.push` callers dispatch
   `NAVIGATION_START_EVENT`, and back/forward ends on the pathname commit.
+  After window load, the shell prefetches Home, Explore, Pricing and Video
+  Studio one at a time during idle periods. Other links warm on intent.
+  Home streams its wall independently of the model catalog. The composer
+  reads the models already loaded for the shared shell.
   `staleTimes` keeps recent routes in the client cache. Signing out drives the
   same bar, held for 1.5s, instead of blocking the screen with a modal.
-- **Public data is cached on the server.** Site entries and offerings come
-  from `engineCached`, so a page renders with content instead
-  of a skeleton. Successes live for hours; failures for seconds, so the next
-  request retries.
+- **Public content is prerendered.** Home, Explore, navigation, footer and
+  pricing copy come from the shared package. Explore streams private favorite
+  IDs separately. The engine supplies models, live prices and balances.
+  Offerings and signed media fallback responses revalidate hourly. Successful
+  fallback site reads with permanent URLs revalidate daily.
 - **Media paints posters first.** No placeholder colour: `MediaStill` paints
   the server image, or a video's own first frame when it has no poster, and
   `VideoPlayer` sits on top, hidden until it has a frame and then shown at once
@@ -383,8 +427,12 @@ feature component and its logic, and nothing else.
   route-commit states pause every player; `MediaResync` re-checks them after
   a commit.
 - **The wall waits for idle.** Clips mount after `requestIdleCallback` (or a
-  short fallback) so posters own the first frame, and only the leading tile
-  preloads.
+  short fallback) so posters own the first frame. Only the leading video
+  preloads. Preload the first poster in each of the two always-visible
+  columns. Other first-pass posters stay lazy with high fetch priority.
+  Home mosaics paint lazy images without waiting for hydration and mount
+  players within 240px of the viewport. Reuse poster sizes across the wall
+  and galleries to avoid downloading the same image at multiple widths.
 - **Motion has a budget.** Hover and focus settle in 120–200ms, menus in
   200–300ms, and panels grow in from their trigger. Animate transform and
   opacity, never layout. A route change is an instant cut: loading states own
@@ -417,6 +465,16 @@ feature component and its logic, and nothing else.
   ranges instead of sharing one download.
 
 ### Tests
+
+`vitest.setup.ts` installs a strict fetch mock. Browser suites also load the
+framework mocks, jsdom shims and cleanup from `src/test`. A request with no
+handler fails its test even if the caller catches the rejection.
+
+- Use `// @vitest-environment node` for pure tests without browser APIs.
+- Import session and notification mocks explicitly when needed. Suites that
+  mutate shared media state import `@/test/setup/media` to reset it.
+- Import test data by domain from `@/test/fixtures` subpaths. Use
+  `@/test/render` when components need Jotai and tooltip providers.
 
 - Colocate `<file>.test.ts(x)` next to the file it covers.
 - Cover behaviour and rules: components, `utils.ts` and `hooks.ts`.

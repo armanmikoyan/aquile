@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatUSD } from "@/components/pricing/utils";
+import { formatUSD } from "@/lib/billing/money";
 import { PaneHeader } from "@/components/pane-header";
 import { Button } from "@/ui/button";
 import { loadTransactionPage } from "./actions";

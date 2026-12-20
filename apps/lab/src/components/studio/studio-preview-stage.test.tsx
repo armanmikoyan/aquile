@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { testMediaItems } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
 import { StudioPreviewStage } from "./studio-preview-stage";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 import type { StudioState } from "./types";
 
 const video = testMediaItems[0]!;

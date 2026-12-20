@@ -1,12 +1,21 @@
+import "@/test/setup/media";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { testMediaItems } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
 import { HomeMediaTile } from "./home-media-tile";
 
 const videoItem = testMediaItems.find((item) => item.kind === "video")!;
 const imageItem = testMediaItems.find((item) => item.kind === "image")!;
 
 describe("home media tile", () => {
+  it("shows the image without a load event and defers offscreen video players", () => {
+    const { container } = render(<HomeMediaTile item={videoItem} />);
+    const image = container.querySelector("img")!;
+    expect(image.parentElement).toHaveClass("opacity-100");
+    expect(image).toHaveAttribute("fetchpriority", "low");
+    expect(container.querySelector("video")).toBeNull();
+  });
+
   it("labels a video and shows its cost when asked", () => {
     const { container } = render(<HomeMediaTile item={videoItem} showCost compact showBadges />);
 

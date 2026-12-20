@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import type { ModelVendor } from "@/components/studio/types";
+import type { ModelVendor } from "@/lib/catalog/types";
 
 export type ModelMarkSize = "sm" | "md" | "lg";
 
@@ -13,12 +12,4 @@ export type ModelMarkProps = {
   size?: ModelMarkSize;
   plain?: boolean;
   className?: string;
-};
-
-export type ModelOptionProps = {
-  vendor: ModelVendor | null;
-  name: string;
-  /** Rate or price, rendered as a chip under the name. */
-  price?: ReactNode;
-  markSize?: ModelMarkSize;
 };

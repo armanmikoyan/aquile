@@ -1,7 +1,9 @@
-import { TASK_GUIDES, TASK_ICON_KEYS, type StudioTaskTab } from "@/components/studio/constants";
-import { availableTaskTabs, supportsModelTask } from "@/components/studio/utils";
-import type { SiteNavFeatureSeed, SiteNavModelSeed } from "@/components/site/types";
-import type { GenerationMode, Offering } from "@/components/studio/types";
+import { TASK_ICON_KEYS, type StudioTaskTab } from "@/components/studio/constants";
+import { TASK_GUIDES } from "@/components/studio/guides/guide-constants";
+import { availableTaskTabs } from "@/components/studio/utils";
+import { supportsModelTask } from "@/lib/catalog/options";
+import type { SiteNavFeatureSeed, SiteNavModelSeed } from "@/lib/site/types";
+import type { GenerationMode, Offering } from "@/lib/catalog/types";
 
 const MENU_MODES: Record<string, GenerationMode> = {
   image: "image",

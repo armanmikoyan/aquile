@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { testModels } from "@/test/fixtures";
+import { testModels } from "@/test/fixtures/catalog";
 import { TooltipProvider } from "@/ui/tooltip";
 import { ModelPicker } from "./model-picker";
 

@@ -1,3 +1,4 @@
+import "@/test/mocks/session";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -5,7 +6,8 @@ import { Sidebar } from ".";
 import { resetLiveBalance, setLiveBalance } from "./balance-store";
 import { MobileSidebar } from "./mobile-sidebar";
 import { TooltipProvider } from "@/ui/tooltip";
-import { fetchMock, routerMock, setPathname } from "~/vitest.setup";
+import { fetchMock } from "@/test/mocks/fetch";
+import { routerMock, setPathname } from "@/test/mocks/navigation";
 
 function renderSidebar(expanded: boolean, onToggle: () => void = vi.fn()) {
   return render(

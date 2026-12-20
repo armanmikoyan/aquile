@@ -118,10 +118,6 @@ export const PRICING_FAQS = [
   },
 ];
 
-/** Scale styles applied to the shadcn slider so only the tick drum shows. */
-export const SCALE_STYLES =
-  "[&_[data-slot=slider-track]]:h-px [&_[data-slot=slider-track]]:bg-transparent [&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-thumb]]:opacity-0";
-
 export const MODEL_FILTERS: { value: ModelFilter; label: string }[] = [
   { value: "all", label: PRICING_COPY.rates.all },
   { value: "video", label: PRICING_COPY.rates.video },
@@ -135,12 +131,6 @@ export const TOP_UP_MODES: { value: GenerationKind; label: string }[] = [
 
 export const TOP_UP_CONFIRM_RETRY_DELAYS_MS = [0, 250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 8000];
 export const TOP_UP_BALANCE_REFRESH_DELAYS_MS = [2000, 4000, 8000, 12000, 16000, 20000, 24000, 30000, 40000];
-
-export const TICK_COUNT = 64;
-export const TICK_STEP = 360 / TICK_COUNT;
-export const RADIUS = 150;
-export const ROTATION_SPAN = 140;
-export const PERSPECTIVE = 700;
 
 export const TICK_HEIGHT = 16;
 export const TICK_WIDTH = 3;

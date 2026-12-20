@@ -12,21 +12,16 @@ import {
   SpeakerHighIcon as SpeakerHigh,
   TrashIcon as Trash,
 } from "@phosphor-icons/react/ssr";
-import { assetDownloadSource } from "@/components/media-card/utils";
+import { assetKey, assetDownloadSource } from "@/lib/media/utils";
 import { MediaPoster } from "@/components/media-poster";
 import { ReferenceHoverVideo } from "@/components/media-reference/hover-video";
 import { PricingIcon } from "@/components/sidebar/pricing-icon";
-import { formatUSD } from "@/components/pricing/utils";
+import { formatUSD } from "@/lib/billing/money";
 import { Button } from "@/ui/button";
 import { STUDIO_COPY } from "./constants";
 import { REFERENCE_MENTION_CLASS, StudioReferencePreview, useReferenceHover } from "./studio-reference-preview";
-import {
-  aspectRatioLabel,
-  formatDuration,
-  referenceEntries,
-  splitPromptReferences,
-  type StudioReference,
-} from "./utils";
+import { formatDuration, referenceEntries, splitPromptReferences, type StudioReference } from "./utils";
+import { aspectRatioLabel } from "@/lib/catalog/options";
 import type { StudioScopedProps } from "./types";
 
 function PreviewReference({ reference }: { reference: StudioReference }) {
@@ -79,7 +74,7 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
   const settings = render.settings;
   const price = formatUSD(render.price);
   const aspectLabel = aspectRatioLabel(settings.aspectRatio);
-  const downloadSrc = item ? assetDownloadSource(item.assetId ?? item.id) : null;
+  const downloadSrc = item ? assetDownloadSource(assetKey(item)) : null;
   const references = referenceEntries(render.inputs, studio.assets, studio.presets);
   const referenceByLabel = new Map(references.map((reference) => [reference.label, reference]));
 

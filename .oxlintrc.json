@@ -89,7 +89,7 @@
       }
     },
     {
-      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.e2e.ts", "apps/lab/vitest.setup.tsx"],
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/*.e2e.ts", "apps/lab/vitest.setup.ts"],
       "rules": {
         "no-constant-binary-expression": "off",
         "unicorn/consistent-function-scoping": "off",

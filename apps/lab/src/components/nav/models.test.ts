@@ -1,6 +1,7 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { testOfferings } from "@/test/fixtures";
-import { TASK_GUIDES } from "@/components/studio/constants";
+import { testOfferings } from "@/test/fixtures/catalog";
+import { TASK_GUIDES } from "@/components/studio/guides/guide-constants";
 import { menuFeaturesFromOfferings, menuMode, menuModelsFromOfferings } from "./models";
 
 describe("menuModelsFromOfferings", () => {

@@ -30,6 +30,7 @@ export function HomeImages({ items = [] }: HomeSectionProps) {
                 <HomeMediaTile
                   key={`${item.id}-${index}`}
                   item={item}
+                  sizes={index >= 4 ? "50vw" : "(min-width: 1024px) 25vw, 50vw"}
                   ratio={null}
                   className={`h-full ${IMAGE_GRID_CELLS[index]}`}
                 />

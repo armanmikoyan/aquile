@@ -5,7 +5,7 @@ import { Link } from "@/components/link";
 import { CoinsIcon as Coins } from "@phosphor-icons/react/ssr";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
-import { formatUSD } from "@/components/pricing/utils";
+import { formatUSD } from "@/lib/billing/money";
 import { ACCOUNT_CREDITS_COPY, ACCOUNT_CREDITS_DOTS, BALANCE_RING_FULL_USD } from "./constants";
 
 const MAX_CREDIT_ROWS = 5;

@@ -8,8 +8,9 @@ import { MediaVideo } from "@/components/media-viewer/media-video";
 import { STUDIO_PREVIEW_SIZES } from "./constants";
 import { StudioAudioWave } from "./studio-audio-wave";
 import { StudioPreviewEmpty } from "./studio-preview-empty";
-import type { StudioScopedProps, StudioState, StudioTake } from "./types";
-import type { MediaItem } from "@/components/media-card/types";
+import type { StudioScopedProps, StudioState } from "./types";
+import type { StudioTake } from "@/lib/catalog/types";
+import type { MediaItem } from "@/lib/media/types";
 
 type StudioPreviewMediaProps = {
   studio: StudioState;

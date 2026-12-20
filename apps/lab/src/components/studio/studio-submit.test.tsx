@@ -4,20 +4,16 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/ui/tooltip";
-import { testMediaItems, testModels } from "@/test/fixtures";
-import type { MediaItem } from "@/components/media-card/types";
+import { testMediaItems } from "@/test/fixtures/media";
+import { testModels } from "@/test/fixtures/catalog";
+import type { MediaItem } from "@/lib/media/types";
 import { PromptComposer } from "@/components/prompt-composer";
-import { routerMock } from "~/vitest.setup";
+import { routerMock } from "@/test/mocks/navigation";
 import { Studio } from ".";
 import { attachmentAtom } from "./state";
-import type {
-  ComposerAttachment,
-  EngineAssetView,
-  EngineGeneration,
-  EngineGenerationView,
-  GenerationMode,
-  GenerationTask,
-} from "./types";
+import type { ComposerAttachment } from "./types";
+import type { EngineAssetView, EngineGeneration, EngineGenerationView } from "@/lib/generations/types";
+import type { GenerationMode, GenerationTask } from "@/lib/catalog/types";
 
 const submitGenerationMock = vi.hoisted(() => vi.fn());
 const getGenerationStatusesMock = vi.hoisted(() => vi.fn());

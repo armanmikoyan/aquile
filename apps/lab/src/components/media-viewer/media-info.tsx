@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowCounterClockwiseIcon as RotateCcw,
@@ -16,24 +15,25 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
-import { assetDownloadSource } from "@/components/media-card/utils";
+import { assetKey, assetDownloadSource } from "@/lib/media/utils";
 import { MediaPoster } from "@/components/media-poster";
 import { ReferenceHoverVideo } from "@/components/media-reference/hover-video";
-import { formatUSD } from "@/components/pricing/utils";
+import { formatUSD } from "@/lib/billing/money";
 import {
   REFERENCE_MENTION_CLASS,
   ReferencePreview,
   useReferenceHover,
   type HoveredReference,
 } from "@/components/media-reference/preview";
-import { aspectLabel } from "@/components/site/utils";
+import { aspectLabel } from "@/lib/site/utils";
 import { Button } from "@/ui/button";
 import { DialogDescription, DialogTitle } from "@/ui/dialog";
-import { getAssetGeneration, removeAsset } from "./actions";
+import { getAssetGeneration } from "@/lib/media/client";
+import { removeAsset } from "./actions";
 import { useMarkAssetRemoved } from "./removed";
 import { MEDIA_VIEWER_COPY } from "./constants";
 import type { AssetGeneration, MediaInfoProps } from "./types";
-import type { MediaItem, MediaKind } from "@/components/media-card/types";
+import type { MediaItem, MediaKind } from "@/lib/media/types";
 
 const MIME_TYPE = /^[\w.+-]+\/[\w.+-]+$/;
 const KIND_NOUNS: Record<MediaKind, string> = { image: "Image", video: "Video", audio: "Audio" };
@@ -137,7 +137,6 @@ function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; 
 }
 
 export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaInfoProps) {
-  const router = useRouter();
   const markRemoved = useMarkAssetRemoved();
   const { hovered, setHovered } = useReferenceHover();
   const generated = Boolean(item.assetId && item.origin === "generated");
@@ -198,7 +197,6 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
     }
 
     markRemoved(item.id);
-    router.refresh();
     onClose();
   }
 
@@ -251,7 +249,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
               </Link>
             </Button>
             <FavoriteButton
-              assetId={item.assetId ?? item.id}
+              assetId={assetKey(item)}
               item={item}
               favorite={favorite}
               onChange={onFavoriteChange}
@@ -264,7 +262,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
               aria-label={MEDIA_VIEWER_COPY.download}
               className="border-transparent bg-surface-inset hover:bg-surface-hover"
             >
-              <a href={assetDownloadSource(item.assetId ?? item.id)} download>
+              <a href={assetDownloadSource(assetKey(item))} download>
                 <Download weight="bold" className="size-4" />
               </a>
             </Button>

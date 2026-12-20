@@ -1,5 +1,6 @@
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SESSION_COOKIE } from "@/app/api/auth/constants";
+import { SESSION_COOKIE } from "@/lib/auth/constants";
 
 const engineRequestMock = vi.hoisted(() => vi.fn());
 const cookiesMock = vi.hoisted(() => vi.fn());
@@ -28,6 +29,17 @@ beforeEach(() => {
 });
 
 describe("engine data helpers", () => {
+  it("extends caching only for seeded site data without expiring media", async () => {
+    const path = "/api/v1/site?v=23&keys=home";
+    engineRequestMock.mockResolvedValueOnce({ ok: true, data: { urlsExpireAt: null } });
+    await engineCached(path);
+    expect(cacheLifeMock).toHaveBeenLastCalledWith({ stale: 3600, revalidate: 86400, expire: 604800 });
+
+    engineRequestMock.mockResolvedValueOnce({ ok: true, data: { urlsExpireAt: "2030-01-01" } });
+    await engineCached(path);
+    expect(cacheLifeMock).toHaveBeenLastCalledWith("hours");
+  });
+
   it("caches public data for hours on success and briefly on failure", async () => {
     engineRequestMock.mockResolvedValueOnce({ ok: true, data: { models: [] } });
     await expect(engineCached("/api/v1/models")).resolves.toEqual({ models: [] });
@@ -60,9 +72,11 @@ describe("engine data helpers", () => {
     engineRequestMock.mockResolvedValueOnce({ ok: true, data: [{ id: "media" }] });
     await expect(engineUser("/api/v1/media")).resolves.toEqual([{ id: "media" }]);
     expect(cacheTagMock).toHaveBeenLastCalledWith("user-media");
+    expect(cacheLifeMock).toHaveBeenLastCalledWith({ stale: 300 });
 
     engineRequestMock.mockResolvedValueOnce({ ok: false, status: 503, message: "offline" });
     await expect(engineUser("/api/v1/media")).resolves.toBeNull();
+    expect(cacheLifeMock).toHaveBeenLastCalledWith({ stale: 30 });
   });
 
   it("sends writes with the signed-in user's token", async () => {

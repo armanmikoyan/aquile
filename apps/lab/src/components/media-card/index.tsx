@@ -1,7 +1,9 @@
 "use client";
 
+import { assetKey } from "@/lib/media/utils";
 import { cn } from "cn";
-import { useMarkMediaLoaded, useMediaLoaded } from "@/components/media-cache";
+import { useState } from "react";
+import { useMediaLoaded } from "@/components/media-cache";
 import { useMediaViewer } from "@/components/media-viewer";
 import { MediaCardMedia } from "./media-card-media";
 import { MediaCardOverlay } from "./media-card-overlay";
@@ -17,10 +19,10 @@ export function MediaCard({
   favorite,
   onFavoriteChange,
 }: MediaCardProps) {
-  const remembered = useMediaLoaded(item.id);
-  const markLoaded = useMarkMediaLoaded();
+  const remembered = useMediaLoaded(assetKey(item));
+  const [failed, setFailed] = useState(false);
   const { openMedia } = useMediaViewer();
-  const loaded = item.kind === "audio" || remembered;
+  const loaded = item.kind === "audio" || remembered || failed;
 
   return (
     <article className={cn("group relative overflow-hidden rounded-xl bg-surface", className)}>
@@ -33,7 +35,7 @@ export function MediaCard({
           priority={priority}
           skeleton={skeleton}
           loaded={loaded}
-          onLoad={() => markLoaded(item.id)}
+          onError={() => setFailed(true)}
         />
         <button
           type="button"

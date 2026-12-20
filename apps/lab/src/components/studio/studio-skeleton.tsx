@@ -31,7 +31,7 @@ import {
 } from "./constants";
 import { StudioPreviewEmpty } from "./studio-preview-empty";
 import { previewTabAtom } from "./state";
-import type { GenerationMode } from "./types";
+import type { GenerationMode } from "@/lib/catalog/types";
 
 function modeFromPath(pathname: string): GenerationMode {
   const segment = pathname.split("/")[2];

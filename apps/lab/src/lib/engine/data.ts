@@ -1,7 +1,9 @@
+import { USER_MEDIA_TAG } from "@/lib/media/constants";
 import { cache } from "react";
 import { cacheLife, cacheTag, io } from "next/cache";
 import { cookies } from "next/headers";
-import { SESSION_COOKIE } from "@/app/api/auth/constants";
+import { SESSION_COOKIE } from "@/lib/auth/constants";
+import { ENGINE_PATHS } from "./constants";
 import { engineRequest } from ".";
 import type { EngineRequestOptions, EngineResult } from "./types";
 
@@ -26,7 +28,20 @@ async function cachedPublic<T>(path: string): Promise<T | null> {
     return null;
   }
 
-  cacheLife("hours");
+  // Seeded media on the static domain has permanent URLs. Signed fallbacks
+  // and live offerings must keep their shorter refresh interval.
+  const data = result.data;
+  if (
+    path.startsWith(ENGINE_PATHS.site + "?") &&
+    data &&
+    typeof data === "object" &&
+    "urlsExpireAt" in data &&
+    data.urlsExpireAt === null
+  ) {
+    cacheLife({ stale: 3600, revalidate: 86400, expire: 604800 });
+  } else {
+    cacheLife("hours");
+  }
   return result.data;
 }
 
@@ -58,19 +73,15 @@ export function engineGet<T>(path: string): Promise<T | null> {
  */
 export async function engineUser<T>(path: string): Promise<T | null> {
   "use cache: private";
-  cacheTag("user-media");
-  cacheLife({ stale: 300 });
+  cacheTag(USER_MEDIA_TAG);
 
-  const token = await accessToken();
+  const data = await engineGet<T>(path);
+  cacheLife({ stale: data === null ? 30 : 300 });
 
-  if (!token) return null;
-
-  const result = await engineRequest<T>(path, { token });
-
-  return result.ok ? result.data : null;
+  return data;
 }
 
-/** A write as the signed-in user, for server actions. */
+/** Forward an authenticated request from an action or route handler. */
 export async function engineSend<T>(
   path: string,
   options: Omit<EngineRequestOptions, "token">,

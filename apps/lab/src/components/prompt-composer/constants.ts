@@ -1,4 +1,4 @@
-import type { GenerationMode } from "@/components/studio/types";
+import type { GenerationMode } from "@/lib/catalog/types";
 
 export const PROMPT_IDEAS: Record<GenerationMode, readonly string[]> = {
   video: [

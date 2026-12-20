@@ -1,7 +1,9 @@
+import "@/test/mocks/session";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchMock, setPathname } from "~/vitest.setup";
+import { fetchMock } from "@/test/mocks/fetch";
+import { setPathname } from "@/test/mocks/navigation";
 import { GoogleOneTap } from "./google-one-tap";
 import type { GoogleWindow } from "./types";
 import { navigate, reloadPage } from "./utils";

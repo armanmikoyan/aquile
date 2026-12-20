@@ -2,7 +2,7 @@
 
 import { ModelMark } from "@/components/model/model-mark";
 import { formatDurationRange } from "@/components/studio/utils";
-import { formatUSD, formatUSDRate } from "./utils";
+import { formatUSD, formatUSDRate } from "@/lib/billing/money";
 import { PRICING_COPY } from "./constants";
 import type { PricingModelRowProps } from "./types";
 

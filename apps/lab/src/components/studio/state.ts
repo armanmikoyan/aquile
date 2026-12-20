@@ -1,5 +1,7 @@
 import { atom } from "jotai";
-import type { ComposerAttachment, GenerationInputRef, GenerationMode, GenerationTask, StudioPreviewTab } from "./types";
+import type { ComposerAttachment, StudioPreviewTab } from "./types";
+import type { GenerationInputRef } from "@/lib/generations/types";
+import type { GenerationMode, GenerationTask } from "@/lib/catalog/types";
 
 export const modeAtom = atom<GenerationMode>("video");
 export const taskAtom = atom<GenerationTask | null>(null);

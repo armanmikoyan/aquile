@@ -1,4 +1,4 @@
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 
 export type FavoriteButtonProps = {
   assetId: string;

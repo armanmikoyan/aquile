@@ -80,10 +80,12 @@ export function videoDurationMs(durationSeconds: number | null): number {
   return seconds * 1000;
 }
 
-export function randomColor(): Rgb {
-  const channel = () => randomInt(FAKE_MEDIA.colorMin, FAKE_MEDIA.colorMax + 1);
+function randomChannel() {
+  return randomInt(FAKE_MEDIA.colorMin, FAKE_MEDIA.colorMax + 1);
+}
 
-  return [channel(), channel(), channel()];
+export function randomColor(): Rgb {
+  return [randomChannel(), randomChannel(), randomChannel()];
 }
 
 function colorDistance(a: Rgb, b: Rgb): number {

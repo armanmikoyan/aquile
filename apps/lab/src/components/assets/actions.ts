@@ -1,7 +1,8 @@
 "use server";
 
+import { USER_MEDIA_TAG } from "@/lib/media/constants";
 import { updateTag } from "next/cache";
-import type { EngineAsset } from "@/components/media-card/types";
+import type { EngineAsset } from "@/lib/media/types";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineSend } from "@/lib/engine/data";
 
@@ -35,7 +36,7 @@ export async function completeAssetUpload(assetId: string): Promise<CompleteAsse
 
   if (!result.ok) return { ok: false, message: result.message };
 
-  updateTag("user-media");
+  updateTag(USER_MEDIA_TAG);
 
   return { ok: true, asset: result.data.asset };
 }

@@ -1,4 +1,4 @@
-import type { MediaItem, MediaSourceFilter } from "@/components/media-card/types";
+import type { MediaItem, MediaSourceFilter } from "@/lib/media/types";
 
 export type AssetsDropZoneProps = {
   onUploaded?: (asset: MediaItem) => void;

@@ -1,19 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "@/components/link";
 import { CoinsIcon as Coins } from "@phosphor-icons/react/ssr";
-import { MediaKindBadge } from "@/ui/media-kind-badge";
+import { MediaKindBadge } from "@/components/media-card/media-kind-badge";
 import { MediaPoster } from "@/components/media-poster";
+import { HOME_POSTER_SIZES } from "@/components/media-poster/constants";
 import { VideoPlayer } from "@/components/video-player";
-import { formatUSD } from "@/components/pricing/utils";
+import { formatUSD } from "@/lib/billing/money";
 import { cn } from "cn";
 import type { HomeMediaTileProps } from "./types";
 
-const TILE_IMAGE_SIZES = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw";
-
 export function HomeMediaTile({
   item,
+  sizes = HOME_POSTER_SIZES,
   className,
   showCost = false,
   compact = false,
@@ -23,19 +23,48 @@ export function HomeMediaTile({
   const tileAspect = ratio === null ? undefined : (ratio ?? item.aspect);
   const [loaded, setLoaded] = useState(item.kind === "audio");
 
+  const [nearby, setNearby] = useState(false);
+
+  const observeTile = useCallback(
+    (element: HTMLAnchorElement | null) => {
+      if (item.kind !== "video" || !element) return;
+      if (typeof IntersectionObserver === "undefined") {
+        setNearby(true);
+        return;
+      }
+
+      // Mount the player just before scrolling into view. Its own observer
+      // still controls playback, so offscreen clips do not start streaming.
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          setNearby(true);
+        },
+        { rootMargin: "240px 0px" },
+      );
+      observer.observe(element);
+      return () => observer.disconnect();
+    },
+    [item.kind],
+  );
+
   return (
     <Link
+      ref={observeTile}
       href={`/create/${item.kind}`}
       style={tileAspect ? { aspectRatio: tileAspect } : undefined}
       className={cn("group relative block w-full overflow-hidden rounded-xl", className)}
     >
       <MediaPoster
         item={item}
-        sizes={TILE_IMAGE_SIZES}
+        sizes={sizes}
+        immediate
+        fetchPriority="low"
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
       />
-      {item.kind === "video" ? (
+      {item.kind === "video" && nearby ? (
         <VideoPlayer
           src={compact ? (item.wallSrc ?? item.src) : item.src}
           className="absolute inset-0 size-full object-cover"

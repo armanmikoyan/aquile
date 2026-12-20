@@ -1,4 +1,4 @@
-import type { EngineAssetPage } from "@/components/media-card/types";
+import type { EngineAssetPage } from "@/lib/media/types";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineUser } from "@/lib/engine/data";
 import { MEDIA_PAGE_SIZE } from "@/lib/media/query";

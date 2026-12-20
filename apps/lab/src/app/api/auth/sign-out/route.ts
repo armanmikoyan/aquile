@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { clearSessionCookies } from "@/app/api/auth/cookies";
-import { ENGINE_AUTH_PATHS, SESSION_COOKIE } from "@/app/api/auth/constants";
-import { clearOAuthCookie } from "@/app/api/auth/oauth/cookies";
+import { clearSessionCookies } from "@/lib/auth/cookies";
+import { ENGINE_AUTH_PATHS, SESSION_COOKIE } from "@/lib/auth/constants";
+import { clearOAuthCookie } from "@/lib/auth/oauth/cookies";
 import { engineRequest } from "@/lib/engine";
 
 export async function POST() {

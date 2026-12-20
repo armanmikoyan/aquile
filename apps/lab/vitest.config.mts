@@ -10,9 +10,11 @@ export default defineConfig({
     },
   },
   test: {
+    // Keep concurrent jsdom instances within a laptop memory budget.
+    maxWorkers: process.env.CI ? undefined : 3,
     environment: "jsdom",
     globals: true,
-    setupFiles: ["./vitest.setup.tsx"],
+    setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     restoreMocks: true,
     coverage: {

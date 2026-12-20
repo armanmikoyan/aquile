@@ -1,7 +1,9 @@
+import "@/test/setup/media";
+import "@/test/mocks/session";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { testMediaItems } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
 import { MediaCard } from ".";
 import { MediaViewerProvider } from "@/components/media-viewer";
 

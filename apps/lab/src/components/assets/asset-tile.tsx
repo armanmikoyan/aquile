@@ -1,17 +1,18 @@
 "use client";
 
+import { assetKey } from "@/lib/media/utils";
 import { useState } from "react";
 import { cn } from "cn";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { MediaPoster } from "@/components/media-poster";
 import { useMediaViewer } from "@/components/media-viewer";
-import { useMarkMediaLoaded, useMediaLoaded } from "@/components/media-cache";
-import { MediaKindBadge } from "@/ui/media-kind-badge";
+import { useMediaLoaded } from "@/components/media-cache";
+import { MediaKindBadge } from "@/components/media-card/media-kind-badge";
 import type { AssetTileProps } from "./types";
 
 export function AssetTile({ asset, favorite, onFavoriteChange, onSelect }: AssetTileProps) {
-  const remembered = useMediaLoaded(asset.id);
-  const markLoaded = useMarkMediaLoaded();
+  const remembered = useMediaLoaded(assetKey(asset));
+
   const { openMedia } = useMediaViewer();
   const [failed, setFailed] = useState(false);
   const loaded = asset.kind === "audio" || remembered || failed;
@@ -22,10 +23,8 @@ export function AssetTile({ asset, favorite, onFavoriteChange, onSelect }: Asset
         <MediaPoster
           item={asset}
           alt={asset.title}
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
           skeleton={false}
-          onLoad={() => markLoaded(asset.id)}
           onError={() => setFailed(true)}
         />
         <button
@@ -47,12 +46,7 @@ export function AssetTile({ asset, favorite, onFavoriteChange, onSelect }: Asset
                   : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
               }`}
             >
-              <FavoriteButton
-                assetId={asset.assetId ?? asset.id}
-                item={asset}
-                favorite={favorite}
-                onChange={onFavoriteChange}
-              />
+              <FavoriteButton assetId={assetKey(asset)} item={asset} favorite={favorite} onChange={onFavoriteChange} />
             </div>
           </>
         ) : null}

@@ -1,4 +1,4 @@
-import type { AssetGeneration as EmbeddedAssetGeneration, MediaItem } from "@/components/media-card/types";
+import type { AssetGeneration as EmbeddedAssetGeneration, MediaItem } from "@/lib/media/types";
 
 export type OpenMediaOptions = {
   favorite?: boolean;

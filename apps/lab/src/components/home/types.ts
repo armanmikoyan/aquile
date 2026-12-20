@@ -1,9 +1,9 @@
-import type { MediaItem } from "@/components/media-card/types";
-import type { ModelOption } from "@/components/studio/types";
+import type { MediaItem } from "@/lib/media/types";
 
 export type HomeMediaTileProps = {
   item: MediaItem;
   className?: string;
+  sizes?: string;
   showCost?: boolean;
   /** Stream the lighter wall encode, which the hero has cached. */
   compact?: boolean;
@@ -24,7 +24,7 @@ export type HomePricingProps = {
 
 export type HomeHeroProps = {
   wallColumns?: MediaItem[][];
-  models?: ModelOption[];
+  loading?: boolean;
 };
 
 export type HomeProps = {
@@ -33,5 +33,4 @@ export type HomeProps = {
   videoItems?: MediaItem[];
   pricingItems?: MediaItem[];
   pricingPoints?: string[];
-  models?: ModelOption[];
 };

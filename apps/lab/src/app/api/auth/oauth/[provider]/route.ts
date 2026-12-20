@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import type { OAuthRouteContext } from "@/app/api/auth/oauth/types";
-import { isOAuthProvider, startOAuth } from "@/app/api/auth/oauth/utils";
+import type { OAuthRouteContext } from "@/lib/auth/oauth/types";
+import { isOAuthProvider, startOAuth } from "@/lib/auth/oauth/utils";
 
 export async function POST(request: NextRequest, context: OAuthRouteContext) {
   const { provider } = await context.params;

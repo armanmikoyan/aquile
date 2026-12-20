@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { publicOrigin } from "@/app/api/auth/origin";
+import { publicOrigin } from "@/lib/auth/origin";
 import { engineRequest } from "@/lib/engine";
-import { ENGINE_AUTH_PATHS } from "@/app/api/auth/constants";
-import { clearOAuthCookie, readOAuthCookie } from "@/app/api/auth/oauth/cookies";
-import { setSessionCookies } from "@/app/api/auth/cookies";
-import type { AuthSession } from "@/app/api/auth/types";
+import { ENGINE_AUTH_PATHS } from "@/lib/auth/constants";
+import { clearOAuthCookie, readOAuthCookie } from "@/lib/auth/oauth/cookies";
+import { setSessionCookies } from "@/lib/auth/cookies";
+import type { AuthSession } from "@aquile/contracts/auth";
 
 function redirectToLogin(request: NextRequest, error: string, next?: string) {
   const login = new URL("/login", publicOrigin(request));

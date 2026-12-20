@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
 import { uploadAssetFile } from "@/components/assets/upload";
 import { NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
-import type { ComposerAttachment, GenerationMode, ModelOption, ModelInputKind } from "@/components/studio/types";
-import { aspectRatiosFor, durationsFor, resolutionsFor } from "@/components/studio/utils";
+import type { ComposerAttachment } from "@/components/studio/types";
+import type { GenerationMode, ModelOption, ModelInputKind } from "@/lib/catalog/types";
+import { aspectRatiosFor, durationsFor, resolutionsFor } from "@/lib/catalog/options";
 import {
   aspectRatioAtom,
   attachmentAtom,
@@ -15,7 +16,8 @@ import {
   promptAtom,
   resolutionAtom,
 } from "@/components/studio/state";
-import { useSelectedModel, useSharedState } from "@/components/studio/hooks";
+import { useSelectedModel } from "@/components/studio/hooks/use-selected-model";
+import { useSharedState } from "@/hooks/use-shared-state";
 import { COMPOSER_COPY } from "./constants";
 import type { TypingOptions } from "./types";
 

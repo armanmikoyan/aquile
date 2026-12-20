@@ -1,4 +1,4 @@
-import type { GenerationMode, ModelOption } from "@/components/studio/types";
+import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
 import type { usePromptComposer } from "./hooks";
 
 export type PromptComposerState = ReturnType<typeof usePromptComposer>;

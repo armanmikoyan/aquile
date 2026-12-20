@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NAVIGATION_SETTLED_EVENT, NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
+import { routerMock } from "@/test/mocks/navigation";
 import { Link } from ".";
 
 const status = vi.hoisted(() => ({ pending: false }));
@@ -9,8 +10,16 @@ vi.mock("next/link", async () => {
   const ReactModule = await import("react");
   return {
     __esModule: true,
-    default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) =>
-      ReactModule.createElement("a", { ...rest, href }, children),
+    default: ({
+      href,
+      children,
+      prefetch: _prefetch,
+      ...rest
+    }: {
+      prefetch?: boolean;
+      href: string;
+      children: React.ReactNode;
+    }) => ReactModule.createElement("a", { ...rest, href }, children),
     useLinkStatus: () => ({ pending: status.pending }),
   };
 });
@@ -18,6 +27,15 @@ vi.mock("next/link", async () => {
 describe("Link", () => {
   afterEach(() => {
     status.pending = false;
+  });
+
+  it("warms a route once across hover and focus", () => {
+    render(<Link href="/assets">Library</Link>);
+    const link = screen.getByRole("link");
+    expect(routerMock.prefetch).not.toHaveBeenCalled();
+    fireEvent.mouseEnter(link);
+    fireEvent.focus(link);
+    expect(routerMock.prefetch).toHaveBeenCalledTimes(1);
   });
 
   it("renders a plain anchor with its children", () => {

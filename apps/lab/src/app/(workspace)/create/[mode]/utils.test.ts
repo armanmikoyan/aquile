@@ -1,5 +1,6 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
-import type { SiteAsset, SiteMediaSeed, SitePayload } from "@/components/site/types";
+import type { SiteAsset, SiteMediaSeed, SitePayload } from "@/lib/site/types";
 import { isGenerationMode, studioTakes } from "./utils";
 
 const VIDEO_ASSET: SiteAsset = {

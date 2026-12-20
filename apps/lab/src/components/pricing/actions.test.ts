@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 

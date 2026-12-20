@@ -1,3 +1,5 @@
+import type { PricingRules, RateExample } from "@aquile/contracts/pricing";
+export type { PricingRules, RateExample, VolumeTier } from "@aquile/contracts/pricing";
 import type { GenerationMode, GenerationSettingsInput } from "@/modules/catalog";
 import type { CURRENCY, PRICE_UNITS, QUOTE_KINDS } from "./constants";
 
@@ -6,19 +8,6 @@ export type QuoteKind = (typeof QUOTE_KINDS)[number];
 export type PriceUnit = (typeof PRICE_UNITS)[GenerationMode];
 
 export type Currency = typeof CURRENCY;
-
-/** From `minQuantity` outputs upward, each output is sold at `unitPriceMicros`. */
-export interface VolumeTier {
-  minQuantity: number;
-  unitPriceMicros: number;
-}
-
-export interface PricingRules {
-  tiers: VolumeTier[];
-  resolutionMultipliers: Record<string, number>;
-  audioMultiplier: number;
-  discountPercent: number;
-}
 
 export interface ModelPrice {
   id: string;
@@ -36,12 +25,6 @@ export interface ModelPriceRow {
   pricing_rules: unknown;
   active: boolean;
   updated_at: string;
-}
-
-/** The price of one example output at base settings: a short clip for video, one image for stills. */
-export interface RateExample {
-  units: number;
-  totalMicros: number;
 }
 
 export interface PriceTotals {

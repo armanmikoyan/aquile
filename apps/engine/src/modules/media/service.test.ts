@@ -1,3 +1,4 @@
+import { clearPreviewUrls } from "./preview";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MediaAsset } from "./types";
 
@@ -55,6 +56,7 @@ const ready: MediaAsset = { ...pending, completedAt: "2026-11-26T09:05:00.000Z" 
 
 describe("media service", () => {
   beforeEach(() => {
+    clearPreviewUrls();
     vi.clearAllMocks();
     storageMock.deleteObject.mockReset();
     storageMock.publicObjectUrl.mockReset();
@@ -72,6 +74,20 @@ describe("media service", () => {
     }));
   });
 
+  it("shares a preview URL across authorized reads and rotates it before expiry", async () => {
+    vi.useFakeTimers();
+    try {
+      repositoryMock.findById.mockResolvedValue(ready);
+      await Promise.all([service.getAsset(OWNER, ASSET_ID), service.getAsset(OWNER, ASSET_ID)]);
+      await expect(service.getAsset(OTHER, ASSET_ID)).rejects.toThrow();
+      expect(storageMock.presignGetObject).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(245000);
+      await service.getAsset(OWNER, ASSET_ID);
+      expect(storageMock.presignGetObject).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   describe("registerOutput", () => {
     it("stores the file under its owner and records a ready asset", async () => {
       const body = Buffer.from("frame");

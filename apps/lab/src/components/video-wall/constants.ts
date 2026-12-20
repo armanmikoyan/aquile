@@ -1,7 +1,3 @@
-/** Poster sizes per layout: two columns on phones, four on tablets, five above. */
-export const WALL_TILE_SIZES =
-  "(max-width: 767px) calc((100vw - 40px) / 2), (max-width: 1023px) calc((100vw - 56px) / 4), 18vw";
-
 /**
  * Columns visible per breakpoint. The wall renders only these, so a phone never
  * mounts the columns that sit off-screen to the left and right of it.

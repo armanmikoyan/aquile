@@ -1,8 +1,9 @@
+import "@/test/setup/media";
 import { Provider, useAtomValue } from "jotai";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { testMediaItems } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
 
 const loadMediaPageMock = vi.hoisted(() => vi.fn());
 const uploadAssetFileMock = vi.hoisted(() => vi.fn());
@@ -21,7 +22,7 @@ vi.mock("@/components/auth/hooks", () => ({
 import { attachmentAtom } from "@/components/studio/state";
 import { Assets } from ".";
 import { AssetsSkeleton } from "./assets-skeleton";
-import { routerMock, setSearchParams } from "~/vitest.setup";
+import { routerMock, setSearchParams } from "@/test/mocks/navigation";
 
 const assetItems = testMediaItems.slice(0, 6);
 const visibleTiles = () => screen.getAllByRole("img");
@@ -191,7 +192,7 @@ describe("assets", () => {
 
     expect(await screen.findByRole("img", { name: uploaded.title })).toBeInTheDocument();
     expect(uploadAssetFileMock).toHaveBeenCalledWith(file);
-    expect(routerMock.refresh).toHaveBeenCalled();
+    expect(routerMock.refresh).not.toHaveBeenCalled();
   });
 
   it("uploads files dropped on the drop zone", async () => {

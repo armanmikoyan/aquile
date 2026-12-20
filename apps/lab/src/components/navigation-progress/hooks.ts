@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   FADE_MS,
@@ -10,7 +10,6 @@ import {
   NAVIGATION_START_EVENT,
   RAMP_PROGRESS,
   SHOW_DELAY_MS,
-  START_PROGRESS,
   TRICKLE_MS,
   nextProgress,
 } from "./constants";
@@ -19,124 +18,75 @@ export function useNavigationProgress() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
-  const firstPath = useRef(true);
-  const running = useRef(false);
-  const lastRoute = useRef<string | null>(null);
-  const show = useRef<number | null>(null);
-  const trickle = useRef<number | null>(null);
-  const safety = useRef<number | null>(null);
-  const hide = useRef<number | null>(null);
-  const reset = useRef<number | null>(null);
+  const settle = useRef<() => void>(null);
 
-  const finish = useCallback(() => {
-    if (!running.current) return;
-    running.current = false;
+  useEffect(() => {
+    let phase: "idle" | "waiting" | "visible" = "idle";
+    let transition: number;
+    let deadline: number;
+    let trickle: number;
 
-    if (trickle.current !== null) {
-      window.clearInterval(trickle.current);
-      trickle.current = null;
-    }
-    if (safety.current !== null) {
-      window.clearTimeout(safety.current);
-      safety.current = null;
-    }
-    if (reset.current !== null) {
-      window.clearTimeout(reset.current);
-      reset.current = null;
+    function cancelTimers() {
+      window.clearTimeout(transition);
+      window.clearTimeout(deadline);
+      window.clearInterval(trickle);
     }
 
-    // The route settled before the bar appeared: never flash it.
-    if (show.current !== null) {
-      window.clearTimeout(show.current);
-      show.current = null;
-      setProgress(0);
-      return;
+    function finish() {
+      if (phase === "idle") return;
+
+      cancelTimers();
+      if (phase === "visible") {
+        setProgress(100);
+        transition = window.setTimeout(() => {
+          setVisible(false);
+          transition = window.setTimeout(() => setProgress(0), FADE_MS);
+        }, HOLD_MS + FADE_MS);
+      }
+      phase = "idle";
     }
 
-    setProgress(100);
-    hide.current = window.setTimeout(() => {
+    function start() {
+      if (phase !== "idle") return;
+
+      // A second click can interrupt the previous bar's fade.
+      cancelTimers();
       setVisible(false);
-      reset.current = window.setTimeout(() => setProgress(0), FADE_MS);
-    }, HOLD_MS + FADE_MS);
+      setProgress(0);
+      phase = "waiting";
+
+      transition = window.setTimeout(() => {
+        phase = "visible";
+        setVisible(true);
+        setProgress(RAMP_PROGRESS);
+        trickle = window.setInterval(() => setProgress(nextProgress), TRICKLE_MS);
+      }, SHOW_DELAY_MS);
+      deadline = window.setTimeout(finish, MAX_PROGRESS_MS);
+    }
+
+    settle.current = finish;
+    window.addEventListener(NAVIGATION_START_EVENT, start);
+    window.addEventListener(NAVIGATION_SETTLED_EVENT, finish);
+    window.addEventListener("pageshow", finish);
+
+    return () => {
+      cancelTimers();
+      window.removeEventListener(NAVIGATION_START_EVENT, start);
+      window.removeEventListener(NAVIGATION_SETTLED_EVENT, finish);
+      window.removeEventListener("pageshow", finish);
+    };
   }, []);
 
-  const start = useCallback(() => {
-    if (running.current) return;
-    running.current = true;
-
-    if (hide.current !== null) {
-      window.clearTimeout(hide.current);
-      hide.current = null;
-    }
-    if (reset.current !== null) {
-      window.clearTimeout(reset.current);
-      reset.current = null;
-    }
-
-    setProgress(START_PROGRESS);
-    show.current = window.setTimeout(() => {
-      show.current = null;
-      if (!running.current) return;
-
-      setVisible(true);
-      setProgress(RAMP_PROGRESS);
-      trickle.current = window.setInterval(() => {
-        setProgress(nextProgress);
-      }, TRICKLE_MS);
-    }, SHOW_DELAY_MS);
-    safety.current = window.setTimeout(finish, MAX_PROGRESS_MS);
-  }, [finish]);
-
   useEffect(() => {
-    const route = `${pathname}${window.location.search}`;
+    settle.current?.();
 
-    if (firstPath.current) {
-      firstPath.current = false;
-      lastRoute.current = route;
-      return;
+    function onPopState() {
+      if (window.location.pathname !== pathname) window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
     }
-
-    lastRoute.current = route;
-    finish();
-  }, [pathname, finish]);
-
-  // Links start the bar on a valid click (see `@/components/link`), and
-  // `router.push` callers dispatch the start event themselves. Back/forward
-  // has no link, so popstate starts the bar and the pathname commit ends it.
-  useEffect(() => {
-    const onPopState = () => {
-      const route = `${window.location.pathname}${window.location.search}`;
-      if (route === lastRoute.current) return;
-
-      const samePath = lastRoute.current?.split("?")[0] === window.location.pathname;
-      lastRoute.current = route;
-      // A query-only step never changes the pathname, so nothing would end it.
-      if (samePath) return;
-
-      start();
-    };
-    const onStart = () => start();
 
     window.addEventListener("popstate", onPopState);
-    window.addEventListener(NAVIGATION_START_EVENT, onStart);
-    window.addEventListener(NAVIGATION_SETTLED_EVENT, finish);
-
-    return () => {
-      window.removeEventListener("popstate", onPopState);
-      window.removeEventListener(NAVIGATION_START_EVENT, onStart);
-      window.removeEventListener(NAVIGATION_SETTLED_EVENT, finish);
-    };
-  }, [start, finish]);
-
-  useEffect(() => {
-    return () => {
-      if (show.current !== null) window.clearTimeout(show.current);
-      if (trickle.current !== null) window.clearInterval(trickle.current);
-      if (safety.current !== null) window.clearTimeout(safety.current);
-      if (hide.current !== null) window.clearTimeout(hide.current);
-      if (reset.current !== null) window.clearTimeout(reset.current);
-    };
-  }, []);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [pathname]);
 
   return { visible, progress };
 }

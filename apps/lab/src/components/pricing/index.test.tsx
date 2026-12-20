@@ -1,9 +1,9 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { renderWithProviders } from "~/vitest.setup";
+import { renderWithProviders } from "@/test/render";
 import { Pricing } from ".";
-import { testModels } from "@/test/fixtures";
+import { testModels } from "@/test/fixtures/catalog";
 
 describe("pricing", () => {
   it("opens on model rates billed by the second", () => {

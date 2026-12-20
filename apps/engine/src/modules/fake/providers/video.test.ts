@@ -63,6 +63,6 @@ describe.skipIf(!ffmpegInstalled())("renderGradientVideo", () => {
       audio: true,
     });
 
-    expect(streams(video.body).sort()).toEqual(["audio", "video"]);
+    expect(streams(video.body).toSorted()).toEqual(["audio", "video"]);
   }, 20_000);
 });

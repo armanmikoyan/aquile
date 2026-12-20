@@ -1,6 +1,6 @@
 import { Link } from "@/components/link";
 import { LogoLockup } from "@/components/brand";
-import type { SiteFooterEntry } from "@/components/site/types";
+import type { SiteFooterEntry } from "@/lib/site/types";
 import { FOOTER_COPY, FOOTER_GROUPS } from "./constants";
 
 export function SiteFooter({ footer }: { footer?: SiteFooterEntry | null }) {

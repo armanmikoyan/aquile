@@ -2,7 +2,7 @@
 
 import { atom, getDefaultStore, useAtomValue, useSetAtom } from "jotai";
 import { useCallback } from "react";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 
 /** A like made this session, so every surface agrees before the server responds. */
 export type FavoriteOverride = {

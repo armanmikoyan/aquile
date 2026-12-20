@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import { MediaSkeleton } from "@/components/media-skeleton";
 import { useMarkMediaLoaded, useMediaLoaded } from "@/components/media-cache";
-import { POSTER_FIRST_FRAME } from "./constants";
+import { POSTER_FIRST_FRAME, TILE_SIZES } from "./constants";
 import type { MediaPosterProps } from "./types";
 
 /**
@@ -21,15 +21,18 @@ function isDirectOriginal(src: string | undefined): boolean {
 export function MediaPoster({
   item,
   alt,
-  sizes,
+  sizes = TILE_SIZES,
   priority = false,
+  fetchPriority,
+  immediate = false,
   className,
   onLoad,
   onError,
   skeleton = true,
 }: MediaPosterProps) {
   const key = item.poster ?? item.src ?? item.kind;
-  const remembered = useMediaLoaded(item.id);
+  const assetId = item.assetId ?? item.id;
+  const remembered = useMediaLoaded(assetId);
   const markMediaLoaded = useMarkMediaLoaded();
   const imageRef = useRef<HTMLImageElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -44,8 +47,8 @@ export function MediaPoster({
   const failed = failedKey === key;
   const markLoaded = useCallback(() => {
     setLoadedKey(key);
-    markMediaLoaded(item.id);
-  }, [key, item.id, markMediaLoaded]);
+    markMediaLoaded(assetId);
+  }, [key, assetId, markMediaLoaded]);
   const markFailed = useCallback(() => {
     if (item.fallbackSrc && fallbackKey !== key) {
       setFallbackKey(key);
@@ -69,16 +72,37 @@ export function MediaPoster({
     const video = videoRef.current;
 
     if (image?.complete && image.naturalWidth > 0) markLoaded();
-    if (video && video.readyState >= 2) markLoaded();
-  }, [markLoaded]);
+    if (!video) return;
+    if (video.readyState >= 2) {
+      markLoaded();
+      return;
+    }
+    if (priority) return;
+    if (typeof IntersectionObserver === "undefined") {
+      video.preload = "metadata";
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries, activeObserver) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        activeObserver.disconnect();
+        video.preload = "metadata";
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [markLoaded, priority, videoSrc]);
 
   if (item.poster) {
+    const placeholder = !loaded && !failed && skeleton ? <MediaSkeleton /> : null;
     return (
       <>
+        {immediate && placeholder}
         <span
           className={cn(
             "absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none",
-            loaded ? "opacity-100" : "opacity-0",
+            immediate || loaded ? "opacity-100" : "opacity-0",
           )}
         >
           <Image
@@ -87,6 +111,7 @@ export function MediaPoster({
             alt={alt ?? (item.kind === "video" ? "" : item.title)}
             fill
             priority={priority}
+            fetchPriority={fetchPriority}
             sizes={sizes}
             unoptimized={item.fallbackSrc !== undefined || isDirectOriginal(imageSrc)}
             onLoad={markLoaded}
@@ -94,7 +119,7 @@ export function MediaPoster({
             className={cn("object-cover", className)}
           />
         </span>
-        {!loaded && !failed && skeleton ? <MediaSkeleton /> : null}
+        {!immediate && placeholder}
         {failed ? <span aria-hidden="true" className="absolute inset-0 bg-surface-raised" /> : null}
       </>
     );
@@ -116,7 +141,7 @@ export function MediaPoster({
             src={`${videoSrc}${POSTER_FIRST_FRAME}`}
             muted
             playsInline
-            preload="metadata"
+            preload={priority ? "metadata" : "none"}
             onLoadedData={markLoaded}
             onError={markFailed}
             className={cn("absolute inset-0 size-full object-cover", className)}

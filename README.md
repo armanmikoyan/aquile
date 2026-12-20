@@ -43,8 +43,9 @@ Applied files are recorded in `public.schema_migrations`, so `db:migrate` is
 safe to re-run. Migrations are forward-only: add a new file rather than editing
 one that has already been applied.
 
-Scripts run from the repo root and delegate to the workspace. `typecheck` and
-`lint` cover both apps; unit tests, coverage and e2e run in `apps/lab`.
+Root scripts delegate to the workspaces. `check` runs type checking, lint,
+dependency checks and Lab coverage. The root `test` script includes Engine
+and Lab tests. Browser tests live in Lab.
 
 ## Structure
 
@@ -55,6 +56,26 @@ package.
 Folder layout, component contract, shared UI and tests live in
 [`ARCHITECTURE.md`](./ARCHITECTURE.md); the design board is
 [`architecture.excalidraw`](./architecture.excalidraw).
+
+Within Lab, `src/components` owns features, `src/ui` holds generic primitives
+and `src/lib` holds shared domain and data code. Shared API types live in
+`packages/contracts`. Use type imports such as
+`import type { SessionUser } from "@aquile/contracts/auth"`.
+
+## Public content
+
+In `packages/site-content`, edit `pages/` for page entries, `navigation/`
+for menus and links, `assets/` for storage keys and `showcase.ts` for
+reusable gallery items. When adding
+media, publish the objects before deploying the new frontend. The engine seed
+checks existing objects when local media is absent. Keep old object keys
+available for previously deployed builds and use new keys for replacements.
+
+Set `STATIC_ASSETS_HOST` to the public media hostname without a protocol or
+path and rebuild Lab to prerender public content. Production CI uses that
+variable or derives it from `R2_STATIC_PUBLIC_URL`. Local builds without a host
+use the engine for media. Reseeding the database alone does not change built
+pages. The engine remains authoritative for user data and billing.
 
 ## Brand
 

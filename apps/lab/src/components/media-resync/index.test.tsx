@@ -2,7 +2,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MediaResync } from ".";
 import { RESYNC_DELAY_MS } from "./constants";
-import { setPathname } from "~/vitest.setup";
+import { setPathname } from "@/test/mocks/navigation";
 
 describe("media resync", () => {
   beforeEach(() => {

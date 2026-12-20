@@ -1,4 +1,4 @@
-import type { OAuthProvider } from "@/app/api/auth/oauth/types";
+import type { OAuthProvider } from "@aquile/contracts/auth";
 import { GOOGLE_ONE_TAP_OPTIONS } from "./constants";
 import type {
   ErrorMessageBody,

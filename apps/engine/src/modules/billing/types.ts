@@ -10,11 +10,7 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 export type Settlement = Extract<TransactionType, "capture" | "release">;
 
 /** A user's money, derived from the ledger: spendable now, and held for running generations. */
-export interface Balance {
-  availableMicros: number;
-  reservedMicros: number;
-  currency: typeof CURRENCY;
-}
+export type { Balance } from "@aquile/contracts/billing";
 
 export interface BalanceRow {
   available_micros: string | number;

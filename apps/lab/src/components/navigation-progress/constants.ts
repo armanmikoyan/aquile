@@ -10,8 +10,6 @@ export const MAX_PROGRESS_MS = 10_000;
 
 export const TRICKLE_MS = 200;
 
-export const START_PROGRESS = 0;
-
 export const RAMP_PROGRESS = 40;
 
 export const TRICKLE_CEILING = 95;

@@ -1,14 +1,16 @@
+import { markNotificationReadMock } from "@/test/mocks/notifications";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { testMediaItems, testNotifications, testOfferings } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
+import { testNotifications } from "@/test/fixtures/account";
+import { testOfferings } from "@/test/fixtures/catalog";
 import { TopNav } from ".";
 import { MegaMenuModels } from "./mega-menu-models";
 import { MEGA_MENUS } from "./constants";
 import { menuFeaturesFromOfferings, menuModelsFromOfferings } from "./models";
 import type { SerializedMegaMenu } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
-import { markNotificationReadMock } from "~/vitest.setup";
 
 function menusFromOfferings(offerings = testOfferings): SerializedMegaMenu[] {
   return MEGA_MENUS.map((menu) => ({

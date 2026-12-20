@@ -1,15 +1,18 @@
+import "@/test/setup/media";
+import "@/test/mocks/session";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { testMediaItems } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
 
 const removeAssetMock = vi.hoisted(() => vi.fn());
 const getAssetGenerationMock = vi.hoisted(() => vi.fn());
 
-vi.mock("./actions", () => ({ removeAsset: removeAssetMock, getAssetGeneration: getAssetGenerationMock }));
+vi.mock("./actions", () => ({ removeAsset: removeAssetMock }));
+vi.mock("@/lib/media/client", () => ({ getAssetGeneration: getAssetGenerationMock }));
 
 import { MediaViewerProvider, useMediaViewer } from ".";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 
 const owned: MediaItem = {
   ...testMediaItems.find((item) => item.kind === "image")!,

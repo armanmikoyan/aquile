@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { historyPath, readGenerations } from "./query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SubmitGenerationInput } from "./types";

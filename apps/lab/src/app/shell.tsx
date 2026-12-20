@@ -3,13 +3,16 @@
 import { Suspense, use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useHydrateAtoms } from "jotai/utils";
 import { usePathname } from "next/navigation";
+import { usePrimaryPrefetch } from "@/hooks/use-prefetch";
 import { Sidebar } from "@/components/sidebar";
 import { MobileSidebar } from "@/components/sidebar/mobile-sidebar";
 import { TopNav } from "@/components/nav";
-import { shellChromeAtom, type AppShellChrome } from "./shell-state";
+import { shellChromeAtom, type AppShellChrome } from "@/components/shell/state";
 
 export type AppShellProps = {
   children: ReactNode;
+  sidebar?: AppShellChrome["sidebar"];
+  menus?: AppShellChrome["navMenus"];
   chromePromise: Promise<AppShellChrome>;
   balancePromise: Promise<number>;
 };
@@ -69,9 +72,10 @@ function ChromeMobileSidebar({
   );
 }
 
-export function AppShell({ children, chromePromise, balancePromise }: AppShellProps) {
+export function AppShell({ children, sidebar, menus, chromePromise, balancePromise }: AppShellProps) {
   useHydrateAtoms([[shellChromeAtom, chromePromise]]);
   const pathname = usePathname();
+  usePrimaryPrefetch(pathname);
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -88,7 +92,7 @@ export function AppShell({ children, chromePromise, balancePromise }: AppShellPr
   return (
     <div className="min-h-screen">
       <div className="mx-auto flex min-h-screen w-full max-w-480">
-        <Suspense fallback={<Sidebar expanded={sidebarExpanded} onToggle={toggleSidebar} />}>
+        <Suspense fallback={<Sidebar config={sidebar} expanded={sidebarExpanded} onToggle={toggleSidebar} />}>
           <ChromeSidebar
             chromePromise={chromePromise}
             balancePromise={balancePromise}
@@ -97,14 +101,21 @@ export function AppShell({ children, chromePromise, balancePromise }: AppShellPr
           />
         </Suspense>
         <div className="flex min-w-0 flex-1 flex-col">
-          <Suspense fallback={<TopNav onOpenMenu={openMobileNav} menuButtonRef={menuButtonRef} />}>
+          <Suspense fallback={<TopNav menus={menus} onOpenMenu={openMobileNav} menuButtonRef={menuButtonRef} />}>
             <ChromeTopNav chromePromise={chromePromise} onOpenMenu={openMobileNav} menuButtonRef={menuButtonRef} />
           </Suspense>
           {children}
         </div>
       </div>
       <Suspense
-        fallback={<MobileSidebar open={mobileNavOpen} onOpenChange={setMobileNavOpen} returnFocusRef={menuButtonRef} />}
+        fallback={
+          <MobileSidebar
+            config={sidebar}
+            open={mobileNavOpen}
+            onOpenChange={setMobileNavOpen}
+            returnFocusRef={menuButtonRef}
+          />
+        }
       >
         <ChromeMobileSidebar
           chromePromise={chromePromise}

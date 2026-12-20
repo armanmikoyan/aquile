@@ -1,12 +1,9 @@
 import { Suspense, type ReactNode } from "react";
-import { engineCached } from "@/lib/engine/data";
-import { EMPTY_SITE } from "@/components/site/constants";
-import type { SitePayload } from "@/components/site/types";
-import { sitePath } from "@/components/site/utils";
+import { getSite } from "@/lib/site/query";
 import { SiteFooter } from "@/components/site-footer";
 
 async function FooterChrome() {
-  const site = (await engineCached<SitePayload>(sitePath(["footer"]))) ?? EMPTY_SITE;
+  const site = await getSite("footer");
 
   return <SiteFooter footer={site.entries.footer} />;
 }

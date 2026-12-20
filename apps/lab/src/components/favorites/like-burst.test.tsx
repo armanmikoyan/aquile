@@ -1,3 +1,4 @@
+import "@/test/setup/media";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { fireLikeBurst, LikeBurstLayer } from "./like-burst";

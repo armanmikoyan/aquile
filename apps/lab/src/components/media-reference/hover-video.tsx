@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "cn";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 
 /** Plays a reference video in place, fading in only once its first frame is ready. */
 export function ReferenceHoverVideo({ asset, className }: { asset: MediaItem; className?: string }) {

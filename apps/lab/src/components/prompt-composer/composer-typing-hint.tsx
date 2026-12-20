@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import type { GenerationMode } from "@/components/studio/types";
+import type { GenerationMode } from "@/lib/catalog/types";
 import { PROMPT_IDEAS } from "./constants";
 import { useOnScreen, useTypingCycle } from "./hooks";
 

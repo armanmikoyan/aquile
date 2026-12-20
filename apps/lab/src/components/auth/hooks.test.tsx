@@ -1,6 +1,8 @@
+import "@/test/mocks/session";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchMock, routerMock, setPathname } from "~/vitest.setup";
+import { fetchMock } from "@/test/mocks/fetch";
+import { routerMock, setPathname } from "@/test/mocks/navigation";
 import { NAVIGATION_SETTLED_EVENT, NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
 import { SESSION_FRESH_MS, SIGNED_IN_EVENT, SIGN_OUT_MIN_MS } from "./constants";
 import { useLoginHref, useRequireAuth, useSessionUser, useSignOut } from "./hooks";

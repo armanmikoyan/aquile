@@ -1,24 +1,21 @@
 "use client";
 
 import { CompassIcon as Compass, HeartIcon as Heart } from "@phosphor-icons/react/ssr";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { PresenceList } from "@/motion/presence-list";
 import { Link } from "@/components/link";
 import { MediaCard } from "@/components/media-card";
-import { appendUniqueMedia } from "@/components/media-card/utils";
+import { assetKey } from "@/lib/media/utils";
 import { MediaGridSkeleton } from "@/components/media-grid-skeleton";
-import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
-import type { MediaItem } from "@/components/media-card/types";
+import { useMediaGrid } from "@/lib/media/use-media-pages";
+import type { MediaItem } from "@/lib/media/types";
 import { EmptyState } from "@/ui/empty-state";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
-import { loadFavoritePage } from "@/lib/media/client";
 import { FAVORITES_COPY } from "./constants";
 import { FavoritesHeader } from "./favorites-header";
 import { useFavoriteOverrides } from "./optimistic";
 import { useRemovedAssetIds } from "@/components/media-viewer/removed";
-
-const assetKey = (item: MediaItem) => item.assetId ?? item.id;
 
 export function Favorites({
   items = [],
@@ -29,11 +26,7 @@ export function Favorites({
 }) {
   const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
   const [exiting, setExiting] = useState(false);
-  const [more, setMore] = useState<MediaItem[]>([]);
-  const [cursor, setCursor] = useState(initialCursor);
-  const [loading, setLoading] = useState(false);
-  const cursorRef = useRef(initialCursor);
-  const loadingRef = useRef(false);
+  const { items: all, cursor, loading, sentinelRef } = useMediaGrid("favorites", items, initialCursor);
   const setFavorite = useCallback((assetId: string, favorite: boolean) => {
     if (!favorite) setExiting(true);
 
@@ -49,7 +42,6 @@ export function Favorites({
 
   const overrides = useFavoriteOverrides();
   const removedAssets = useRemovedAssetIds();
-  const all = useMemo(() => appendUniqueMedia(items, more), [items, more]);
   const optimistic = useMemo(() => {
     const known = new Set(all.map(assetKey));
     const extras: MediaItem[] = [];
@@ -60,40 +52,6 @@ export function Favorites({
 
     return extras.toReversed();
   }, [all, overrides]);
-
-  const loadMore = useCallback(async () => {
-    const next = cursorRef.current;
-
-    if (!next || loadingRef.current) return;
-
-    loadingRef.current = true;
-    setLoading(true);
-
-    try {
-      const result = await loadFavoritePage(next);
-
-      if (!result.ok) {
-        cursorRef.current = null;
-        setCursor(null);
-        return;
-      }
-
-      setMore((current) => appendUniqueMedia(current, result.items));
-      cursorRef.current = result.nextCursor;
-      setCursor(result.nextCursor);
-    } catch {
-      cursorRef.current = null;
-      setCursor(null);
-    } finally {
-      loadingRef.current = false;
-      setLoading(false);
-    }
-  }, []);
-
-  const sentinelRef = useInfiniteScroll(loadMore, {
-    enabled: Boolean(cursor) && !loading,
-    rearmOn: all.length,
-  });
 
   const visible = useMemo(
     () =>

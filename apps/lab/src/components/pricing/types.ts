@@ -1,6 +1,6 @@
-import type { MediaKind } from "@/components/media-card/types";
-import type { TopUpPack } from "@/components/site/types";
-import type { ModelOption } from "@/components/studio/types";
+import type { MediaKind } from "@/lib/media/types";
+import type { TopUpPack } from "@/lib/site/types";
+import type { ModelOption } from "@/lib/catalog/types";
 
 export type { TopUpPack };
 
@@ -57,17 +57,6 @@ export type SliderProps = {
   max: number;
   onValueChange: (value: number) => void;
   className?: string;
-};
-
-export type QuantitySliderProps = SliderProps & {
-  ariaLabel: string;
-};
-
-export type SliderDrag = {
-  pointerId: number;
-  startX: number;
-  startValue: number;
-  travel: number;
 };
 
 export type SegmentedSliderProps = SliderProps & {

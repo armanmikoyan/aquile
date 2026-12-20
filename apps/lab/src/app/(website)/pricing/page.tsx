@@ -1,13 +1,10 @@
 import { Suspense } from "react";
 import { Pricing } from "@/components/pricing";
-import { EMPTY_SITE } from "@/components/site/constants";
-import type { SitePayload } from "@/components/site/types";
-import { sitePath } from "@/components/site/utils";
+import { SITE_ENTRIES } from "@aquile/site-content";
 import type { PaddleEnvironment } from "@/components/pricing/types";
-import type { OfferingsResponse } from "@/components/studio/types";
-import { toModelOption } from "@/components/studio/utils";
-import { ENGINE_PATHS } from "@/lib/engine/constants";
-import { engineCached } from "@/lib/engine/data";
+import { getCatalog } from "@/lib/catalog/query";
+
+export const instant = true;
 
 export const metadata = {
   title: "Pricing",
@@ -20,15 +17,12 @@ function paddleEnvironment(): PaddleEnvironment | undefined {
 }
 
 async function PricingContent() {
-  const [site, offerings] = await Promise.all([
-    engineCached<SitePayload>(sitePath(["pricing"])),
-    engineCached<OfferingsResponse>(ENGINE_PATHS.offerings),
-  ]);
+  const catalog = await getCatalog();
 
   return (
     <Pricing
-      topUpPacks={(site ?? EMPTY_SITE).entries.pricing?.topUpPacks}
-      models={offerings?.offerings.map(toModelOption) ?? []}
+      topUpPacks={SITE_ENTRIES.pricing?.topUpPacks}
+      models={catalog.models}
       paddleClientToken={process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN ?? process.env.PADDLE_CLIENT_TOKEN ?? ""}
       paddleEnvironment={paddleEnvironment()}
     />
@@ -37,7 +31,7 @@ async function PricingContent() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<Pricing />}>
+    <Suspense fallback={<Pricing topUpPacks={SITE_ENTRIES.pricing?.topUpPacks} />}>
       <PricingContent />
     </Suspense>
   );

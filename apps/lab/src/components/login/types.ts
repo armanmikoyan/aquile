@@ -1,7 +1,7 @@
 import type { ChangeEvent, FormEvent, RefObject } from "react";
 import type { Transition } from "motion/react";
-import type { OAuthProvider } from "@/app/api/auth/oauth/types";
-import type { MediaItem } from "@/components/media-card/types";
+import type { OAuthProvider } from "@aquile/contracts/auth";
+import type { MediaItem } from "@/lib/media/types";
 
 export type LoginStep = "email" | "code";
 

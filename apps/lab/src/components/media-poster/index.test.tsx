@@ -1,8 +1,26 @@
+import "@/test/setup/media";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MediaPoster } from ".";
 
 describe("media poster", () => {
+  it("paints wall posters above the placeholder before hydration handles load", () => {
+    const { container } = render(
+      <MediaPoster immediate item={{ kind: "video", title: "Wall", poster: "/media/wall.jpg" }} />,
+    );
+    const poster = container.querySelector("img")!.parentElement;
+    expect(poster).toHaveClass("opacity-100");
+    expect(poster?.previousElementSibling).toHaveAttribute("data-media-skeleton");
+  });
+
+  it("remembers one asset across different placements", () => {
+    const item = { kind: "image" as const, title: "Shared", assetId: "shared", poster: "/media/shared.jpg" };
+    const first = render(<MediaPoster item={{ ...item, id: "menu" }} />);
+    fireEvent.load(screen.getByRole("img"));
+    first.unmount();
+    const second = render(<MediaPoster item={{ ...item, id: "home" }} />);
+    expect(second.container.querySelector("[data-media-skeleton]")).toBeNull();
+  });
   it("shows the poster image", () => {
     render(<MediaPoster item={{ kind: "image", title: "Neon Crossing", poster: "/media/01.jpg" }} sizes="200px" />);
 
@@ -42,14 +60,33 @@ describe("media poster", () => {
     expect(container.querySelector("[data-media-skeleton]")).toBeNull();
   });
 
-  it("shows a video's first frame when it has no poster", () => {
-    const { container } = render(
-      <MediaPoster item={{ kind: "video", title: "Upload", src: "/media/01.mp4" }} sizes="200px" />,
-    );
+  it("defers first-frame traffic until the video approaches the viewport", () => {
+    let visible: () => void = () => {
+      throw new Error("observer not registered");
+    };
+    class Observer {
+      constructor(callback: IntersectionObserverCallback) {
+        visible = () =>
+          callback([{ isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+      }
+      observe() {}
+      disconnect() {}
+    }
+    const original = globalThis.IntersectionObserver;
+    globalThis.IntersectionObserver = Observer as unknown as typeof IntersectionObserver;
+    try {
+      const { container } = render(
+        <MediaPoster item={{ kind: "video", title: "Upload", src: "/media/01.mp4" }} sizes="200px" />,
+      );
 
-    const video = container.querySelector("video");
-    expect(video).toHaveAttribute("src", "/media/01.mp4#t=0.001");
-    expect(video).toHaveAttribute("preload", "metadata");
+      const video = container.querySelector("video");
+      expect(video).toHaveAttribute("src", "/media/01.mp4#t=0.001");
+      expect(video).toHaveAttribute("preload", "none");
+      visible();
+      expect(video).toHaveAttribute("preload", "metadata");
+    } finally {
+      globalThis.IntersectionObserver = original;
+    }
   });
 
   it("retries an expired signed URL through the stable app URL", () => {

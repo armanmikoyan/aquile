@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ENGINE_READ_TIMEOUT_MS } from "./constants";
 import type { EngineFailure, EngineHeaders, EngineRequestOptions, EngineResult } from "./types";
 
 function engineUrl(): string {
@@ -50,9 +51,13 @@ export async function engineRequest<T>(path: string, options: EngineRequestOptio
 
   if (options.token) headers.authorization = `Bearer ${options.token}`;
 
+  const method = options.method ?? "GET";
+  const timeout = method === "GET" ? AbortSignal.timeout(ENGINE_READ_TIMEOUT_MS) : undefined;
+
   try {
     const response = await fetch(`${base}${path}`, {
-      method: options.method ?? "GET",
+      method,
+      signal: timeout,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
       cache: "no-store",
@@ -64,6 +69,8 @@ export async function engineRequest<T>(path: string, options: EngineRequestOptio
 
     const body: unknown = await response.json().catch(() => null);
 
+    timeout?.throwIfAborted();
+
     if (!response.ok) {
       return {
         ok: false,
@@ -74,6 +81,7 @@ export async function engineRequest<T>(path: string, options: EngineRequestOptio
 
     return { ok: true, data: body as T };
   } catch {
+    if (timeout?.aborted) return { ok: false, status: 504, message: "The service timed out." };
     return { ok: false, status: 503, message: "The service is unavailable." };
   }
 }

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const engineSendMock = vi.hoisted(() => vi.fn());
@@ -6,7 +7,8 @@ const updateTagMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/engine/data", () => ({ engineSend: engineSendMock }));
 vi.mock("next/cache", () => ({ updateTag: updateTagMock }));
 
-import { getAssetGeneration, removeAsset } from "./actions";
+import { getAssetGeneration } from "./query";
+import { removeAsset } from "./actions";
 
 const ASSET = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 

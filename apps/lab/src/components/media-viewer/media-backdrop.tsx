@@ -1,7 +1,7 @@
 "use client";
 
 import { MediaFrost } from "./media-frost";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 
 export function MediaBackdrop({ item }: { item: MediaItem }) {
   return (

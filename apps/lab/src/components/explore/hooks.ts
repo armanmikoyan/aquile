@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { MediaFilter, MediaItem } from "@/components/media-card/types";
-import { filterMedia, mixMediaByKind } from "@/components/media-card/utils";
+import type { MediaFilter, MediaItem } from "@/lib/media/types";
+import { filterMedia, mixMediaByKind } from "@/lib/media/utils";
 import { EXPLORE_PAGE_SIZE, EXPLORE_SEARCH_FIELDS } from "./constants";
 
 export function useExploreGallery(items: readonly MediaItem[] = []) {

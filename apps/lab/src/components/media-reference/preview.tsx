@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 import { ReferenceHoverVideo } from "./hover-video";
 
 export const REFERENCE_MENTION_CLASS =

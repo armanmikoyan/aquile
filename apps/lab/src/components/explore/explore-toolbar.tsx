@@ -1,6 +1,6 @@
 "use client";
 
-import { MEDIA_FILTER_OPTIONS } from "@/components/media-card/constants";
+import { MEDIA_FILTER_OPTIONS } from "@/lib/media/constants";
 import { SearchInput } from "@/ui/search-input";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { EXPLORE_TOOLBAR_COPY } from "./constants";

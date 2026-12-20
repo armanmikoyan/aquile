@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import type { Icon as LucideIcon } from "@phosphor-icons/react";
-import type { MediaItem } from "@/components/media-card/types";
-import type { SiteNavFeatureSeed, SiteNavModelSeed } from "@/components/site/types";
+import type { MediaItem } from "@/lib/media/types";
+import type { SiteNavFeatureSeed, SiteNavModelSeed } from "@/lib/site/types";
 import type { useMegaMenu } from "./hooks";
 
 export type OnCloseProps = {

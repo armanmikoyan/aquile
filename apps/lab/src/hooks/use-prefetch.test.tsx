@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
-import { routerMock } from "~/vitest.setup";
-import { usePrefetch } from "./use-prefetch";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { routerMock } from "@/test/mocks/navigation";
+import { usePrefetch, usePrimaryPrefetch } from "./use-prefetch";
 
 type Connection = { saveData?: boolean; effectiveType?: string };
 
@@ -37,5 +37,22 @@ describe("usePrefetch", () => {
     }
 
     expect(routerMock.prefetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("primary navigation", () => {
+  it("warms Home first from another page and cancels pending work on unmount", () => {
+    vi.useFakeTimers();
+    try {
+      const { unmount } = renderHook(() => usePrimaryPrefetch("/pricing"));
+      expect(routerMock.prefetch).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(1100));
+      expect(routerMock.prefetch).toHaveBeenCalledWith("/");
+      unmount();
+      act(() => vi.runAllTimers());
+      expect(routerMock.prefetch).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

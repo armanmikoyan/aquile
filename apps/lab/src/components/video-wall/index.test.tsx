@@ -1,6 +1,7 @@
+import "@/test/setup/media";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { testWallColumns } from "@/test/fixtures";
+import { testWallColumns } from "@/test/fixtures/media";
 import { VideoWall } from ".";
 import { WALL_FAST_SECONDS, WALL_IDLE_FALLBACK_MS, WALL_REPEAT_DELAY_MS, WALL_SLOW_SECONDS } from "./constants";
 
@@ -59,6 +60,14 @@ describe("video wall", () => {
     const phone = render(<VideoWall columns={testWallColumns} />);
     expect(phone.container.querySelectorAll(".wall-column")).toHaveLength(2);
     expect(phone.container.querySelectorAll("[data-wall-tile]")).toHaveLength(12);
+  });
+
+  it("prioritizes first-pass posters without promoting the loop copies", () => {
+    const { container } = render(<VideoWall columns={testWallColumns} />);
+    const groups = container.querySelectorAll(".wall-column-group");
+    expect(groups[4].querySelector("img")).toHaveAttribute("fetchpriority", "high");
+    expect(groups[5].querySelector("img")).not.toHaveAttribute("fetchpriority");
+    expect(groups[0].querySelector("img")).toHaveAttribute("sizes", expect.stringContaining("25vw"));
   });
 
   it("gives the narrow layouts matching, minimal gaps", () => {

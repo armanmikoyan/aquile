@@ -49,6 +49,7 @@ export function HomePricing({ items = [], pricingPoints = PRICING_POINTS }: Home
                 <HomeMediaTile
                   key={`${item.id}-${index}`}
                   item={item}
+                  sizes="(min-width: 1024px) 25vw, 50vw"
                   ratio={null}
                   compact
                   showCost

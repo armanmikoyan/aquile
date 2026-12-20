@@ -1,8 +1,9 @@
+import { resetFavoriteOverrides } from "./optimistic";
 import { useState } from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { routerMock } from "~/vitest.setup";
+import { routerMock } from "@/test/mocks/navigation";
 
 const setFavoriteMock = vi.hoisted(() => vi.fn());
 const fireBurstMock = vi.hoisted(() => vi.fn());
@@ -46,6 +47,7 @@ function Harness({
 describe("favorite button", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetFavoriteOverrides();
     authMock.signedIn = true;
     setFavoriteMock.mockResolvedValue({ ok: true });
   });

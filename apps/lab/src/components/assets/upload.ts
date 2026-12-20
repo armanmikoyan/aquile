@@ -1,5 +1,5 @@
-import { toMediaItem } from "@/components/media-card/utils";
-import type { MediaItem } from "@/components/media-card/types";
+import { toMediaItem } from "@/lib/media/utils";
+import type { MediaItem } from "@/lib/media/types";
 import { completeAssetUpload, requestAssetUpload } from "./actions";
 
 export type UploadAssetResult = { ok: true; item: MediaItem } | { ok: false; message: string };

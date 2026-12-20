@@ -1,6 +1,6 @@
 "use client";
 
-import { useStudio } from "./hooks";
+import { useStudio } from "./hooks/use-studio";
 import { StudioControls } from "./studio-controls";
 import { StudioPreview } from "./studio-preview";
 import type { StudioWorkspaceProps } from "./types";

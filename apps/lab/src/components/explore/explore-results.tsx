@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { assetKey } from "@/lib/media/utils";
+import { useFavoriteIds } from "@/components/favorites/use-favorite-ids";
 import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/ssr";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
-import type { MediaItem } from "@/components/media-card/types";
+
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { MediaCard } from "@/components/media-card";
@@ -21,31 +22,14 @@ import {
 import { chunkPages } from "./utils";
 import type { ExploreGalleryProps } from "./types";
 
-const favoriteIdOf = (item: MediaItem) => item.assetId ?? item.id;
-
 export function ExploreResults({
   gallery: { filtered, visible, hasMore, loadMore, kind, setKind, setQuery },
   favoriteIds = [],
 }: ExploreGalleryProps) {
   const reduceMotion = useReducedMotion();
-  const [liked, setLiked] = useState(() => new Set(favoriteIds));
+  const { liked, setFavorite } = useFavoriteIds(favoriteIds);
   const pages = chunkPages(visible, EXPLORE_PAGE_SIZE);
   const sentinelRef = useInfiniteScroll(loadMore, { enabled: hasMore, rearmOn: visible.length });
-
-  const setFavorite = (item: MediaItem, favorite: boolean) => {
-    const assetId = favoriteIdOf(item);
-
-    setLiked((current) => {
-      if (current.has(assetId) === favorite) return current;
-
-      const next = new Set(current);
-
-      if (favorite) next.add(assetId);
-      else next.delete(assetId);
-
-      return next;
-    });
-  };
 
   return (
     <div className="pt-6">
@@ -94,8 +78,8 @@ export function ExploreResults({
                             item={item}
                             fill
                             className="h-full"
-                            favorite={liked.has(favoriteIdOf(item))}
-                            onFavoriteChange={(favorite) => setFavorite(item, favorite)}
+                            favorite={liked.has(assetKey(item))}
+                            onFavoriteChange={(favorite) => setFavorite(assetKey(item), favorite)}
                           />
                         </motion.div>
                       </AnimatePresence>

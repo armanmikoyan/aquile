@@ -1,5 +1,6 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchMock } from "~/vitest.setup";
+import { fetchMock } from "@/test/mocks/fetch";
 import { engineRequest, errorResponse } from ".";
 
 afterEach(() => {
@@ -43,6 +44,18 @@ describe("engineRequest", () => {
       body: JSON.stringify({ name: "demo" }),
       cache: "no-store",
     });
+  });
+
+  it("bounds upstream reads including stalled response bodies", async () => {
+    vi.stubEnv("ENGINE_URL", "https://engine.test");
+    const controller = new AbortController();
+    vi.spyOn(AbortSignal, "timeout").mockReturnValue(controller.signal);
+    fetchMock.mockImplementationOnce(async () => {
+      controller.abort();
+      return Response.json({});
+    });
+
+    expect(await engineRequest("/api/v1/media")).toMatchObject({ ok: false, status: 504 });
   });
 
   it("handles an empty 204 response", async () => {

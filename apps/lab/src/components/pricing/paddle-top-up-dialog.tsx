@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/ui/dialog";
 import { PRICING_COPY } from "./constants";
 import { closePaddleCheckout, initializePaddleCheckout, openPaddleCheckout, paddleCheckoutTotals } from "./paddle";
 import type { PaddleEnvironment } from "./types";
-import { amountLabel, formatUSD } from "./utils";
+import { amountLabel, formatUSD } from "@/lib/billing/money";
 
 type PaddleTopUpDialogProps = {
   open: boolean;

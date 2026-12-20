@@ -2,9 +2,10 @@ import { useState } from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { modelsForMode, toModelOption } from "@/components/studio/utils";
-import { testOfferings as offerings } from "@/test/fixtures";
-import { routerMock } from "~/vitest.setup";
+import { modelsForMode } from "@/lib/catalog/options";
+import { toModelOption } from "@/lib/catalog/utils";
+import { testOfferings as offerings } from "@/test/fixtures/catalog";
+import { routerMock } from "@/test/mocks/navigation";
 import { resetLiveBalance, setLiveBalance, getLiveBalance } from "@/components/sidebar/balance-store";
 import { PricingCustomTopUp } from "./pricing-custom-top-up";
 

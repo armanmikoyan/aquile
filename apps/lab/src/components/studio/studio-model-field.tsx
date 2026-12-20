@@ -7,7 +7,7 @@ import { Button } from "@/ui/button";
 import { STUDIO_COPY } from "./constants";
 import { StudioField } from "./studio-field";
 import type { StudioScopedProps } from "./types";
-import { supportsModelTask } from "./utils";
+import { supportsModelTask } from "@/lib/catalog/options";
 
 export function StudioModelField({ studio }: StudioScopedProps) {
   const model = studio.selectedModel;

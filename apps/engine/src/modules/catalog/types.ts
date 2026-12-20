@@ -1,47 +1,16 @@
-import type {
-  GENERATION_MODES,
-  GENERATION_TASKS,
-  INPUT_ROLES,
-  MODEL_INPUT_KINDS,
-  PROVIDER_COST_UNITS,
-} from "./constants";
+import type { GenerationMode, ModelInputKind, ModelCapabilities, ModelVendor } from "@aquile/contracts/catalog";
+import type { PROVIDER_COST_UNITS } from "./constants";
 
-export type GenerationMode = (typeof GENERATION_MODES)[number];
-
-export type GenerationTask = (typeof GENERATION_TASKS)[number];
-
-export type InputRole = (typeof INPUT_ROLES)[number];
-
-export type ModelInputKind = (typeof MODEL_INPUT_KINDS)[number];
-
+export type {
+  GenerationMode,
+  GenerationTask,
+  ModelInputKind,
+  ModelCapabilities,
+  ModelVendor,
+  InputRole,
+  InputSlot,
+} from "@aquile/contracts/catalog";
 export type ProviderCostUnit = (typeof PROVIDER_COST_UNITS)[number];
-
-/** One file a task expects, such as a first frame or a source video. */
-export interface InputSlot {
-  role: InputRole;
-  kind: ModelInputKind;
-  /** Files required for the task to be valid. */
-  min: number;
-  /** Files the provider accepts at most. */
-  max: number;
-}
-
-export interface ModelCapabilities {
-  modes: GenerationMode[];
-  inputs: ModelInputKind[];
-  resolutions: string[];
-  durationsSeconds: number[];
-  aspectRatios: string[];
-  audio: boolean;
-  tasks: GenerationTask[];
-  inputSlots: InputSlot[];
-}
-
-export interface ModelVendor {
-  id: string;
-  name: string;
-  logoUrl: string | null;
-}
 
 /** Public model representation served to clients (never exposes upstream provider costs). */
 export interface CatalogModel {

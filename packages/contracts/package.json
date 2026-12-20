@@ -1,0 +1,25 @@
+{
+  "name": "@aquile/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./auth": {
+      "types": "./auth.d.ts"
+    },
+    "./billing": {
+      "types": "./billing.d.ts"
+    },
+    "./media": {
+      "types": "./media.d.ts"
+    },
+    "./catalog": {
+      "types": "./catalog.d.ts"
+    },
+    "./generations": {
+      "types": "./generations.d.ts"
+    },
+    "./pricing": {
+      "types": "./pricing.d.ts"
+    }
+  }
+}

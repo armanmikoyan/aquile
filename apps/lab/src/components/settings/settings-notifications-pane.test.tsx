@@ -1,8 +1,8 @@
+import { markNotificationReadMock } from "@/test/mocks/notifications";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { testNotifications } from "@/test/fixtures";
-import { markNotificationReadMock } from "~/vitest.setup";
+import { testNotifications } from "@/test/fixtures/account";
 import { SettingsNotificationsPane } from "./settings-notifications-pane";
 
 describe("notifications pane", () => {

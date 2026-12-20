@@ -10,12 +10,6 @@ export type UsageTransaction = {
   status: string;
 };
 
-export type EngineBalance = {
-  availableMicros: number;
-  reservedMicros: number;
-  currency: string;
-};
-
 export type EngineTransactionType = "top_up" | "reserve" | "capture" | "release" | "refund" | "top_up_reversal";
 
 export type EngineTransaction = {

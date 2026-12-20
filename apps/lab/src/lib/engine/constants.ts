@@ -1,3 +1,6 @@
+/** Keep a slow upstream read from holding a page open indefinitely. */
+export const ENGINE_READ_TIMEOUT_MS = 8_000;
+
 export const ENGINE_PATHS = {
   site: "/api/v1/site",
   offerings: "/api/v1/offerings",

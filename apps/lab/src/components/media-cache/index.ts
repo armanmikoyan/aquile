@@ -1,43 +1,79 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
-import { atom, getDefaultStore, useAtomValue, useSetAtom } from "jotai";
-
-/** Assets whose media has decoded once this session, keyed by asset id. */
-const loadedIdsAtom = atom<ReadonlySet<string>>(new Set<string>());
+import { useCallback, useSyncExternalStore } from "react";
+import { getDefaultStore, useStore } from "jotai";
 
 const MAX_LOADED_IDS = 512;
-const markLoadedAtom = atom(null, (get, set, id: string) => {
-  if (!id) return;
+type Listener = () => void;
 
-  const current = get(loadedIdsAtom);
-  if (current.has(id)) return;
+function createCache() {
+  const loaded = new Set<string>();
+  const listeners = new Map<string, Set<Listener>>();
 
-  const next = new Set(current);
-  if (next.size >= MAX_LOADED_IDS) next.delete(next.values().next().value ?? "");
-  next.add(id);
-  set(loadedIdsAtom, next);
-});
+  function notify(id: string) {
+    listeners.get(id)?.forEach((listener) => listener());
+  }
 
-/** Whether an asset's media is already decoded, so a remount can skip its skeleton. */
-export function useMediaLoaded(id?: string): boolean {
-  const loaded = useMemo(() => atom((get) => Boolean(id && get(loadedIdsAtom).has(id))), [id]);
-  return useAtomValue(loaded);
-}
+  return {
+    has: (id?: string) => !!id && loaded.has(id),
 
-/** Clear the default store's readiness; tests use this between renders. */
-export function resetMediaCache(): void {
-  getDefaultStore().set(loadedIdsAtom, new Set<string>());
-}
+    mark(id?: string) {
+      if (!id || loaded.has(id)) return;
 
-/** Remember an asset's media as decoded until evicted. */
-export function useMarkMediaLoaded(): (id?: string) => void {
-  const mark = useSetAtom(markLoadedAtom);
+      if (loaded.size >= MAX_LOADED_IDS) {
+        const oldest = loaded.values().next().value!;
+        loaded.delete(oldest);
+        notify(oldest);
+      }
 
-  return useCallback(
-    (id?: string) => {
-      if (id) mark(id);
+      loaded.add(id);
+      notify(id);
     },
-    [mark],
-  );
+
+    subscribe(id: string | undefined, listener: Listener) {
+      if (!id) return () => {};
+
+      const group = listeners.get(id) ?? new Set<Listener>();
+      listeners.set(id, group);
+      group.add(listener);
+
+      return () => {
+        group.delete(listener);
+        if (!group.size) listeners.delete(id);
+      };
+    },
+  };
+}
+
+// Only subscribers for the decoded asset need to update. Keep readiness local
+// to the provider so separate requests and test stores never share state.
+const stores = new WeakMap<ReturnType<typeof useStore>, ReturnType<typeof createCache>>();
+
+function useMediaCache() {
+  const store = useStore();
+  let cache = stores.get(store);
+
+  if (!cache) {
+    cache = createCache();
+    stores.set(store, cache);
+  }
+
+  return cache;
+}
+
+const serverSnapshot = () => false;
+
+export function useMediaLoaded(id?: string) {
+  const cache = useMediaCache();
+  const subscribe = useCallback((listener: Listener) => cache.subscribe(id, listener), [cache, id]);
+
+  return useSyncExternalStore(subscribe, () => cache.has(id), serverSnapshot);
+}
+
+export function useMarkMediaLoaded() {
+  return useMediaCache().mark;
+}
+
+export function resetMediaCache() {
+  stores.delete(getDefaultStore());
 }

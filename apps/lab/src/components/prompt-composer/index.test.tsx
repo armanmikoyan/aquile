@@ -3,9 +3,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PromptComposer } from ".";
-import { testMediaItems, testModels } from "@/test/fixtures";
+import { testMediaItems } from "@/test/fixtures/media";
+import { testModels } from "@/test/fixtures/catalog";
 import { TooltipProvider } from "@/ui/tooltip";
-import { routerMock } from "~/vitest.setup";
+import { routerMock } from "@/test/mocks/navigation";
 
 const uploadAssetFileMock = vi.hoisted(() => vi.fn());
 const clipboardReadMock = vi.hoisted(() => vi.fn());

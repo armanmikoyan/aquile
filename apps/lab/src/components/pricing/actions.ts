@@ -1,9 +1,9 @@
 "use server";
 
-import { microsToUSD } from "@/components/studio/utils";
+import { microsToUSD } from "@/lib/billing/money";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineSend } from "@/lib/engine/data";
-import type { EngineBalance } from "@/components/billing/types";
+import type { Balance as EngineBalance } from "@aquile/contracts/billing";
 import type { TopUpCheckoutResult, TopUpConfirmResult } from "./types";
 
 /** Ask the engine for a Paddle checkout; the balance is credited by its webhook. */

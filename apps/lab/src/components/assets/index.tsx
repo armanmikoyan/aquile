@@ -3,13 +3,13 @@
 import { SquaresFourIcon as LayoutGrid } from "@phosphor-icons/react/ssr";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSetAtom } from "jotai";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useFavoriteIds } from "@/components/favorites/use-favorite-ids";
 import { GenerateEmptyState } from "@/components/generate-empty-state";
-import { appendUniqueMedia } from "@/components/media-card/utils";
-import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
+import { assetKey, appendUniqueMedia } from "@/lib/media/utils";
+import { useMediaGrid } from "@/lib/media/use-media-pages";
 import { useRemovedAssetIds } from "@/components/media-viewer/removed";
 import { attachmentAtom } from "@/components/studio/state";
-import { loadMediaPage } from "@/lib/media/client";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { PageShell } from "@/ui/page-shell";
@@ -19,7 +19,7 @@ import { AssetsHeader } from "./assets-header";
 import { AssetsToolbar } from "./assets-toolbar";
 import { ASSETS_COPY } from "./constants";
 import { countSources, filterAssets, groupAssetsByDay } from "./utils";
-import type { MediaItem, MediaSourceFilter } from "@/components/media-card/types";
+import type { MediaItem, MediaSourceFilter } from "@/lib/media/types";
 
 const LOADING_TILES = 6;
 
@@ -41,20 +41,13 @@ export function Assets({
   const setAttachment = useSetAtom(attachmentAtom);
   const removed = useRemovedAssetIds();
   const [source, setSource] = useState<MediaSourceFilter>("all");
-  const [liked, setLiked] = useState(() => new Set(favoriteIds));
+  const { liked, setFavorite } = useFavoriteIds(favoriteIds);
   const [uploads, setUploads] = useState<MediaItem[]>([]);
-  const [more, setMore] = useState<MediaItem[]>([]);
-  const [cursor, setCursor] = useState(initialCursor);
-  const [loading, setLoading] = useState(false);
-  const cursorRef = useRef(initialCursor);
-  const loadingRef = useRef(false);
+  const { items: library, cursor, loading, sentinelRef } = useMediaGrid("assets", assets, initialCursor);
 
   const items = useMemo(
-    () =>
-      appendUniqueMedia(uploads, appendUniqueMedia(assets, more)).filter(
-        (item) => !removed.has(item.assetId ?? item.id),
-      ),
-    [assets, more, removed, uploads],
+    () => appendUniqueMedia(uploads, library).filter((item) => !removed.has(assetKey(item))),
+    [library, removed, uploads],
   );
 
   const candidates = useMemo(() => {
@@ -77,56 +70,9 @@ export function Assets({
     [router, setAttachment],
   );
 
-  const setFavorite = useCallback((assetId: string, favorite: boolean) => {
-    setLiked((current) => {
-      if (current.has(assetId) === favorite) return current;
-
-      const next = new Set(current);
-
-      if (favorite) next.add(assetId);
-      else next.delete(assetId);
-
-      return next;
-    });
-  }, []);
-
-  const loadMore = useCallback(async () => {
-    const next = cursorRef.current;
-
-    if (!next || loadingRef.current) return;
-
-    loadingRef.current = true;
-    setLoading(true);
-
-    try {
-      const result = await loadMediaPage({ cursor: next });
-
-      if (!result.ok) {
-        cursorRef.current = null;
-        setCursor(null);
-        return;
-      }
-
-      setMore((current) => appendUniqueMedia(current, result.items));
-      cursorRef.current = result.nextCursor;
-      setCursor(result.nextCursor);
-    } catch {
-      cursorRef.current = null;
-      setCursor(null);
-    } finally {
-      loadingRef.current = false;
-      setLoading(false);
-    }
-  }, []);
-
-  const sentinelRef = useInfiniteScroll(loadMore, {
-    enabled: Boolean(cursor) && !loading,
-    rearmOn: items.length,
-  });
-
-  const visible = filterAssets(candidates, source);
-  const groups = groupAssetsByDay(visible);
-  const counts = countSources(candidates);
+  const visible = useMemo(() => filterAssets(candidates, source), [candidates, source]);
+  const groups = useMemo(() => groupAssetsByDay(visible), [visible]);
+  const counts = useMemo(() => countSources(candidates), [candidates]);
   const awaitingMore = Boolean(cursor) || loading;
   const empty = candidates.length === 0 && !awaitingMore;
   const filterEmpty = !empty && visible.length === 0 && !awaitingMore;

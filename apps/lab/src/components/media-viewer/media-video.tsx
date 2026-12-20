@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { cn } from "cn";
-import type { MediaItem } from "@/components/media-card/types";
+import type { MediaItem } from "@/lib/media/types";
 import { MediaControls } from "./media-controls";
 
 type MediaVideoProps = {

@@ -1,4 +1,4 @@
-import type { MediaSearchField } from "@/components/media-card/types";
+import type { MediaSearchField } from "@/lib/media/types";
 
 export const EXPLORE_COPY = {
   title: "Explore",

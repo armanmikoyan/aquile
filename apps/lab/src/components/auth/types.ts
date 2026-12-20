@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { OAuthProvider } from "@/app/api/auth/oauth/types";
-import type { SessionUser } from "@/app/api/auth/types";
+import type { OAuthProvider } from "@aquile/contracts/auth";
+import type { SessionUser } from "@aquile/contracts/auth";
 
 export type SessionState = {
   user: SessionUser | null;

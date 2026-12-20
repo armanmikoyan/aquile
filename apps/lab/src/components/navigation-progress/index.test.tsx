@@ -9,7 +9,7 @@ import {
   SHOW_DELAY_MS,
   nextProgress,
 } from "./constants";
-import { setPathname } from "~/vitest.setup";
+import { setPathname } from "@/test/mocks/navigation";
 
 const bar = () => document.querySelector("[data-navigation-progress]") as HTMLElement;
 
@@ -30,6 +30,23 @@ describe("navigation progress", () => {
     expect(nextProgress(85)).toBe(85.5);
     expect(nextProgress(94.5)).toBe(95);
     expect(nextProgress(95)).toBe(95);
+  });
+
+  it("clears a visible bar when a fast navigation interrupts the previous fade", () => {
+    render(<NavigationProgress />);
+    act(() => {
+      window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
+      vi.advanceTimersByTime(SHOW_DELAY_MS);
+    });
+    expect(bar()).toHaveClass("opacity-100");
+
+    act(() => {
+      window.dispatchEvent(new Event(NAVIGATION_SETTLED_EVENT));
+      window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
+      window.dispatchEvent(new Event(NAVIGATION_SETTLED_EVENT));
+      vi.advanceTimersByTime(1000);
+    });
+    expect(bar()).toHaveClass("opacity-0");
   });
 
   it("stays hidden on first paint", () => {

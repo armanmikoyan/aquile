@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { clearSessionCookies, setSessionCookies } from "@/app/api/auth/cookies";
-import { ENGINE_AUTH_PATHS, REFRESH_COOKIE, SESSION_COOKIE } from "@/app/api/auth/constants";
-import { OAUTH_COOKIE } from "@/app/api/auth/oauth/constants";
-import { publicOrigin } from "@/app/api/auth/origin";
-import type { AuthSession } from "@/app/api/auth/types";
-import { isRejectedToken } from "@/app/api/auth/utils";
+import { clearSessionCookies, setSessionCookies } from "@/lib/auth/cookies";
+import { ENGINE_AUTH_PATHS, REFRESH_COOKIE, SESSION_COOKIE } from "@/lib/auth/constants";
+import { OAUTH_COOKIE } from "@/lib/auth/oauth/constants";
+import { publicOrigin } from "@/lib/auth/origin";
+import type { AuthSession } from "@aquile/contracts/auth";
+import { isRejectedToken } from "@/lib/auth/utils";
 import { engineRequest } from "@/lib/engine";
 
 const studios = new Set(["video", "image", "audio"]);

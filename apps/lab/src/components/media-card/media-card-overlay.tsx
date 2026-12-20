@@ -1,3 +1,4 @@
+import { assetKey } from "@/lib/media/utils";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
 import type { MediaCardOverlayProps } from "./types";
 
@@ -15,7 +16,7 @@ export function MediaCardOverlay({ item, loaded, favorite, onFavoriteChange }: M
           }`}
         >
           <FavoriteButton
-            assetId={item.assetId ?? item.id}
+            assetId={assetKey(item)}
             item={item}
             favorite={Boolean(favorite)}
             onChange={onFavoriteChange}

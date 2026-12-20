@@ -1,5 +1,6 @@
 "use client";
 
+import { usePrefetch } from "@/hooks/use-prefetch";
 import NextLink, { useLinkStatus } from "next/link";
 import type { ComponentProps, MouseEvent } from "react";
 import { useEffect, useRef } from "react";
@@ -27,57 +28,75 @@ function LinkPending() {
   return null;
 }
 
-/**
- * Same-route query changes (a task or model selection already inside a studio)
- * never need a server round trip: update the URL directly so the client reads
- * the new search params and updates its state on the same paint.
- */
-function handleLinkClick(
-  event: MouseEvent<HTMLAnchorElement>,
-  href: ComponentProps<typeof NextLink>["href"],
-  target: ComponentProps<typeof NextLink>["target"],
-  onClick: ComponentProps<typeof NextLink>["onClick"],
-) {
-  onClick?.(event);
+/** Let Next handle routing. Only client-owned filters can skip a server render. */
+function handleLinkClick(event: MouseEvent<HTMLAnchorElement>) {
+  const link = event.currentTarget;
 
   if (
     event.defaultPrevented ||
-    typeof href !== "string" ||
-    (target && target !== "_self") ||
+    link.hasAttribute("download") ||
+    (link.target && link.target !== "_self") ||
+    link.origin !== window.location.origin ||
     event.button !== 0 ||
     event.metaKey ||
     event.ctrlKey ||
     event.shiftKey ||
     event.altKey
-  ) {
+  )
     return;
-  }
 
-  let url: URL;
-
-  try {
-    url = new URL(href, window.location.href);
-  } catch {
-    return;
-  }
-
-  if (url.origin !== window.location.origin) return;
-
-  if (url.pathname !== window.location.pathname) {
+  if (link.pathname !== window.location.pathname) {
     window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
     return;
   }
 
-  if (url.search === window.location.search) return;
+  if (link.search === window.location.search) return;
+  if (!link.pathname.startsWith("/create/") && link.pathname !== "/assets") return;
 
   event.preventDefault();
-  window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  window.history.pushState(null, "", link.href);
 }
 
 /** `next/link` that drives the navigation progress bar from Next's own pending state. */
 export function Link({ children, href, target, onClick, ...props }: ComponentProps<typeof NextLink>) {
+  const warm = usePrefetch();
+
+  function onIntent() {
+    if (
+      props.prefetch !== undefined ||
+      typeof href !== "string" ||
+      target === "_blank" ||
+      !href.startsWith("/") ||
+      href.startsWith("//")
+    )
+      return;
+
+    if (href.split(/[?#]/)[0] !== window.location.pathname) warm(href);
+  }
+
   return (
-    <NextLink {...props} href={href} target={target} onClick={(event) => handleLinkClick(event, href, target, onClick)}>
+    <NextLink
+      prefetch={false}
+      {...props}
+      onMouseEnter={(event) => {
+        props.onMouseEnter?.(event);
+        if (!event.defaultPrevented) onIntent();
+      }}
+      onTouchStart={(event) => {
+        props.onTouchStart?.(event);
+        if (!event.defaultPrevented) onIntent();
+      }}
+      onFocus={(event) => {
+        props.onFocus?.(event);
+        if (!event.defaultPrevented) onIntent();
+      }}
+      href={href}
+      target={target}
+      onClick={(event) => {
+        onClick?.(event);
+        handleLinkClick(event);
+      }}
+    >
       {children}
       <LinkPending />
     </NextLink>

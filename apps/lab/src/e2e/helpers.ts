@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from "@playwright/test";
-import { testQuoteResponse as quoteResponse } from "../test/fixtures";
+import { testQuoteResponse as quoteResponse } from "../test/fixtures/catalog";
 
 /** The e2e server runs without an engine, so engine-backed routes answer from the seeded fixture. */
 export async function stubEngine(page: Page) {

@@ -8,6 +8,8 @@ FROM base AS deps
 COPY package.json package-lock.json ./
 COPY apps/engine/package.json apps/engine/package.json
 COPY apps/lab/package.json apps/lab/package.json
+COPY packages/contracts/package.json packages/contracts/package.json
+COPY packages/site-content/package.json packages/site-content/package.json
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --workspace @aquile/engine --ignore-scripts --no-audit --no-fund
 
@@ -15,11 +17,15 @@ FROM base AS prod-deps
 COPY package.json package-lock.json ./
 COPY apps/engine/package.json apps/engine/package.json
 COPY apps/lab/package.json apps/lab/package.json
+COPY packages/contracts/package.json packages/contracts/package.json
+COPY packages/site-content/package.json packages/site-content/package.json
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --omit=dev --workspace @aquile/engine --ignore-scripts --no-audit --no-fund
 
 FROM deps AS builder
 COPY tsconfig.base.json tsconfig.base.json
+COPY packages/contracts packages/contracts
+COPY packages/site-content packages/site-content
 COPY apps/engine apps/engine
 RUN npm run build --workspace @aquile/engine
 
@@ -28,6 +34,8 @@ RUN npm run build --workspace @aquile/engine
 FROM deps AS dev
 ENV NODE_ENV=development
 COPY tsconfig.base.json tsconfig.base.json
+COPY packages/contracts packages/contracts
+COPY packages/site-content packages/site-content
 COPY apps/engine apps/engine
 EXPOSE 4000
 CMD ["npm", "run", "dev", "--workspace", "@aquile/engine"]

@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   BOX_HEIGHT,
   EMPTY,
@@ -23,15 +15,13 @@ import {
   TICK_RADIUS,
   TICK_WIDTH,
 } from "./constants";
-import type { ModelOption } from "@/components/studio/types";
-import { modelsForMode } from "@/components/studio/utils";
+import type { ModelOption } from "@/lib/catalog/types";
+import { modelsForMode } from "@/lib/catalog/options";
 import type {
   GenerationKind,
   PricingModelSet,
   PricingTopUpEstimateProps,
   SegmentedSliderProps,
-  SliderDrag,
-  SliderProps,
   TickLayout,
 } from "./types";
 import { clamp, easeOut, modelCapacity } from "./utils";
@@ -239,62 +229,6 @@ export function useSegmentedSlider({
       transform: snap ? `translateX(${-snap}px)` : undefined,
     },
   };
-}
-
-export function useDrumDrag({
-  value,
-  min,
-  max,
-  onValueChange,
-}: Pick<SliderProps, "value" | "min" | "max" | "onValueChange">) {
-  const dragRef = useRef<SliderDrag | null>(null);
-
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || !event.isPrimary) return;
-
-    const root = event.currentTarget;
-    const slider = root.querySelector<HTMLElement>('[role="slider"]');
-
-    dragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startValue: value,
-      travel: Math.max(1, root.getBoundingClientRect().width),
-    };
-
-    root.setPointerCapture(event.pointerId);
-    slider?.focus({ preventScroll: true });
-
-    event.preventDefault();
-    event.stopPropagation();
-  };
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-
-    const delta = event.clientX - drag.startX;
-    const next = Math.round(drag.startValue - (delta / drag.travel) * (max - min));
-
-    onValueChange(clamp(next, min, max));
-    event.preventDefault();
-  };
-
-  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-
-    dragRef.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  };
-
-  const clearDrag = () => {
-    dragRef.current = null;
-  };
-
-  return { handlePointerDown, handlePointerMove, endDrag, clearDrag };
 }
 
 export function usePricingModels(models: readonly ModelOption[]): PricingModelSet {

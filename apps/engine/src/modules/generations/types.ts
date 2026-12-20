@@ -1,4 +1,6 @@
-import type { GenerationMode, GenerationTask } from "@/modules/catalog";
+import type { GenerationSettings } from "@aquile/contracts/generations";
+export type { GenerationSettings } from "@aquile/contracts/generations";
+import type { GenerationMode } from "@/modules/catalog";
 import type { AssetView } from "@/modules/media";
 import type { Quote } from "@/modules/pricing";
 import type { PageQuery } from "@/shared/types";
@@ -22,15 +24,6 @@ export interface GenerationListQuery extends PageQuery {
 export interface GenerationInput {
   assetId: string;
   role: string;
-}
-
-export interface GenerationSettings {
-  mode: GenerationMode;
-  resolution: string;
-  aspectRatio: string;
-  durationSeconds: number | null;
-  audio: boolean;
-  task: GenerationTask | null;
 }
 
 export interface CreateGenerationRequest {
