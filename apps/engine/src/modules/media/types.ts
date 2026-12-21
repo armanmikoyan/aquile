@@ -13,6 +13,7 @@ export type AssetStatus = (typeof ASSET_STATUS)[keyof typeof ASSET_STATUS];
 export type { AssetGeneration, AssetGenerationInput } from "@aquile/contracts/media";
 
 export interface MediaAsset {
+  isFavorite?: boolean;
   id: string;
   ownerUserId: string | null;
   kind: MediaKind;
@@ -24,7 +25,6 @@ export interface MediaAsset {
   height: number | null;
   durationMs: number | null;
   aspectRatio: AspectRatio | null;
-  favorite: boolean;
   completedAt: string | null;
   createdAt: string;
   generation?: AssetGeneration | null;
@@ -42,7 +42,6 @@ export interface AssetRow {
   height: number | null;
   duration_ms: number | null;
   aspect_ratio: AspectRatio | null;
-  favorite: boolean;
   completed_at: Date | string | null;
   created_at: Date | string;
   generation?: AssetGeneration | null;
@@ -88,7 +87,6 @@ export interface OutputFile {
 export interface MediaListQuery extends PageQuery {
   kind: MediaKind | null;
   origin: AssetOrigin | null;
-  favorite: boolean | null;
 }
 
 export interface AssetPage {

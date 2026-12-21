@@ -100,7 +100,7 @@ export function isForeignKeyViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "23503";
 }
 
-/** `?limit=` and `?cursor=` from a query string; the cursor is the id the previous page ended on. */
+/** `?limit=` and `?cursor=` from a query string; the cursor carries the exact database sort tuple. */
 export function parsePageQuery(query: unknown): ParseResult<PageQuery> {
   const { limit, cursor }: Record<string, unknown> = isRecord(query) ? query : {};
   const pageLimit = limit === undefined ? PAGE_LIMIT.default : parseInteger(limit);
@@ -109,17 +109,39 @@ export function parsePageQuery(query: unknown): ParseResult<PageQuery> {
 
   if (cursor === undefined) return { ok: true, value: { limit: pageLimit, cursor: null } };
 
-  if (typeof cursor !== "string" || !isUuid(cursor)) return parseFailure(PAGE_ERRORS.invalidCursor);
+  if (typeof cursor !== "string" || !validCursor(cursor)) return parseFailure(PAGE_ERRORS.invalidCursor);
 
   return { ok: true, value: { limit: pageLimit, cursor } };
 }
 
+// Keep PostgreSQL microseconds intact. JS Date would truncate the boundary.
+const boundary = Symbol("page boundary");
+
+export function pageRow<T extends object>(item: T, timestamp: string) {
+  return Object.assign(item, { [boundary]: timestamp });
+}
+
+function validCursor(cursor: string) {
+  const [id, time, ...extra] = cursor.split("~");
+  return (
+    isUuid(id) &&
+    extra.length === 0 &&
+    !!time &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(time) &&
+    Number.isFinite(Date.parse(time)) &&
+    new Date(time).toISOString() === time.slice(0, 23) + "Z"
+  );
+}
+
 /** Split rows fetched with `limit + 1` into the page and the cursor of its last row. */
-export function toPage<T extends { id: string }>(rows: T[], limit: number): Page<T> {
+export function toPage<T extends { id: string; [boundary]?: string }>(rows: T[], limit: number): Page<T> {
   const items = rows.slice(0, limit);
   const last = items.at(-1);
 
-  return { items, nextCursor: rows.length > limit && last ? last.id : null };
+  return {
+    items,
+    nextCursor: rows.length > limit && last ? (last[boundary] ? last.id + "~" + last[boundary] : last.id) : null,
+  };
 }
 
 /** A boolean from a boolean or a query-string value `"true"` / `"false"`, else null. */

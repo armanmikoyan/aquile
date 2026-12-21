@@ -25,7 +25,6 @@ const sharedAsset: AssetView = {
   origin: "generated",
   contentType: "video/mp4",
   sizeBytes: 1024,
-  favorite: false,
   status: "ready",
   createdAt: "2026-12-01T00:00:00.000Z",
   url: "https://storage.test/clip.mp4",

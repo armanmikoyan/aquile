@@ -1,4 +1,4 @@
-import { catalog, type CatalogModel } from "@/modules/catalog";
+import { catalog, type InputWithKind, type CatalogModel } from "@/modules/catalog";
 import { badRequest, notFound } from "@/shared/utils";
 import { MAX_QUOTE_QUANTITY } from "./constants";
 import * as repository from "./repository";
@@ -11,12 +11,12 @@ export async function listRates(models: readonly CatalogModel[]): Promise<Pricin
   return buildRates(models, prices);
 }
 
-export async function calculateQuote(request: QuoteRequest): Promise<Quote> {
+export async function calculateQuote(request: QuoteRequest, inputs?: readonly InputWithKind[]): Promise<Quote> {
   if (request.quantity < 1 || request.quantity > MAX_QUOTE_QUANTITY) {
     throw badRequest(`Quantity must be between 1 and ${MAX_QUOTE_QUANTITY}.`);
   }
 
-  const model = await catalog.validateGenerationSettings(request.modelId, request.settings);
+  const model = await catalog.validateGenerationSettings(request.modelId, request.settings, inputs);
   const price = await repository.findActiveByModelId(model.id);
 
   if (!price) {

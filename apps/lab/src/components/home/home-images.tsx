@@ -1,11 +1,12 @@
+import { MediaSkeleton } from "@/components/media-skeleton";
 import { SectionHeader } from "@/components/section-header";
 import { SectionMore } from "@/components/section-more";
 import { HOME_COPY, IMAGE_GRID_CELLS } from "./constants";
 import { HomeMediaTile } from "./home-media-tile";
 import type { HomeSectionProps } from "./types";
 
-export function HomeImages({ items = [] }: HomeSectionProps) {
-  const cells = items.slice(0, IMAGE_GRID_CELLS.length);
+export function HomeImages({ loading, items = [] }: HomeSectionProps) {
+  const cells = loading ? IMAGE_GRID_CELLS.map(() => null) : items.slice(0, IMAGE_GRID_CELLS.length);
 
   return (
     <section>
@@ -26,15 +27,21 @@ export function HomeImages({ items = [] }: HomeSectionProps) {
         <div className="relative">
           <div className="overflow-hidden lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
             <div className="grid grid-cols-2 auto-rows-[12rem] gap-2 md:auto-rows-[16rem] lg:h-full lg:auto-rows-auto lg:grid-cols-12 lg:grid-rows-10">
-              {cells.map((item, index) => (
-                <HomeMediaTile
-                  key={`${item.id}-${index}`}
-                  item={item}
-                  sizes={index >= 4 ? "50vw" : "(min-width: 1024px) 25vw, 50vw"}
-                  ratio={null}
-                  className={`h-full ${IMAGE_GRID_CELLS[index]}`}
-                />
-              ))}
+              {cells.map((item, index) =>
+                item ? (
+                  <HomeMediaTile
+                    key={`${item.id}-${index}`}
+                    item={item}
+                    sizes={index >= 4 ? "50vw" : "(min-width: 1024px) 25vw, 50vw"}
+                    ratio={null}
+                    className={`h-full ${IMAGE_GRID_CELLS[index]}`}
+                  />
+                ) : (
+                  <div key={index} className={`relative h-full overflow-hidden rounded-xl ${IMAGE_GRID_CELLS[index]}`}>
+                    <MediaSkeleton />
+                  </div>
+                ),
+              )}
             </div>
           </div>
           <SectionMore href="/explore" label={HOME_COPY.images.action} />

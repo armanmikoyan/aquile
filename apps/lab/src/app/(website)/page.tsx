@@ -2,13 +2,12 @@ import { Home } from "@/components/home";
 import { getSite } from "@/lib/site/query";
 import { resolveMediaItems } from "@/lib/site/utils";
 import { Suspense } from "react";
-import { HomeHero } from "@/components/home/home-hero";
 
 export const instant = true;
 
 export default function Page() {
   return (
-    <Suspense fallback={<HomeHero loading />}>
+    <Suspense fallback={<Home loading />}>
       <HomeContent />
     </Suspense>
   );

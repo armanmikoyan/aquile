@@ -6,9 +6,15 @@ import { engineGet } from "@/lib/engine/data";
 
 export async function getBalance() {
   const data = await engineGet<{ balance: EngineBalance }>(ENGINE_PATHS.balance);
+  const balance = data?.balance;
+
+  if (!balance || !Number.isSafeInteger(balance.availableMicros) || !Number.isSafeInteger(balance.reservedMicros)) {
+    return { available: 0, reserved: 0, unavailable: true };
+  }
 
   return {
-    available: microsToUSD(data?.balance.availableMicros ?? 0),
-    reserved: microsToUSD(data?.balance.reservedMicros ?? 0),
+    available: microsToUSD(balance.availableMicros),
+    reserved: microsToUSD(balance.reservedMicros),
+    unavailable: false,
   };
 }

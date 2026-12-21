@@ -44,4 +44,10 @@ export const RUNWARE_VIDEO_TYPES: Readonly<Record<string, string>> = {
   MOV: "video/quicktime",
 };
 
-export const RUNWARE_PROMPT_HANDLE = /@(?:Image|Video|Audio)\s+\d+/gi;
+export const RUNWARE_PROMPT_HANDLE = /@(Image|Video|Audio)\s+(\d+)\b/gi;
+export const VEO_MODELS = new Set(["google:3@2", "google:3@3", "google:veo@3.1-lite"]);
+export const SEEDANCE_MODEL = /^bytedance:seedance@/;
+export const MINIMAX_SPEECH = "minimax:speech@2.8";
+export const FISH_SPEECH = "fishaudio:s2.1@pro";
+// MiniMax requires speech.voice and publishes this voice in its enum.
+export const MINIMAX_VOICE = "English_expressive_narrator";

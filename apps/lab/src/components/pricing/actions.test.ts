@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 
 const engineSendMock = vi.hoisted(() => vi.fn());
@@ -9,6 +9,22 @@ vi.mock("@/lib/engine/data", () => ({ engineSend: engineSendMock }));
 import { confirmTopUpCheckout, createTopUpCheckout } from "./actions";
 
 describe("top-up checkout action", () => {
+  beforeEach(() => {
+    engineSendMock.mockReset();
+    vi.stubEnv("NEXT_PUBLIC_PADDLE_CLIENT_TOKEN", " ");
+    vi.stubEnv("PADDLE_CLIENT_TOKEN", "test_runtime");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("does not create an unusable checkout when the client token is missing", async () => {
+    vi.stubEnv("PADDLE_CLIENT_TOKEN", "");
+    await expect(createTopUpCheckout(50)).resolves.toMatchObject({ ok: false, status: 503 });
+    expect(engineSendMock).not.toHaveBeenCalled();
+  });
+
   it("posts the chosen amount and returns the transaction checkout", async () => {
     engineSendMock.mockResolvedValue({
       ok: true,
@@ -70,14 +86,30 @@ describe("top-up checkout action", () => {
 });
 
 describe("top-up confirmation action", () => {
+  it("accepts a confirmed top-up that still leaves outstanding debt", async () => {
+    engineSendMock.mockResolvedValue({ ok: true, data: { balance: { availableMicros: -1 } } });
+    await expect(confirmTopUpCheckout("txn_1")).resolves.toEqual({ ok: true, balance: -0.000001 });
+  });
+
   it("confirms the checkout with the engine and returns the credited balance", async () => {
+    engineSendMock.mockResolvedValueOnce({ ok: true, data: { status: "pending" } });
     engineSendMock.mockResolvedValue({
       ok: true,
       data: { balance: { availableMicros: 15_000_000, reservedMicros: 0, currency: "USD" } },
     });
 
     await expect(confirmTopUpCheckout("txn_1")).resolves.toEqual({ ok: true, balance: 15 });
-    expect(engineSendMock).toHaveBeenCalledWith(`${ENGINE_PATHS.topUps}/txn_1/confirm`, { method: "POST" });
+    expect(engineSendMock).toHaveBeenCalledWith(`${ENGINE_PATHS.topUps}/txn_1/reconciliations`, { method: "POST" });
+  });
+
+  it("uses the webhook result without starting reconciliation", async () => {
+    engineSendMock.mockResolvedValueOnce({
+      ok: true,
+      data: { status: "credited", balance: { availableMicros: 2000000 } },
+    });
+    await expect(confirmTopUpCheckout("txn_1")).resolves.toEqual({ ok: true, balance: 2 });
+    expect(engineSendMock).toHaveBeenCalledTimes(1);
+    expect(engineSendMock).toHaveBeenCalledWith(`${ENGINE_PATHS.topUps}/txn_1`, { method: "GET" });
   });
 
   it("passes a confirm failure back to the caller", async () => {

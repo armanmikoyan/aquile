@@ -4,22 +4,22 @@
   "private": true,
   "exports": {
     "./auth": {
-      "types": "./auth.d.ts"
+      "types": "./auth.ts"
     },
     "./billing": {
-      "types": "./billing.d.ts"
+      "types": "./billing.ts"
     },
     "./media": {
-      "types": "./media.d.ts"
+      "types": "./media.ts"
     },
     "./catalog": {
-      "types": "./catalog.d.ts"
+      "types": "./catalog.ts"
     },
     "./generations": {
-      "types": "./generations.d.ts"
+      "types": "./generations.ts"
     },
     "./pricing": {
-      "types": "./pricing.d.ts"
+      "types": "./pricing.ts"
     }
   }
 }

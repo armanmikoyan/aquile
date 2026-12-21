@@ -2,7 +2,7 @@
 
 import { useAtomValue } from "jotai";
 import { shellChromeAtom } from "@/components/shell/state";
-import { PromptComposer } from "@/components/prompt-composer";
+import { PromptComposer } from "@/components/studio/prompt-composer";
 
 export function HomeComposer() {
   const { models } = useAtomValue(shellChromeAtom).studio;

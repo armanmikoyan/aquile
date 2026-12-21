@@ -33,6 +33,7 @@ export function toMediaItem(asset: EngineAsset): MediaItem | null {
   return {
     id: asset.id,
     assetId: asset.id,
+    isFavorite: asset.isFavorite,
     title: `${asset.kind.charAt(0).toUpperCase()}${asset.kind.slice(1)} ${generated ? MEDIA_CARD_COPY.generation : MEDIA_CARD_COPY.upload}`,
     prompt: generation ? (generation.prompt ?? "") : asset.contentType,
     kind: asset.kind,

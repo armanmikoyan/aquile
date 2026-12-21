@@ -12,8 +12,7 @@ import {
 import { useRouter } from "next/navigation";
 import type { OAuthProvider } from "@aquile/contracts/auth";
 import { safeNext } from "@/lib/auth/utils";
-import { SIGNED_IN_EVENT } from "@/components/auth/constants";
-import { navigate, readMessage, startOAuthSignIn } from "@/components/auth/utils";
+import { navigate, readMessage, replacePage, startOAuthSignIn } from "@/components/auth/utils";
 import {
   CODE_LENGTH,
   loginCopy,
@@ -44,6 +43,7 @@ export function useLogin(next?: string, initialError?: string) {
   const [emailBlocked, setEmailBlocked] = useState(false);
 
   const requestAttempt = useRef(0);
+  const startingOAuth = useRef(false);
   const emailInput = useRef<HTMLInputElement>(null);
   const previousStep = useRef<LoginStep>("email");
   const target = safeNext(next);
@@ -138,7 +138,7 @@ export function useLogin(next?: string, initialError?: string) {
     setCooldown(request >= SENDS_BEFORE_WAIT ? RESEND_COOLDOWN_SECONDS : 0);
 
     try {
-      const response = await fetch("/api/auth/otp", {
+      const response = await fetch("/api/auth/challenges", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email }),
@@ -198,7 +198,7 @@ export function useLogin(next?: string, initialError?: string) {
     setPending("code");
 
     try {
-      const response = await fetch("/api/auth/verify", {
+      const response = await fetch("/api/auth/sessions", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email, token: code }),
@@ -240,9 +240,7 @@ export function useLogin(next?: string, initialError?: string) {
       }
 
       setAttempts(0);
-      window.dispatchEvent(new Event(SIGNED_IN_EVENT));
-      router.replace(target);
-      router.refresh();
+      replacePage(target);
     } catch {
       setError(loginCopy.unreachable);
       setPending(null);
@@ -250,6 +248,9 @@ export function useLogin(next?: string, initialError?: string) {
   }
 
   async function continueWith(provider: OAuthProvider) {
+    if (startingOAuth.current || pending !== null || resending) return;
+    startingOAuth.current = true;
+    requestAttempt.current += 1;
     setError("");
     setPending(provider);
 
@@ -257,6 +258,7 @@ export function useLogin(next?: string, initialError?: string) {
       const result = await startOAuthSignIn(provider, target, loginCopy.unreachable);
 
       if (!result.ok) {
+        startingOAuth.current = false;
         setError(result.error);
         setPending(null);
         return;
@@ -264,6 +266,7 @@ export function useLogin(next?: string, initialError?: string) {
 
       navigate(result.url);
     } catch {
+      startingOAuth.current = false;
       setError(loginCopy.unreachable);
       setPending(null);
     }
@@ -390,9 +393,13 @@ export function useCodeInput({
     if (!entered) return;
 
     event.preventDefault();
-    const at = Math.min(index, value.length);
-    const room = CODE_LENGTH - at;
-    commit((value.slice(0, at) + entered.slice(0, room) + value.slice(at)).slice(0, CODE_LENGTH), at + room);
+    // A failed check leaves focus in the last box. A complete code always
+    // replaces all six digits, regardless of which box received the paste.
+    const at = entered.length >= CODE_LENGTH ? 0 : Math.min(index, value.length);
+    commit(
+      (value.slice(0, at) + entered + value.slice(at + entered.length)).slice(0, CODE_LENGTH),
+      at + entered.length,
+    );
   }
 
   return {

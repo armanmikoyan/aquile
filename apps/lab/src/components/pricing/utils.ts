@@ -1,6 +1,10 @@
 import type { ModelOption } from "@/lib/catalog/types";
 import type { GenerationKind, ModelRow } from "./types";
 
+export function isPaddleTransactionId(value: unknown): value is string {
+  return typeof value === "string" && /^txn_[a-z0-9]{1,26}$/.test(value);
+}
+
 /** Whole example outputs the amount buys: clips of the example length for video, single images for image models. */
 export function modelCapacity(model: ModelOption | undefined, amount: number) {
   const price = model?.example.total ?? 0;

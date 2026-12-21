@@ -3,11 +3,17 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Sidebar } from ".";
-import { resetLiveBalance, setLiveBalance } from "./balance-store";
+import { getLiveBalance, resetLiveBalance, setLiveBalance } from "@/lib/billing/balance-store";
 import { MobileSidebar } from "./mobile-sidebar";
 import { TooltipProvider } from "@/ui/tooltip";
 import { fetchMock } from "@/test/mocks/fetch";
 import { routerMock, setPathname } from "@/test/mocks/navigation";
+import { reloadPage } from "@/components/auth/utils";
+
+vi.mock("@/components/auth/utils", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/auth/utils")>()),
+  reloadPage: vi.fn(),
+}));
 
 function renderSidebar(expanded: boolean, onToggle: () => void = vi.fn()) {
   return render(
@@ -119,6 +125,25 @@ describe("sidebar rail", () => {
 });
 
 describe("sidebar profile menu", () => {
+  it("shows failed balance reads as unavailable until a confirmed balance arrives", async () => {
+    mockSession();
+    render(
+      <TooltipProvider>
+        <Sidebar expanded onToggle={vi.fn()} />
+      </TooltipProvider>,
+    );
+    const trigger = await screen.findByRole("button", { name: "Account menu" });
+    expect(trigger.querySelector("[data-balance-ring]")).toBeNull();
+    await userEvent.hover(trigger);
+    const menu = await screen.findByRole("menu");
+    expect(menu.querySelector("[data-credit-balance]")).toHaveTextContent("Unavailable");
+    expect(getLiveBalance()).toBeNull();
+
+    act(() => setLiveBalance(0));
+    expect(menu.querySelector("[data-credit-balance]")).toHaveTextContent("$0.00 left");
+    expect(trigger.querySelector("[data-balance-ring]")).toBeInTheDocument();
+  });
+
   it("keeps the credits, top up and settings inside the profile", async () => {
     mockSession();
     renderSidebar(true);
@@ -287,7 +312,7 @@ describe("sidebar profile menu", () => {
     });
   });
 
-  it("signs out through the BFF and stays on a public page", async () => {
+  it("signs out through the BFF and reloads the current public page", async () => {
     setPathname("/assets");
     mockSession();
     renderSidebar(true);
@@ -295,7 +320,8 @@ describe("sidebar profile menu", () => {
     await userEvent.hover(screen.getByRole("button", { name: "Account menu" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: /Sign out/ }));
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/auth/sign-out", { method: "POST" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/auth/session", { method: "DELETE" }));
+    expect(reloadPage).toHaveBeenCalledOnce();
     expect(routerMock.replace).not.toHaveBeenCalled();
     expect(await screen.findByRole("link", { name: "Log in" })).toBeInTheDocument();
   });
@@ -321,6 +347,22 @@ describe("sidebar profile menu", () => {
 });
 
 describe("mobile drawer", () => {
+  it("preserves a missing balance through the inline account panel", async () => {
+    mockSession();
+    const drawer = (open: boolean) => (
+      <TooltipProvider>
+        <MobileSidebar open={open} onOpenChange={vi.fn()} />
+      </TooltipProvider>
+    );
+    const { rerender } = render(drawer(false));
+    rerender(drawer(true));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(await within(dialog).findByRole("button", { name: "Account menu" }));
+    expect(dialog.querySelector("[data-credit-balance]")).toHaveTextContent("Unavailable");
+    expect(dialog.querySelector("[data-credit-row]")).toBeNull();
+    expect(getLiveBalance()).toBeNull();
+  });
+
   it("renders as a modal dialog with the full navigation", async () => {
     renderDrawer(true);
     const dialog = await screen.findByRole("dialog");

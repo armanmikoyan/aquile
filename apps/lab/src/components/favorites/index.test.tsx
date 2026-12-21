@@ -102,6 +102,30 @@ describe("favorites", () => {
     expect(loadFavoritePageMock).toHaveBeenCalledWith("cursor-1");
   });
 
+  it("offers a retry instead of a skeleton or an empty state after network failures", async () => {
+    loadFavoritePageMock
+      .mockRejectedValueOnce(new Error("Offline"))
+      .mockRejectedValueOnce(new Error("Still offline"))
+      .mockResolvedValueOnce({ ok: true, items: testMediaItems.slice(0, 1), nextCursor: null });
+    globalThis.IntersectionObserver = InViewObserver as never;
+
+    const { container } = render(<Favorites items={[]} initialCursor="cursor-1" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load more items.");
+    expect(container.querySelector("[data-media-grid-skeleton]")).toBeNull();
+    expect(screen.queryByText("No favorites yet")).not.toBeInTheDocument();
+    expect(loadFavoritePageMock).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(loadFavoritePageMock).toHaveBeenCalledTimes(2);
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByRole("article")).toBeInTheDocument();
+    expect(loadFavoritePageMock.mock.calls).toEqual([["cursor-1"], ["cursor-1"], ["cursor-1"]]);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("renders the shared media skeleton while loading", () => {
     const { container } = render(<FavoritesSkeleton />);
     const grid = container.querySelector("[data-media-grid-skeleton]");

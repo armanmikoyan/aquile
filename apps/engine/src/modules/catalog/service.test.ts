@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MODEL_WRITE_BATCH_SIZE } from "./constants";
 import { clearProviderAdapters } from "./providers";
 import type { CatalogProviderAdapter } from "./providers/types";
 import type { CatalogModelWithCost } from "./types";
@@ -9,7 +10,7 @@ const repositoryMock = vi.hoisted(() => ({
   findById: vi.fn(),
   findBySlug: vi.fn(),
   setActive: vi.fn(),
-  upsertProviderModel: vi.fn(),
+  upsertProviderModels: vi.fn(),
 }));
 
 vi.mock("./repository", () => repositoryMock);
@@ -95,14 +96,14 @@ describe("catalog service", () => {
     expect(found.id).toBe(videoModel.id);
     expect(found).not.toHaveProperty("providerCostMicros");
 
-    const withCost = await service.getModel("aquile-motion-2", true);
+    const withCost = await service.getStoredModel("aquile-motion-2");
 
     expect(withCost).toMatchObject({ providerCostMicros: 55_000 });
 
     repositoryMock.findById.mockResolvedValue({ ...videoModel, active: false });
 
     await expect(service.getModel(videoModel.id)).rejects.toMatchObject({ status: 404 });
-    await expect(service.getModel(videoModel.id, true)).resolves.toMatchObject({ active: false });
+    await expect(service.getStoredModel(videoModel.id)).resolves.toMatchObject({ active: false });
   });
 
   it("toggles a model active flag and throws 404 when missing", async () => {
@@ -169,18 +170,29 @@ describe("catalog service", () => {
     service.registerProviderAdapter(adapter);
     repositoryMock.listAll.mockResolvedValue([videoModel]);
     const synced = { ...videoModel, providerCostMicros: 52_000 };
-    repositoryMock.upsertProviderModel.mockResolvedValue(synced);
+    repositoryMock.upsertProviderModels.mockResolvedValue([synced]);
 
     const result = await service.syncFromProvider("aquile");
 
     expect(result).toEqual([synced]);
     expect(adapter.fetchModelUpdates).toHaveBeenCalledWith([videoModel]);
-    expect(repositoryMock.upsertProviderModel).toHaveBeenCalledWith(
+    expect(repositoryMock.upsertProviderModels).toHaveBeenCalledWith([
       expect.objectContaining({
         slug: videoModel.slug,
         providerCostMicros: 52_000,
       }),
-    );
+    ]);
+  });
+
+  it("writes a large catalog in bounded batches including the last partial batch", async () => {
+    const inputs = Array.from({ length: MODEL_WRITE_BATCH_SIZE + 1 }, (_, i) => ({
+      ...videoModel,
+      providerModelKey: String(i),
+    }));
+    repositoryMock.upsertProviderModels.mockImplementation(async (batch) => batch);
+    await expect(service.syncProviderModels(inputs)).resolves.toEqual(inputs);
+    expect(repositoryMock.upsertProviderModels).toHaveBeenCalledTimes(2);
+    expect(repositoryMock.upsertProviderModels).toHaveBeenLastCalledWith([inputs.at(-1)]);
   });
 
   it("throws 404 when syncing a provider without a registered adapter", async () => {

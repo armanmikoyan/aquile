@@ -2,8 +2,19 @@ import { logger } from "@/infra/logger";
 import * as supabase from "@/infra/supabase";
 import { users } from "@/modules/users";
 import { isForeignKeyViolation, unauthorized } from "@/shared/utils";
-import type { AuthSession, AuthSubject, OAuthProvider, OAuthStart, SessionUser } from "./types";
+import type { AuthSession, AuthSubject, OAuthProvider, OAuthStart, SessionCredentials, SessionUser } from "./types";
 import { toAuthSubject, toSessionUser } from "./utils";
+
+// Parallel requests share only the pending profile query. Each token is verified separately.
+const pendingProfiles = new Map<string, ReturnType<typeof users.getById>>();
+
+function readProfile(id: string) {
+  const pending = pendingProfiles.get(id);
+  if (pending) return pending;
+  const profile = users.getById(id).finally(() => pendingProfiles.delete(id));
+  pendingProfiles.set(id, profile);
+  return profile;
+}
 
 /** Validate a bearer token and return the subject it belongs to. */
 export async function verify(token: string): Promise<AuthSubject | null> {
@@ -23,7 +34,7 @@ export async function verify(token: string): Promise<AuthSubject | null> {
  * never works from a copy of the row that may already be stale.
  */
 export async function ensureUser(subject: AuthSubject): Promise<SessionUser> {
-  const existing = await users.getById(subject.authSubject);
+  const existing = await readProfile(subject.authSubject);
 
   if (!existing) {
     try {
@@ -59,17 +70,12 @@ export async function sendOtpCode(email: string): Promise<void> {
   await supabase.sendOtpCode(email);
 }
 
-export async function signInWithGoogleIdToken(token: string, nonce: string): Promise<AuthSession> {
-  const session = await supabase.signInWithGoogleIdToken(token, nonce);
+export async function createSession(credentials: SessionCredentials): Promise<AuthSession> {
+  const session =
+    "credential" in credentials
+      ? await supabase.signInWithGoogleIdToken(credentials.credential, credentials.nonce)
+      : await supabase.verifyOtpCode(credentials.email, credentials.token);
   const user = await ensureUser(toAuthSubject(session.user));
-
-  return { ...session, user };
-}
-
-export async function verifyOtpCode(email: string, token: string): Promise<AuthSession> {
-  const session = await supabase.verifyOtpCode(email, token);
-  const user = await ensureUser(toAuthSubject(session.user));
-
   return { ...session, user };
 }
 

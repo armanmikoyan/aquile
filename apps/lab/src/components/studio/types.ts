@@ -2,7 +2,7 @@ import type {
   GenerationSettingInput,
   GenerationInputRef,
   EngineGenerationStatus,
-  EngineGeneration,
+  GenerationResponse,
   EngineGenerationView,
 } from "@/lib/generations/types";
 import type { GenerationMode, GenerationTask, InputRole, StudioTake, ModelOption, Quote } from "@/lib/catalog/types";
@@ -58,15 +58,14 @@ export type StudioProps = {
   favorites?: MediaItem[];
   initialAssetsCursor?: string | null;
   initialFavoritesCursor?: string | null;
-  balance?: number;
   initialGenerations?: StudioRender[];
   initialGenerationsCursor?: string | null;
 };
 
 export type StudioState = ReturnType<typeof useStudio>;
 
-export type StudioScopedProps = {
-  studio: StudioState;
+export type StudioScopedProps<Keys extends keyof StudioState = keyof StudioState> = {
+  studio: Pick<StudioState, Keys>;
 };
 
 export type StudioPreviewProps = StudioScopedProps & {
@@ -95,14 +94,9 @@ export type StudioSelectFieldProps = {
   contentClassName?: string;
 };
 
-/** A reference chosen in the home composer, waiting for the studio to attach it. */
-export type ComposerAttachment = {
-  name: string;
-  asset?: MediaItem;
-};
-
 export type SubmitGenerationInput = {
   idempotencyKey: string;
+  maxPriceMicros?: number;
   prompt: string;
   modelId: string;
   settings: GenerationSettingInput;
@@ -110,7 +104,7 @@ export type SubmitGenerationInput = {
 };
 
 export type SubmitGenerationResult =
-  | { ok: true; generation: EngineGeneration }
+  | ({ ok: true } & GenerationResponse)
   | { ok: false; status: number; message: string };
 
 export type StudioRenderStatus = "submitting" | EngineGenerationStatus;
@@ -135,7 +129,7 @@ export type StudioRender = {
 export type StudioSubmission =
   | { status: "idle" }
   | { status: "submitting" }
-  | { status: "accepted"; generation: EngineGeneration }
+  | ({ status: "accepted" } & GenerationResponse)
   | { status: "funds"; message: string }
   | { status: "signin" }
   | { status: "error"; message: string };
@@ -151,13 +145,9 @@ export type StudioValidation = {
 export type StudioImageGuideProps = { title: string; task: keyof typeof IMAGE_TASK_GUIDES };
 
 export type GuideFrameProps = { frame: number; guide: (typeof IMAGE_TASK_GUIDES)[StudioImageGuideProps["task"]] };
-export type StudioLibrary = Pick<
-  StudioProps,
-  "assets" | "favorites" | "initialAssetsCursor" | "initialFavoritesCursor"
->;
 export type StudioRouteProps = {
   mode: GenerationMode;
+  owner: string | null;
   history: EngineGenerationView[];
   cursor: string | null;
-  balance: number;
 };

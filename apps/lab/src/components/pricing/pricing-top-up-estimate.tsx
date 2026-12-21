@@ -1,31 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon as ArrowRight, CaretDownIcon as CaretDown } from "@phosphor-icons/react/ssr";
 import { RollingNumber } from "@/motion/rolling-number";
 import { Button } from "@/ui/button";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
-import { confirmTopUpCheckout, createTopUpCheckout, fetchTopUpBalance } from "./actions";
-import {
-  PRICING_COPY,
-  TOP_UP_BALANCE_REFRESH_DELAYS_MS,
-  TOP_UP_CONFIRM_RETRY_DELAYS_MS,
-  TOP_UP_MODES,
-} from "./constants";
+import { createTopUpCheckout } from "./actions";
+import { PRICING_COPY, TOP_UP_MODES } from "./constants";
 import { useTopUpEstimate } from "./hooks";
 import { PaddleTopUpDialog } from "./paddle-top-up-dialog";
 import type { PricingTopUpEstimateProps } from "./types";
 import { formatUSDRate } from "@/lib/billing/money";
 import { ModelLogo } from "@/components/model/model-logo";
 import { ModelPicker } from "@/components/model/model-picker";
-import { fireBalanceReward } from "@/components/sidebar/account-spotlight";
-import { getLiveBalance, setLiveBalance } from "@/components/sidebar/balance-store";
 import { formatDuration } from "@/components/studio/utils";
-
-function wait(ms: number) {
-  return new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-}
 
 export function PricingTopUpEstimate({
   videoModels,
@@ -37,112 +26,29 @@ export function PricingTopUpEstimate({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [checkout, setCheckout] = useState<{
-    transactionId: string;
-    checkoutUrl: string;
-    amount: number;
-    feeCents: number;
-  } | null>(null);
-  const completedTransaction = useRef<string | null>(null);
-  const rewardFired = useRef(false);
-  const refreshTimers = useRef<number[]>([]);
-  const mountedRef = useRef(true);
-  const confirmRun = useRef(0);
-  const baselineBalance = useRef<number | null>(null);
-
-  const clearBalanceRefreshes = () => {
-    for (const timer of refreshTimers.current) window.clearTimeout(timer);
-    refreshTimers.current = [];
-  };
-
-  useEffect(() => {
-    mountedRef.current = true;
-
-    return () => {
-      mountedRef.current = false;
-      clearBalanceRefreshes();
-    };
-  }, []);
+  const [checkout, setCheckout] = useState<{ transactionId: string; amount: number; feeCents: number } | null>(null);
   const { mode, setMode, models, selectedModel, rate, capacity, unit, setSelectedSlug } = useTopUpEstimate({
     videoModels,
     imageModels,
     amount,
   });
 
-  const applyConfirmedBalance = (balance: number) => {
-    const previous = getLiveBalance();
-
-    setLiveBalance(balance);
-
-    if (rewardFired.current || (previous !== null && previous === balance)) return;
-
-    rewardFired.current = true;
-    fireBalanceReward();
-  };
-
-  const pollBalanceUntilCredited = (run: number) => {
-    clearBalanceRefreshes();
-
-    for (const delay of TOP_UP_BALANCE_REFRESH_DELAYS_MS) {
-      refreshTimers.current.push(
-        window.setTimeout(() => {
-          void fetchTopUpBalance()
-            .then((result) => {
-              if (!mountedRef.current || confirmRun.current !== run || !result.ok) return;
-
-              const baseline = baselineBalance.current;
-              const changed = baseline === null || result.balance !== baseline;
-
-              if (changed) {
-                applyConfirmedBalance(result.balance);
-                clearBalanceRefreshes();
-              }
-
-              return undefined;
-            })
-            .catch(() => undefined);
-        }, delay),
-      );
+  const topUp = () => {
+    setCheckout(null);
+    if (!paddleClientToken) {
+      setError(PRICING_COPY.topUps.custom.unavailable);
+      return;
     }
-  };
 
-  const confirmTopUp = async (transactionId: string, run: number) => {
-    for (const delay of TOP_UP_CONFIRM_RETRY_DELAYS_MS) {
-      if (delay > 0) await wait(delay);
-      if (!mountedRef.current || confirmRun.current !== run) return;
-
-      let result: Awaited<ReturnType<typeof confirmTopUpCheckout>>;
-
+    setError(null);
+    startTransition(async () => {
+      let result;
       try {
-        result = await confirmTopUpCheckout(transactionId);
+        result = await createTopUpCheckout(amount);
       } catch {
-        result = { ok: false, status: 503, message: "The payment could not be confirmed." };
-      }
-
-      if (!mountedRef.current || confirmRun.current !== run) return;
-
-      if (result.ok) {
-        applyConfirmedBalance(result.balance);
-        clearBalanceRefreshes();
+        setError(PRICING_COPY.topUps.custom.checkoutError);
         return;
       }
-
-      if (result.status === 400 || result.status === 401 || result.status === 404) break;
-    }
-
-    if (mountedRef.current && confirmRun.current === run) pollBalanceUntilCredited(run);
-  };
-
-  const topUp = () => {
-    setError(null);
-    completedTransaction.current = null;
-    baselineBalance.current = getLiveBalance();
-    rewardFired.current = false;
-    confirmRun.current += 1;
-    clearBalanceRefreshes();
-    startTransition(async () => {
-      const result = await createTopUpCheckout(amount);
 
       if (!result.ok) {
         if (result.status === 401) {
@@ -154,18 +60,7 @@ export function PricingTopUpEstimate({
         return;
       }
 
-      if (!paddleClientToken) {
-        window.location.assign(result.checkoutUrl);
-        return;
-      }
-
-      setCheckout({
-        transactionId: result.transactionId,
-        checkoutUrl: result.checkoutUrl,
-        amount,
-        feeCents: result.feeCents,
-      });
-      setCheckoutOpen(true);
+      setCheckout({ transactionId: result.transactionId, amount, feeCents: result.feeCents });
     });
   };
 
@@ -247,31 +142,15 @@ export function PricingTopUpEstimate({
           {error}
         </p>
       ) : null}
-      <PaddleTopUpDialog
-        open={checkoutOpen}
-        onOpenChange={(open) => {
-          if (open) return;
-          setCheckoutOpen(false);
-        }}
-        amount={checkout?.amount ?? amount}
-        feeCents={checkout?.feeCents ?? 0}
-        transactionId={checkout?.transactionId ?? null}
-        token={paddleClientToken}
-        environment={paddleEnvironment}
-        onCompleted={() => {
-          const current = checkout;
-          if (!current || completedTransaction.current === current.transactionId) return;
-          completedTransaction.current = current.transactionId;
-          confirmRun.current += 1;
-          pollBalanceUntilCredited(confirmRun.current);
-          void confirmTopUp(current.transactionId, confirmRun.current);
-        }}
-        onFallback={() => {
-          const checkoutUrl = checkout?.checkoutUrl;
-          setCheckoutOpen(false);
-          if (checkoutUrl) window.location.assign(checkoutUrl);
-        }}
-      />
+      {checkout ? (
+        <PaddleTopUpDialog
+          key={checkout.transactionId}
+          transactionId={checkout.transactionId}
+          summary={checkout}
+          token={paddleClientToken}
+          environment={paddleEnvironment}
+        />
+      ) : null}
     </div>
   );
 }

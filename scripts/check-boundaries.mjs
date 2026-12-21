@@ -49,6 +49,10 @@ function inspect(file, specifier, typesOnly) {
     if (forbidden[from]?.includes(to)) fail(`${from} cannot depend on ${to}`);
   }
 
+  if (root === "apps/engine" && file.startsWith(root + "/src/modules/") && dest.startsWith(root + "/src/modules/")) {
+    const [, , , , moduleName, internal] = dest.split("/");
+    if (moduleName !== file.split("/")[4] && internal && internal !== "index") fail("use the module public interface");
+  }
   if (typesOnly) return;
   const base = dest.replace(/\.js$/, "");
   const resolved = [dest, base + ".ts", base + ".tsx", base + "/index.ts", base + "/index.tsx"].find((f) =>

@@ -7,7 +7,7 @@ import type { SidebarInlinePaneProps } from "./types";
 
 export function SidebarInlinePane({
   pending,
-  balance = 0,
+  balance,
   accountLinks = ACCOUNT_LINKS,
   onNavigate,
   onSignOut,

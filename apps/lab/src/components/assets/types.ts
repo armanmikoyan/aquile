@@ -4,6 +4,10 @@ export type AssetsDropZoneProps = {
   onUploaded?: (asset: MediaItem) => void;
 };
 
+export type MediaPageRetryProps = {
+  onRetry: () => void;
+};
+
 export type AssetsToolbarProps = {
   source: MediaSourceFilter;
   counts: Record<MediaSourceFilter, number>;

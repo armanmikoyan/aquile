@@ -7,6 +7,7 @@ import {
   parseTopUpBody,
   processingFeeCents,
   reserveKey,
+  reversedPrincipalCents,
   settleKey,
   topUpKey,
 } from "./utils";
@@ -53,6 +54,43 @@ describe("billing utils", () => {
     expect(processingFeeCents(5_000)).toBe(181);
     expect(processingFeeCents(10_000)).toBe(330);
     expect(processingFeeCents(1_000_000)).toBe(29_898);
+  });
+
+  describe("refunded balance principal", () => {
+    const lines = { principalId: "balance", feeId: "fee", principalSubtotalCents: 500 };
+    function refund(itemId: string, subtotalCents: number) {
+      return {
+        transactionId: "txn_1",
+        adjustmentId: `adj_${itemId}_${subtotalCents}`,
+        action: "refund" as const,
+        reversed: false,
+        items: [{ itemId, subtotalCents }],
+      };
+    }
+
+    it("does not touch the balance for a fee-only or tax-only adjustment", () => {
+      expect(reversedPrincipalCents(500, lines, [refund("fee", 46), refund("balance", 0)])).toBe(0);
+    });
+
+    it("does not guess which line an unknown adjustment applies to", () => {
+      expect(() => reversedPrincipalCents(500, lines, [refund("other", 100)])).toThrow("unknown checkout line");
+    });
+
+    it("rounds once across legacy inclusive partials and unwinds the entire face credit at full refund", () => {
+      const inclusive = { ...lines, principalSubtotalCents: 417 };
+      const first = refund("balance", 2);
+      const second = refund("balance", 1);
+      expect(reversedPrincipalCents(500, inclusive, [first, second])).toBe(4);
+      expect(reversedPrincipalCents(500, inclusive, [refund("balance", 3)])).toBe(4);
+      expect(reversedPrincipalCents(500, inclusive, [first, second, refund("balance", 414)])).toBe(500);
+    });
+
+    it("preserves small deltas even when adjustment sums exceed safe integer precision", () => {
+      const debit = { ...refund("balance", Number.MAX_SAFE_INTEGER), action: "chargeback" as const };
+      const undo = { ...debit, adjustmentId: "undo", action: "chargeback_reverse" as const };
+      const small = { ...refund("balance", 2), action: "chargeback" as const };
+      expect(reversedPrincipalCents(500, lines, [debit, small, undo])).toBe(2);
+    });
   });
 
   it("maps a payment row", () => {

@@ -8,6 +8,7 @@ import {
   PROVIDER_COST_UNITS,
   TASK_INPUT_ROLES,
 } from "./constants";
+import { RUNWARE_PROVIDER, RUNWARE_VEO_MODELS } from "./providers/runware/constants";
 import type { ProviderCapabilities, ProviderSyncUpdate } from "./providers/types";
 import type {
   CapabilityValidationResult,
@@ -88,15 +89,32 @@ export function mapModelRow(row: ModelRow): CatalogModelWithCost {
     providerCostUnit: isOneOf(PROVIDER_COST_UNITS, row.provider_cost_unit)
       ? row.provider_cost_unit
       : DEFAULT_PROVIDER_COST_UNIT,
-    active: row.active,
+    presets: row.size_presets,
+    active: row.active && row.provider_available,
     updatedAt: row.updated_at,
   };
 }
 
 export function toPublicModel(model: CatalogModelWithCost): CatalogModel {
-  const { providerCostMicros: _cost, providerCostUnit: _unit, ...publicModel } = model;
+  const { providerCostMicros: _cost, providerCostUnit: _unit, presets, ...publicModel } = model;
+  const capabilities = { ...model.capabilities };
+  if (presets?.length) {
+    capabilities.aspectRatiosByResolution = Object.fromEntries(
+      capabilities.resolutions.map((resolution) => [
+        resolution,
+        capabilities.aspectRatios.filter((ratio) =>
+          presets.some((size) => size.resolution === resolution && size.aspectRatio === ratio),
+        ),
+      ]),
+    );
+  }
+  if (model.provider === RUNWARE_PROVIDER && RUNWARE_VEO_MODELS.has(model.providerModelKey)) {
+    capabilities.durationsByTask = Object.fromEntries(
+      capabilities.tasks.map((task) => [task, durationsForTask(model, task)]),
+    );
+  }
 
-  return publicModel;
+  return { ...publicModel, capabilities };
 }
 
 export function filterModelsByMode(
@@ -151,6 +169,7 @@ export function mergeProviderUpdates(
       providerModelKey: current.providerModelKey,
       vendor: update.vendor ?? current.vendor,
       capabilities: update.capabilities ? toModelCapabilities(update.capabilities) : current.capabilities,
+      presets: update.capabilities ? update.capabilities.presets : current.presets,
       providerCostMicros: cost ? cost.micros : current.providerCostMicros,
       providerCostUnit: cost ? cost.unit : current.providerCostUnit,
       active: update.active,
@@ -160,8 +179,16 @@ export function mergeProviderUpdates(
   return inputs;
 }
 
+function durationsForTask(model: CatalogModel, task?: string | null): number[] {
+  const durations = model.capabilities.durationsSeconds;
+  if (model.provider !== RUNWARE_PROVIDER || !RUNWARE_VEO_MODELS.has(model.providerModelKey)) return durations;
+  // Veo's duration enum is the union of mutually exclusive input modes.
+  const allowed = task === "video_to_video" ? [7] : task === "reference_image" ? [8] : [4, 6, 8];
+  return durations.filter((seconds) => allowed.includes(seconds));
+}
+
 export function validateModelCapabilities(
-  model: CatalogModel,
+  model: CatalogModel & Pick<CatalogModelWithCost, "presets">,
   settings: GenerationSettingsInput,
 ): CapabilityValidationResult {
   if (!model.active) {
@@ -198,25 +225,29 @@ export function validateModelCapabilities(
     };
   }
 
-  if (settings.mode === "video" || settings.mode === "audio") {
-    const hasDuration = capabilities.durationsSeconds.length > 0;
+  if (
+    (model.presets?.length || (model.provider === RUNWARE_PROVIDER && settings.mode !== "audio")) &&
+    !model.presets?.some(
+      ({ resolution, aspectRatio }) =>
+        resolution.toLowerCase() === settings.resolution.toLowerCase() && aspectRatio === settings.aspectRatio,
+    )
+  ) {
+    return {
+      ok: false,
+      code: "unsupported_size",
+      message: `Aspect ratio "${settings.aspectRatio}" is unavailable at "${settings.resolution}" for "${model.slug}".`,
+    };
+  }
 
+  if (settings.mode === "video" || (settings.mode === "audio" && capabilities.durationsSeconds.length > 0)) {
     if (
-      (settings.mode === "video" || hasDuration) &&
-      (typeof settings.durationSeconds !== "number" ||
-        !capabilities.durationsSeconds.includes(settings.durationSeconds))
+      typeof settings.durationSeconds !== "number" ||
+      !durationsForTask(model, settings.task).includes(settings.durationSeconds)
     ) {
       return {
         ok: false,
         code: "unsupported_duration",
         message: `Duration "${String(settings.durationSeconds ?? "")}" is not supported by "${model.slug}".`,
-      };
-    }
-    if (!hasDuration && settings.durationSeconds !== undefined && settings.durationSeconds !== null) {
-      return {
-        ok: false,
-        code: "unsupported_duration",
-        message: `Duration is not applicable for "${settings.mode}" generation on "${model.slug}".`,
       };
     }
   } else if (settings.durationSeconds !== undefined && settings.durationSeconds !== null) {
@@ -275,6 +306,12 @@ export function validateModelInputs(
 ): { ok: true } | { ok: false; code: string; message: string } {
   const slots = model.capabilities.inputSlots;
   const chosen: GenerationTask | null = task ? (isGenerationTask(task) ? task : null) : null;
+
+  if (!chosen && !task && model.provider === RUNWARE_PROVIDER) {
+    if (inputs.length || !model.capabilities.tasks.some((candidate) => candidate.startsWith("text_to_"))) {
+      return { ok: false, code: "unsupported_task", message: `Choose the input task for "${model.slug}".` };
+    }
+  }
 
   if (task && !chosen) {
     return { ok: false, code: "unsupported_task", message: `Task "${task}" is not supported by "${model.slug}".` };

@@ -3,26 +3,23 @@ import { logger } from "@/infra/logger";
 
 const bus = new EventEmitter();
 
-/** Announce a fact to whoever listens; the publisher never knows who that is. */
-export function publish<T>(name: string, payload: T): void {
-  bus.emit(name, payload);
+/** A durable publisher can retry when there are no listeners or any delivery failed. */
+export async function publish<T>(name: string, payload: T): Promise<boolean> {
+  const listeners = bus.listeners(name);
+  const results = await Promise.allSettled(
+    listeners.map((listener) => Promise.resolve().then(() => listener(payload))),
+  );
+  for (const result of results) {
+    if (result.status === "rejected") logger.error({ err: result.reason, event: name }, "Event handler failed");
+  }
+  return results.length > 0 && results.every((result) => result.status === "fulfilled");
 }
 
-/**
- * Run `handler` for every `name` event, after the publisher has moved on. A
- * failing handler is logged and never reaches the publisher. Returns a function
- * that stops listening.
- */
+/** Listen until the returned function is called. */
 export function subscribe<T>(name: string, handler: (payload: T) => Promise<void> | void): () => void {
-  const listener = (payload: T) => {
-    Promise.resolve()
-      .then(() => handler(payload))
-      .catch((error: unknown) => logger.error({ err: error, event: name }, "Event handler failed"));
-  };
-
-  bus.on(name, listener);
+  bus.on(name, handler);
 
   return () => {
-    bus.off(name, listener);
+    bus.off(name, handler);
   };
 }

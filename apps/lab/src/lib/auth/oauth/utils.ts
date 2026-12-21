@@ -14,7 +14,9 @@ export function isOAuthProvider(value: string): value is OAuthProvider {
 export async function startOAuth(request: NextRequest, provider: OAuthProvider) {
   const body = (await request.json().catch(() => ({}))) as { next?: unknown } | null;
   const next = safeNext(body?.next);
-  const redirectTo = `${publicOrigin(request)}/api/auth/callback`;
+  // One verifier per attempt: two tabs can start and finish in either order.
+  const attempt = crypto.randomUUID();
+  const redirectTo = `${publicOrigin(request)}/api/auth/callback?attempt=${attempt}`;
 
   const result = await engineRequest<OAuthStart>(ENGINE_AUTH_PATHS.oauth[provider], {
     method: "POST",
@@ -24,7 +26,7 @@ export async function startOAuth(request: NextRequest, provider: OAuthProvider) 
   if (!result.ok) return errorResponse(result);
 
   const response = NextResponse.json({ url: result.data.url });
-  setOAuthCookie(response, {
+  setOAuthCookie(response, attempt, {
     codeVerifier: result.data.codeVerifier,
     flowId: result.data.flowId,
     next,

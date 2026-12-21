@@ -32,6 +32,29 @@ describe("auth service", () => {
     vi.clearAllMocks();
   });
 
+  it("creates sessions through the matching provider and resolves both profiles", async () => {
+    const session = { user: { id: subject.authSubject, email: subject.email }, accessToken: "access" };
+    usersMock.getById.mockResolvedValue({ ...session.user, avatarUrl: null });
+    supabaseMock.verifyOtpCode.mockResolvedValueOnce(session);
+    supabaseMock.signInWithGoogleIdToken.mockResolvedValueOnce(session);
+    await service.createSession({ email: "test@example.com", token: "123456" });
+    expect(supabaseMock.verifyOtpCode).toHaveBeenCalledWith("test@example.com", "123456");
+    expect(supabaseMock.signInWithGoogleIdToken).not.toHaveBeenCalled();
+    await service.createSession({ credential: "google", nonce: "nonce" });
+    expect(supabaseMock.signInWithGoogleIdToken).toHaveBeenCalledWith("google", "nonce");
+    expect(usersMock.getById).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares only overlapping profile reads for the same subject", async () => {
+    usersMock.getById.mockImplementation(async (id) => ({ id, email: subject.email, avatarUrl: null }));
+    const other = { ...subject, authSubject: "other" };
+    const profiles = await Promise.all([subject, subject, other].map(service.ensureUser));
+    expect(profiles.map((p) => p.id)).toEqual([subject.authSubject, subject.authSubject, "other"]);
+    expect(usersMock.getById).toHaveBeenCalledTimes(2);
+    await service.ensureUser(subject);
+    expect(usersMock.getById).toHaveBeenCalledTimes(3);
+  });
+
   it("returns the stored profile", async () => {
     usersMock.getById.mockResolvedValue({
       id: subject.authSubject,

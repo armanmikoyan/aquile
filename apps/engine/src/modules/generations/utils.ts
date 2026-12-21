@@ -114,17 +114,24 @@ export function parseCreateRequest(body: unknown): ParseResult<CreateGenerationR
   const kind = body.kind;
   const prompt = parsePrompt(body.prompt);
   const modelId = body.modelId;
+  const maxPriceMicros = body.maxPriceMicros;
   const settings = parseSettings(body.settings);
   const inputs = parseInputs(body.inputs);
 
   if (!isOneOf(GENERATION_KINDS, kind)) return parseFailure(GENERATION_ERRORS.invalidKind);
   if (prompt === undefined) return parseFailure(GENERATION_ERRORS.invalidPrompt);
   if (!isNonEmptyText(modelId, LIMITS.modelIdLength)) return parseFailure(GENERATION_ERRORS.invalidModel);
+  if (
+    maxPriceMicros !== undefined &&
+    (typeof maxPriceMicros !== "number" || !Number.isSafeInteger(maxPriceMicros) || maxPriceMicros < 0)
+  ) {
+    return parseFailure(GENERATION_ERRORS.invalidMaxPrice);
+  }
   if (!settings) return parseFailure(GENERATION_ERRORS.invalidSettings);
   if (!inputs) return parseFailure(GENERATION_ERRORS.invalidInputs);
   if (!prompt && !inputs.length) return parseFailure(GENERATION_ERRORS.nothingToGenerate);
 
-  return { ok: true, value: { kind, prompt, modelId: modelId.trim(), settings, inputs } };
+  return { ok: true, value: { kind, prompt, modelId: modelId.trim(), settings, inputs, maxPriceMicros } };
 }
 
 function toNullableIso(value: Date | string | null): string | null {
@@ -136,6 +143,7 @@ export function mapGenerationRow(row: GenerationRow): Generation {
     id: row.id,
     userId: row.user_id,
     idempotencyKey: row.idempotency_key,
+    requestHash: row.request_hash,
     kind: row.kind,
     prompt: row.prompt,
     modelId: row.model_id,
@@ -146,6 +154,8 @@ export function mapGenerationRow(row: GenerationRow): Generation {
     failureCode: row.failure_code,
     outputAssetId: row.output_asset_id,
     attempts: row.attempts,
+    providerSubmitted: row.provider_submitted,
+    reconcileAfter: toNullableIso(row.reconcile_after),
     runAfter: toNullableIso(row.run_after),
     createdAt: toIsoString(row.created_at),
     completedAt: toNullableIso(row.completed_at),

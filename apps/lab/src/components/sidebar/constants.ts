@@ -43,6 +43,7 @@ export const ACCOUNT_CREDITS_DOTS = 20;
 
 export const ACCOUNT_CREDITS_COPY = {
   title: "Credits",
+  unavailable: "Unavailable",
   left: "left",
   topUp: "Top up credit",
   action: "Get",

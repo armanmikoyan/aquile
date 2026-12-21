@@ -1,3 +1,5 @@
+import type { SizePreset } from "../../types";
+
 export interface RunwareIndexEntry {
   id: string;
   air: string;
@@ -36,20 +38,17 @@ export interface RunwareModelSchema {
     "x-air-id": string;
     "x-status": string;
     "x-capabilities": string[];
+    "x-modes"?: { id: string; inputs: string[] }[];
     "x-creator"?: { id: string; name: string; logo?: string };
-    "x-pricing"?: { currency: string; rates: RunwareRate[] };
+    "x-pricing"?: { currency: string; rates?: RunwareRate[] };
   };
   components: { schemas: { RequestBody: { items: RunwareTaskSchema } } };
-}
-
-export interface RunwareSizePreset {
-  resolution: string;
-  aspectRatio: string;
 }
 
 export interface RunwareCapabilities {
   modes: string[];
   inputs: string[];
+  presets: SizePreset[];
   resolutions: string[];
   durationsSeconds: number[];
   aspectRatios: string[];
@@ -83,9 +82,4 @@ export interface RunwareModelUpdate {
   capabilities: RunwareCapabilities | null;
   cost: RunwareCost | null;
   vendor: RunwareVendor | null;
-}
-
-export interface RunwareSearchResponse {
-  data?: { results?: { air: string }[] }[];
-  errors?: { message?: string }[];
 }

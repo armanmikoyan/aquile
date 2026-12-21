@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetLiveBalance, setLiveBalance } from "@/components/sidebar/balance-store";
+import { resetLiveBalance, setLiveBalance } from "@/lib/billing/balance-store";
 import { testTransactions } from "@/test/fixtures/billing";
+import { routerMock } from "@/test/mocks/navigation";
 
 const loadTransactionPageMock = vi.hoisted(() => vi.fn());
 
@@ -45,6 +46,15 @@ describe("billing pane", () => {
 describe("usage pane", () => {
   beforeEach(() => {
     loadTransactionPageMock.mockReset();
+  });
+
+  it("offers a retry instead of showing an empty ledger or zero totals after a failed read", () => {
+    render(<UsagePane unavailable />);
+    expect(screen.getByRole("alert")).toHaveTextContent("transaction history are unavailable");
+    expect(screen.queryByText("No transactions yet.")).not.toBeInTheDocument();
+    expect(screen.queryByText("$0.00")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(routerMock.refresh).toHaveBeenCalled();
   });
 
   it("shows spending totals and the first page of ledger entries with their signed amounts", () => {

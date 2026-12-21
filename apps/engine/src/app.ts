@@ -26,7 +26,7 @@ export function createApp(): Express {
   instance.use("/health", healthRouter);
   instance.use("/api/v1/auth", authRouter);
   instance.use("/api/v1/billing", billingRouter);
-  instance.use("/api/v1/catalog", catalogRouter);
+  instance.use("/api/v1/models", catalogRouter);
   instance.use("/api/v1/favorites", auth.requireAuth, favoritesRouter);
   instance.use("/api/v1/generations", auth.requireAuth, generationsRouter);
   instance.use("/api/v1/media", auth.requireAuth, mediaRouter);

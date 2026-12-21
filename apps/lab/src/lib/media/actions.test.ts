@@ -32,7 +32,7 @@ describe("loadMediaPage", () => {
   it("loads one older library page and maps the assets", async () => {
     engineSendMock.mockResolvedValue({
       ok: true,
-      data: { assets: [asset("a"), asset("b", { url: null })], nextCursor: "cursor-2" },
+      data: { ownerId: "owner", assets: [asset("a"), asset("b", { url: null })], nextCursor: "cursor-2" },
     });
 
     const result = await loadMediaPage({ cursor: "cursor-1" });
@@ -40,6 +40,7 @@ describe("loadMediaPage", () => {
     expect(engineSendMock).toHaveBeenCalledWith("/api/v1/media?limit=20&cursor=cursor-1", {});
     expect(result).toEqual({
       ok: true,
+      ownerId: "owner",
       items: [
         expect.objectContaining({
           id: "a",

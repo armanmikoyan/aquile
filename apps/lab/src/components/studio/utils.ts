@@ -41,6 +41,17 @@ export function inputSlotsForTask(model: ModelOption, task: GenerationTask): Inp
   );
 }
 
+/** Prefer a reference over a required start frame for a video prompt with an image. */
+export function taskForAttachment(model: ModelOption, mode: GenerationMode, kind: MediaKind) {
+  const matches = STUDIO_TASKS[mode].filter(
+    ({ task }) =>
+      supportsModelTask(model, task) &&
+      inputSlotsForTask(model, task).some((slot) => slot.kind === kind && slot.max > 0),
+  );
+  if (mode === "video" && matches.some(({ task }) => task === "reference_image")) return "reference_image";
+  return matches[0]?.task;
+}
+
 /** Create Video becomes the catalog's reference-image task once references are attached. */
 export function resolveGenerationTask(tab: GenerationTask, inputs: readonly { role: string }[]): GenerationTask {
   if (tab === "text_to_video" && inputs.some((input) => input.role === "reference_image")) return "reference_image";
@@ -104,9 +115,10 @@ export function mergeRenders(...groups: readonly (readonly StudioRender[])[]): S
 
   for (const group of groups) {
     for (const render of group) {
+      if (render.status === "succeeded" && !render.output) continue;
       const current = byId.get(render.id);
 
-      if (!current || render.output || !current.output) byId.set(render.id, render);
+      if (!current || render.output || (!current.output && current.status !== "failed")) byId.set(render.id, render);
     }
   }
 
@@ -140,7 +152,8 @@ export function formatRate(model: ModelOption) {
 
 /** The same quote the engine builds, computed from the catalog price for instant UI. */
 export function quoteTotalFor(model: ModelOption, resolution: string, durationSeconds: number, audio: boolean): number {
-  const units = model.unit === "per_second" ? Math.max(0, durationSeconds) : 1;
+  const durationlessAudio = model.capabilities.modes.includes("audio") && !model.capabilities.durationsSeconds.length;
+  const units = model.unit === "per_second" && !durationlessAudio ? Math.max(0, durationSeconds) : 1;
   const multiplier = (model.resolutionMultipliers[resolution] ?? 1) * (audio ? model.audioMultiplier : 1);
   const unitPriceMicros = Math.round(model.unitPrice * MICROS_PER_USD);
   const subtotalMicros = Math.round(unitPriceMicros * multiplier * units);
@@ -154,6 +167,26 @@ export function slots(count: number) {
 }
 
 const REFERENCE_NOUNS: Record<MediaKind, string> = { image: "Image", video: "Video", audio: "Audio" };
+
+/** Reused inputs may be outside the loaded library page. Keep a removable slot
+ * and resolve the preview through the authenticated media route. */
+function offPageReference(input: GenerationInputRef, index: number): MediaItem {
+  const kind = input.role === "source_video" ? "video" : "image";
+  const src = assetSource(input.assetId);
+  return {
+    id: input.assetId,
+    kind,
+    title: `${REFERENCE_NOUNS[kind]} ${index}`,
+    src,
+    poster: kind === "image" ? src : undefined,
+    prompt: "",
+    model: "",
+    createdAt: "",
+    category: "Cinematic",
+    aspect: "1 / 1",
+    cost: 0,
+  };
+}
 
 export type StudioReference = {
   asset: MediaItem;
@@ -172,21 +205,18 @@ export function referenceEntries(
   const counts: Record<MediaKind, number> = { image: 0, video: 0, audio: 0 };
   const pool = presets.length > 0 ? [...assets, ...presets] : assets;
 
-  return inputs.flatMap((input, index) => {
-    const asset = pool.find((item) => item.id === input.assetId);
-    if (!asset) return [];
+  return inputs.map((input, index) => {
+    const asset = pool.find((item) => item.id === input.assetId) ?? offPageReference(input, index + 1);
 
     counts[asset.kind] += 1;
 
-    return [
-      {
-        asset,
-        input,
-        kind: asset.kind,
-        label: `@${REFERENCE_NOUNS[asset.kind]} ${counts[asset.kind]}`,
-        index: index + 1,
-      },
-    ];
+    return {
+      asset,
+      input,
+      kind: asset.kind,
+      label: `@${REFERENCE_NOUNS[asset.kind]} ${counts[asset.kind]}`,
+      index: index + 1,
+    };
   });
 }
 

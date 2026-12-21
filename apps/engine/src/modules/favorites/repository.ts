@@ -1,3 +1,4 @@
+import { pageRow } from "@/shared/utils";
 import { query } from "@/infra/database";
 import type { Favorite, FavoriteRow } from "./types";
 
@@ -26,31 +27,27 @@ export async function remove(userId: string, assetId: string): Promise<void> {
 
 /** A user's favorites, newest first, starting after the asset a previous page ended on. */
 export async function listForUser(userId: string, limit: number, afterAssetId: string | null): Promise<Favorite[]> {
-  const rows = await query<FavoriteRow>(
-    `select user_id, asset_id, created_at
+  const rows = await query<FavoriteRow & { boundary: string }>(
+    `select to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as boundary, user_id, asset_id, created_at
      from favorite_assets
      where user_id = $1
        and (
-         $3::uuid is null
-         or (created_at, asset_id) < (
-           select previous.created_at, previous.asset_id
-           from favorite_assets as previous
-           where previous.user_id = $1 and previous.asset_id = $3
-         )
+         $3::text is null
+         or (created_at, asset_id) < (split_part($3,'~',2)::timestamptz, split_part($3,'~',1)::uuid)
        )
      order by created_at desc, asset_id desc
      limit $2`,
     [userId, limit, afterAssetId],
   );
 
-  return rows.map(mapFavoriteRow);
+  return rows.map((row) => pageRow(mapFavoriteRow(row), row.boundary));
 }
 
-/** Every liked asset id, newest first, so a board can start with its hearts filled in. */
-export async function listIdsForUser(userId: string): Promise<string[]> {
+/** Return only favorites belonging to the requested board. */
+export async function listIdsForUser(userId: string, ids: string[]): Promise<string[]> {
   const rows = await query<{ asset_id: string }>(
-    `select asset_id from favorite_assets where user_id = $1 order by created_at desc, asset_id desc`,
-    [userId],
+    `select asset_id from favorite_assets where user_id = $1 and asset_id=any($2::uuid[])`,
+    [userId, ids],
   );
 
   return rows.map((row) => row.asset_id);

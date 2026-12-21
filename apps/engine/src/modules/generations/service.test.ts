@@ -1,3 +1,4 @@
+vi.mock("@/infra/database", () => ({ transaction: (work: (tx: object) => unknown) => work({}) }));
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Quote } from "@/modules/pricing";
 import type { GenerationProvider } from "./providers/types";
@@ -10,23 +11,32 @@ const repositoryMock = vi.hoisted(() => ({
   findByOutputAssetForUser: vi.fn(),
   deleteFinishedForUser: vi.fn(),
   listForUser: vi.fn(),
+  historyForUser: vi.fn(),
   listActiveForUser: vi.fn(),
   listByIdsForUser: vi.fn(),
   countForUser: vi.fn(),
   markDue: vi.fn(),
   removeUnpaid: vi.fn(),
+  claimRecovery: vi.fn(),
+  acknowledge: vi.fn(),
+  renewLease: vi.fn(),
+  checkpointSubmission: vi.fn(),
   claimNext: vi.fn(),
   requeue: vi.fn(),
   finish: vi.fn(),
 }));
-const billingMock = vi.hoisted(() => ({ reserve: vi.fn(), capture: vi.fn(), release: vi.fn() }));
-const catalogMock = vi.hoisted(() => ({ getModel: vi.fn(), validateGenerationInputs: vi.fn() }));
+const billingMock = vi.hoisted(() => ({
+  reserve: vi.fn(),
+  capture: vi.fn(),
+  release: vi.fn(),
+  cancelIfUnfunded: vi.fn(),
+}));
+const catalogMock = vi.hoisted(() => ({ getStoredModel: vi.fn() }));
 const mediaMock = vi.hoisted(() => ({
   deleteOwnedAsset: vi.fn(),
-  getAsset: vi.fn(),
-  getOwnedAssets: vi.fn(),
-  getSharedAssets: vi.fn(),
+  getVisibleAssets: vi.fn(),
   registerOutput: vi.fn(),
+  publishOutput: vi.fn(),
 }));
 const pricingMock = vi.hoisted(() => ({ calculateQuote: vi.fn() }));
 const eventsMock = vi.hoisted(() => ({ publish: vi.fn(), subscribe: vi.fn() }));
@@ -94,14 +104,28 @@ function provider(run: GenerationProvider["run"]): GenerationProvider {
 
 describe("generation service", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    billingMock.cancelIfUnfunded.mockResolvedValue(true);
+    eventsMock.publish.mockResolvedValue(true);
     repositoryMock.findByIdempotencyKey.mockResolvedValue(null);
     repositoryMock.insert.mockResolvedValue(pending);
     repositoryMock.markDue.mockResolvedValue(due);
-    mediaMock.getAsset.mockResolvedValue({ id: ASSET, kind: "image", status: "ready" });
-    mediaMock.getOwnedAssets.mockResolvedValue([{ id: ASSET, url: "https://cdn.test/asset" }]);
-    catalogMock.getModel.mockResolvedValue({ id: MODEL, providerModelKey: "runware:kling" });
+    mediaMock.getVisibleAssets.mockResolvedValue([{ id: ASSET, kind: "image", url: "https://cdn.test/asset" }]);
+    catalogMock.getStoredModel.mockResolvedValue({ id: MODEL, providerModelKey: "runware:kling" });
     pricingMock.calculateQuote.mockResolvedValue(quote);
+  });
+
+  it("keeps active jobs outside the completed cursor without counting all history", async () => {
+    repositoryMock.historyForUser.mockResolvedValue([
+      { ...due, id: "new", status: "succeeded" },
+      due,
+      { ...due, id: "older", status: "succeeded" },
+    ]);
+    const page = await service.getHistory(USER, "video", 1);
+    expect(repositoryMock.historyForUser).toHaveBeenCalledWith(USER, "video", 2);
+    expect(repositoryMock.countForUser).not.toHaveBeenCalled();
+    expect(page.generations.map((row) => row.id)).toEqual([due.id, "new"]);
+    expect(page.nextCursor).toBe("new");
   });
 
   describe("listGenerations", () => {
@@ -148,14 +172,20 @@ describe("generation service", () => {
       completedAt: "2026-11-26T09:01:00.000Z",
     };
 
+    it("preserves the terminal record until the worker completes settlement", async () => {
+      repositoryMock.findForUser.mockResolvedValue({ ...finished, reconcileAfter: finished.completedAt });
+      await expect(service.deleteGeneration(USER, finished.id)).rejects.toMatchObject({ status: 409 });
+      expect(repositoryMock.deleteFinishedForUser).not.toHaveBeenCalled();
+    });
+
     it("removes a finished generation and its output asset", async () => {
       repositoryMock.findForUser.mockResolvedValue(finished);
       repositoryMock.deleteFinishedForUser.mockResolvedValue(finished);
 
       await expect(service.deleteGeneration(USER, finished.id)).resolves.toBeUndefined();
 
-      expect(repositoryMock.deleteFinishedForUser).toHaveBeenCalledWith(USER, finished.id);
-      expect(mediaMock.deleteOwnedAsset).toHaveBeenCalledWith(USER, OUTPUT);
+      expect(repositoryMock.deleteFinishedForUser).toHaveBeenCalledWith(USER, finished.id, {});
+      expect(mediaMock.deleteOwnedAsset).toHaveBeenCalledWith(USER, OUTPUT, {});
     });
 
     it("does not look for an output when a failed generation has none", async () => {
@@ -192,15 +222,32 @@ describe("generation service", () => {
   });
 
   describe("createGeneration", () => {
+    it("rejects a price increase before inserting the job or holding money", async () => {
+      await expect(service.createGeneration(USER, KEY, { ...request, maxPriceMicros: 509999 })).rejects.toMatchObject({
+        status: 409,
+      });
+      expect(repositoryMock.insert).not.toHaveBeenCalled();
+      expect(billingMock.reserve).not.toHaveBeenCalled();
+    });
+
+    it("keeps the pending row when reserve may have committed", async () => {
+      billingMock.reserve.mockRejectedValue(new Error("connection lost"));
+      await expect(service.createGeneration(USER, KEY, request)).rejects.toThrow("connection lost");
+      expect(repositoryMock.removeUnpaid).not.toHaveBeenCalled();
+    });
+
     it("quotes with the input kinds, records the job, holds the price and makes it due", async () => {
       const view = await service.createGeneration(USER, KEY, request);
 
-      expect(pricingMock.calculateQuote).toHaveBeenCalledWith({
-        kind: "create",
-        modelId: "runware:kling",
-        settings: { ...settings, inputs: ["image"] },
-        quantity: 1,
-      });
+      expect(pricingMock.calculateQuote).toHaveBeenCalledWith(
+        {
+          kind: "create",
+          modelId: "runware:kling",
+          settings: { ...settings, inputs: ["image"] },
+          quantity: 1,
+        },
+        [expect.objectContaining({ kind: "image" })],
+      );
       expect(repositoryMock.insert).toHaveBeenCalledWith(
         expect.objectContaining({ userId: USER, idempotencyKey: KEY, modelId: MODEL, quote }),
       );
@@ -213,6 +260,11 @@ describe("generation service", () => {
       expect(view).toMatchObject({ id: pending.id, status: "queued", priceMicros: 510_000, currency: "USD" });
     });
 
+    it("rejects reuse of a key for a different submission", async () => {
+      repositoryMock.findByIdempotencyKey.mockResolvedValue({ ...due, requestHash: "other" });
+      await expect(service.createGeneration(USER, KEY, request)).rejects.toMatchObject({ status: 409 });
+      expect(billingMock.reserve).not.toHaveBeenCalled();
+    });
     it("returns the first generation for a repeated key without quoting again", async () => {
       repositoryMock.findByIdempotencyKey.mockResolvedValue(due);
 
@@ -240,7 +292,7 @@ describe("generation service", () => {
     });
 
     it("answers 422 when an input is still uploading", async () => {
-      mediaMock.getAsset.mockResolvedValue({ id: ASSET, kind: "image", status: "pending" });
+      mediaMock.getVisibleAssets.mockResolvedValue([]);
 
       await expect(service.createGeneration(USER, KEY, request)).rejects.toMatchObject({ status: 422 });
       expect(repositoryMock.insert).not.toHaveBeenCalled();
@@ -255,7 +307,7 @@ describe("generation service", () => {
 
   it("finds the generation that produced an asset", async () => {
     repositoryMock.findByOutputAssetForUser.mockResolvedValue(pending);
-    mediaMock.getOwnedAssets.mockResolvedValue([
+    mediaMock.getVisibleAssets.mockResolvedValue([
       { id: ASSET, kind: "image", url: "https://cdn.test/asset" },
       { id: OUTPUT, kind: "video", url: "https://cdn.test/output" },
     ]);
@@ -272,7 +324,71 @@ describe("generation service", () => {
     await expect(service.getGenerationForAsset(USER, OUTPUT)).rejects.toMatchObject({ status: 404 });
   });
 
+  describe("interruption recovery", () => {
+    it("queues only committed holds or free jobs and drops abandoned inserts without charging", async () => {
+      repositoryMock.claimRecovery.mockResolvedValue([
+        pending,
+        { ...pending, id: "unpaid" },
+        { ...pending, id: "free", quote: { ...quote, totalMicros: 0 } },
+      ]);
+      billingMock.cancelIfUnfunded.mockResolvedValueOnce(false);
+      await service.recoverInterruptedJobs();
+      expect(repositoryMock.markDue.mock.calls).toEqual([[pending.id], ["free"]]);
+      expect(repositoryMock.removeUnpaid.mock.calls).toEqual([["unpaid"]]);
+      expect(billingMock.reserve).not.toHaveBeenCalled();
+    });
+
+    it("retries failed settlements and notifications independently of the render queue", async () => {
+      const success = { ...claimed, status: "succeeded" };
+      const failed = { ...claimed, id: "failed", status: "failed" };
+      repositoryMock.claimRecovery.mockResolvedValue([success, failed]);
+      billingMock.capture.mockRejectedValueOnce(new Error("disconnected"));
+      eventsMock.publish.mockResolvedValueOnce(false);
+      await service.recoverInterruptedJobs();
+      expect(repositoryMock.acknowledge).not.toHaveBeenCalled();
+      expect(billingMock.release).toHaveBeenCalledWith("failed");
+      expect(eventsMock.publish).toHaveBeenCalledOnce();
+      await service.recoverInterruptedJobs();
+      expect(repositoryMock.acknowledge.mock.calls).toEqual([[claimed.id], ["failed"]]);
+      expect(repositoryMock.claimNext).not.toHaveBeenCalled();
+    });
+  });
+
   describe("processNextJob", () => {
+    it("checkpoints before submission and resumes a paid attempt without needing its old input", async () => {
+      const presets = [{ resolution: "720p", aspectRatio: "16:9", width: 1280, height: 720 }];
+      catalogMock.getStoredModel.mockResolvedValue({ providerModelKey: "test", presets });
+      repositoryMock.claimNext
+        .mockResolvedValueOnce(claimed)
+        .mockResolvedValueOnce({ ...claimed, attempts: 2, providerSubmitted: true });
+      repositoryMock.checkpointSubmission.mockResolvedValue(true);
+      await service.processNextJob(
+        provider(async (job) => {
+          await job.onSubmitting?.();
+          return { ok: false, code: "timeout", retryable: true };
+        }),
+      );
+      expect(repositoryMock.checkpointSubmission).toHaveBeenCalledWith(claimed.id, 1);
+      mediaMock.getVisibleAssets.mockResolvedValue([]);
+      const run = vi.fn().mockResolvedValue({ ok: false, code: "busy", retryable: true });
+      await service.processNextJob(provider(run));
+      expect(run).toHaveBeenCalledWith(
+        expect.objectContaining({ resumeTask: true, presets, generationId: claimed.id }),
+      );
+      expect(mediaMock.getVisibleAssets).toHaveBeenCalledOnce();
+    });
+
+    it("removes an output if another worker took over before finish", async () => {
+      repositoryMock.claimNext.mockResolvedValue(claimed);
+      mediaMock.registerOutput.mockResolvedValue({ id: OUTPUT });
+      repositoryMock.finish.mockResolvedValue(null);
+      await service.processNextJob(
+        provider(async () => ({ ok: true, output: { contentType: "image/png", body: Buffer.from("png") } })),
+      );
+      expect(mediaMock.deleteOwnedAsset).toHaveBeenCalledWith(USER, OUTPUT);
+      expect(billingMock.capture).not.toHaveBeenCalled();
+    });
+
     it("reports an empty queue", async () => {
       repositoryMock.claimNext.mockResolvedValue(null);
 
@@ -288,12 +404,18 @@ describe("generation service", () => {
       await expect(service.processNextJob(provider(async () => ({ ok: true, output })))).resolves.toBe(true);
 
       expect(mediaMock.registerOutput).toHaveBeenCalledWith(USER, output);
-      expect(repositoryMock.finish).toHaveBeenCalledWith(claimed.id, 1, {
-        status: "succeeded",
-        failureCode: null,
-        outputAssetId: OUTPUT,
-      });
-      expect(billingMock.capture).toHaveBeenCalledWith(claimed.id);
+      expect(repositoryMock.finish).toHaveBeenCalledWith(
+        claimed.id,
+        1,
+        {
+          status: "succeeded",
+          failureCode: null,
+          outputAssetId: OUTPUT,
+        },
+        {},
+      );
+      expect(mediaMock.publishOutput).toHaveBeenCalledWith(OUTPUT, {});
+      expect(billingMock.capture).toHaveBeenCalledWith(claimed.id, {});
       expect(eventsMock.publish).toHaveBeenCalledWith("generation.finished", {
         generationId: claimed.id,
         userId: USER,
@@ -305,12 +427,11 @@ describe("generation service", () => {
     it("resolves shared system presets as inputs", async () => {
       const run = vi.fn().mockResolvedValue({ ok: false, code: "bad_prompt", retryable: false });
       repositoryMock.claimNext.mockResolvedValue(claimed);
-      mediaMock.getOwnedAssets.mockResolvedValue([]);
-      mediaMock.getSharedAssets.mockResolvedValue([{ id: ASSET, url: "https://cdn.test/shared" }]);
+      mediaMock.getVisibleAssets.mockResolvedValue([{ id: ASSET, url: "https://cdn.test/shared" }]);
 
       await service.processNextJob(provider(run));
 
-      expect(mediaMock.getSharedAssets).toHaveBeenCalledWith([ASSET]);
+      expect(mediaMock.getVisibleAssets).toHaveBeenCalledWith(USER, [ASSET]);
       expect(run).toHaveBeenCalledWith(
         expect.objectContaining({ inputs: [{ assetId: ASSET, role: "subject", url: "https://cdn.test/shared" }] }),
       );
@@ -336,12 +457,17 @@ describe("generation service", () => {
         }),
       );
 
-      expect(repositoryMock.finish).toHaveBeenCalledWith(last.id, 3, {
-        status: "failed",
-        failureCode: "provider_error",
-        outputAssetId: null,
-      });
-      expect(billingMock.release).toHaveBeenCalledWith(last.id);
+      expect(repositoryMock.finish).toHaveBeenCalledWith(
+        last.id,
+        3,
+        {
+          status: "failed",
+          failureCode: "provider_error",
+          outputAssetId: null,
+        },
+        {},
+      );
+      expect(billingMock.release).toHaveBeenCalledWith(last.id, {});
       expect(eventsMock.publish).toHaveBeenCalledWith(
         "generation.finished",
         expect.objectContaining({ status: "failed", failureCode: "provider_error" }),
@@ -356,7 +482,7 @@ describe("generation service", () => {
       await service.processNextJob(provider(run));
 
       expect(run).not.toHaveBeenCalled();
-      expect(billingMock.release).toHaveBeenCalledWith(claimed.id);
+      expect(billingMock.release).toHaveBeenCalledWith(claimed.id, {});
     });
 
     it("leaves settlement to the worker that holds the job now", async () => {

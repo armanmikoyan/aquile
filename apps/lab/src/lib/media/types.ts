@@ -1,3 +1,4 @@
+import type { AssetPage } from "@aquile/contracts/media";
 import type { AssetGeneration, MediaKind } from "@aquile/contracts/media";
 export type { AssetGeneration, AssetGenerationInput } from "@aquile/contracts/media";
 import type { MediaCategory } from "@aquile/site-content/types";
@@ -9,6 +10,7 @@ export type MediaSourceFilter = "all" | "favorites" | "viral" | MediaOrigin;
 export type MediaSearchField = "title" | "prompt" | "model";
 
 export type MediaItem = {
+  isFavorite?: boolean;
   id: string;
   /** The engine asset behind a system or account item, used for likes and inputs. */
   assetId?: string;
@@ -39,6 +41,7 @@ export type MediaItem = {
 
 /** An asset as the engine returns it; `url` is a short-lived signed link once the upload is ready. */
 export type EngineAsset = {
+  isFavorite?: boolean;
   id: string;
   kind: MediaKind;
   origin: MediaOrigin;
@@ -47,7 +50,6 @@ export type EngineAsset = {
   height: number | null;
   durationMs: number | null;
   aspectRatio: string | null;
-  favorite?: boolean;
   createdAt: string;
   url: string | null;
   urlExpiresAt?: string | null;
@@ -55,7 +57,4 @@ export type EngineAsset = {
 };
 
 /** One page of a user's media, newest first. */
-export type EngineAssetPage = {
-  assets: EngineAsset[];
-  nextCursor: string | null;
-};
+export type EngineAssetPage = AssetPage<EngineAsset>;

@@ -42,6 +42,12 @@ export async function createTopUp(request: Request, response: Response) {
   response.status(201).json(checkout);
 }
 
+export async function getTopUp(request: Request<{ transactionId: string }>, response: Response) {
+  if (!request.auth) throw unauthorized();
+  const topUp = await service.getTopUp(request.auth.userId, request.params.transactionId);
+  response.set("Cache-Control", "private, no-store").json(topUp);
+}
+
 export async function confirmTopUp(request: Request, response: Response) {
   const auth = request.auth;
 

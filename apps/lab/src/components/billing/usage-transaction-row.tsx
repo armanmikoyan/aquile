@@ -18,7 +18,7 @@ export function UsageTransactionRow({ transaction }: UsageTransactionRowProps) {
       <div className="hidden shrink-0 text-right sm:block">
         <p className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{transaction.date}</p>
       </div>
-      <div className="w-16 shrink-0 text-right">
+      <div className="min-w-16 shrink-0 whitespace-nowrap text-right">
         <p
           className={cn(
             "font-mono text-xs",

@@ -17,9 +17,13 @@ export async function getFavorites(cursor: string | null = null): Promise<Engine
   return engineUser<EngineAssetPage>(favoritesPath(cursor));
 }
 
-/** Every liked asset id, so Explore and Assets can paint hearts on first render. */
-export async function getFavoriteIds(): Promise<string[]> {
-  const data = await engineUser<{ ids: string[] }>(`${ENGINE_PATHS.favorites}/ids`);
-
-  return data?.ids ?? [];
+/** Only request membership for the public items on this board. */
+export async function getFavoriteIds(ids: string[]): Promise<string[]> {
+  const pages = [];
+  for (let i = 0; i < ids.length; i += 100) {
+    pages.push(
+      engineUser<{ ids: string[] }>(`${ENGINE_PATHS.favorites}?fields=id&ids=${ids.slice(i, i + 100).join(",")}`),
+    );
+  }
+  return (await Promise.all(pages)).flatMap((page) => page?.ids ?? []);
 }

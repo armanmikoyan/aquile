@@ -10,7 +10,7 @@ const serviceMock = vi.hoisted(() => ({
 
 vi.mock("./service", () => serviceMock);
 
-import { addFavorite, listFavoriteIds, listFavorites, removeFavorite } from "./controller";
+import { addFavorite, listFavorites, removeFavorite } from "./controller";
 
 const auth = { userId: "11111111-1111-4111-8111-111111111111", authSubject: "subject" };
 const ASSET_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -37,7 +37,7 @@ describe("favorites controller", () => {
 
     expect(serviceMock.listFavorites).toHaveBeenCalledWith(auth.userId, { limit: 12, cursor: null });
     expect(status).toHaveBeenCalledWith(200);
-    expect(json).toHaveBeenCalledWith(page);
+    expect(json).toHaveBeenCalledWith({ ...page, ownerId: auth.userId });
   });
 
   it("rejects a malformed page query", async () => {
@@ -53,9 +53,9 @@ describe("favorites controller", () => {
     serviceMock.listFavoriteIds.mockResolvedValue({ ids: [ASSET_ID] });
     const { response, json } = createResponse();
 
-    await listFavoriteIds({ auth } as Request, response);
+    await listFavorites({ auth, query: { fields: "id", ids: ASSET_ID } } as unknown as Request, response);
 
-    expect(serviceMock.listFavoriteIds).toHaveBeenCalledWith(auth.userId);
+    expect(serviceMock.listFavoriteIds).toHaveBeenCalledWith(auth.userId, [ASSET_ID]);
     expect(json).toHaveBeenCalledWith({ ids: [ASSET_ID] });
   });
 
@@ -77,7 +77,11 @@ describe("favorites controller", () => {
     const { response } = createResponse();
 
     await expect(listFavorites({ query: {} } as Request, response)).rejects.toMatchObject({ status: 401 });
-    await expect(listFavoriteIds({} as Request, response)).rejects.toMatchObject({ status: 401 });
+    await expect(
+      listFavorites({ query: { fields: "id", ids: ASSET_ID } } as unknown as Request, response),
+    ).rejects.toMatchObject({
+      status: 401,
+    });
     await expect(
       addFavorite({ params: { id: ASSET_ID } } as unknown as Request<{ id: string }>, response),
     ).rejects.toMatchObject({ status: 401 });

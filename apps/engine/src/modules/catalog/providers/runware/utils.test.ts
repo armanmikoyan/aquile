@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RunwareModelSchema, RunwareTaskSchema } from "./types";
-import { durationOptions, inputKinds, sizePresets, toCapabilities, toCost, toSyncUpdate, toVendor } from "./utils";
+import { durationOptions, sizePresets, toCapabilities, toCost, toSyncUpdate, toVendor } from "./utils";
 
 function schema(info: Partial<RunwareModelSchema["info"]>, task: RunwareTaskSchema = {}): RunwareModelSchema {
   return {
@@ -9,7 +9,10 @@ function schema(info: Partial<RunwareModelSchema["info"]>, task: RunwareTaskSche
   };
 }
 
-const preset = (title: string) => ({ title, properties: {} });
+const preset = (title: string, width: number, height: number) => ({
+  title,
+  properties: { width: { const: width }, height: { const: height } },
+});
 
 const seedance = schema(
   {
@@ -25,24 +28,48 @@ const seedance = schema(
   {
     properties: {
       inputs: { properties: { referenceImages: {}, frameImages: {}, referenceVideos: {}, referenceAudios: {} } },
+      settings: { properties: { audio: { type: "boolean" } } },
       resolution: { type: "string", enum: ["480p", "720p"] },
       duration: { type: "integer", minimum: 4, maximum: 7 },
     },
     allOf: [
       { dependentRequired: { width: ["height"] } },
-      { oneOf: [preset("480p (16:9)"), preset("480p (9:16)"), preset("720p (16:9)"), preset("720p (1:1)")] },
+      {
+        oneOf: [
+          preset("480p (~16:9)", 854, 480),
+          preset("480p (~9:16)", 480, 854),
+          preset("720p (16:9)", 1280, 720),
+          preset("720p (1:1)", 960, 960),
+        ],
+      },
     ],
   },
 );
 
 describe("runware utils", () => {
-  it("reads resolution and aspect ratio from size preset titles", () => {
+  it("keeps exact pixels for nested presets including approximate ratio labels", () => {
     expect(sizePresets(seedance.components.schemas.RequestBody.items.allOf)).toEqual([
-      { resolution: "480p", aspectRatio: "16:9" },
-      { resolution: "480p", aspectRatio: "9:16" },
-      { resolution: "720p", aspectRatio: "16:9" },
-      { resolution: "720p", aspectRatio: "1:1" },
+      { resolution: "480p", aspectRatio: "16:9", width: 854, height: 480 },
+      { resolution: "480p", aspectRatio: "9:16", width: 480, height: 854 },
+      { resolution: "720p", aspectRatio: "16:9", width: 1280, height: 720 },
+      { resolution: "720p", aspectRatio: "1:1", width: 960, height: 960 },
     ]);
+    expect(sizePresets([{ title: "4K (1:1)" }, preset("4K (1:1)", -1, 4)])).toEqual([]);
+  });
+
+  it("matches title case to the resolution enum, without adding unsupported sizes", () => {
+    const model = schema(
+      { "x-capabilities": ["text-to-video"] },
+      {
+        properties: { resolution: { enum: ["720p", "4k"] }, duration: { enum: [4, 6, 8] } },
+        allOf: [{ oneOf: [preset("4K (~4:3)", 3326, 2494)] }],
+      },
+    );
+    expect(toCapabilities(model)).toMatchObject({
+      presets: [{ resolution: "4k", aspectRatio: "4:3", width: 3326, height: 2494 }],
+      resolutions: ["4k"],
+      aspectRatios: ["4:3"],
+    });
   });
 
   it("lists durations from an enum or a minimum and maximum", () => {
@@ -57,20 +84,16 @@ describe("runware utils", () => {
     ).toEqual([4, 5, 6]);
   });
 
-  it("maps input names to input kinds", () => {
-    expect(inputKinds(["frameImages", "referenceAudios"])).toEqual(["image", "audio"]);
-    expect(inputKinds(["video"])).toEqual(["video"]);
-  });
-
   it("builds catalog capabilities from a model schema", () => {
     expect(toCapabilities(seedance)).toEqual({
       modes: ["video"],
-      inputs: ["image", "video", "audio"],
+      inputs: ["image"],
+      presets: sizePresets(seedance.components.schemas.RequestBody.items.allOf),
       resolutions: ["480p", "720p"],
       durationsSeconds: [4, 5, 6, 7],
       aspectRatios: ["16:9", "9:16", "1:1"],
       audio: true,
-      tasks: ["text_to_video", "image_to_video", "video_to_video", "reference_image"],
+      tasks: ["text_to_video", "image_to_video", "reference_image"],
       inputSlots: [
         { role: "first_frame", kind: "image", min: 1, max: 1 },
         { role: "reference_image", kind: "image", min: 1, max: 1 },
@@ -83,6 +106,7 @@ describe("runware utils", () => {
       { "x-capabilities": ["text-to-audio", "audio-to-audio"] },
       {
         properties: {
+          speech: { properties: { text: {} } },
           inputs: { properties: { referenceAudios: { maxItems: 3 } } },
           outputFormat: { type: "string", enum: ["MP3", "WAV"] },
         },
@@ -92,6 +116,7 @@ describe("runware utils", () => {
       { "x-capabilities": ["text-to-audio"] },
       {
         properties: {
+          positivePrompt: {},
           inputs: { properties: {} },
           outputFormat: { type: "string", enum: ["MP3", "WAV"] },
         },
@@ -99,7 +124,71 @@ describe("runware utils", () => {
     );
 
     expect(toCapabilities(speech, "minimax:speech@2.8").tasks).toEqual(["text_to_audio", "text_to_speech"]);
+    expect(toCapabilities(speech, "fishaudio:s2.1@pro").tasks).toEqual(["text_to_audio", "text_to_speech"]);
+    expect(toCapabilities(music, "vendor:audio@1").tasks).toEqual(["text_to_audio"]);
     expect(toCapabilities(music, "minimax:music@2.6").tasks).toEqual(["text_to_audio", "text_to_music"]);
+  });
+
+  it("only offers standalone input modes and writable video audio settings", () => {
+    const model = schema(
+      {
+        "x-capabilities": ["text-to-video", "image-to-video", "video-to-video", "audio"],
+        "x-modes": [
+          { id: "text", inputs: [] },
+          { id: "first-frame", inputs: ["frameImages"] },
+          { id: "reference-images+video", inputs: ["referenceImages", "video"] },
+        ],
+      },
+      {
+        properties: {
+          inputs: { properties: { frameImages: {}, referenceImages: {}, video: {} } },
+          providerSettings: { properties: { google: { properties: { generateAudio: { type: "boolean" } } } } },
+        },
+      },
+    );
+    expect(toCapabilities(model, "google:3@2")).toMatchObject({
+      audio: true,
+      tasks: ["text_to_video", "image_to_video"],
+      inputs: ["image"],
+    });
+    expect(toCapabilities(model, "vendor:other@1").audio).toBe(false);
+  });
+
+  it("does not publish tasks needing unknown voices, extra inputs, or unsupported inference types", () => {
+    const speech = schema(
+      { "x-capabilities": ["text-to-audio"] },
+      {
+        properties: {
+          speech: { properties: { text: {} }, required: ["text", "voice"] },
+          outputFormat: { enum: ["MP3"] },
+        },
+        required: ["speech", "model", "taskType"],
+      },
+    );
+    expect(toSyncUpdate("inworld:tts@2", speech).active).toBe(false);
+    expect(toSyncUpdate("fishaudio:s2.1@pro", speech).active).toBe(false);
+    expect(toSyncUpdate("minimax:speech@2.8", speech).active).toBe(true);
+    const unsupported = schema(
+      { "x-capabilities": ["video-to-video"] },
+      {
+        properties: { inputs: { properties: { referenceVideos: {} } }, duration: { enum: [5] } },
+        allOf: [{ oneOf: [preset("720p (16:9)", 1280, 720)] }],
+      },
+    );
+    expect(toSyncUpdate("vendor:edit@1", unsupported)).toMatchObject({ active: false, capabilities: { tasks: [] } });
+    expect(
+      toSyncUpdate(
+        "vendor:mask@1",
+        schema(
+          { "x-capabilities": ["text-to-image"] },
+          {
+            properties: { taskType: { const: "imageBackgroundRemoval" } },
+            allOf: [{ oneOf: [preset("1K (1:1)", 1024, 1024)] }],
+          },
+        ),
+      ).active,
+    ).toBe(false);
+    expect(toSyncUpdate("vendor:unknown@1", schema({ "x-capabilities": ["text-to-image"] })).active).toBe(false);
   });
 
   it("ignores removed utility tasks, masks and reference media inputs", () => {
@@ -133,7 +222,7 @@ describe("runware utils", () => {
   it("falls back to preset resolutions when the schema has no resolution enum", () => {
     const seedream = schema(
       { "x-capabilities": ["text-to-image"] },
-      { allOf: [{ oneOf: [preset("1K (1:1)"), preset("2K (16:9)")] }] },
+      { allOf: [{ oneOf: [preset("1K (1:1)", 1024, 1024), preset("2K (16:9)", 2048, 1152)] }] },
     );
 
     expect(toCapabilities(seedream)).toMatchObject({ modes: ["image"], resolutions: ["1K", "2K"], audio: false });
@@ -182,6 +271,7 @@ describe("runware utils", () => {
 
     expect(toCost(flux)).toBeNull();
     expect(toCost(schema({}))).toBeNull();
+    expect(toCost(schema({ "x-pricing": { currency: "USD" } }))).toBeNull();
   });
 
   it("marks a missing or retired model inactive", () => {

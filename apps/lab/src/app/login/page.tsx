@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ENGINE_AUTH_PATHS, SESSION_COOKIE } from "@/lib/auth/constants";
-import type { SessionUser } from "@aquile/contracts/auth";
+import { readSession } from "@/lib/auth/session";
+import { safeNext } from "@/lib/auth/utils";
+import { SessionRetry } from "@/components/auth/session-retry";
 import { Login } from "@/components/login";
 import { getSite } from "@/lib/site/query";
 import { resolveMediaItem, resolveMediaItems } from "@/lib/site/utils";
-import { engineRequest } from "@/lib/engine";
 import type { LoginPageProps } from "./types";
 
 export const instant = false;
@@ -17,14 +16,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Page({ searchParams }: LoginPageProps) {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const [params, session] = await Promise.all([searchParams, readSession()]);
+  if (session === "unavailable") return <SessionRetry />;
+  if (session && session !== "rejected") redirect(safeNext(params.next));
 
-  if (token) {
-    const session = await engineRequest<{ user: SessionUser }>(ENGINE_AUTH_PATHS.session, { token });
-    if (session.ok && session.data.user) redirect("/");
-  }
-
-  const [params, site] = await Promise.all([searchParams, getSite("login")]);
+  const site = await getSite("login");
   const next = typeof params.next === "string" ? params.next : undefined;
   const error = typeof params.error === "string" ? params.error : undefined;
   const login = site.entries.login;

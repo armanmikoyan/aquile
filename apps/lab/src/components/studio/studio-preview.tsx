@@ -56,7 +56,7 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
     activeRender?.status === "submitting" || activeRender?.status === "queued" || activeRender?.status === "running";
   const renderFailed = activeRender?.status === "failed";
   const outputItem = activeRender?.output;
-  const hasGenerations = renders.length > 0;
+  const hasGenerations = renders.length > 0 || Boolean(studio.historyPage.cursor);
 
   useEffect(
     () => () => {

@@ -60,6 +60,11 @@ const imageModel: CatalogModelWithCost = {
 };
 
 describe("catalog utils", () => {
+  const presets = [
+    { resolution: "720p", aspectRatio: "9:16", width: 720, height: 1280 },
+    { resolution: "1080p", aspectRatio: "16:9", width: 1920, height: 1080 },
+  ];
+
   it("maps a database row and parses bigint provider cost strings", () => {
     const row: ModelRow = {
       id: videoModel.id,
@@ -75,6 +80,7 @@ describe("catalog utils", () => {
       supported_inputs: ["image", "video", "invalid-input"],
       supported_tasks: [],
       input_slots: [],
+      size_presets: presets,
       resolutions: ["720p", "1080p"],
       durations_seconds: [4, 5, 6, 8, 12],
       aspect_ratios: ["16:9", "9:16", "1:1"],
@@ -83,19 +89,42 @@ describe("catalog utils", () => {
       provider_cost_unit: "per_second",
       sort_order: 10,
       active: true,
+      provider_available: true,
       updated_at: "2026-11-24T12:00:00.000Z",
     };
 
-    expect(mapModelRow(row)).toEqual(videoModel);
+    expect(mapModelRow(row)).toEqual({ ...videoModel, presets });
+    expect(mapModelRow({ ...row, active: false }).active).toBe(false);
+    expect(mapModelRow({ ...row, provider_available: false }).active).toBe(false);
   });
 
   it("strips upstream provider cost fields when converting to public model", () => {
-    const publicModel = toPublicModel(videoModel);
+    const publicModel = toPublicModel({ ...videoModel, presets });
 
+    expect(publicModel).not.toHaveProperty("presets");
     expect(publicModel).not.toHaveProperty("providerCostMicros");
     expect(publicModel).not.toHaveProperty("providerCostUnit");
     expect(publicModel.slug).toBe("aquile-motion-2");
     expect(publicModel.capabilities.audio).toBe(true);
+    expect(publicModel.capabilities.aspectRatiosByResolution).toEqual({ "720p": ["9:16"], "1080p": ["16:9"] });
+  });
+
+  it("advertises the same task-specific durations that validation accepts", () => {
+    const model = toPublicModel({
+      ...videoModel,
+      provider: "runware",
+      providerModelKey: "google:3@2",
+      capabilities: {
+        ...videoModel.capabilities,
+        durationsSeconds: [4, 6, 7, 8],
+        tasks: ["video_to_video", "reference_image", "text_to_video"],
+      },
+    });
+    expect(model.capabilities.durationsByTask).toEqual({
+      video_to_video: [7],
+      reference_image: [8],
+      text_to_video: [4, 6, 8],
+    });
   });
 
   it("checks valid generation modes and filters models", () => {
@@ -119,7 +148,7 @@ describe("catalog utils", () => {
           providerModelKey: videoModel.providerModelKey,
           vendor: null,
           active: true,
-          capabilities,
+          capabilities: { ...capabilities, presets },
           cost: { micros: 52_000, unit: "per_second" },
         },
       ],
@@ -134,6 +163,7 @@ describe("catalog utils", () => {
         providerModelKey: videoModel.providerModelKey,
         vendor: null,
         capabilities,
+        presets,
         providerCostMicros: 52_000,
         providerCostUnit: "per_second",
         active: true,
@@ -164,16 +194,61 @@ describe("catalog utils", () => {
 
   it("keeps current capabilities and cost when the provider does not report them", () => {
     const [merged] = mergeProviderUpdates(
-      [videoModel],
+      [{ ...videoModel, presets }],
       [{ providerModelKey: videoModel.providerModelKey, active: false, capabilities: null, cost: null, vendor: null }],
     );
 
     expect(merged).toMatchObject({
       capabilities: videoModel.capabilities,
+      presets,
       providerCostMicros: videoModel.providerCostMicros,
       providerCostUnit: videoModel.providerCostUnit,
       active: false,
     });
+  });
+
+  it("validates the exact resolution and aspect pair before quoting", () => {
+    const model = { ...videoModel, provider: "runware", presets };
+    const settings = { mode: "video" as const, resolution: "720p", aspectRatio: "16:9", durationSeconds: 6 };
+    expect(validateModelCapabilities(model, settings)).toMatchObject({ ok: false, code: "unsupported_size" });
+    expect(validateModelCapabilities(model, { ...settings, aspectRatio: "9:16" })).toMatchObject({ ok: true });
+    expect(validateModelCapabilities({ ...model, presets: [] }, settings)).toMatchObject({
+      ok: false,
+      code: "unsupported_size",
+    });
+  });
+
+  it.each([
+    ["text_to_video", 7, false],
+    ["text_to_video", 4, true],
+    ["image_to_video", 6, true],
+    ["first_last_frame", 7, false],
+    ["video_to_video", 7, true],
+    ["video_to_video", 8, false],
+    ["reference_image", 6, false],
+    ["reference_image", 8, true],
+    [null, 7, false],
+  ] as const)("checks Veo task %s at %i seconds", (task, durationSeconds, ok) => {
+    const model: CatalogModelWithCost = {
+      ...videoModel,
+      presets,
+      provider: "runware",
+      providerModelKey: "google:3@2",
+      capabilities: {
+        ...videoModel.capabilities,
+        durationsSeconds: [4, 6, 7, 8],
+        tasks: ["text_to_video", "image_to_video", "first_last_frame", "reference_image", "video_to_video"],
+      },
+    };
+    expect(
+      validateModelCapabilities(model, {
+        mode: "video",
+        resolution: "720p",
+        aspectRatio: "9:16",
+        durationSeconds,
+        task,
+      }),
+    ).toMatchObject(ok ? { ok } : { ok, code: "unsupported_duration" });
   });
 
   it("accepts valid video and image generation settings", () => {
@@ -342,6 +417,15 @@ describe("catalog input validation", () => {
       ok: false,
       code: "unsupported_input",
     });
+  });
+
+  it("does not let a missing Runware task bypass the role or duration rules", () => {
+    const model = { ...slotted, provider: "runware", providerModelKey: "google:3@2" };
+    expect(validateModelInputs(model, null, [{ role: "source_video", kind: "video" }])).toMatchObject({
+      ok: false,
+      code: "unsupported_task",
+    });
+    expect(validateModelInputs(model, null, [])).toEqual({ ok: true });
   });
 
   it("rejects missing, extra, or wrong-kind files", () => {

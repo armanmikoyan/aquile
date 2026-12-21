@@ -3,18 +3,34 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { NAVIGATION_SETTLED_EVENT, NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
-import { SESSION_FRESH_MS, SIGNED_IN_EVENT, SIGNED_OUT_EVENT, SIGN_OUT_MIN_MS } from "./constants";
+import { resetLiveBalance } from "@/lib/billing/balance-store";
+import { loginHref } from "@/lib/auth/utils";
+import {
+  SESSION_FRESH_MS,
+  SIGNED_IN_EVENT,
+  SIGNED_OUT_EVENT,
+  SIGN_OUT_FAILED_EVENT,
+  SIGN_OUT_MIN_MS,
+} from "./constants";
 import type { SessionResponse, SessionState } from "./types";
+import { reloadPage, replacePage } from "./utils";
 
 const LOADING: SessionState = { user: null, loading: true };
 const SIGNED_OUT: SessionState = { user: null, loading: false };
 
 let session: SessionState = LOADING;
 let checkedAt: number | null = null;
-let inFlight: Promise<void> | null = null;
+let inFlight: AbortController | null = null;
+let signingOut = false;
 const listeners = new Set<() => void>();
 
+function cancelCheck() {
+  inFlight?.abort();
+  inFlight = null;
+}
+
 function publish(next: SessionState) {
+  if (!next.loading && ((session.user && session.user.id !== next.user?.id) || !next.user)) resetLiveBalance();
   session = next;
   for (const listener of listeners) listener();
 }
@@ -32,12 +48,16 @@ function watchAuthEvents() {
 
   window.addEventListener(SIGNED_IN_EVENT, () => {
     checkedAt = null;
-    // A check that started before the sign-in would report the old session.
-    void (inFlight ? inFlight.then(refreshSession) : refreshSession());
+    cancelCheck();
+    void refreshSession();
   });
   window.addEventListener(SIGNED_OUT_EVENT, () => {
+    cancelCheck();
     checkedAt = Date.now();
     publish(SIGNED_OUT);
+  });
+  window.addEventListener("online", () => {
+    if (listeners.size > 0 && checkedAt === null) void refreshSession();
   });
   // Another tab may have signed in or out while this one was hidden.
   document.addEventListener("visibilitychange", () => {
@@ -57,33 +77,49 @@ const getSnapshot = () => session;
 const getServerSnapshot = () => LOADING;
 
 /** `null` means the check itself failed, so nothing is cached. */
-async function fetchSession(): Promise<SessionState | null> {
+async function fetchSession(signal: AbortSignal): Promise<SessionState | null> {
   try {
-    const response = await fetch("/api/auth/session", { cache: "no-store" });
+    const response = await fetch("/api/auth/session", { cache: "no-store", signal });
 
     if (!response.ok) return null;
 
     const body = (await response.json()) as SessionResponse;
 
-    return { user: body.user ?? null, loading: false };
+    if (body.user === null) return SIGNED_OUT;
+    return body.user?.id ? { user: body.user, loading: false } : null;
   } catch {
     return null;
   }
 }
 
-async function checkSession() {
-  try {
-    const next = await fetchSession();
-    checkedAt = next ? Date.now() : null;
-    publish(next ?? SIGNED_OUT);
-  } finally {
-    inFlight = null;
-  }
-}
+async function refreshSession() {
+  if (inFlight || signingOut) return;
+  const check = new AbortController();
+  inFlight = check;
+  const next = await fetchSession(check.signal);
+  if (check.signal.aborted) return;
+  inFlight = null;
 
-function refreshSession(): Promise<void> {
-  inFlight ??= checkSession();
-  return inFlight;
+  if (!next) {
+    checkedAt = null;
+    // Keep a known account through outages. With no account, keep actions
+    // gated until a retry can tell a guest from an authenticated visitor.
+    if (!session.user) publish({ ...LOADING, unavailable: true });
+    return;
+  }
+
+  // Another tab changed accounts. Discard mounted data and the Next route
+  // cache before rendering the new identity against the old account's data.
+  if (session.user && session.user.id !== next.user?.id) {
+    window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+    reloadPage();
+    return;
+  }
+
+  const becameAuthenticated = session === SIGNED_OUT && next.user !== null;
+  checkedAt = Date.now();
+  publish(next);
+  if (becameAuthenticated) reloadPage();
 }
 
 function isFresh() {
@@ -94,7 +130,8 @@ function isFresh() {
 export function resetSessionCache() {
   session = LOADING;
   checkedAt = null;
-  inFlight = null;
+  signingOut = false;
+  cancelCheck();
 }
 
 function settleNavigation(): void {
@@ -115,6 +152,9 @@ export function useSignOut() {
   const [pending, setPending] = useState(false);
 
   const signOut = useCallback(async () => {
+    if (signingOut) return;
+    signingOut = true;
+    cancelCheck();
     setPending(true);
     // Logging out is a request, not a route change, so it drives the top
     // progress bar directly instead of taking over the screen with a modal.
@@ -122,26 +162,47 @@ export function useSignOut() {
     window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
 
     try {
-      await fetch("/api/auth/sign-out", { method: "POST" });
-    } finally {
-      window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+      const response = await fetch("/api/auth/session", { method: "DELETE" });
+      // Only the Lab handler's 204 acknowledges clearing the local cookies.
+      if (response.status !== 204 || response.redirected) throw new Error();
+    } catch {
+      signingOut = false;
       setPending(false);
-
-      // The request is usually instant; hold the bar so the logout registers.
-      const remaining = SIGN_OUT_MIN_MS - (Date.now() - startedAt);
-
-      if (remaining > 0) window.setTimeout(settleNavigation, remaining);
-      else settleNavigation();
+      settleNavigation();
+      window.dispatchEvent(new Event(SIGN_OUT_FAILED_EVENT));
+      return;
     }
+
+    window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+    if (/^\/settings(\/|$)/.test(window.location.pathname)) replacePage("/");
+    else reloadPage();
+
+    const remaining = SIGN_OUT_MIN_MS - (Date.now() - startedAt);
+    if (remaining > 0) window.setTimeout(settleNavigation, remaining);
+    else settleNavigation();
   }, []);
 
   return { signOut, pending };
 }
 
-export function useLoginHref(): string {
-  const pathname = usePathname();
+function subscribeToSearch(listener: () => void) {
+  const navigation = (window as Window & { navigation?: EventTarget }).navigation;
+  navigation?.addEventListener("currententrychange", listener);
+  window.addEventListener("popstate", listener);
+  return () => {
+    navigation?.removeEventListener("currententrychange", listener);
+    window.removeEventListener("popstate", listener);
+  };
+}
 
-  return pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`;
+export function useLoginHref(): string {
+  // This hook also renders in the static shell's Suspense fallback.
+  const search = useSyncExternalStore(
+    subscribeToSearch,
+    () => window.location.search,
+    () => "",
+  );
+  return loginHref(usePathname(), search);
 }
 
 export function useRequireAuth(): SessionState {
@@ -158,15 +219,8 @@ export function useRequireAuth(): SessionState {
   }, []);
 
   useEffect(() => {
-    if (state.loading || state.user) return;
-
-    if (signedOut) {
-      router.replace("/");
-      return;
-    }
-
-    const next = `${pathname}${window.location.search}`;
-    router.replace(`/login?next=${encodeURIComponent(next)}`);
+    if (state.loading || state.user || signedOut) return;
+    router.replace(loginHref(pathname, window.location.search));
   }, [pathname, router, signedOut, state.loading, state.user]);
 
   return state;

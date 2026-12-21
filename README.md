@@ -43,24 +43,42 @@ Applied files are recorded in `public.schema_migrations`, so `db:migrate` is
 safe to re-run. Migrations are forward-only: add a new file rather than editing
 one that has already been applied.
 
+### Upgrading checkout and generation recovery
+
+1. Pause new submissions, drain the old queue and stop old workers. Legacy
+   Runware requests did not persist their task IDs and cannot be resumed safely.
+2. Apply all pending migrations, including the December 4 compatibility file
+   for fresh databases. Run `npm run catalog:sync` with the new Engine. The public catalog
+   needs no key. Set `RUNWARE_API_KEY` for real generation. Verify the expected models in `/api/v1/offerings` before
+   reopening submissions. Runware models stay unavailable until synced. Review
+   durationless audio rates: each render now costs one catalog unit, even if
+   the supplier bills by text length.
+3. Start the new API, worker and Lab. Check that Supabase redirects preserve
+   `/api/auth/callback?attempt=…`. Set Lab's `PADDLE_CLIENT_TOKEN` and
+   `PADDLE_ENVIRONMENT` to match the Engine. Paddle's default payment link is
+   `/settings/billing`; subscribe `/api/billing/webhooks/paddle` to
+   `transaction.completed`, `adjustment.created` and `adjustment.updated`.
+4. Compare historical credits and reversals with Paddle. Replay missing
+   deliveries after the upgrade. Review previously refunded rows manually:
+   the old ledger did not retain adjustment IDs or partial refund amounts,
+   so the migration preserves their previous reversal instead of guessing.
+
 Root scripts delegate to the workspaces. `check` runs type checking, lint,
 dependency checks and Lab coverage. The root `test` script includes Engine
 and Lab tests. Browser tests live in Lab.
 
-## Structure
+Set `GENERATION_CONCURRENCY` to the maximum simultaneous renders per worker
+(default 3, range 1–32). Size it for provider limits and available memory.
+Apply migrations before starting the new API and workers. Upgrade Lab and
+Engine together because pagination cursors and status responses changed.
+Refresh open tabs after upgrading.
 
-`apps/lab` is the Next.js app; `apps/engine` is the modular-monolith backend.
-The lab reaches the engine through its server-side BFF and imports no Supabase
-package.
+Run the database integration test with Docker available. It starts an isolated
+PostgreSQL instance and discards the synthetic records on exit.
 
-Folder layout, component contract, shared UI and tests live in
-[`ARCHITECTURE.md`](./ARCHITECTURE.md); the design board is
-[`architecture.excalidraw`](./architecture.excalidraw).
-
-Within Lab, `src/components` owns features, `src/ui` holds generic primitives
-and `src/lib` holds shared domain and data code. Shared API types live in
-`packages/contracts`. Use type imports such as
-`import type { SessionUser } from "@aquile/contracts/auth"`.
+```bash
+TEST_POSTGRES=1 npm run test -w @aquile/engine -- postgres.test.ts
+```
 
 ## Public content
 

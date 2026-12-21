@@ -26,8 +26,17 @@ export interface CatalogModel {
   updatedAt: string;
 }
 
+/** A supported settings pair and its exact provider dimensions. */
+export interface SizePreset {
+  resolution: string;
+  aspectRatio: string;
+  width: number;
+  height: number;
+}
+
 /** Internal read model shared with sibling modules such as pricing and generation. */
 export interface CatalogModelWithCost extends CatalogModel {
+  presets?: readonly SizePreset[];
   providerCostMicros: number;
   providerCostUnit: ProviderCostUnit;
 }
@@ -46,6 +55,7 @@ export interface ModelRow {
   supported_inputs: string[];
   supported_tasks: string[] | null;
   input_slots: unknown;
+  size_presets: SizePreset[];
   resolutions: string[];
   durations_seconds: number[];
   aspect_ratios: string[];
@@ -54,6 +64,7 @@ export interface ModelRow {
   provider_cost_unit: string;
   sort_order: number;
   active: boolean;
+  provider_available: boolean;
   updated_at: string;
 }
 
@@ -79,9 +90,11 @@ export interface UpsertProviderModelInput {
   providerModelKey: string;
   vendor?: ModelVendor | null;
   capabilities: ModelCapabilities;
+  presets?: readonly SizePreset[];
   providerCostMicros: number;
   providerCostUnit: ProviderCostUnit;
   sortOrder?: number;
+  /** Upstream availability only. Operator enablement is managed separately. */
   active?: boolean;
 }
 

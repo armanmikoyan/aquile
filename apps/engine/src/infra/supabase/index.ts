@@ -3,18 +3,17 @@ import { config } from "@/infra/config";
 import type { OAuthStart, SupabaseSession, SupabaseUser } from "./types";
 import { authOptions, avatarFromMetadata, createVerifierStorage, mapSession, throwAuthError } from "./utils";
 
-let client: SupabaseClient | undefined;
+// Even without persistence, the SDK retains a session and coalesces concurrent
+// refreshes per client. Only explicit-token claims checks can share a client.
+let claimsClient: SupabaseClient | undefined;
 
-function getClient(): SupabaseClient {
-  if (!client) {
-    client = createClient(config.supabaseUrl(), config.supabaseKey(), authOptions());
-  }
-
-  return client;
+function createAuthClient(): SupabaseClient {
+  return createClient(config.supabaseUrl(), config.supabaseKey(), authOptions());
 }
 
 export async function verifyAccessToken(accessToken: string): Promise<SupabaseUser | null> {
-  const { data, error } = await getClient().auth.getClaims(accessToken);
+  claimsClient ??= createAuthClient();
+  const { data, error } = await claimsClient.auth.getClaims(accessToken);
 
   if (error) {
     if (error.status === 401 || error.status === 403 || error.code === "invalid_jwt") return null;
@@ -30,7 +29,7 @@ export async function verifyAccessToken(accessToken: string): Promise<SupabaseUs
 }
 
 export async function sendOtpCode(email: string): Promise<void> {
-  const { error } = await getClient().auth.signInWithOtp({
+  const { error } = await createAuthClient().auth.signInWithOtp({
     email,
     options: { shouldCreateUser: true },
   });
@@ -39,7 +38,7 @@ export async function sendOtpCode(email: string): Promise<void> {
 }
 
 export async function signInWithGoogleIdToken(token: string, nonce: string): Promise<SupabaseSession> {
-  const { data, error } = await getClient().auth.signInWithIdToken({
+  const { data, error } = await createAuthClient().auth.signInWithIdToken({
     provider: "google",
     token,
     nonce,
@@ -51,7 +50,7 @@ export async function signInWithGoogleIdToken(token: string, nonce: string): Pro
 }
 
 export async function verifyOtpCode(email: string, token: string): Promise<SupabaseSession> {
-  const { data, error } = await getClient().auth.verifyOtp({
+  const { data, error } = await createAuthClient().auth.verifyOtp({
     email,
     token,
     type: "email",
@@ -63,7 +62,7 @@ export async function verifyOtpCode(email: string, token: string): Promise<Supab
 }
 
 export async function refreshSession(refreshToken: string): Promise<SupabaseSession> {
-  const { data, error } = await getClient().auth.refreshSession({ refresh_token: refreshToken });
+  const { data, error } = await createAuthClient().auth.refreshSession({ refresh_token: refreshToken });
 
   if (error) throwAuthError(error, "Could not refresh the session");
 

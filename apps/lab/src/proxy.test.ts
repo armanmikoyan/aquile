@@ -5,7 +5,7 @@ import { OAUTH_COOKIE } from "@/lib/auth/oauth/constants";
 import { fetchMock } from "@/test/mocks/fetch";
 import { proxy } from "./proxy";
 
-function request(path: string, cookies: Record<string, string> = {}) {
+function request(path: string, cookies: Record<string, string> = {}, method = "GET") {
   const headers = new Headers();
 
   if (Object.keys(cookies).length > 0) {
@@ -17,7 +17,7 @@ function request(path: string, cookies: Record<string, string> = {}) {
     );
   }
 
-  return new NextRequest(new URL(path, "http://localhost:3000"), { headers });
+  return new NextRequest(new URL(path, "http://localhost:3000"), { headers, method });
 }
 
 const SESSION = {
@@ -56,13 +56,28 @@ describe("settings gate", () => {
 });
 
 describe("session refresh", () => {
+  it.each(["session", "sessions", "challenges", "callback"])(
+    "does not race a session mutation at %s",
+    async (route) => {
+      const response = await proxy(
+        request(
+          `/api/auth/${route}`,
+          { [REFRESH_COOKIE]: "old-refresh" },
+          route === "session" ? "DELETE" : route === "callback" ? "GET" : "POST",
+        ),
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(response.cookies.getAll()).toHaveLength(0);
+    },
+  );
+
   it("swaps a refresh cookie for a new session on the request and the response", async () => {
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(SESSION), { status: 200 }));
 
     const response = await proxy(request("/settings/account", { [REFRESH_COOKIE]: "old-refresh" }));
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://engine.test/api/v1/auth/refresh",
+      "http://engine.test/api/v1/auth/session/refreshes",
       expect.objectContaining({ method: "POST", body: JSON.stringify({ refreshToken: "old-refresh" }) }),
     );
     expect(response.headers.get("x-middleware-next")).toBe("1");
@@ -91,6 +106,11 @@ describe("session refresh", () => {
 });
 
 describe("oauth callback fallback", () => {
+  it("recovers the sole pending attempt when the site fallback drops the identifier", async () => {
+    const response = await proxy(request("/?code=abc", { [`${OAUTH_COOKIE}.only`]: "pending" }));
+    expect(response.headers.get("location")).toBe("http://localhost:3000/api/auth/callback?code=abc&attempt=only");
+  });
+
   it("forwards a code on the home page to the callback route while an oauth flow is pending", async () => {
     const response = await proxy(request("/?code=abc", { [OAUTH_COOKIE]: "pending" }));
 

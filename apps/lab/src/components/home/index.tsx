@@ -5,13 +5,20 @@ import { HomeVideos } from "./home-videos";
 import type { HomeProps } from "./types";
 import { itemsOfKind } from "./utils";
 
-export function Home({ wallColumns, imageItems = [], videoItems = [], pricingItems = [], pricingPoints }: HomeProps) {
+export function Home({
+  loading,
+  wallColumns,
+  imageItems = [],
+  videoItems = [],
+  pricingItems = [],
+  pricingPoints,
+}: HomeProps) {
   return (
     <>
-      <HomeHero wallColumns={wallColumns} />
-      <HomeVideos items={itemsOfKind(videoItems, "video")} />
-      <HomeImages items={itemsOfKind(imageItems, "image")} />
-      <HomePricing items={pricingItems} pricingPoints={pricingPoints} />
+      <HomeHero loading={loading} wallColumns={wallColumns} />
+      <HomeVideos loading={loading} items={itemsOfKind(videoItems, "video")} />
+      <HomeImages loading={loading} items={itemsOfKind(imageItems, "image")} />
+      <HomePricing loading={loading} items={pricingItems} pricingPoints={pricingPoints} />
     </>
   );
 }

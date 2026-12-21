@@ -1,6 +1,7 @@
 import type { MediaItem } from "@/lib/media/types";
 import type { ModelCapabilities, ModelVendor } from "@aquile/contracts/catalog";
-import type { PricingRules, RateExample } from "@aquile/contracts/pricing";
+import type { PriceUnit, PricingRules, RateExample } from "@aquile/contracts/pricing";
+export type { PriceUnit } from "@aquile/contracts/pricing";
 export type {
   GenerationMode,
   GenerationTask,
@@ -21,8 +22,6 @@ export type AudioTake = {
 };
 
 export type StudioTake = MediaItem | AudioTake;
-
-export type PriceUnit = "per_second" | "per_image";
 
 /** One entry of the engine's offerings: a model a customer can use now, with its selling price. */
 export type Offering = {

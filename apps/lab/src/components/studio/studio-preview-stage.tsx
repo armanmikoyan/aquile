@@ -8,6 +8,7 @@ import { MediaVideo } from "@/components/media-viewer/media-video";
 import { STUDIO_PREVIEW_SIZES } from "./constants";
 import { StudioAudioWave } from "./studio-audio-wave";
 import { StudioPreviewEmpty } from "./studio-preview-empty";
+import { formatDuration } from "./utils";
 import type { StudioScopedProps, StudioState } from "./types";
 import type { StudioTake } from "@/lib/catalog/types";
 import type { MediaItem } from "@/lib/media/types";
@@ -25,6 +26,12 @@ function StudioPreviewMedia({ studio, item }: StudioPreviewMediaProps) {
   const reduceMotion = useReducedMotion();
   const media = playableItem(item);
   const isAudio = studio.isAudio || item?.kind === "audio";
+  const settings = studio.activeRender?.settings;
+  const durationLabel = settings
+    ? settings.durationSeconds === null
+      ? undefined
+      : formatDuration(settings.durationSeconds)
+    : studio.durationLabel;
 
   if (!item) {
     return (
@@ -62,12 +69,12 @@ function StudioPreviewMedia({ studio, item }: StudioPreviewMediaProps) {
           key={`video-${media.id}`}
           item={media}
           autoPlay={!reduceMotion}
-          showVolume={studio.audio}
-          durationLabel={studio.durationLabel}
+          showVolume={settings?.audio ?? studio.audio}
+          durationLabel={durationLabel}
         />
       ) : null}
       {media?.kind === "audio" ? (
-        <MediaAudio key={`audio-${media.id}`} item={media} durationLabel={studio.durationLabel} />
+        <MediaAudio key={`audio-${media.id}`} item={media} durationLabel={durationLabel} />
       ) : null}
     </div>
   );

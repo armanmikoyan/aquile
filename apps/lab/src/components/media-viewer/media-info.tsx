@@ -13,6 +13,7 @@ import {
   TrashIcon as Trash,
   XIcon as X,
 } from "@phosphor-icons/react/ssr";
+import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
 import { Link } from "@/components/link";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { assetKey, assetDownloadSource } from "@/lib/media/utils";
@@ -137,9 +138,14 @@ function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; 
 }
 
 export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaInfoProps) {
+  const { user, loading: sessionLoading } = useSessionUser();
+  const loginHref = useLoginHref();
+  const downloadIcon = <Download weight="bold" className="size-4" />;
   const markRemoved = useMarkAssetRemoved();
   const { hovered, setHovered } = useReferenceHover();
   const generated = Boolean(item.assetId && item.origin === "generated");
+  // Library assets carry no generation price, so a zero placeholder isn't a free render.
+  const showCost = item.origin !== "generated" || item.cost > 0;
   const inlineGeneration = item.generation ?? null;
   const [generation, setGeneration] = useState<AssetGeneration | null>(inlineGeneration);
   const [generationLoading, setGenerationLoading] = useState(generated && !inlineGeneration);
@@ -256,15 +262,24 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
               className="rounded-lg border-transparent bg-surface-inset hover:bg-surface-hover"
             />
             <Button
-              asChild
+              asChild={!sessionLoading}
+              disabled={sessionLoading}
               variant="subtle"
               size="icon"
               aria-label={MEDIA_VIEWER_COPY.download}
               className="border-transparent bg-surface-inset hover:bg-surface-hover"
             >
-              <a href={assetDownloadSource(assetKey(item))} download>
-                <Download weight="bold" className="size-4" />
-              </a>
+              {sessionLoading ? (
+                downloadIcon
+              ) : user ? (
+                <a href={assetDownloadSource(assetKey(item))} download>
+                  {downloadIcon}
+                </a>
+              ) : (
+                <Link href={loginHref} onClick={onClose}>
+                  {downloadIcon}
+                </Link>
+              )}
             </Button>
             {owned ? (
               <Button
@@ -302,11 +317,13 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
                 value={item.duration}
               />
             ) : null}
-            <Detail
-              icon={<Coins weight="bold" className="size-3.5" />}
-              label={MEDIA_VIEWER_COPY.cost}
-              value={item.cost > 0 ? formatUSD(item.cost) : "Free"}
-            />
+            {showCost ? (
+              <Detail
+                icon={<Coins weight="bold" className="size-3.5" />}
+                label={MEDIA_VIEWER_COPY.cost}
+                value={item.cost > 0 ? formatUSD(item.cost) : MEDIA_VIEWER_COPY.free}
+              />
+            ) : null}
             <Detail
               icon={<CalendarBlank weight="bold" className="size-3.5" />}
               label={MEDIA_VIEWER_COPY.added}

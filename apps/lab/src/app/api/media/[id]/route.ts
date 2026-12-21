@@ -17,7 +17,7 @@ export async function GET(request: Request, context: MediaRouteContext) {
   }
 
   const download = new URL(request.url).searchParams.has("download");
-  const path = `${ENGINE_PATHS.media}/${encodeURIComponent(id)}${download ? "/download" : ""}`;
+  const path = `${ENGINE_PATHS.media}/${encodeURIComponent(id)}${download ? "/download-url" : ""}`;
   const result = await engineRequest<{ asset: EngineAsset }>(path, { token });
 
   if (!result.ok) return errorResponse(result);

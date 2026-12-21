@@ -24,7 +24,6 @@ export function AssetTile({ asset, favorite, onFavoriteChange, onSelect }: Asset
           item={asset}
           alt={asset.title}
           className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
-          skeleton={false}
           onError={() => setFailed(true)}
         />
         <button

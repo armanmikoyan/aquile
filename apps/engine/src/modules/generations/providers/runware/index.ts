@@ -2,9 +2,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { config } from "@/infra/config";
 import { logger } from "@/infra/logger";
 import type { GenerationProvider, ProviderJob, ProviderResult } from "../types";
-import { RunwareError, runwareRequest, type RunwareTaskResult } from "./client";
+import { type RunwareApiErrorShape, RunwareError, runwareRequest, type RunwareTaskResult } from "./client";
 import { RUNWARE_PROVIDER } from "./constants";
-import { buildRunwareTask, newTaskUUID, outputUrl, toOutputFile } from "./utils";
+import { buildRunwareTask, outputUrl, toOutputFile } from "./utils";
 
 function errorCode(error: RunwareError): string {
   return error.code || "provider_error";
@@ -26,15 +26,16 @@ async function downloadOutput(job: ProviderJob, url: string): Promise<ProviderRe
 
   try {
     response = await fetch(url, { signal: AbortSignal.timeout(RUNWARE_PROVIDER.downloadTimeoutMs) });
-  } catch {
-    return { ok: false, code: "provider_timeout", retryable: true };
+  } catch (error) {
+    const timedOut = error instanceof DOMException && error.name === "TimeoutError";
+    return { ok: false, code: timedOut ? "provider_timeout" : "provider_error", retryable: true };
   }
 
   if (!response.ok) {
     return {
       ok: false,
       code: "provider_error",
-      retryable: response.status === 429 || response.status >= 500,
+      retryable: response.status === 408 || response.status === 429 || response.status >= 500,
     };
   }
 
@@ -45,27 +46,27 @@ async function downloadOutput(job: ProviderJob, url: string): Promise<ProviderRe
   return { ok: true, output: toOutputFile(job, response, body) };
 }
 
-async function pollTask(
-  apiKey: string,
-  job: ProviderJob,
-  taskId: string,
-  initial: RunwareTaskResult | null,
-): Promise<RunwareTaskResult> {
-  let current = initial;
+async function pollTask(apiKey: string, taskId: string, submitted?: RunwareTaskResult[]): Promise<RunwareTaskResult> {
+  const query = { taskType: "getResponse", taskUUID: taskId };
+  let rows = submitted ?? (await runwareRequest(apiKey, [query]));
   let delay: number = RUNWARE_PROVIDER.poll.initialMs;
   const deadline = Date.now() + RUNWARE_PROVIDER.poll.maxWaitMs;
 
   while (true) {
-    if (current) {
-      if (isSuccess(current)) return current;
-      if (current.status === "error" || current.error) {
-        throw new RunwareError(
-          current.error?.code ?? "provider_error",
-          current.error?.message ?? "Runware task failed.",
-          true,
-        );
-      }
+    const current = Array.isArray(rows) && rows.find((row) => row?.taskUUID === taskId);
+    if (!current) {
+      throw new RunwareError("provider_error", "Runware did not return the requested task.", true);
     }
+
+    const error: RunwareApiErrorShape | undefined = current.error;
+    if (current.status === "error" || current.status === "failed" || error) {
+      throw new RunwareError(
+        error?.code ?? "provider_error",
+        error?.message ?? "Runware task failed.",
+        error?.retryable === true,
+      );
+    }
+    if (isSuccess(current)) return current;
 
     if (Date.now() >= deadline) {
       throw new RunwareError("provider_timeout", "Runware task did not finish in time.", true);
@@ -74,23 +75,26 @@ async function pollTask(
     await sleep(Math.min(delay, Math.max(0, deadline - Date.now())));
     delay = Math.min(Math.round(delay * 1.5), RUNWARE_PROVIDER.poll.maxMs);
 
-    const rows = await runwareRequest<RunwareTaskResult>(apiKey, [{ taskType: "getResponse", taskUUID: taskId }]);
-
-    current = rows.find((row) => row.taskUUID === taskId) ?? rows[0] ?? null;
+    rows = await runwareRequest(apiKey, [query]);
   }
 }
 
 async function runTask(apiKey: string, job: ProviderJob): Promise<ProviderResult> {
-  const taskId = newTaskUUID();
-  const task = buildRunwareTask(job, taskId);
-
   try {
-    const submitted = await runwareRequest(apiKey, [task]);
-    const initial = submitted.find((row) => row.taskUUID === taskId) ?? submitted[0] ?? null;
-    const finished = await pollTask(apiKey, job, taskId, initial);
+    let submitted: RunwareTaskResult[] | undefined;
+    if (!job.resumeTask) {
+      const task = buildRunwareTask(job, job.generationId);
+      // A lost response can still mean a paid task. Checkpoint before the first byte is sent.
+      await job.onSubmitting?.();
+      submitted = await runwareRequest(apiKey, [task]);
+    }
+
+    const finished = await pollTask(apiKey, job.generationId, submitted);
     const url = outputUrl(finished, job.settings.mode);
 
-    if (!url) return { ok: false, code: "provider_error", retryable: true };
+    if (!url || !/^https?:\/\//i.test(url) || !URL.canParse(url)) {
+      return { ok: false, code: "provider_error", retryable: true };
+    }
 
     return await downloadOutput(job, url);
   } catch (error) {

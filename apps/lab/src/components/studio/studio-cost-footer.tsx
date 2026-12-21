@@ -6,7 +6,22 @@ import { STUDIO_COPY } from "./constants";
 import { StudioCost } from "./studio-cost";
 import type { StudioScopedProps } from "./types";
 
-export function StudioCostFooter({ studio }: StudioScopedProps) {
+export function StudioCostFooter({
+  studio,
+}: StudioScopedProps<
+  | "activeRenderCount"
+  | "consent"
+  | "cost"
+  | "inputs"
+  | "maxRenders"
+  | "mode"
+  | "prompt"
+  | "submission"
+  | "submit"
+  | "taskFields"
+  | "taskSlots"
+  | "validation"
+>) {
   const requirements: boolean[] = [];
 
   if (studio.taskFields.prompt && studio.inputs.length === 0) {
@@ -23,16 +38,13 @@ export function StudioCostFooter({ studio }: StudioScopedProps) {
 
   const done = requirements.filter(Boolean).length;
   const showProgress = studio.validation.version > 0 && done < requirements.length;
-  const showFunds =
-    studio.submission.status === "funds" && (studio.cost.total === null || studio.credits < studio.cost.total);
+  const showFunds = studio.submission.status === "funds";
   const atLimit = studio.activeRenderCount >= studio.maxRenders;
 
   return (
     <div className="bg-surface p-4">
-      {atLimit ? (
-        <p className="mb-2 text-xs font-medium text-muted-foreground">{STUDIO_COPY.controls.renderLimit}</p>
-      ) : showFunds ? (
-        <div className="mb-2 rounded-lg bg-destructive/10 px-2.5 py-2">
+      {showFunds ? (
+        <div role="alert" className="mb-2 rounded-lg bg-destructive/10 px-2.5 py-2">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-destructive">{STUDIO_COPY.queue.fundsTitle}</p>
             <Link
@@ -44,6 +56,8 @@ export function StudioCostFooter({ studio }: StudioScopedProps) {
           </div>
           <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted-foreground">{STUDIO_COPY.queue.fundsBody}</p>
         </div>
+      ) : atLimit ? (
+        <p className="mb-2 text-xs font-medium text-muted-foreground">{STUDIO_COPY.controls.renderLimit}</p>
       ) : showProgress ? (
         <p
           key={`missing-${studio.validation.version}`}

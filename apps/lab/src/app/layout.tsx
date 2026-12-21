@@ -53,10 +53,11 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-async function balance(): Promise<number> {
+async function balance(): Promise<number | undefined> {
   await io();
 
-  return (await getBalance()).available;
+  const { available, unavailable } = await getBalance();
+  return unavailable ? undefined : available;
 }
 
 /**

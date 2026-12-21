@@ -1,4 +1,4 @@
-import type { GenerationTask } from "@/modules/catalog";
+import type { GenerationTask, SizePreset } from "@/modules/catalog";
 import type { OutputFile } from "@/modules/media";
 
 /** An input the provider can fetch now, with the part it plays, such as `subject`. */
@@ -11,8 +11,13 @@ export interface ProviderInput {
 /** What a provider needs to render one generation, resolved at run time. */
 export interface ProviderJob {
   generationId: string;
+  /** A previous attempt may have submitted this generation; only retrieve its result. */
+  resumeTask?: boolean;
+  /** Persist the submission checkpoint before sending a paid inference request. */
+  onSubmitting?: () => Promise<void>;
   modelId: string;
   providerModelKey: string;
+  presets?: readonly SizePreset[];
   prompt: string | null;
   settings: {
     mode: string;

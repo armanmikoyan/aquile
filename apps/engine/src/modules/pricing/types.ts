@@ -1,11 +1,9 @@
-import type { PricingRules, RateExample } from "@aquile/contracts/pricing";
-export type { PricingRules, RateExample, VolumeTier } from "@aquile/contracts/pricing";
-import type { GenerationMode, GenerationSettingsInput } from "@/modules/catalog";
-import type { CURRENCY, PRICE_UNITS, QUOTE_KINDS } from "./constants";
+import type { PriceUnit, PricingRules, RateExample } from "@aquile/contracts/pricing";
+export type { PriceUnit, PricingRules, RateExample, VolumeTier } from "@aquile/contracts/pricing";
+import type { GenerationSettingsInput } from "@/modules/catalog";
+import type { CURRENCY, QUOTE_KINDS } from "./constants";
 
 export type QuoteKind = (typeof QUOTE_KINDS)[number];
-
-export type PriceUnit = (typeof PRICE_UNITS)[GenerationMode];
 
 export type Currency = typeof CURRENCY;
 

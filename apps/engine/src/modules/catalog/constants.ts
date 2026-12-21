@@ -1,3 +1,6 @@
+// Bound the size of parameter buffers and returned capability data.
+export const MODEL_WRITE_BATCH_SIZE = 32;
+
 export const GENERATION_MODES = ["video", "image", "audio"] as const;
 
 export const MODEL_INPUT_KINDS = ["image", "video", "audio"] as const;

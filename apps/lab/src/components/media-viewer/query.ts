@@ -6,7 +6,7 @@ import type { AssetGeneration } from "./types";
 /** The generation that produced one of the signed-in user's assets, when there is one. */
 export async function getAssetGeneration(assetId: string): Promise<AssetGeneration | null> {
   const result = await engineSend<{ generation: AssetGeneration }>(
-    `${ENGINE_PATHS.generations}/by-asset/${encodeURIComponent(assetId)}`,
+    `${ENGINE_PATHS.media}/${encodeURIComponent(assetId)}/generation`,
     {},
   );
 

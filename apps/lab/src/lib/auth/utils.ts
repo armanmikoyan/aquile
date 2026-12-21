@@ -12,7 +12,24 @@ export function isRejectedToken(status: number): boolean {
 /** A same-origin path to return to after sign-in, or the home page. */
 export function safeNext(value: unknown): string {
   if (typeof value !== "string") return "/";
-  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return "/";
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\") || /[\t\n\r]/.test(value)) return "/";
 
-  return value;
+  // Check the normalized path too: dot segments can reveal a leading "//".
+  const url = new URL(value, "https://lab.invalid");
+  if (url.pathname.startsWith("//")) return "/";
+  if (/^\/login\/?$/.test(url.pathname)) return "/";
+
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+/** Carry page filters and Studio selections, never callback credentials. */
+export function loginHref(pathname: string, search: string): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of new URLSearchParams(search)) {
+    if (/^(code|state|attempt|sb_flow_id|access_token|refresh_token|token|id_token|_rsc)$/i.test(key)) continue;
+    params.append(key, value);
+  }
+  const target = safeNext(params.size ? `${pathname}?${params}` : pathname);
+
+  return target === "/" ? "/login" : `/login?next=${encodeURIComponent(target)}`;
 }

@@ -1,19 +1,20 @@
 "use client";
 
-import { microsToUSD } from "@/lib/billing/money";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { getGenerationStatuses } from "@/lib/media/client";
 import type { StudioRender } from "../types";
-import type { EngineGenerationView } from "@/lib/generations/types";
 import { revalidateUserMedia } from "../actions";
-import { outputItem } from "../utils";
+import { generationToRender } from "../utils";
 import type { Dispatch, SetStateAction } from "react";
 
 const RENDER_POLL_MS = 2000;
 const RENDER_POLL_RETRY_MS = 5000;
 
-export function useGenerationPolling(renders: StudioRender[], setRenders: Dispatch<SetStateAction<StudioRender[]>>) {
-  const settledGenerationIds = useRef(new Set<string>());
+export function useGenerationPolling(
+  renders: StudioRender[],
+  setRenders: Dispatch<SetStateAction<StudioRender[]>>,
+  refreshBalance: () => Promise<void>,
+) {
   const pendingKey = renders
     .flatMap((item) =>
       item.generationId && (item.status === "queued" || item.status === "running") ? [item.generationId] : [],
@@ -23,6 +24,7 @@ export function useGenerationPolling(renders: StudioRender[], setRenders: Dispat
   useEffect(() => {
     if (!pendingKey) return;
     const pendingIds = new Set(pendingKey.split(","));
+    const started = Date.now();
     let cancelled = false;
     let inFlight = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -41,62 +43,42 @@ export function useGenerationPolling(renders: StudioRender[], setRenders: Dispat
         const result = await getGenerationStatuses([...pendingIds]);
 
         if (cancelled) return;
-        if (!result.ok) {
+        if (!result.ok && result.status !== 401 && result.status !== 404) {
           schedule(RENDER_POLL_RETRY_MS);
           return;
         }
 
-        function apply(generations: EngineGenerationView[]) {
-          if (generations.length === 0) return;
-
-          const byId = new Map(generations.map((generation) => [generation.id, generation]));
-          const completed = generations.filter(
-            (generation) =>
-              pendingIds.has(generation.id) &&
-              generation.status === "succeeded" &&
-              generation.output !== null &&
-              !settledGenerationIds.current.has(generation.id),
-          );
-
-          for (const generation of completed) settledGenerationIds.current.add(generation.id);
-
-          setRenders((current) => {
-            let changed = false;
-            const next = current.map((item) => {
-              const generation = item.generationId ? byId.get(item.generationId) : undefined;
-
-              if (!generation) return item;
-
-              const output = generation.output
-                ? outputItem(generation.output, generation.prompt ?? item.prompt, item.modelName)
-                : item.output;
-              const unchanged =
-                item.status === generation.status &&
-                item.failureCode === generation.failureCode &&
-                item.output?.src === output?.src;
-
-              if (unchanged) return item;
-
-              changed = true;
-
-              return {
-                ...item,
-                status: generation.status,
-                price: microsToUSD(generation.priceMicros),
-                output,
-                failureCode: generation.failureCode,
-              };
-            });
-
-            return changed ? next : current;
+        const generations = result.ok ? result.generations : [];
+        const byId = new Map(generations.map((generation) => [generation.id, generation]));
+        setRenders((current) => {
+          let changed = false;
+          const next = current.flatMap((item) => {
+            if (
+              !item.generationId ||
+              !pendingIds.has(item.generationId) ||
+              (item.status !== "queued" && item.status !== "running")
+            )
+              return [item];
+            const generation = byId.get(item.generationId);
+            if (generation?.status === item.status) return [item];
+            changed = true;
+            // The batch is authoritative: deleted and no-longer-visible IDs are omitted.
+            if (!generation) return [];
+            if (!("settings" in generation)) return [{ ...item, status: generation.status }];
+            const render = generationToRender(generation, item.modelName);
+            return render.status === "succeeded" && !render.output ? [] : [render];
           });
-
-          if (!cancelled && completed.length > 0) void revalidateUserMedia();
+          return changed ? next : current;
+        });
+        const pending = generations.filter((row) => row.status === "queued" || row.status === "running");
+        if (pending.length !== pendingIds.size) {
+          if (result.ok) void refreshBalance();
+          if (generations.some((row) => row.status === "succeeded")) void revalidateUserMedia();
+          // The updated ID set starts the next poll.
+          return;
         }
-
-        apply(result.generations);
-
-        schedule(RENDER_POLL_MS);
+        const elapsed = Date.now() - started;
+        schedule(elapsed > 120000 ? 10000 : elapsed > 30000 ? 5000 : RENDER_POLL_MS);
       } catch {
         schedule(RENDER_POLL_RETRY_MS);
       } finally {
@@ -121,5 +103,5 @@ export function useGenerationPolling(renders: StudioRender[], setRenders: Dispat
       document.removeEventListener("visibilitychange", wake);
       window.removeEventListener("online", wake);
     };
-  }, [pendingKey, setRenders]);
+  }, [pendingKey, setRenders, refreshBalance]);
 }

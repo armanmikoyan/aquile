@@ -44,7 +44,7 @@ export function usePrimaryPrefetch(pathname: string) {
   useEffect(() => {
     if (pathname === "/login" || !allowsPrefetch()) return;
 
-    const routes = ["/", "/explore", "/pricing", "/create/video"].filter((path) => path !== pathname);
+    const routes = ["/", "/explore", "/pricing"].filter((path) => path !== pathname);
     let timer: number;
     let idle: number | undefined;
 

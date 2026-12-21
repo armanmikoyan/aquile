@@ -2,6 +2,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchMock } from "@/test/mocks/fetch";
+import { OAUTH_COOKIE } from "./constants";
 import { startOAuth } from "./utils";
 
 beforeEach(() => {
@@ -27,12 +28,15 @@ describe("startOAuth", () => {
     });
 
     const response = await startOAuth(request, "google");
+    const name = response.cookies.getAll()[0].name;
+    expect(name).toMatch(/^auth\.oauth\.[\da-f-]{36}$/);
+    const attempt = name.slice(OAUTH_COOKIE.length + 1);
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://engine.test/api/v1/auth/google",
+      "http://engine.test/api/v1/auth/oauth/google",
       expect.objectContaining({
         method: "POST",
-        body: JSON.stringify({ redirectTo: "http://localhost:3000/api/auth/callback" }),
+        body: JSON.stringify({ redirectTo: `http://localhost:3000/api/auth/callback?attempt=${attempt}` }),
       }),
     );
     expect(response.status).toBe(200);

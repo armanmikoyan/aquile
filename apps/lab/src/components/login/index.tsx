@@ -33,7 +33,10 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
           <div className="w-full max-w-md rounded-2xl bg-surface px-6 py-9 text-sm lg:text-[0.8125rem]">
             <h2 className="text-[1.75rem] font-medium tracking-[-0.05em]">{loginCopy.title}</h2>
 
-            <LoginOAuthButtons pending={login.pending} onSelect={(provider) => void login.continueWith(provider)} />
+            <LoginOAuthButtons
+              pending={login.resending ? "email" : login.pending}
+              onSelect={(provider) => void login.continueWith(provider)}
+            />
 
             <div className="grid">
               <LoginEmailStep

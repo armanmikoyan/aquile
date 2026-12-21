@@ -8,3 +8,7 @@ export async function getHealth(_request: Request, response: Response) {
 
   response.status(statusCode).json(body);
 }
+
+export function getLiveness(_request: Request, response: Response) {
+  response.set("Cache-Control", "no-store").status(204).end();
+}

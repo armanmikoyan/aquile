@@ -49,7 +49,7 @@ describe("favorites service", () => {
   it("lists every liked asset id for the board", async () => {
     repositoryMock.listIdsForUser.mockResolvedValue([FIRST, SECOND]);
 
-    await expect(service.listFavoriteIds(USER)).resolves.toEqual({ ids: [FIRST, SECOND] });
+    await expect(service.listFavoriteIds(USER, [FIRST, SECOND])).resolves.toEqual({ ids: [FIRST, SECOND] });
   });
 
   it("likes a ready visible asset, shared or owned", async () => {

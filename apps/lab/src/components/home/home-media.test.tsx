@@ -1,3 +1,5 @@
+import { Home } from "./index";
+import { IMAGE_GRID_CELLS, VIDEO_GRID_CELLS, PRICING_GRID_CELLS } from "./constants";
 import "@/test/setup/media";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -50,4 +52,13 @@ describe("home media tile", () => {
     expect(screen.getByRole("link")).toHaveStyle({ aspectRatio: "3 / 4" });
     expect(screen.queryByText("3:4")).not.toBeInTheDocument();
   });
+});
+
+it("keeps individual placeholders in the hero and each gallery while site data loads", () => {
+  const { container } = render(<Home loading />);
+  const counts = Array.from(
+    container.querySelectorAll("section"),
+    (section) => section.querySelectorAll("[data-media-skeleton]").length,
+  );
+  expect(counts).toEqual([15, VIDEO_GRID_CELLS.length, IMAGE_GRID_CELLS.length, PRICING_GRID_CELLS.length]);
 });

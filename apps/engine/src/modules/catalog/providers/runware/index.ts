@@ -1,59 +1,45 @@
-import { randomUUID } from "node:crypto";
-import { config } from "@/infra/config";
+import { logger } from "@/infra/logger";
 import { httpError } from "@/shared/utils";
-import {
-  RUNWARE_API_URL,
-  RUNWARE_MODEL_INDEX_URL,
-  RUNWARE_PROVIDER,
-  RUNWARE_SEARCH_LIMIT,
-  RUNWARE_TIMEOUT_MS,
-} from "./constants";
-import type { RunwareIndexEntry, RunwareModelSchema, RunwareModelUpdate, RunwareSearchResponse } from "./types";
+import { RUNWARE_MODEL_INDEX_URL, RUNWARE_PROVIDER, RUNWARE_SCHEMA_BATCH_SIZE, RUNWARE_TIMEOUT_MS } from "./constants";
+import type { RunwareIndexEntry, RunwareModelSchema, RunwareModelUpdate } from "./types";
 import { toSyncUpdate } from "./utils";
 
-async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(RUNWARE_TIMEOUT_MS) });
-
+async function requestJson<T>(url: string): Promise<T> {
+  const response = await fetch(url, { signal: AbortSignal.timeout(RUNWARE_TIMEOUT_MS) });
   if (!response.ok) throw httpError(502, `Runware request failed with ${response.status}.`);
-
-  return (await response.json()) as T;
-}
-
-async function fetchModelIndex(): Promise<Map<string, RunwareIndexEntry>> {
-  const entries = await requestJson<RunwareIndexEntry[]>(RUNWARE_MODEL_INDEX_URL);
-
-  return new Map(entries.map((entry) => [entry.air, entry]));
-}
-
-/** Whether the model is served to this account, through the authenticated model search. */
-async function isAvailable(air: string): Promise<boolean> {
-  const body = await requestJson<RunwareSearchResponse>(RUNWARE_API_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${config.runwareApiKey()}` },
-    body: JSON.stringify([
-      { taskType: "modelSearch", taskUUID: randomUUID(), search: air, limit: RUNWARE_SEARCH_LIMIT },
-    ]),
-  });
-
-  if (body.errors?.length) throw httpError(502, body.errors[0]?.message ?? "Runware model search failed.");
-
-  return (body.data?.[0]?.results ?? []).some((result) => result.air === air);
+  return response.json() as Promise<T>;
 }
 
 export const runwareAdapter = {
   provider: RUNWARE_PROVIDER,
   async fetchModelUpdates(targets: readonly { providerModelKey: string }[]): Promise<RunwareModelUpdate[]> {
-    const index = await fetchModelIndex();
+    const entries = await requestJson<RunwareIndexEntry[]>(RUNWARE_MODEL_INDEX_URL);
+    if (!Array.isArray(entries) || !entries.length || entries.some((entry) => !entry?.air || !entry.schema))
+      throw httpError(502, "Invalid Runware model index.");
+
+    const index = new Map(entries.map((entry) => [entry.air, entry.schema]));
     const updates: RunwareModelUpdate[] = [];
-
-    for (const { providerModelKey } of targets) {
-      const entry = index.get(providerModelKey);
-      const available = await isAvailable(providerModelKey);
-      const schema = available && entry ? await requestJson<RunwareModelSchema>(entry.schema) : null;
-
-      updates.push(toSyncUpdate(providerModelKey, schema));
+    for (let i = 0; i < targets.length; i += RUNWARE_SCHEMA_BATCH_SIZE) {
+      const batch = targets.slice(i, i + RUNWARE_SCHEMA_BATCH_SIZE);
+      const results = await Promise.all(
+        batch.map(async ({ providerModelKey }) => {
+          const url = index.get(providerModelKey);
+          if (!url) return toSyncUpdate(providerModelKey, null);
+          try {
+            const schema = await requestJson<RunwareModelSchema>(url);
+            if (schema.info["x-air-id"] !== providerModelKey)
+              throw httpError(502, "Unexpected Runware schema identity.");
+            return toSyncUpdate(providerModelKey, schema);
+          } catch (error) {
+            logger.warn({ err: error, providerModelKey }, "Keeping previous Runware model after failed lookup");
+            return null;
+          }
+        }),
+      );
+      for (const result of results) if (result) updates.push(result);
     }
-
+    if (targets.length && !updates.some((update) => index.has(update.providerModelKey)))
+      throw httpError(502, "No matching Runware schemas could be read.");
     return updates;
   },
 };

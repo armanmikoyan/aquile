@@ -1,15 +1,16 @@
 // @vitest-environment node
-import { historyPath, readGenerations } from "./query";
+import { historyPath, readGenerations, studioHistory } from "./query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SubmitGenerationInput } from "./types";
 
 const engineSendMock = vi.hoisted(() => vi.fn());
+const engineGetMock = vi.hoisted(() => vi.fn());
 const updateTagMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@/lib/engine/data", () => ({ engineSend: engineSendMock }));
+vi.mock("@/lib/engine/data", () => ({ engineSend: engineSendMock, engineGet: engineGetMock }));
 vi.mock("next/cache", () => ({ updateTag: updateTagMock }));
 
-import { deleteGeneration, revalidateUserMedia, submitGeneration } from "./actions";
+import { deleteGeneration, readStudioBalance, revalidateUserMedia, submitGeneration } from "./actions";
 
 const input: SubmitGenerationInput = {
   idempotencyKey: "key-1",
@@ -45,12 +46,13 @@ describe("submitGeneration", () => {
   it("posts the generation with its idempotency key", async () => {
     engineSendMock.mockResolvedValue({ ok: true, data: { generation } });
 
-    await expect(submitGeneration(input)).resolves.toEqual({ ok: true, generation });
+    await expect(submitGeneration({ ...input, maxPriceMicros: 430_000 })).resolves.toEqual({ ok: true, generation });
     expect(engineSendMock).toHaveBeenCalledWith("/api/v1/generations", {
       method: "POST",
       headers: { "Idempotency-Key": "key-1" },
       body: {
         kind: "create",
+        maxPriceMicros: 430_000,
         prompt: "a lighthouse",
         modelId: input.modelId,
         settings: input.settings,
@@ -73,6 +75,21 @@ describe("submitGeneration", () => {
 describe("getGenerations", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("loads the owner, active jobs and completed cursor in one request", async () => {
+    engineGetMock.mockResolvedValueOnce({ ownerId: "user", generations: [generation], nextCursor: "older" });
+    await expect(studioHistory("video")).resolves.toEqual({ owner: "user", history: [generation], cursor: "older" });
+    expect(engineGetMock).toHaveBeenCalledTimes(1);
+    expect(engineGetMock).toHaveBeenCalledWith("/api/v1/generations/history?mode=video&limit=20");
+  });
+
+  it("reads the actual available balance and keeps failed reads distinct from zero", async () => {
+    engineSendMock
+      .mockResolvedValueOnce({ ok: true, data: { balance: { availableMicros: 1_230_000 } } })
+      .mockResolvedValueOnce({ ok: false, status: 503 });
+    await expect(readStudioBalance()).resolves.toBe(1.23);
+    await expect(readStudioBalance()).resolves.toBeNull();
   });
 
   it("reads one page of the mode's generation history", async () => {

@@ -86,10 +86,28 @@ export interface TopUpCheckout {
   feeCents: number;
 }
 
-/** An approved refund or chargeback that reverses the credited top-up once. */
+/** Paddle adjustments refer to transaction line IDs, not price or product IDs. */
 export interface PaymentReversal {
   adjustmentId: string;
   transactionId: string;
+  action: "refund" | "chargeback" | "chargeback_reverse";
+  reversed: boolean;
+  items: { itemId: string; subtotalCents: number }[];
+}
+
+export interface PaymentLines {
+  principalId: string;
+  feeId: string;
+  principalSubtotalCents: number;
+}
+
+/** Locked state of a previously confirmed payment. Revision zero predates partial reversals. */
+export interface PaymentState {
+  userId: string;
+  amountCents: number;
+  reversedCents: number;
+  revision: number;
+  credited: boolean;
   raw: unknown;
 }
 
@@ -131,5 +149,7 @@ export interface CompletedPayment {
   userId: string;
   customerId: string | null;
   amountCents: number;
+  lines: PaymentLines;
+  adjustments: PaymentReversal[];
   raw: unknown;
 }

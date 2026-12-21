@@ -1,9 +1,8 @@
 import { USER_MEDIA_TAG } from "@/lib/media/constants";
 import { cache } from "react";
-import { cacheLife, cacheTag, io } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
-import { ENGINE_PATHS } from "./constants";
 import { engineRequest } from ".";
 import type { EngineRequestOptions, EngineResult } from "./types";
 
@@ -11,44 +10,6 @@ async function accessToken(): Promise<string | null> {
   const store = await cookies();
 
   return store.get(SESSION_COOKIE)?.value ?? null;
-}
-
-/**
- * Public engine data shared by every visitor, cached on the server. It is
- * resolved at request time (never during the build), so the lab image does not
- * need a live engine to compile; a failure is cached briefly so it retries.
- */
-async function cachedPublic<T>(path: string): Promise<T | null> {
-  "use cache";
-
-  const result = await engineRequest<T>(path);
-
-  if (!result.ok) {
-    cacheLife("seconds");
-    return null;
-  }
-
-  // Seeded media on the static domain has permanent URLs. Signed fallbacks
-  // and live offerings must keep their shorter refresh interval.
-  const data = result.data;
-  if (
-    path.startsWith(ENGINE_PATHS.site + "?") &&
-    data &&
-    typeof data === "object" &&
-    "urlsExpireAt" in data &&
-    data.urlsExpireAt === null
-  ) {
-    cacheLife({ stale: 3600, revalidate: 86400, expire: 604800 });
-  } else {
-    cacheLife("hours");
-  }
-  return result.data;
-}
-
-export async function engineCached<T>(path: string): Promise<T | null> {
-  await io();
-
-  return cachedPublic<T>(path);
 }
 
 const userGet = cache(async (path: string): Promise<unknown> => {

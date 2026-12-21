@@ -34,7 +34,10 @@ describe("paging", () => {
   });
 
   it("reads a limit and a cursor from the query string", () => {
-    expect(parsePageQuery({ limit: "5", cursor: ROW_ID })).toEqual({ ok: true, value: { limit: 5, cursor: ROW_ID } });
+    expect(parsePageQuery({ limit: "5", cursor: ROW_ID + "~2026-01-01T00:00:00.123456Z" })).toEqual({
+      ok: true,
+      value: { limit: 5, cursor: ROW_ID + "~2026-01-01T00:00:00.123456Z" },
+    });
   });
 
   it.each([["0"], ["51"], ["ten"], ["2.5"]])("rejects limit %s", (limit) => {

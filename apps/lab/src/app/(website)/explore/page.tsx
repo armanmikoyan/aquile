@@ -8,9 +8,9 @@ export const metadata = {
 };
 
 export default async function Page() {
-  const favoriteIds = getFavoriteIds();
   const site = await getSite("explore");
   const items = resolveMediaItems(site.entries.explore?.items, site.assets);
 
+  const favoriteIds = getFavoriteIds(items.flatMap((item) => (item.assetId ? [item.assetId] : [])));
   return <Explore items={items} favoriteIds={favoriteIds} />;
 }

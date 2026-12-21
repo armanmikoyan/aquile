@@ -16,6 +16,7 @@ const columns = `
   supported_inputs,
   supported_tasks,
   input_slots,
+  size_presets,
   resolutions,
   durations_seconds,
   aspect_ratios,
@@ -24,6 +25,7 @@ const columns = `
   provider_cost_unit,
   sort_order,
   active,
+  provider_available,
   updated_at
 `;
 
@@ -31,7 +33,7 @@ export async function listActive(): Promise<CatalogModelWithCost[]> {
   const rows = await query<ModelRow>(
     `select ${columns}
      from generation_models
-     where active = true
+     where active and provider_available
      order by sort_order asc, name asc`,
   );
 
@@ -72,7 +74,38 @@ export async function setActive(id: string, active: boolean): Promise<CatalogMod
   return rows[0] ? mapModelRow(rows[0]) : null;
 }
 
-export async function upsertProviderModel(input: UpsertProviderModelInput): Promise<CatalogModelWithCost> {
+export async function upsertProviderModels(
+  inputs: readonly UpsertProviderModelInput[],
+): Promise<CatalogModelWithCost[]> {
+  if (!inputs.length) return [];
+  const params: unknown[] = [];
+  const tuples = inputs.map((input) => {
+    const values = [
+      input.slug,
+      input.name,
+      input.summary ?? "",
+      input.provider,
+      input.providerModelKey,
+      input.vendor?.id ?? null,
+      input.vendor?.name ?? null,
+      input.vendor?.logoUrl ?? null,
+      input.capabilities.modes,
+      input.capabilities.inputs,
+      input.capabilities.tasks,
+      JSON.stringify(input.capabilities.inputSlots),
+      input.capabilities.resolutions,
+      input.capabilities.durationsSeconds,
+      input.capabilities.aspectRatios,
+      input.capabilities.audio,
+      input.providerCostMicros,
+      input.providerCostUnit,
+      input.sortOrder ?? 0,
+      input.active ?? true,
+      JSON.stringify(input.presets ?? []),
+    ];
+    const slots = values.map((value) => `$${params.push(value)}`);
+    return `(${slots.join(", ")}, now())`;
+  });
   const rows = await query<ModelRow>(
     `insert into generation_models (
        slug,
@@ -94,14 +127,12 @@ export async function upsertProviderModel(input: UpsertProviderModelInput): Prom
        provider_cost_micros,
        provider_cost_unit,
        sort_order,
-       active,
+       provider_available,
+       size_presets,
        updated_at
      )
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, now())
+     values ${tuples.join(", ")}
      on conflict (provider, provider_model_key) do update set
-       slug = excluded.slug,
-       name = excluded.name,
-       summary = excluded.summary,
        vendor_id = excluded.vendor_id,
        vendor_name = excluded.vendor_name,
        vendor_logo_url = excluded.vendor_logo_url,
@@ -115,36 +146,11 @@ export async function upsertProviderModel(input: UpsertProviderModelInput): Prom
        supports_audio = excluded.supports_audio,
        provider_cost_micros = excluded.provider_cost_micros,
        provider_cost_unit = excluded.provider_cost_unit,
-       active = excluded.active,
+       provider_available = excluded.provider_available,
+       size_presets = excluded.size_presets,
        updated_at = now()
      returning ${columns}`,
-    [
-      input.slug,
-      input.name,
-      input.summary ?? "",
-      input.provider,
-      input.providerModelKey,
-      input.vendor?.id ?? null,
-      input.vendor?.name ?? null,
-      input.vendor?.logoUrl ?? null,
-      input.capabilities.modes,
-      input.capabilities.inputs,
-      input.capabilities.tasks,
-      JSON.stringify(input.capabilities.inputSlots),
-      input.capabilities.resolutions,
-      input.capabilities.durationsSeconds,
-      input.capabilities.aspectRatios,
-      input.capabilities.audio,
-      input.providerCostMicros,
-      input.providerCostUnit,
-      input.sortOrder ?? 0,
-      input.active ?? true,
-    ],
+    params,
   );
-
-  const row = rows[0];
-
-  if (!row) throw new Error(`Failed to upsert model "${input.slug}"`);
-
-  return mapModelRow(row);
+  return rows.map(mapModelRow);
 }

@@ -9,7 +9,7 @@ import { GenerateEmptyState } from "@/components/generate-empty-state";
 import { assetKey, appendUniqueMedia } from "@/lib/media/utils";
 import { useMediaGrid } from "@/lib/media/use-media-pages";
 import { useRemovedAssetIds } from "@/components/media-viewer/removed";
-import { attachmentAtom } from "@/components/studio/state";
+import { attachmentAtom } from "@/lib/generations/draft";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { PageShell } from "@/ui/page-shell";
@@ -17,6 +17,7 @@ import { AssetsDropZone } from "./assets-drop-zone";
 import { AssetsGrid } from "./assets-grid";
 import { AssetsHeader } from "./assets-header";
 import { AssetsToolbar } from "./assets-toolbar";
+import { MediaPageRetry } from "./media-page-retry";
 import { ASSETS_COPY } from "./constants";
 import { countSources, filterAssets, groupAssetsByDay } from "./utils";
 import type { MediaItem, MediaSourceFilter } from "@/lib/media/types";
@@ -41,15 +42,19 @@ export function Assets({
   const setAttachment = useSetAtom(attachmentAtom);
   const removed = useRemovedAssetIds();
   const [source, setSource] = useState<MediaSourceFilter>("all");
-  const { liked, setFavorite } = useFavoriteIds(favoriteIds);
+
   const [uploads, setUploads] = useState<MediaItem[]>([]);
-  const { items: library, cursor, loading, sentinelRef } = useMediaGrid("assets", assets, initialCursor);
+  const { items: library, cursor, loading, retry, sentinelRef } = useMediaGrid("assets", assets, initialCursor);
 
   const items = useMemo(
     () => appendUniqueMedia(uploads, library).filter((item) => !removed.has(assetKey(item))),
     [library, removed, uploads],
   );
 
+  const { liked, setFavorite } = useFavoriteIds([
+    ...favoriteIds,
+    ...items.filter((item) => item.isFavorite).map((item) => item.assetId ?? item.id),
+  ]);
   const candidates = useMemo(() => {
     if (!kindsParam) return items;
 
@@ -76,7 +81,7 @@ export function Assets({
   const awaitingMore = Boolean(cursor) || loading;
   const empty = candidates.length === 0 && !awaitingMore;
   const filterEmpty = !empty && visible.length === 0 && !awaitingMore;
-  const showSkeletons = loading || (visible.length === 0 && awaitingMore);
+  const showSkeletons = loading || (visible.length === 0 && awaitingMore && !retry);
 
   return (
     <PageShell>
@@ -124,7 +129,7 @@ export function Assets({
         </div>
       ) : null}
 
-      {cursor ? <div ref={sentinelRef} className="h-8" /> : null}
+      {retry ? <MediaPageRetry onRetry={retry} /> : cursor ? <div ref={sentinelRef} className="h-8" /> : null}
     </PageShell>
   );
 }

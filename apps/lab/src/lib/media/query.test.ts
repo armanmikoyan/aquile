@@ -8,8 +8,8 @@ describe("mediaPath", () => {
   });
 
   it("encodes every supported filter once", () => {
-    expect(mediaPath({ kind: "video", origin: "generated", favorite: true, limit: 15, cursor: "next id" })).toBe(
-      "/api/v1/media?origin=generated&kind=video&favorite=true&limit=15&cursor=next+id",
+    expect(mediaPath({ kind: "video", origin: "generated", limit: 15, cursor: "next id" })).toBe(
+      "/api/v1/media?origin=generated&kind=video&limit=15&cursor=next+id",
     );
   });
 });

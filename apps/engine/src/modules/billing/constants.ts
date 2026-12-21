@@ -24,6 +24,7 @@ export const BILLING_ERRORS = {
   invalidWebhook: "The payment notification could not be verified.",
   checkoutUnavailable: "Checkout is unavailable right now. Try again in a moment.",
   paymentNotFound: "Payment not found.",
+  paymentRefunded: "This payment has been refunded or charged back.",
   paymentPending: "The payment is still being confirmed. Try again in a moment.",
   paymentVerificationFailed: "The payment could not be confirmed right now. Try again in a moment.",
 } as const;

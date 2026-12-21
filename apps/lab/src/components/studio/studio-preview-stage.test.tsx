@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { testMediaItems } from "@/test/fixtures/media";
 import { StudioPreviewStage } from "./studio-preview-stage";
 import type { MediaItem } from "@/lib/media/types";
-import type { StudioState } from "./types";
+import type { StudioRender, StudioState } from "./types";
 
 const video = testMediaItems[0]!;
 const image = testMediaItems[1]!;
@@ -117,6 +117,14 @@ describe("StudioPreviewStage", () => {
 
     expect(screen.queryByRole("button", { name: "Unmute" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Mute" })).not.toBeInTheDocument();
+  });
+
+  it("uses the selected take's duration and audio rather than the draft", () => {
+    const activeRender = { output: video, settings: { audio: false, durationSeconds: 8 } } as StudioRender;
+    render(<StudioPreviewStage studio={studio({ activeRender })} />);
+    expect(screen.queryByRole("button", { name: "Unmute" })).not.toBeInTheDocument();
+    expect(screen.getByText(/8s/)).toBeInTheDocument();
+    expect(screen.queryByText(/0:15/)).not.toBeInTheDocument();
   });
 
   it("renders audio with the wave and controls", () => {

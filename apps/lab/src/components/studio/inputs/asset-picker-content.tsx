@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@/components/link";
 import {
   ArrowUpRightIcon as ArrowUpRight,
@@ -10,10 +9,11 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { SearchInput } from "@/ui/search-input";
-import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
+import { useSessionUser } from "@/components/auth/hooks";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { cn } from "cn";
 import { AssetsSourceFilter } from "@/components/assets/assets-source-filter";
+import { MediaPageRetry } from "@/components/assets/media-page-retry";
 import { uploadAssetFile } from "@/components/assets/upload";
 import { ASSETS_COPY } from "@/components/assets/constants";
 import { countSources, filterAssets } from "@/components/assets/utils";
@@ -44,8 +44,6 @@ export function AssetPickerContent({
   slot,
   onClose,
 }: StudioScopedProps & { slot: InputSlot; onClose: () => void }) {
-  const router = useRouter();
-  const loginHref = useLoginHref();
   const { user, loading: sessionLoading } = useSessionUser();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<MediaSourceFilter>("all");
@@ -53,14 +51,17 @@ export function AssetPickerContent({
   const [uploads, setUploads] = useState<MediaItem[]>([]);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const paged = source === "favorites" ? "favorites" : source === "viral" ? "viral" : "assets";
-  const hasMore = paged === "favorites" ? studio.hasMoreFavorites : paged === "assets" ? studio.hasMoreAssets : false;
-  const loadingMore =
-    paged === "favorites" ? studio.loadingFavorites : paged === "assets" ? studio.loadingAssets : false;
-  const loadMore = paged === "favorites" ? studio.loadMoreFavorites : studio.loadMoreAssets;
-  const sentinelRef = useInfiniteScroll(loadMore, {
-    enabled: hasMore && !loadingMore,
-    rearmOn: `${studio.assets.length}:${studio.favorites.length}:${source}:${query}`,
+  const page = source === "viral" ? null : source === "favorites" ? studio.favoritePage : studio.assetPage;
+  const start = page?.start;
+  useEffect(() => {
+    void start?.();
+  }, [start]);
+  const hasMore = Boolean(page?.cursor);
+  const loadingMore = page?.loading;
+  const retry = page?.retry;
+  const sentinelRef = useInfiniteScroll(() => void page?.loadMore(), {
+    enabled: hasMore && !loadingMore && !retry,
+    rearmOn: `${page?.cursor}:${source}:${query}`,
   });
   const task = studio.task;
   if (!task) return null;
@@ -104,7 +105,7 @@ export function AssetPickerContent({
     if (sessionLoading) return;
 
     if (!user) {
-      router.push(loginHref);
+      studio.signIn();
       return;
     }
 
@@ -177,7 +178,7 @@ export function AssetPickerContent({
         </p>
       ) : null}
 
-      {options.length > 0 || source === "uploaded" || (hasMore && needle.length === 0) ? (
+      {options.length > 0 || source === "uploaded" || loadingMore || retry || (hasMore && needle.length === 0) ? (
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div
             className={cn(
@@ -219,7 +220,7 @@ export function AssetPickerContent({
                 />
               );
             })}
-            {loadingMore || (options.length === 0 && hasMore)
+            {loadingMore || (options.length === 0 && hasMore && !retry)
               ? Array.from({ length: 4 }, (_, index) => (
                   <div
                     key={`loading-${index}`}
@@ -229,8 +230,9 @@ export function AssetPickerContent({
                   />
                 ))
               : null}
-            {hasMore ? <div ref={sentinelRef} className="col-span-full h-6" /> : null}
+            {hasMore && !retry ? <div ref={sentinelRef} className="col-span-full h-6" /> : null}
           </div>
+          {retry ? <MediaPageRetry onRetry={retry} /> : null}
           {source === "uploaded" && options.length === 0 && !hasMore && !loadingMore ? (
             <div className="pointer-events-none absolute inset-0">
               <PickerMessage

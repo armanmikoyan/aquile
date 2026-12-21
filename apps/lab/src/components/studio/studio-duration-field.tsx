@@ -6,7 +6,7 @@ import { StudioDurationMenu } from "./studio-duration-menu";
 import { StudioField } from "./studio-field";
 import type { StudioScopedProps } from "./types";
 
-export function StudioDurationField({ studio }: StudioScopedProps) {
+export function StudioDurationField({ studio }: StudioScopedProps<"duration" | "durationOptions" | "setDuration">) {
   if (studio.durationOptions.length === 0) return null;
 
   return (

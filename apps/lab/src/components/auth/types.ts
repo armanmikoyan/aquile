@@ -5,6 +5,7 @@ import type { SessionUser } from "@aquile/contracts/auth";
 export type SessionState = {
   user: SessionUser | null;
   loading: boolean;
+  unavailable?: boolean;
 };
 
 export type SessionResponse = {

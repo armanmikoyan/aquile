@@ -6,7 +6,7 @@ import { engineSend, engineUser } from "@/lib/engine/data";
 import { MEDIA_PAGE_SIZE, mediaPath } from "./query";
 
 export type MediaPageResult =
-  | { ok: true; items: MediaItem[]; nextCursor: string | null }
+  | { ok: true; ownerId: string; items: MediaItem[]; nextCursor: string | null }
   | { ok: false; status: number; message: string };
 
 function mapPage(page: EngineAssetPage | null) {
@@ -16,7 +16,7 @@ function mapPage(page: EngineAssetPage | null) {
   };
 }
 
-/** Studio and the library routes use identical private cache keys. */
+/** Library routes reuse the private first page until the media tag changes. */
 export async function firstMediaPage(source: "assets" | "favorites") {
   const page =
     source === "favorites"
@@ -40,7 +40,7 @@ export async function loadMediaPage({
 
   if (!result.ok) return { ok: false, status: result.status, message: result.message };
 
-  return { ok: true, ...mapPage(result.data) };
+  return { ok: true, ownerId: result.data.ownerId, ...mapPage(result.data) };
 }
 
 export function loadFavoritePage(cursor: string | null) {

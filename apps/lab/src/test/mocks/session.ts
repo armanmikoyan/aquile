@@ -4,9 +4,9 @@ import { fetchMock, rejectRequest } from "./fetch";
 
 beforeEach(() => {
   resetSessionCache();
-  fetchMock.mockImplementation(async (input) => {
-    if (String(input) === "/api/auth/session") return Response.json({ user: null });
-    if (String(input) === "/api/auth/sign-out") return new Response(null, { status: 204 });
+  fetchMock.mockImplementation(async (input, init) => {
+    if (String(input) === "/api/auth/session")
+      return init?.method === "DELETE" ? new Response(null, { status: 204 }) : Response.json({ user: null });
     return rejectRequest(input);
   });
 });

@@ -35,3 +35,6 @@ export const WALL_IDLE_FALLBACK_MS = 900;
  * are cached and start without a fetch.
  */
 export const WALL_REPEAT_DELAY_MS = 4000;
+
+export const WALL_TILE_CLASS =
+  "relative aspect-[3/4] w-full min-h-[max(calc((100svh_-_4rem)/3),10.5rem)] overflow-hidden rounded-xl sm:rounded-2xl lg:aspect-[23/30]";

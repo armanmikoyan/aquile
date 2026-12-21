@@ -30,6 +30,10 @@ export function navigate(url: string): void {
   window.location.assign(url);
 }
 
+export function replacePage(url: string): void {
+  window.location.replace(url);
+}
+
 export function reloadPage(): void {
   window.location.reload();
 }
@@ -58,12 +62,13 @@ export async function startOAuthSignIn(
   }
 }
 
-export async function signInWithGoogleCredential(credential: string, nonce: string): Promise<boolean> {
+async function signInWithGoogleCredential(credential: string, nonce: string, signal: AbortSignal): Promise<boolean> {
   try {
-    const response = await fetch("/api/auth/google", {
+    const response = await fetch("/api/auth/sessions", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ credential, nonce }),
+      signal,
     });
 
     return response.ok;
@@ -75,24 +80,27 @@ export async function signInWithGoogleCredential(credential: string, nonce: stri
 export async function startGoogleOneTap(
   googleId: GoogleAccountsId,
   clientId: string,
-  onSuccess: () => void,
+  signal: AbortSignal,
+  onResult: (success: boolean) => void,
 ): Promise<void> {
   try {
     const { nonce, hashedNonce } = await createGoogleNonce();
+    if (signal.aborted) return;
 
     googleId.initialize({
       ...GOOGLE_ONE_TAP_OPTIONS,
       client_id: clientId,
       callback: async (response: GoogleCredentialResponse) => {
-        if (!response.credential) return;
-        if (await signInWithGoogleCredential(response.credential, nonce)) onSuccess();
+        if (!response.credential || signal.aborted) return;
+        const success = await signInWithGoogleCredential(response.credential, nonce, signal);
+        if (!signal.aborted) onResult(success);
       },
       nonce: hashedNonce,
     });
 
     googleId.prompt();
   } catch {
-    return;
+    if (!signal.aborted) onResult(false);
   }
 }
 

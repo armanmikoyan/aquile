@@ -1,7 +1,17 @@
 import type { ParseResult } from "@/shared/types";
 import { isRecord, parseFailure, toIsoString, toSafeInteger } from "@/shared/utils";
 import { BILLING_ERRORS, CURRENCY, PROCESSING_FEE, TOP_UP } from "./constants";
-import type { Balance, BalanceRow, LedgerEntry, Payment, PaymentRow, TransactionRow, TransactionView } from "./types";
+import type {
+  Balance,
+  BalanceRow,
+  LedgerEntry,
+  Payment,
+  PaymentLines,
+  PaymentReversal,
+  PaymentRow,
+  TransactionRow,
+  TransactionView,
+} from "./types";
 
 /** The ledger key that holds a generation's price once. */
 export function reserveKey(generationId: string): string {
@@ -41,6 +51,44 @@ export function processingFeeCents(amountCents: number): number {
   const denominator = 10_000 - rateBps;
 
   return Math.ceil(numerator / denominator);
+}
+
+/** Project the entire adjustment set, not the delivery order. Reverse only the
+ * balance line, never the processing fee or tax. Paddle can report the same
+ * chargeback undo as both a reversed status and a chargeback_reverse action. */
+export function reversedPrincipalCents(
+  amountCents: number,
+  lines: PaymentLines,
+  adjustments: PaymentReversal[],
+): number {
+  let refunds = 0n;
+  let chargebacks = 0n;
+  let reversed = 0n;
+  let restored = 0n;
+
+  for (const adjustment of adjustments) {
+    for (const { itemId, subtotalCents } of adjustment.items) {
+      if (itemId === lines.feeId) continue;
+      if (itemId !== lines.principalId) throw new Error("Paddle adjustment references an unknown checkout line");
+
+      const amount = BigInt(subtotalCents);
+      if (adjustment.action === "refund") refunds += amount;
+      else if (adjustment.action === "chargeback_reverse") restored += amount;
+      else {
+        chargebacks += amount;
+        if (adjustment.reversed) reversed += amount;
+      }
+    }
+  }
+
+  const outstanding = chargebacks - (reversed > restored ? reversed : restored);
+  const net = refunds + (outstanding > 0n ? outstanding : 0n);
+  const basis = BigInt(lines.principalSubtotalCents);
+
+  // Legacy inclusive checkouts credited the face value. Apply the refunded
+  // share of the pre-tax line once, so splitting a refund cannot affect rounding.
+  if (net >= basis) return amountCents;
+  return Number((net * BigInt(amountCents) + basis / 2n) / basis);
 }
 
 export function mapPaymentRow(row: PaymentRow): Payment {

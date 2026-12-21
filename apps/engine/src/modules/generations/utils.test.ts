@@ -72,6 +72,19 @@ describe("parseGenerationListQuery", () => {
 });
 
 describe("parseCreateRequest", () => {
+  it("preserves the accepted price cap, including zero", () => {
+    expect(parseCreateRequest({ ...body, maxPriceMicros: 0 })).toMatchObject({
+      ok: true,
+      value: { maxPriceMicros: 0 },
+    });
+    for (const maxPriceMicros of [null, "0", -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(parseCreateRequest({ ...body, maxPriceMicros })).toEqual({
+        ok: false,
+        message: GENERATION_ERRORS.invalidMaxPrice,
+      });
+    }
+  });
+
   it("reads a create request and fills the optional fields", () => {
     expect(parseCreateRequest(body)).toEqual({
       ok: true,

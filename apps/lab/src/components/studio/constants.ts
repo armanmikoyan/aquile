@@ -3,6 +3,7 @@ import type { GenerationMode, GenerationTask, InputRole, PriceUnit } from "@/lib
 export const PRICE_UNIT_SUFFIX: Record<PriceUnit, string> = {
   per_second: "/s",
   per_image: "/image",
+  per_render: "/render",
 };
 
 export const SKELETON_BAR = "block rounded-full bg-surface-raised";

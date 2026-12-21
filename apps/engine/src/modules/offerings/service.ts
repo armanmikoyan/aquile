@@ -5,6 +5,7 @@ import { buildOfferings } from "./utils";
 
 export async function listOfferings(mode?: string): Promise<Offering[]> {
   const models = await catalog.listActiveModels(mode);
+  if (!models.length) return [];
   const rates = await pricing.listRates(models);
 
   return buildOfferings(models, rates);

@@ -4,7 +4,9 @@ import { PricingIcon } from "@/components/sidebar/pricing-icon";
 import { StudioSelectField } from "./studio-select-field";
 import type { StudioScopedProps } from "./types";
 
-export function StudioResolutionField({ studio }: StudioScopedProps) {
+export function StudioResolutionField({
+  studio,
+}: StudioScopedProps<"resolution" | "resolutionLabel" | "resolutionOptions" | "setResolution">) {
   return (
     <StudioSelectField
       label={studio.resolutionLabel}

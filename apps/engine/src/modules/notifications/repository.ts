@@ -1,3 +1,4 @@
+import { pageRow } from "@/shared/utils";
 import { query } from "@/infra/database";
 import type { NewNotification, Notification, NotificationRow } from "./types";
 import { mapNotificationRow } from "./utils";
@@ -23,24 +24,20 @@ export async function insert(notification: NewNotification): Promise<void> {
 
 /** A user's notifications, newest first, starting after the notification a previous page ended on. */
 export async function listForUser(userId: string, limit: number, afterId: string | null): Promise<Notification[]> {
-  const rows = await query<NotificationRow>(
-    `select ${columns}
+  const rows = await query<NotificationRow & { boundary: string }>(
+    `select to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as boundary, ${columns}
      from notifications
      where user_id = $1
        and (
-         $3::uuid is null
-         or (created_at, id) < (
-           select previous.created_at, previous.id
-           from notifications as previous
-           where previous.id = $3 and previous.user_id = $1
-         )
+         $3::text is null
+         or (created_at, id) < (split_part($3,'~',2)::timestamptz, split_part($3,'~',1)::uuid)
        )
      order by created_at desc, id desc
      limit $2`,
     [userId, limit, afterId],
   );
 
-  return rows.map(mapNotificationRow);
+  return rows.map((row) => pageRow(mapNotificationRow(row), row.boundary));
 }
 
 /** Mark one of the user's notifications read, keeping the first read time; null when it is not theirs. */

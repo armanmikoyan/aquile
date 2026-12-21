@@ -3,24 +3,22 @@ import {
   completeOAuthSignIn,
   getSessionUser,
   refreshSession,
-  signInWithGoogleIdToken,
+  createSession,
   sendOtpCode,
   signOut,
   startGithubSignIn,
   startGoogleSignIn,
-  verifyOtpCode,
 } from "./controller";
 
 const router = Router();
 
-router.post("/otp", sendOtpCode);
-router.post("/verify", verifyOtpCode);
+router.post("/challenges", sendOtpCode);
+router.post("/sessions", createSession);
 router.get("/session", getSessionUser);
-router.post("/refresh", refreshSession);
-router.post("/sign-out", signOut);
-router.post("/google/token", signInWithGoogleIdToken);
-router.post("/google", startGoogleSignIn);
-router.post("/github", startGithubSignIn);
+router.delete("/session", signOut);
+router.post("/session/refreshes", refreshSession);
+router.post("/oauth/google", startGoogleSignIn);
+router.post("/oauth/github", startGithubSignIn);
 router.post("/callback", completeOAuthSignIn);
 
 export default router;

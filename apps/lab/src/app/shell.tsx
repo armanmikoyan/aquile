@@ -14,12 +14,10 @@ export type AppShellProps = {
   sidebar?: AppShellChrome["sidebar"];
   menus?: AppShellChrome["navMenus"];
   chromePromise: Promise<AppShellChrome>;
-  balancePromise: Promise<number>;
+  balancePromise: Promise<number | undefined>;
 };
 
-type ChromeSidebarProps = {
-  chromePromise: Promise<AppShellChrome>;
-  balancePromise: Promise<number>;
+type ChromeSidebarProps = Pick<AppShellProps, "chromePromise" | "balancePromise"> & {
   expanded: boolean;
   onToggle: () => void;
 };
@@ -43,9 +41,7 @@ function ChromeTopNav({ chromePromise, onOpenMenu, menuButtonRef }: ChromeTopNav
   return <TopNav onOpenMenu={onOpenMenu} menuButtonRef={menuButtonRef} menus={navMenus} />;
 }
 
-type ChromeMobileSidebarProps = {
-  chromePromise: Promise<AppShellChrome>;
-  balancePromise: Promise<number>;
+type ChromeMobileSidebarProps = Pick<AppShellProps, "chromePromise" | "balancePromise"> & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   returnFocusRef: RefObject<HTMLButtonElement | null>;

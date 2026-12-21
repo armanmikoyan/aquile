@@ -28,9 +28,9 @@ export async function listFavorites(userId: string, query: PageQuery): Promise<F
   return { assets: await signedAssets(userId, page.items), nextCursor: page.nextCursor };
 }
 
-/** Every liked asset id for the current user, used to paint hearts on load. */
-export async function listFavoriteIds(userId: string): Promise<FavoriteIds> {
-  return { ids: await repository.listIdsForUser(userId) };
+/** Membership for the current board. */
+export async function listFavoriteIds(userId: string, ids: string[]): Promise<FavoriteIds> {
+  return { ids: await repository.listIdsForUser(userId, ids) };
 }
 
 /** Like a ready asset the user can see, including their own uploads and generations. */

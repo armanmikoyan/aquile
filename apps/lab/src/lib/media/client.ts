@@ -1,19 +1,19 @@
 import type { AssetGeneration } from "@aquile/contracts/media";
 import { STATUS_BATCH_SIZE } from "./constants";
-import type { GetGenerationsResult } from "@/lib/generations/types";
+import type { GetGenerationsResult, StatusResult } from "@/lib/generations/types";
 import type { GenerationMode } from "@/lib/catalog/types";
 import type { MediaPageResult } from "./actions";
 
 type GenerationDetails = { generation: AssetGeneration | null };
-type ReadResult = MediaPageResult | GetGenerationsResult | GenerationDetails;
+type ReadResult = StatusResult | MediaPageResult | GetGenerationsResult | GenerationDetails;
 
 const pending = new Map<string, Promise<ReadResult>>();
 
-function read<T extends ReadResult>(params: Record<string, string>, cursor?: string | null): Promise<T> {
+function read<T extends ReadResult>(path: string, params: Record<string, string>, cursor?: string | null): Promise<T> {
   const query = new URLSearchParams(params);
   if (cursor) query.set("cursor", cursor);
 
-  const url = `/api/studio?${query}`;
+  const url = `/api/${path}${query.size ? "?" + query : ""}`;
   const existing = pending.get(url);
   if (existing) return existing as Promise<T>;
 
@@ -29,25 +29,23 @@ function read<T extends ReadResult>(params: Record<string, string>, cursor?: str
 }
 
 export function loadMediaPage({ cursor }: { cursor: string | null }) {
-  return read<MediaPageResult>({ resource: "media" }, cursor);
+  return read<MediaPageResult>("media", {}, cursor);
 }
 
 export function loadFavoritePage(cursor: string | null) {
-  return read<MediaPageResult>({ resource: "favorites" }, cursor);
+  return read<MediaPageResult>("favorites", {}, cursor);
 }
 
 export function getGenerations(mode: GenerationMode, cursor: string | null) {
-  return read<GetGenerationsResult>({ resource: "history", mode }, cursor);
+  return read<GetGenerationsResult>("generations", { mode }, cursor);
 }
 
-export async function getGenerationStatuses(ids: string[]): Promise<GetGenerationsResult> {
+export async function getGenerationStatuses(ids: string[]): Promise<StatusResult> {
   const sorted = [...new Set(ids)].toSorted();
-  const batches: Promise<GetGenerationsResult>[] = [];
+  const batches: Promise<StatusResult>[] = [];
 
   for (let i = 0; i < sorted.length; i += STATUS_BATCH_SIZE) {
-    batches.push(
-      read<GetGenerationsResult>({ resource: "status", ids: sorted.slice(i, i + STATUS_BATCH_SIZE).join(",") }),
-    );
+    batches.push(read<StatusResult>("generations", { ids: sorted.slice(i, i + STATUS_BATCH_SIZE).join(",") }));
   }
 
   const pages = await Promise.all(batches);
@@ -63,7 +61,7 @@ export async function getGenerationStatuses(ids: string[]): Promise<GetGeneratio
 
 export async function getAssetGeneration(assetId: string) {
   try {
-    const result = await read<GenerationDetails>({ resource: "generation", assetId });
+    const result = await read<GenerationDetails>(`media/${encodeURIComponent(assetId)}/generation`, {});
     return result.generation ?? null;
   } catch {
     return null;

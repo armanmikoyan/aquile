@@ -1,3 +1,4 @@
+import { pageRow } from "@/shared/utils";
 import { query } from "@/infra/database";
 import type { Transaction } from "@/infra/database/types";
 import { toSafeInteger } from "@/shared/utils";
@@ -8,7 +9,9 @@ import type {
   NewEntry,
   NewPayment,
   Payment,
+  PaymentReversal,
   PaymentRow,
+  PaymentState,
   TransactionRow,
   UsageSummary,
   UsageSummaryRow,
@@ -32,6 +35,17 @@ export async function lockUser(tx: Transaction, userId: string): Promise<void> {
   await tx.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [userId]);
 }
 
+export async function cancelReservation(tx: Transaction, generationId: string): Promise<void> {
+  await tx.query("insert into cancelled_reservations (generation_id) values ($1) on conflict do nothing", [
+    generationId,
+  ]);
+}
+
+export async function reservationCancelled(tx: Transaction, generationId: string): Promise<boolean> {
+  const rows = await tx.query("select 1 from cancelled_reservations where generation_id = $1", [generationId]);
+  return rows.length > 0;
+}
+
 export async function getBalance(userId: string, db: Transaction = pool): Promise<Balance> {
   const rows = await db.query<BalanceRow>(
     `select
@@ -51,6 +65,17 @@ export async function getBalance(userId: string, db: Transaction = pool): Promis
   );
 
   return mapBalanceRow(rows[0]);
+}
+
+export async function topUpStatus(userId: string, transactionId: string) {
+  const [row] = await query<{ status: "refunded" | "credited" | "pending" }>(
+    `select case when status = 'refunded' then 'refunded'
+                 when status = 'completed' and credited_at is not null then 'credited'
+                 else 'pending' end as status
+       from payments where user_id = $1 and provider_transaction_id = $2`,
+    [userId, transactionId],
+  );
+  return row?.status;
 }
 
 export async function findByKey(idempotencyKey: string, db: Transaction = pool): Promise<LedgerEntry | null> {
@@ -120,9 +145,19 @@ export async function insertPayment(payment: NewPayment, db: Transaction = pool)
   return rows[0] ? mapPaymentRow(rows[0]) : null;
 }
 
-/** Store confirmed provider details on an existing checkout; the credit claim sets the status. */
-export async function upsertPayment(payment: NewPayment, db: Transaction = pool): Promise<Payment> {
-  const rows = await db.query<PaymentRow>(
+/** Serialize delivery and confirmation even when there is no payment row to lock yet. */
+export async function lockPayment(transactionId: string, db: Transaction): Promise<void> {
+  await db.query("select pg_advisory_xact_lock(hashtextextended($1, 1))", [transactionId]);
+}
+
+export async function hasPayment(transactionId: string): Promise<boolean> {
+  const rows = await query("select id from payments where provider_transaction_id = $1", [transactionId]);
+  return rows.length > 0;
+}
+
+/** Confirmation cannot change the owner, face value or currency of a checkout. */
+export async function upsertPayment(payment: NewPayment, db: Transaction): Promise<void> {
+  const rows = await db.query(
     `insert into payments (
        user_id, provider, provider_transaction_id, provider_customer_id, status,
        amount_micros, amount_cents, currency, checkout_url, raw
@@ -130,53 +165,79 @@ export async function upsertPayment(payment: NewPayment, db: Transaction = pool)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)
      on conflict (provider_transaction_id) do update set
        provider_customer_id = coalesce(excluded.provider_customer_id, payments.provider_customer_id),
-       amount_micros = excluded.amount_micros,
-       amount_cents = excluded.amount_cents,
-       currency = excluded.currency,
-       checkout_url = coalesce(excluded.checkout_url, payments.checkout_url),
-       raw = coalesce(excluded.raw, payments.raw),
+       status = case when payments.status = 'refunded' then 'refunded' else 'completed' end,
+       raw = excluded.raw,
        updated_at = now()
-     returning ${paymentColumns}`,
+     where payments.user_id = excluded.user_id and payments.provider = excluded.provider
+       and payments.amount_cents = excluded.amount_cents and payments.amount_micros = excluded.amount_micros
+       and payments.currency = excluded.currency
+     returning id`,
     paymentValues(payment),
   );
 
-  return mapPaymentRow(rows[0]);
+  if (!rows.length) throw new Error("Paddle confirmation does not match the original checkout");
 }
 
-/** Claim the one credit for a completed payment; null when it was already credited or reversed. */
-export async function markPaymentCredited(
-  providerTransactionId: string,
-  db: Transaction = pool,
-): Promise<{ userId: string; amountMicros: number } | null> {
-  const rows = await db.query<{ user_id: string; amount_micros: string | number }>(
-    `update payments
-     set status = 'completed', credited_at = now(), updated_at = now()
-     where provider_transaction_id = $1 and credited_at is null and status <> 'refunded'
-     returning user_id, amount_micros`,
-    [providerTransactionId],
+/** Only the reversed flag can change, and a stale approval cannot clear it. */
+export async function recordAdjustment(adjustment: PaymentReversal, db: Transaction): Promise<void> {
+  const rows = await db.query(
+    `insert into paddle_adjustments (adjustment_id, provider_transaction_id, action, reversed, items)
+     values ($1, $2, $3, $4, $5::jsonb)
+     on conflict (adjustment_id) do update set reversed = paddle_adjustments.reversed or excluded.reversed
+     where paddle_adjustments.provider_transaction_id = excluded.provider_transaction_id
+       and paddle_adjustments.action = excluded.action and paddle_adjustments.items = excluded.items
+     returning adjustment_id`,
+    [
+      adjustment.adjustmentId,
+      adjustment.transactionId,
+      adjustment.action,
+      adjustment.reversed,
+      JSON.stringify(adjustment.items),
+    ],
   );
 
-  const row = rows[0];
-
-  return row ? { userId: row.user_id, amountMicros: toSafeInteger(row.amount_micros) } : null;
+  if (!rows.length) throw new Error("Conflicting Paddle adjustment");
 }
 
-/** Mark a payment refunded; only report a balance reversal when its credit had landed. */
-export async function markPaymentRefunded(
-  providerTransactionId: string,
-  db: Transaction = pool,
-): Promise<{ userId: string; amountMicros: number; credited: boolean } | null> {
-  const rows = await db.query<{ user_id: string; amount_micros: string | number; credited: boolean }>(
-    `update payments
-     set status = 'refunded', updated_at = now()
-     where provider_transaction_id = $1 and status <> 'refunded'
-     returning user_id, amount_micros, credited_at is not null as credited`,
-    [providerTransactionId],
+export async function listAdjustments(transactionId: string, db: Transaction): Promise<PaymentReversal[]> {
+  return db.query<PaymentReversal>(
+    `select adjustment_id as "adjustmentId", provider_transaction_id as "transactionId", action, reversed, items
+     from paddle_adjustments where provider_transaction_id = $1`,
+    [transactionId],
+  );
+}
+
+export async function lockConfirmedPayment(transactionId: string, db: Transaction): Promise<PaymentState | null> {
+  const rows = await db.query<PaymentState>(
+    `select user_id as "userId", amount_cents::int as "amountCents", reversed_cents::int as "reversedCents",
+            adjustment_revision as revision, credited_at is not null as credited, raw
+     from payments where provider_transaction_id = $1 and status in ('completed', 'refunded')
+     for update`,
+    [transactionId],
   );
 
-  const row = rows[0];
+  return rows[0] ?? null;
+}
 
-  return row ? { userId: row.user_id, amountMicros: toSafeInteger(row.amount_micros), credited: row.credited } : null;
+/** Claim the ledger transition while holding the payment row lock. */
+export async function claimPayment(
+  transactionId: string,
+  revision: number,
+  reversedCents: number,
+  db: Transaction,
+): Promise<void> {
+  const rows = await db.query(
+    `update payments
+     set reversed_cents = $3, adjustment_revision = adjustment_revision + 1,
+         status = case when $3 = amount_cents then 'refunded' else 'completed' end,
+         credited_at = case when $3 < amount_cents then coalesce(credited_at, now()) else credited_at end,
+         updated_at = now()
+     where provider_transaction_id = $1 and adjustment_revision = $2
+     returning id`,
+    [transactionId, revision, reversedCents],
+  );
+
+  if (!rows.length) throw new Error("Paddle payment state changed while reconciling");
 }
 
 /** The Paddle customer already linked to a user, if a checkout was created before. */
@@ -201,9 +262,9 @@ export async function recordWebhookEvent(
   db: Transaction = pool,
 ): Promise<boolean> {
   const rows = await db.query<{ event_id: string }>(
-    `insert into processed_webhooks (event_id, event_type, occurred_at)
-     values ($1, $2, $3)
-     on conflict (event_id) do nothing
+    `insert into processed_webhooks (event_id, event_type, occurred_at, reconciled)
+     values ($1, $2, $3, true)
+     on conflict (event_id) do update set reconciled = true where not processed_webhooks.reconciled
      returning event_id`,
     [eventId, eventType, occurredAt],
   );
@@ -213,24 +274,20 @@ export async function recordWebhookEvent(
 
 /** A user's ledger entries, newest first, starting after the entry a previous page ended on. */
 export async function listForUser(userId: string, limit: number, afterId: string | null): Promise<LedgerEntry[]> {
-  const rows = await query<TransactionRow>(
-    `select ${columns}
+  const rows = await query<TransactionRow & { boundary: string }>(
+    `select to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as boundary, ${columns}
      from transactions
      where user_id = $1
        and (
-         $3::uuid is null
-         or (created_at, id) < (
-           select previous.created_at, previous.id
-           from transactions as previous
-           where previous.id = $3 and previous.user_id = $1
-         )
+         $3::text is null
+         or (created_at, id) < (split_part($3,'~',2)::timestamptz, split_part($3,'~',1)::uuid)
        )
      order by created_at desc, id desc
      limit $2`,
     [userId, limit, afterId],
   );
 
-  return rows.map(mapTransactionRow);
+  return rows.map((row) => pageRow(mapTransactionRow(row), row.boundary));
 }
 
 /** Net generation spend across the ledger, from captures minus refunds. */

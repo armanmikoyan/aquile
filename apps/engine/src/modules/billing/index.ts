@@ -5,6 +5,7 @@ export const billing = {
   getBalance: service.getBalance,
   topUp: service.topUp,
   reserve: service.reserve,
+  cancelIfUnfunded: service.cancelIfUnfunded,
   capture: service.capture,
   release: service.release,
 };

@@ -30,8 +30,8 @@ export async function requestAssetUpload(contentType: string, sizeBytes: number)
 /** Confirm the object landed in storage and make the asset available to the account. */
 export async function completeAssetUpload(assetId: string): Promise<CompleteAssetUploadResult> {
   const result = await engineSend<{ asset: EngineAsset }>(
-    `${ENGINE_PATHS.media}/${encodeURIComponent(assetId)}/complete`,
-    { method: "POST" },
+    `${ENGINE_PATHS.media}/uploads/${encodeURIComponent(assetId)}/completion`,
+    { method: "PUT" },
   );
 
   if (!result.ok) return { ok: false, message: result.message };

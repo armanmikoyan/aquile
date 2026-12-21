@@ -8,11 +8,12 @@ import { loadFavoritePage, loadMediaPage } from "./client";
 
 type Source = "assets" | "favorites";
 
-export function useMediaPages(source: Source, initial: MediaItem[], initialCursor: string | null) {
+export function useMediaPages(source: Source, initial: MediaItem[], initialCursor: string | null, lazyOwner?: string) {
   const [more, setMore] = useState<MediaItem[]>([]);
   const [next, setNext] = useState<string | null>();
-  const [loading, setLoading] = useState(false);
-  const requested = useRef<string | null>(null);
+  const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
+  const requested = useRef<string | null | undefined>(undefined);
+  const first = !!lazyOwner && initialCursor === null && next === undefined;
   const cursor = next === undefined ? initialCursor : next;
   const items = useMemo(() => appendUniqueMedia(initial, more), [initial, more]);
 
@@ -22,30 +23,48 @@ export function useMediaPages(source: Source, initial: MediaItem[], initialCurso
 
   const loadMore = useCallback(async () => {
     // An observer can fire twice before React commits the loading state.
-    if (!cursor || requested.current === cursor) return;
+    if ((!first && !cursor) || requested.current === cursor) return;
 
     requested.current = cursor;
-    setLoading(true);
+    setStatus("loading");
 
     try {
       const page = source === "assets" ? await loadMediaPage({ cursor }) : await loadFavoritePage(cursor);
 
-      if (page.ok) setMore((current) => appendUniqueMedia(current, page.items));
-      setNext(page.ok && page.nextCursor !== cursor ? page.nextCursor : null);
-    } catch {
-      setNext(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [cursor, source]);
+      if (!page.ok || (lazyOwner && page.ownerId !== lazyOwner)) {
+        setStatus("failed");
+        return;
+      }
 
-  return { items, cursor, loading, loadMore, add };
+      setMore((current) => appendUniqueMedia(current, page.items));
+      setNext(page.nextCursor !== cursor ? page.nextCursor : null);
+      setStatus("idle");
+    } catch {
+      setStatus("failed");
+    }
+  }, [cursor, source, first, lazyOwner]);
+
+  // A failed cursor stays locked to observers until the user explicitly retries.
+  function retry() {
+    requested.current = undefined;
+    return loadMore();
+  }
+
+  return {
+    items,
+    cursor,
+    start: first ? loadMore : null,
+    loading: status === "loading",
+    loadMore,
+    retry: status === "failed" ? retry : null,
+    add,
+  };
 }
 
 /** Grids own one sentinel. Studio shares its sentinel between picker tabs. */
 export function useMediaGrid(source: Source, initial: MediaItem[], initialCursor: string | null) {
-  const { items, cursor, loading, loadMore } = useMediaPages(source, initial, initialCursor);
-  const sentinelRef = useInfiniteScroll(loadMore, { enabled: Boolean(cursor) && !loading, rearmOn: cursor });
+  const { items, cursor, loading, loadMore, retry } = useMediaPages(source, initial, initialCursor);
+  const sentinelRef = useInfiniteScroll(loadMore, { enabled: Boolean(cursor) && !loading && !retry, rearmOn: cursor });
 
-  return { items, cursor, loading, sentinelRef };
+  return { items, cursor, loading, retry, sentinelRef };
 }

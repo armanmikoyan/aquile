@@ -11,12 +11,12 @@ import type { StudioRender } from "./types";
 import type { EngineGenerationView } from "@/lib/generations/types";
 import { generationToRender } from "./utils";
 
-const GENERATE_LABEL = /^Generate video/;
 const getGenerationsMock = vi.hoisted(() => vi.fn());
 const deleteGenerationMock = vi.hoisted(() => vi.fn());
 
 vi.mock("./actions", () => ({
   submitGeneration: vi.fn(),
+  readStudioBalance: vi.fn().mockResolvedValue(null),
   deleteGeneration: deleteGenerationMock,
   revalidateUserMedia: vi.fn(),
 }));
@@ -144,52 +144,72 @@ describe("studio generation history", () => {
     expect(screen.getByRole("button", { name: "first prompt" })).toBeInTheDocument();
   });
 
-  it("ignores stale storage that is not valid JSON", async () => {
-    window.sessionStorage.setItem("studio:renders:v3:video", "{not-json");
-
-    renderStudio([], null);
-
-    expect(await screen.findByRole("button", { name: GENERATE_LABEL })).toBeInTheDocument();
-  });
-
-  it("ignores stored data with missing fields", async () => {
-    window.sessionStorage.setItem("studio:renders:v3:video", JSON.stringify({ activeRenderId: 5 }));
-
-    renderStudio([], null);
-
-    expect(await screen.findByRole("button", { name: GENERATE_LABEL })).toBeInTheDocument();
-  });
-
-  it("stops paginating history when the next page fails", async () => {
-    getGenerationsMock.mockResolvedValue({ ok: false, status: 500, message: "Nope." });
-
-    renderStudio([], "cursor-1");
+  it("cancels a confirmation when switching to another take", async () => {
+    const first = generationToRender(generation("1", "first prompt"), "Motion");
+    const second = generationToRender(generation("2", "second prompt"), "Motion");
+    renderStudio([first, second], null);
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
-
-    await waitFor(() => expect(getGenerationsMock).toHaveBeenCalledWith("video", "cursor-1"));
-    expect(screen.queryByRole("button", { name: "first prompt" })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "first prompt" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove generation" }));
+    await userEvent.click(screen.getByRole("button", { name: "second prompt" }));
+    expect(screen.queryByRole("button", { name: "Confirm remove" })).not.toBeInTheDocument();
+    expect(deleteGenerationMock).not.toHaveBeenCalled();
   });
 
-  it("stops paginating history when the next page throws", async () => {
-    getGenerationsMock.mockRejectedValue(new Error("network"));
-
-    renderStudio([], "cursor-1");
+  it("allows a reused source video outside the library page to be removed", async () => {
+    const take = generation("1", "edit @Video 1");
+    take.settings.task = "video_to_video";
+    take.inputs = [{ assetId: "old-clip", role: "source_video", kind: "video", url: "https://example.com/old.mp4" }];
+    renderStudio([generationToRender(take, "Motion")], null);
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
-
-    await waitFor(() => expect(getGenerationsMock).toHaveBeenCalledWith("video", "cursor-1"));
-    expect(screen.queryByRole("button", { name: "first prompt" })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Reuse settings" }));
+    const add = screen.getByRole("button", { name: "Add reference: Source video" });
+    expect(add).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Remove Video 1" }));
+    expect(add).toBeEnabled();
+    expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveValue("edit");
   });
 
-  it("does not restore stored successes the server no longer returns", async () => {
+  it.each(["server", "network"])(
+    "preserves the failed history cursor after a %s error until retry",
+    async (failure) => {
+      const first = generationToRender(generation("1", "first prompt"), "Motion");
+      if (failure === "server") getGenerationsMock.mockResolvedValueOnce({ ok: false, status: 500, message: "Nope." });
+      else getGenerationsMock.mockRejectedValueOnce(new Error("network"));
+      getGenerationsMock.mockResolvedValueOnce({
+        ok: true,
+        generations: [generation("2", "second prompt")],
+        nextCursor: "cursor-1",
+        total: 2,
+      });
+
+      renderStudio(failure === "server" ? [first] : [], "cursor-1");
+      await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Could not load more items.");
+      expect(document.querySelector("[data-generation-skeleton]")).toBeNull();
+      if (failure === "server") expect(screen.getByRole("button", { name: "first prompt" })).toBeInTheDocument();
+      expect(getGenerationsMock).toHaveBeenCalledTimes(1);
+      await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(await screen.findByRole("button", { name: "second prompt" })).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(getGenerationsMock.mock.calls).toEqual([
+        ["video", "cursor-1"],
+        ["video", "cursor-1"],
+      ]);
+    },
+  );
+
+  it("ignores a different account's stored jobs and deleted outputs", async () => {
     const first = generation("11111111-1111-4111-8111-111111111111", "first prompt");
     const stale = generationToRender(generation("33333333-3333-4333-8333-333333333333", "stale prompt"), "Motion");
 
     window.sessionStorage.setItem(
       "studio:renders:v3:video",
-      JSON.stringify({ renders: [stale], activeRenderId: stale.id }),
+      JSON.stringify({ renders: [{ ...stale, status: "running", output: null }], activeRenderId: stale.id }),
     );
 
-    renderStudio([generationToRender(first, "Motion")], null);
+    renderStudio([generationToRender(first, "Motion"), { ...stale, output: null }], null);
 
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
 

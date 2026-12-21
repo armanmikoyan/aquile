@@ -63,7 +63,7 @@ describe("Paddle checkout links", () => {
             name: "Aquile balance",
             description: "Balance top-up of $5.00 USD",
             unitPrice: { amount: "500", currencyCode: "USD" },
-            taxMode: "account_setting",
+            taxMode: "external",
           },
         },
         {
@@ -73,7 +73,7 @@ describe("Paddle checkout links", () => {
             name: "Payment processing fee",
             description: "Payment processing fee for the $5.00 top-up",
             unitPrice: { amount: "46", currencyCode: "USD" },
-            taxMode: "account_setting",
+            taxMode: "external",
           },
         },
       ],
@@ -124,8 +124,36 @@ describe("Paddle completed checkout lookup", () => {
       customData: { userId: USER, amountCents: 500, processingFeeCents: 46 },
       currencyCode: "USD",
       customerId: "ctm_1",
-      items: [{ price: { productId: "pro_1" } }],
-      details: { totals: { subtotal: "546", total: "546", grandTotal: "546" } },
+      items: ["500", "46"].map((amount) => ({
+        quantity: 1,
+        price: {
+          id: `pri_${amount}`,
+          productId: "pro_1",
+          taxMode: "external",
+          unitPrice: { currencyCode: "USD", amount },
+        },
+      })),
+      details: {
+        totals: {
+          subtotal: "546",
+          total: "546",
+          grandTotal: "546",
+          tax: "0",
+          credit: "0",
+          creditToBalance: "0",
+          discount: "0",
+          balance: "0",
+          currencyCode: "USD",
+        },
+        lineItems: ["500", "46"].map((amount) => ({
+          id: `txnitm_${amount}`,
+          priceId: `pri_${amount}`,
+          quantity: 1,
+          totals: { subtotal: amount, total: amount, tax: "0", discount: "0" },
+        })),
+      },
+      payments: [{ status: "captured", amount: "546" }],
+      adjustments: [],
       ...overrides,
     };
   }
@@ -138,9 +166,37 @@ describe("Paddle completed checkout lookup", () => {
       userId: USER,
       customerId: "ctm_1",
       amountCents: 500,
+      lines: { principalId: "txnitm_500", feeId: "txnitm_46", principalSubtotalCents: 500 },
+      adjustments: [],
       raw: transaction(),
     });
-    expect(get).toHaveBeenCalledWith("txn_1");
+    expect(get).toHaveBeenCalledWith("txn_1", { include: ["adjustments"] });
+  });
+
+  it("brings approved adjustments into confirmation before the webhook arrives", async () => {
+    get.mockResolvedValue(
+      transaction({
+        adjustments: [
+          {
+            id: "adj_1",
+            transactionId: "txn_1",
+            status: "approved",
+            action: "refund",
+            currencyCode: "USD",
+            items: [{ itemId: "txnitm_500", totals: { subtotal: "500", tax: "0", total: "500" } }],
+          },
+        ],
+      }),
+    );
+    await expect(completedCheckout("txn_1")).resolves.toMatchObject({
+      adjustments: [{ adjustmentId: "adj_1", items: [{ itemId: "txnitm_500", subtotalCents: 500 }] }],
+    });
+  });
+
+  it("fails closed on a reduced total without adjustment detail", async () => {
+    const data = transaction();
+    get.mockResolvedValue({ ...data, details: { ...data.details, adjustedTotals: { grandTotal: "0" } } });
+    await expect(completedCheckout("txn_1")).rejects.toMatchObject({ status: 502 });
   });
 
   it("returns null until the transaction is completed", async () => {

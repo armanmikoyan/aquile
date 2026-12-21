@@ -15,7 +15,6 @@ export function Studio({
   favorites,
   initialAssetsCursor,
   initialFavoritesCursor,
-  balance,
   initialGenerations,
   initialGenerationsCursor,
 }: StudioProps) {
@@ -25,14 +24,14 @@ export function Studio({
     return (
       <>
         <StudioPromptPrefill models={models} mode={initialMode} />
-        <StudioUnavailable initialMode={initialMode} balance={balance} />
+        <StudioUnavailable initialMode={initialMode} />
       </>
     );
   }
 
   return (
     <>
-      <StudioPromptPrefill models={models} mode={initialMode} />
+      <StudioPromptPrefill models={activeModels} mode={initialMode} />
       <StudioWorkspace
         key={initialMode}
         initialMode={initialMode}
@@ -44,7 +43,6 @@ export function Studio({
         favorites={favorites}
         initialAssetsCursor={initialAssetsCursor}
         initialFavoritesCursor={initialFavoritesCursor}
-        balance={balance}
         initialGenerations={initialGenerations}
         initialGenerationsCursor={initialGenerationsCursor}
       />

@@ -8,6 +8,12 @@ function job(overrides: Partial<ProviderJob["settings"]> = {}, inputs: ProviderI
     generationId: "gen_1",
     modelId: "mdl_1",
     providerModelKey: "runware:model@1",
+    presets: [
+      { resolution: "2K", aspectRatio: "1:1", width: 2048, height: 2048 },
+      { resolution: "720p", aspectRatio: "16:9", width: 1280, height: 720 },
+      { resolution: "4K", aspectRatio: "4:3", width: 3326, height: 2494 },
+      { resolution: "0.5K", aspectRatio: "3:2", width: 632, height: 424 },
+    ],
     prompt: "a lighthouse at dusk",
     settings: {
       mode: "image",
@@ -47,7 +53,7 @@ describe("runware generation utils", () => {
     });
   });
 
-  it("sends first and last frames as frame images", () => {
+  it("orders frame images by role even if the last frame was attached first", () => {
     const request = buildRunwareTask(
       job(
         {
@@ -58,8 +64,8 @@ describe("runware generation utils", () => {
           task: "first_last_frame",
         },
         [
-          { assetId: "asset_1", role: "first_frame", url: "https://assets.test/first.png" },
           { assetId: "asset_2", role: "last_frame", url: "https://assets.test/last.png" },
+          { assetId: "asset_1", role: "first_frame", url: "https://assets.test/first.png" },
         ],
       ),
       "task_1",
@@ -102,17 +108,119 @@ describe("runware generation utils", () => {
         resolution: "MP3",
         aspectRatio: "1:1",
         durationSeconds: 5,
-        task: "text_to_speech",
+        task: "text_to_audio",
       }),
       "task_1",
     );
 
     expect(request).toMatchObject({
       taskType: "audioInference",
+      positivePrompt: "a lighthouse at dusk",
       outputFormat: "MP3",
       duration: 5,
     });
     expect(request).not.toHaveProperty("inputs");
+  });
+
+  it.each(["text_to_speech", "text_to_audio", null] as const)(
+    "uses MiniMax speech.text and its published voice for %s",
+    (task) => {
+      const request = buildRunwareTask(
+        {
+          ...job({ mode: "audio", resolution: "WAV", task }),
+          providerModelKey: "minimax:speech@2.8",
+          prompt: "Part one.\nPart two.",
+        },
+        "speech",
+      );
+      expect(request).toEqual({
+        taskUUID: "speech",
+        model: "minimax:speech@2.8",
+        taskType: "audioInference",
+        deliveryMethod: "async",
+        outputFormat: "WAV",
+        speech: { text: "Part one.\nPart two.", voice: "English_expressive_narrator" },
+      });
+    },
+  );
+
+  it("sends Fish cues without a MiniMax voice or positivePrompt and rejects unimplemented speech", () => {
+    const speech = {
+      ...job({ mode: "audio", resolution: "MP3", task: "text_to_speech" }),
+      providerModelKey: "fishaudio:s2.1@pro",
+      prompt: "[laughs] Hello.",
+    };
+    const request = buildRunwareTask(speech, "fish");
+    expect(request.speech).toEqual({ text: "[laughs] Hello." });
+    expect(request).not.toHaveProperty("positivePrompt");
+    expect(request).not.toHaveProperty("duration");
+    expect(() => buildRunwareTask({ ...speech, prompt: "a".repeat(3001) }, "too-long")).toThrow("3000");
+    expect(() => buildRunwareTask({ ...speech, providerModelKey: "inworld:tts@2" }, "unsupported")).toThrow(
+      "Unsupported speech",
+    );
+  });
+
+  it("does not submit an empty required prompt after stripping handles", () => {
+    const video = job(
+      { mode: "video", resolution: "720p", aspectRatio: "16:9", durationSeconds: 8, task: "reference_image" },
+      [reference],
+    );
+    expect(() => buildRunwareTask({ ...video, prompt: "@Image 1", providerModelKey: "google:3@2" }, "empty")).toThrow(
+      expect.objectContaining({ code: "unsupported_settings", retryable: false }),
+    );
+  });
+
+  it.each([false, true])("sends an explicit audio choice of %s to Veo and Seedance", (audio) => {
+    const video = job(
+      { mode: "video", resolution: "720p", aspectRatio: "16:9", durationSeconds: 8, task: "reference_image", audio },
+      [reference],
+    );
+    video.prompt = "Animate @Image 1 in the rain";
+    const veo = buildRunwareTask({ ...video, providerModelKey: "google:3@2" }, "veo");
+    expect(veo).toMatchObject({
+      providerSettings: { google: { generateAudio: audio } },
+      positivePrompt: "Animate in the rain",
+      width: 1280,
+      height: 720,
+      duration: 8,
+    });
+    expect(veo).not.toHaveProperty("settings");
+    const seedance = buildRunwareTask({ ...video, providerModelKey: "bytedance:seedance@2.5" }, "seedance");
+    expect(seedance).toMatchObject({ settings: { audio }, positivePrompt: "Animate @Image1 in the rain" });
+    expect(seedance).not.toHaveProperty("providerSettings");
+  });
+
+  it.each(["google:3@2", "bytedance:seedance@2.5"])(
+    "lets %s infer frame aspect without fabricating output dimensions",
+    (providerModelKey) => {
+      const framed = {
+        ...job({ mode: "video", resolution: "720p", aspectRatio: "16:9", durationSeconds: 6, task: "image_to_video" }, [
+          { ...reference, role: "first_frame" },
+        ]),
+        providerModelKey,
+      };
+      const request = buildRunwareTask(framed, "framed");
+      expect(request.resolution).toBe("720p");
+      expect(request).not.toHaveProperty("width");
+      expect(request).not.toHaveProperty("height");
+      expect(toOutputFile(framed, new Response(), Buffer.from("video"))).toMatchObject({
+        width: null,
+        height: null,
+        aspectRatio: null,
+      });
+    },
+  );
+
+  it("omits resolution and dimensions for Veo extensions", () => {
+    const video = job(
+      { mode: "video", resolution: "720p", aspectRatio: "16:9", durationSeconds: 7, task: "video_to_video" },
+      [sourceVideo],
+    );
+    const request = buildRunwareTask({ ...video, providerModelKey: "google:3@2" }, "veo");
+    expect(request).toMatchObject({ duration: 7, inputs: { video: sourceVideo.url } });
+    expect(request).not.toHaveProperty("width");
+    expect(request).not.toHaveProperty("height");
+    expect(request).not.toHaveProperty("resolution");
   });
 
   it("omits dimensions when the model exposes Original resolution or aspect", () => {
@@ -122,10 +230,21 @@ describe("runware generation utils", () => {
     expect(request).not.toHaveProperty("height");
   });
 
-  it("keeps dimensions for standard image generations", () => {
-    const response = new Response("image", { headers: { "content-type": "image/png" } });
-    const output = toOutputFile(job({ resolution: "2 MP", aspectRatio: "16:9" }), response, Buffer.from("image"));
+  it.each([
+    ["image", "0.5K", "3:2", 632, 424],
+    ["video", "4k", "4:3", 3326, 2494],
+  ] as const)(
+    "uses the exact %s preset in the request and output metadata",
+    (mode, resolution, aspectRatio, width, height) => {
+      const generation = job({ mode, resolution, aspectRatio });
+      expect(buildRunwareTask(generation, "preset")).toMatchObject({ width, height });
+      expect(toOutputFile(generation, new Response(), Buffer.from("output"))).toMatchObject({ width, height });
+    },
+  );
 
-    expect(output).toMatchObject({ width: 1886, height: 1060, aspectRatio: "16:9" });
+  it("does not synthesize dimensions after a previously selected size disappears", () => {
+    expect(() => buildRunwareTask(job({ resolution: "2K", aspectRatio: "4:3" }), "invalid")).toThrow(
+      "No Runware preset",
+    );
   });
 });

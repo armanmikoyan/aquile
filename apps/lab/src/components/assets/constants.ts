@@ -9,6 +9,8 @@ export const ASSETS_COPY = {
   dropHint: "Images, video or audio, up to 50 MB per file",
   uploading: "Uploading...",
   uploadFailed: "The upload did not finish. Try again.",
+  pageFailed: "Could not load more items.",
+  retry: "Try again",
   sourceLabel: "Source",
   sourceFilterLabel: "Filter by source",
   filteredEmptyTitle: "No assets in this filter",

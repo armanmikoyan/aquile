@@ -165,6 +165,34 @@ describe("pricing utils", () => {
     expect(image).toMatchObject({ unit: "per_image", units: 1, unitPriceMicros: 60_000, totalMicros: 600_000 });
   });
 
+  it("charges a single advertised unit for durationless audio, but prices timed audio per second", () => {
+    const request: QuoteRequest = {
+      ...videoRequest,
+      settings: { mode: "audio", resolution: "MP3", aspectRatio: "1:1", durationSeconds: null },
+    };
+    const audio: CatalogModel = {
+      ...videoModel,
+      capabilities: { ...videoModel.capabilities, modes: ["audio"], durationsSeconds: [] },
+    };
+    const price = { ...videoPrice, unitPriceMicros: 5000 };
+    expect(buildRates([audio], [price])[0]).toMatchObject({
+      unit: "per_render",
+      example: { units: 1, totalMicros: 5000 },
+    });
+    expect(buildQuote(request, audio, price, new Date())).toMatchObject({
+      unit: "per_render",
+      units: 1,
+      totalMicros: 5000,
+    });
+    audio.capabilities.durationsSeconds = [5];
+    request.settings.durationSeconds = 5;
+    expect(buildQuote(request, audio, price, new Date())).toMatchObject({
+      unit: "per_second",
+      units: 5,
+      totalMicros: 25000,
+    });
+  });
+
   it("applies setting multipliers before the percentage discount", () => {
     const price: ModelPrice = {
       ...videoPrice,
@@ -191,6 +219,10 @@ describe("pricing utils", () => {
     };
 
     expect(parseQuoteQuery(query)).toEqual({ ok: true, value: { ...videoRequest, modelId: "aquile-motion-2" } });
+    expect(parseQuoteQuery({ ...query, task: "video_to_video" })).toMatchObject({
+      ok: true,
+      value: { settings: { task: "video_to_video" } },
+    });
     expect(parseQuoteQuery({ ...query, audio: "true", quantity: "3" })).toMatchObject({
       ok: true,
       value: { settings: { audio: true }, quantity: 3 },

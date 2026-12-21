@@ -1,4 +1,6 @@
-import { randomUUID } from "node:crypto";
+import { claimSchedule } from "@/infra/database/schedule";
+import { transaction } from "@/infra/database";
+import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { publish, subscribe } from "@/infra/events";
 import { logger } from "@/infra/logger";
@@ -6,7 +8,7 @@ import { billing } from "@/modules/billing";
 import { catalog } from "@/modules/catalog";
 import { type AssetView, type MediaKind, media, type OutputFile } from "@/modules/media";
 import { pricing } from "@/modules/pricing";
-import { conflict, notFound, toPage, unprocessable } from "@/shared/utils";
+import { conflict, isRecord, notFound, toPage, unprocessable } from "@/shared/utils";
 import { FAILURE_CODES, GENERATION_ERRORS, GENERATION_EVENTS, QUEUE } from "./constants";
 import type { GenerationProvider, ProviderInput, ProviderJob, ProviderResult } from "./providers/types";
 import * as repository from "./repository";
@@ -16,18 +18,22 @@ import type {
   GenerationFinished,
   GenerationInput,
   GenerationListQuery,
-  GenerationPage,
   GenerationView,
   TerminalStatus,
 } from "./types";
 import { retryDelaySeconds, toGenerationView, toProviderJob } from "./utils";
 
 async function inputKinds(userId: string, inputs: GenerationInput[]): Promise<MediaKind[]> {
-  const assets = await Promise.all(inputs.map((input) => media.getAsset(userId, input.assetId)));
-
-  if (assets.some((asset) => asset.status !== "ready")) throw unprocessable(GENERATION_ERRORS.inputNotReady);
-
-  return assets.map((asset) => asset.kind);
+  const assets = await media.getVisibleAssets(
+    userId,
+    inputs.map((input) => input.assetId),
+  );
+  const kinds = new Map(assets.map((asset) => [asset.id, asset.kind]));
+  return inputs.map((input) => {
+    const kind = kinds.get(input.assetId);
+    if (!kind) throw unprocessable(GENERATION_ERRORS.inputNotReady);
+    return kind;
+  });
 }
 
 /** Signed assets for these generations, keyed by id, fetched in one batch. */
@@ -40,12 +46,8 @@ async function assetsFor(generations: Generation[]): Promise<Map<string, AssetVi
   }
 
   const ownerId = generations[0]?.userId;
-  const owned = ownerId && ids.size > 0 ? await media.getOwnedAssets(ownerId, [...ids]) : [];
-  const ownedIds = new Set(owned.map((asset) => asset.id));
-  const missing = [...ids].filter((id) => !ownedIds.has(id));
-  const shared = missing.length > 0 ? await media.getSharedAssets(missing) : [];
-
-  return new Map([...owned, ...shared].map((asset) => [asset.id, asset]));
+  const assets = ownerId && ids.size ? await media.getVisibleAssets(ownerId, [...ids]) : [];
+  return new Map(assets.map((asset) => [asset.id, asset]));
 }
 
 async function toView(generation: Generation): Promise<GenerationView> {
@@ -60,7 +62,7 @@ async function toViews(generations: Generation[]): Promise<GenerationView[]> {
   return generations.map((generation) => toGenerationView(generation, assets));
 }
 
-/** Hold the quoted price, then make the job due; a failed hold removes the unpaid job. */
+/** Only a definitive refusal proves the hold did not commit. Ambiguous failures are reconciled. */
 async function admit(generation: Generation): Promise<Generation> {
   if (generation.runAfter) return generation;
 
@@ -71,7 +73,9 @@ async function admit(generation: Generation): Promise<Generation> {
       amountMicros: generation.quote.totalMicros,
     });
   } catch (error) {
-    await repository.removeUnpaid(generation.id);
+    if (isRecord(error) && error.status === 402 && (await billing.cancelIfUnfunded(generation.userId, generation.id))) {
+      await repository.removeUnpaid(generation.id);
+    }
     throw error;
   }
 
@@ -80,6 +84,17 @@ async function admit(generation: Generation): Promise<Generation> {
   if (!due) throw conflict(GENERATION_ERRORS.retry);
 
   return due;
+}
+
+/** Active jobs never consume slots in the completed history cursor. */
+export async function getHistory(userId: string, mode: string, limit: number) {
+  const rows = await repository.historyForUser(userId, mode, limit + 1);
+  const active = rows.filter((row) => row.status !== "succeeded");
+  const page = toPage(
+    rows.filter((row) => row.status === "succeeded"),
+    limit,
+  );
+  return { generations: await toViews([...active, ...page.items]), nextCursor: page.nextCursor };
 }
 
 /**
@@ -91,30 +106,50 @@ export async function createGeneration(
   idempotencyKey: string,
   request: CreateGenerationRequest,
 ): Promise<GenerationView> {
+  const requestHash = createHash("sha256")
+    .update(
+      JSON.stringify(request, (_, value) =>
+        value && typeof value === "object" && !Array.isArray(value)
+          ? Object.fromEntries(
+              Object.keys(value)
+                .toSorted()
+                .map((key) => [key, value[key]]),
+            )
+          : value,
+      ),
+    )
+    .digest("hex");
+  async function replay(job: Generation) {
+    if (job.requestHash && job.requestHash !== requestHash)
+      throw conflict("This submission key belongs to another request.");
+    return toView(await admit(job));
+  }
   const existing = await repository.findByIdempotencyKey(userId, idempotencyKey);
 
-  if (existing) return toView(await admit(existing));
+  if (existing) return replay(existing);
 
   const kinds = await inputKinds(userId, request.inputs);
 
-  await catalog.validateGenerationInputs(
-    request.modelId,
-    request.settings.task,
+  const quote = await pricing.calculateQuote(
+    {
+      kind: request.kind,
+      modelId: request.modelId,
+      settings: { ...request.settings, inputs: kinds },
+      quantity: 1,
+    },
     request.inputs.map((input, index) => ({ role: input.role, kind: kinds[index]! })),
   );
 
-  const quote = await pricing.calculateQuote({
-    kind: request.kind,
-    modelId: request.modelId,
-    settings: { ...request.settings, inputs: kinds },
-    quantity: 1,
-  });
+  if (request.maxPriceMicros !== undefined && quote.totalMicros > request.maxPriceMicros) {
+    throw conflict(GENERATION_ERRORS.priceChanged);
+  }
 
   const created =
     (await repository.insert({
       id: randomUUID(),
       userId,
       idempotencyKey,
+      requestHash,
       kind: request.kind,
       prompt: request.prompt,
       modelId: quote.modelId,
@@ -125,20 +160,22 @@ export async function createGeneration(
 
   if (!created) throw conflict(GENERATION_ERRORS.retry);
 
-  return toView(await admit(created));
+  return replay(created);
 }
 
-export async function listGenerations(userId: string, query: GenerationListQuery): Promise<GenerationPage> {
+export async function listGenerations(userId: string, query: GenerationListQuery) {
   const status = query.status;
 
-  if (query.ids || status === "active") {
-    const active = query.ids
-      ? await repository.listByIdsForUser(userId, query.ids)
-      : await repository.listActiveForUser(userId);
-
+  if (query.ids) {
+    const rows = await repository.listByIdsForUser(userId, query.ids);
+    const pending = rows.filter((row) => !("inputs" in row));
+    const finished = rows.filter((row): row is Generation => "inputs" in row);
+    return { generations: [...pending, ...(await toViews(finished))], nextCursor: null, total: rows.length };
+  }
+  if (status === "active") {
+    const active = await repository.listActiveForUser(userId);
     return { generations: await toViews(active), nextCursor: null, total: active.length };
   }
-
   const [rows, total] = await Promise.all([
     repository.listForUser(userId, query.limit + 1, query.cursor, status, query.mode),
     repository.countForUser(userId, status, query.mode),
@@ -175,45 +212,90 @@ export async function deleteGeneration(userId: string, generationId: string): Pr
   if (generation.status === "queued" || generation.status === "running") {
     throw conflict(GENERATION_ERRORS.notFinished);
   }
+  if (generation.reconcileAfter) throw conflict(GENERATION_ERRORS.settling);
 
-  const removed = await repository.deleteFinishedForUser(userId, generationId);
+  await transaction(async (tx) => {
+    const removed = await repository.deleteFinishedForUser(userId, generationId, tx);
 
-  if (!removed) throw notFound(GENERATION_ERRORS.notFound);
+    if (!removed) throw notFound(GENERATION_ERRORS.notFound);
 
-  if (removed.outputAssetId) await media.deleteOwnedAsset(userId, removed.outputAssetId);
+    if (removed.outputAssetId) await media.deleteOwnedAsset(userId, removed.outputAssetId, tx);
+  });
 }
 
-function announce(generation: Generation, status: TerminalStatus): void {
-  publish<GenerationFinished>(GENERATION_EVENTS.finished, {
+/** The terminal row is the outbox. Both the ledger and the notification have unique replay keys. */
+async function settle(generation: Generation, status: TerminalStatus): Promise<void> {
+  if (status === "succeeded") await billing.capture(generation.id);
+  else await billing.release(generation.id);
+
+  await notify(generation, status);
+}
+
+async function notify(generation: Generation, status: TerminalStatus) {
+  const delivered = await publish<GenerationFinished>(GENERATION_EVENTS.finished, {
     generationId: generation.id,
     userId: generation.userId,
     status,
     failureCode: generation.failureCode,
   });
+  if (delivered) await repository.acknowledge(generation.id);
+}
+
+/** Never initiate a new payment for a request abandoned between insert and reserve. */
+export async function recoverInterruptedJobs(): Promise<void> {
+  const jobs = await repository.claimRecovery(QUEUE.recoveryBatch);
+  for (const job of jobs) {
+    try {
+      if (job.status === "succeeded" || job.status === "failed") {
+        await settle(job, job.status);
+      } else if (job.status === "queued" && !job.runAfter) {
+        if (job.quote.totalMicros > 0 && (await billing.cancelIfUnfunded(job.userId, job.id))) {
+          await repository.removeUnpaid(job.id);
+        } else {
+          await repository.markDue(job.id);
+        }
+      }
+    } catch (error) {
+      logger.error({ err: error, generationId: job.id }, "Generation recovery will retry");
+    }
+  }
+}
+
+async function finish(job: Generation, outcome: Parameters<typeof repository.finish>[2]) {
+  return transaction(async (tx) => {
+    const done = await repository.finish(job.id, job.attempts, outcome, tx);
+    if (done) {
+      if (outcome.outputAssetId) await media.publishOutput(outcome.outputAssetId, tx);
+      if (outcome.status === "succeeded") await billing.capture(done.id, tx);
+      else await billing.release(done.id, tx);
+    }
+    return done;
+  });
 }
 
 async function succeed(job: Generation, output: OutputFile): Promise<void> {
   const asset = await media.registerOutput(job.userId, output);
-  const done = await repository.finish(job.id, job.attempts, {
+  const done = await finish(job, {
     status: "succeeded",
     failureCode: null,
     outputAssetId: asset.id,
   });
 
-  if (!done) return;
+  if (!done) {
+    await media.deleteOwnedAsset(job.userId, asset.id);
+    return;
+  }
 
-  await billing.capture(job.id);
-  announce(done, "succeeded");
+  await notify(done, "succeeded");
   logger.info({ generationId: done.id, status: done.status }, "Generation job finished");
 }
 
 async function fail(job: Generation, failureCode: string): Promise<void> {
-  const done = await repository.finish(job.id, job.attempts, { status: "failed", failureCode, outputAssetId: null });
+  const done = await finish(job, { status: "failed", failureCode, outputAssetId: null });
 
   if (!done) return;
 
-  await billing.release(job.id);
-  announce(done, "failed");
+  await notify(done, "failed");
   logger.info({ generationId: done.id, status: done.status, failureCode: done.failureCode }, "Generation job finished");
 }
 
@@ -224,15 +306,25 @@ type PreparedJob = { ok: true; job: ProviderJob } | { ok: false; code: string };
  * and a fetchable URL for every input.
  */
 async function prepareJob(generation: Generation): Promise<PreparedJob> {
-  const model = await catalog.getModel(generation.modelId, true);
+  const model = await catalog.getStoredModel(generation.modelId);
+
+  // A submitted task already has the input files. Do not fail its result retrieval
+  // if the user has since removed a reference from their library.
+  if (generation.providerSubmitted) {
+    const roles = generation.inputs.map((input) => ({ ...input, url: "" }));
+    return {
+      ok: true,
+      job: {
+        ...toProviderJob(generation, model.providerModelKey, roles),
+        presets: model.presets,
+        resumeTask: true,
+      },
+    };
+  }
 
   const inputIds = generation.inputs.map((input) => input.assetId);
-  const owned = await media.getOwnedAssets(generation.userId, inputIds);
-  const ownedIds = new Set(owned.map((asset) => asset.id));
-  const shared = inputIds.some((id) => !ownedIds.has(id))
-    ? await media.getSharedAssets(inputIds.filter((id) => !ownedIds.has(id)))
-    : [];
-  const byId = new Map([...owned, ...shared].map((asset) => [asset.id, asset]));
+  const assets = await media.getVisibleAssets(generation.userId, inputIds);
+  const byId = new Map(assets.map((asset) => [asset.id, asset]));
   const inputs: ProviderInput[] = [];
 
   for (const input of generation.inputs) {
@@ -243,7 +335,18 @@ async function prepareJob(generation: Generation): Promise<PreparedJob> {
     inputs.push({ assetId: input.assetId, role: input.role, url: asset.url });
   }
 
-  return { ok: true, job: toProviderJob(generation, model.providerModelKey, inputs) };
+  return {
+    ok: true,
+    job: {
+      ...toProviderJob(generation, model.providerModelKey, inputs),
+      presets: model.presets,
+      onSubmitting: async () => {
+        if (!(await repository.checkpointSubmission(generation.id, generation.attempts))) {
+          throw conflict(GENERATION_ERRORS.retry);
+        }
+      },
+    },
+  };
 }
 
 async function render(provider: GenerationProvider, job: Generation): Promise<ProviderResult> {
@@ -269,6 +372,9 @@ export async function processNextJob(provider: GenerationProvider): Promise<bool
 
   if (!job) return false;
 
+  return processClaimedJob(provider, job);
+}
+async function processClaimedJob(provider: GenerationProvider, job: Generation) {
   logger.info(
     { generationId: job.id, attempt: job.attempts, provider: provider.name, kind: job.kind },
     "Generation job started",
@@ -279,35 +385,81 @@ export async function processNextJob(provider: GenerationProvider): Promise<bool
     return true;
   }
 
-  const result = await render(provider, job);
-
-  if (result.ok) {
-    await succeed(job, result.output);
-  } else if (result.retryable && job.attempts < QUEUE.maxAttempts) {
-    await repository.requeue(job.id, job.attempts, retryDelaySeconds(job.attempts));
-  } else {
-    await fail(job, result.code);
+  const heartbeat = setInterval(
+    () => {
+      void repository.renewLease(job.id, job.attempts, QUEUE.leaseSeconds).catch((error: unknown) => {
+        logger.warn({ err: error, generationId: job.id }, "Could not renew generation lease");
+      });
+    },
+    (QUEUE.leaseSeconds * 1000) / 3,
+  );
+  try {
+    const result = await render(provider, job);
+    if (result.ok) {
+      await succeed(job, result.output);
+    } else if (result.retryable && job.attempts < QUEUE.maxAttempts) {
+      await repository.requeue(job.id, job.attempts, retryDelaySeconds(job.attempts));
+    } else {
+      await fail(job, result.code);
+    }
+  } finally {
+    clearInterval(heartbeat);
   }
 
   return true;
 }
 
-async function step(provider: GenerationProvider): Promise<boolean> {
-  try {
-    return await processNextJob(provider);
-  } catch (error) {
-    logger.error({ err: error }, "Generation job failed; its lease will expire and it will be claimed again");
-    return false;
+async function runRecovery(signal: AbortSignal): Promise<void> {
+  let pruneAt = 0;
+  while (!signal.aborted) {
+    try {
+      await recoverInterruptedJobs();
+      if (Date.now() >= pruneAt) {
+        pruneAt = Date.now() + 3600000;
+        if (await claimSchedule("receipts", 3600000)) await repository.expireReceipts();
+      }
+    } catch (error) {
+      logger.error({ err: error }, "Generation recovery sweep failed");
+    }
+    await sleep(QUEUE.recoveryIntervalMs, undefined, { signal }).catch(() => undefined);
   }
 }
 
-/** Run due jobs through `provider` back to back until `signal` aborts, pausing while the queue is empty. */
+/** A single dispatcher avoids one empty database poll per free slot. */
+async function runQueue(signal: AbortSignal, provider: GenerationProvider, slots: number) {
+  const running = new Set<Promise<boolean>>();
+  while (!signal.aborted) {
+    if (running.size >= slots) {
+      await Promise.race(running);
+      continue;
+    }
+    try {
+      const job = await repository.claimNext(QUEUE.leaseSeconds);
+      if (job) {
+        const task = processClaimedJob(provider, job)
+          .catch((error: unknown) => {
+            logger.error({ err: error, generationId: job.id }, "Generation interrupted; lease recovery will retry");
+            return false;
+          })
+          .finally(() => running.delete(task));
+        running.add(task);
+        continue;
+      }
+    } catch (error) {
+      logger.error({ err: error }, "Generation claim failed");
+    }
+    await sleep(QUEUE.idleDelayMs, undefined, { signal }).catch(() => undefined);
+  }
+  await Promise.all(running);
+}
+
+/** Reconcile independently so long-running renders cannot delay refunds. */
 export async function runWorker(signal: AbortSignal, provider: GenerationProvider): Promise<void> {
   logger.info({ provider: provider.name, idleDelayMs: QUEUE.idleDelayMs }, "Generation worker loop running");
-
-  while (!signal.aborted) {
-    if (!(await step(provider))) await sleep(QUEUE.idleDelayMs, undefined, { signal }).catch(() => undefined);
-  }
+  const slots = Number(process.env.GENERATION_CONCURRENCY ?? 3);
+  if (!Number.isInteger(slots) || slots < 1 || slots > 32)
+    throw new Error("GENERATION_CONCURRENCY must be between 1 and 32");
+  await Promise.all([runQueue(signal, provider, slots), runRecovery(signal)]);
 }
 
 /** Run `handler` whenever a generation succeeds or fails; returns a function that stops listening. */

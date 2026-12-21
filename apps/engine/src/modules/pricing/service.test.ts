@@ -76,7 +76,7 @@ describe("pricing service", () => {
 
     const quote = await service.calculateQuote(request);
 
-    expect(catalogMock.validateGenerationSettings).toHaveBeenCalledWith(model.slug, request.settings);
+    expect(catalogMock.validateGenerationSettings).toHaveBeenCalledWith(model.slug, request.settings, undefined);
     expect(repositoryMock.findActiveByModelId).toHaveBeenCalledWith(model.id);
     expect(quote).toMatchObject({ modelId: model.id, totalMicros: 510_000, currency: "USD" });
     expect(quote).not.toHaveProperty("providerCostMicros");

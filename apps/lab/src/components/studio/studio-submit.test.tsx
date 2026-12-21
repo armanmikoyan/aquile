@@ -1,25 +1,31 @@
-import { useEffect, useState } from "react";
-import { Provider, useSetAtom } from "jotai";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { Suspense, useEffect, useState } from "react";
+import { createStore, Provider, useSetAtom } from "jotai";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/ui/tooltip";
 import { testMediaItems } from "@/test/fixtures/media";
 import { testModels } from "@/test/fixtures/catalog";
 import type { MediaItem } from "@/lib/media/types";
-import { PromptComposer } from "@/components/prompt-composer";
-import { routerMock } from "@/test/mocks/navigation";
+import { PromptComposer } from "@/components/studio/prompt-composer";
+import { shellChromeAtom, EMPTY_APP_SHELL_CHROME } from "@/components/shell/state";
+import { StudioRoute } from "./studio-route";
+import { routerMock, setSearchParams } from "@/test/mocks/navigation";
+import { getLiveBalance, resetLiveBalance } from "@/lib/billing/balance-store";
 import { Studio } from ".";
-import { attachmentAtom } from "./state";
-import type { ComposerAttachment } from "./types";
-import type { EngineAssetView, EngineGeneration, EngineGenerationView } from "@/lib/generations/types";
+import { attachmentAtom } from "@/lib/generations/draft";
+import type { ComposerAttachment } from "@/lib/generations/types";
+import type { EngineAssetView, EngineGenerationView } from "@/lib/generations/types";
+import { generationToRender } from "./utils";
 import type { GenerationMode, GenerationTask } from "@/lib/catalog/types";
 
 const submitGenerationMock = vi.hoisted(() => vi.fn());
+const readBalanceMock = vi.hoisted(() => vi.fn());
 const getGenerationStatusesMock = vi.hoisted(() => vi.fn());
 const getGenerationsMock = vi.hoisted(() => vi.fn());
 const uploadAssetFileMock = vi.hoisted(() => vi.fn());
 const loadMediaPageMock = vi.hoisted(() => vi.fn());
+const loadFavoritePageMock = vi.hoisted(() => vi.fn());
 const authMock = vi.hoisted(() => ({ signedIn: true }));
 
 const OriginalObserver = globalThis.IntersectionObserver;
@@ -47,6 +53,7 @@ vi.mock("@/components/auth/hooks", () => ({
 
 vi.mock("./actions", () => ({
   submitGeneration: submitGenerationMock,
+  readStudioBalance: readBalanceMock,
   deleteGeneration: vi.fn(),
   revalidateUserMedia: vi.fn(),
 }));
@@ -55,6 +62,7 @@ vi.mock("@/lib/media/client", () => ({
   getGenerationStatuses: getGenerationStatusesMock,
   getGenerations: getGenerationsMock,
   loadMediaPage: loadMediaPageMock,
+  loadFavoritePage: loadFavoritePageMock,
 }));
 
 const GENERATE: Record<GenerationMode, RegExp> = {
@@ -69,7 +77,7 @@ async function selectTask(label: string) {
   await userEvent.click(await screen.findByRole("menuitemradio", { name: label }));
 }
 
-const generation: EngineGeneration = {
+const generation: EngineGenerationView = {
   id: "99999999-9999-4999-8999-999999999999",
   status: "queued",
   priceMicros: 430_000,
@@ -78,6 +86,18 @@ const generation: EngineGeneration = {
   failureCode: null,
   createdAt: "2026-11-26T09:00:00.000Z",
   completedAt: null,
+  prompt: "a lighthouse",
+  modelId: testModels[0]!.id,
+  settings: {
+    mode: "video",
+    resolution: "720p",
+    aspectRatio: "16:9",
+    durationSeconds: 5,
+    audio: false,
+    task: "text_to_video",
+  },
+  inputs: [],
+  output: null,
 };
 
 const outputAsset: EngineAssetView = {
@@ -99,17 +119,7 @@ const outputAsset: EngineAssetView = {
 const generationView: EngineGenerationView = {
   ...generation,
   status: "succeeded",
-  prompt: "a lighthouse",
-  modelId: testModels[0]?.id ?? "model",
-  settings: {
-    mode: "video",
-    resolution: "720p",
-    aspectRatio: "16:9",
-    durationSeconds: 5,
-    audio: false,
-    task: "text_to_video",
-  },
-  inputs: [],
+  outputAssetId: outputAsset.id,
   output: outputAsset,
 };
 
@@ -127,19 +137,14 @@ function TransitionHarness({ mode }: { mode: GenerationMode }) {
   const [inStudio, setInStudio] = useState(false);
 
   useEffect(() => {
-    routerMock.push.mockImplementation(() => setInStudio(true));
+    routerMock.push.mockImplementation((href: string) => {
+      setSearchParams(href.split("?")[1] ?? "");
+      setInStudio(true);
+    });
   }, []);
 
   if (inStudio) {
-    return (
-      <Studio
-        initialMode={mode}
-        models={testModels}
-        takes={testMediaItems.slice(0, 4)}
-        assets={testMediaItems}
-        balance={10.54}
-      />
-    );
+    return <Studio initialMode={mode} models={testModels} takes={testMediaItems.slice(0, 4)} assets={testMediaItems} />;
   }
 
   return <PromptComposer models={testModels} />;
@@ -149,7 +154,6 @@ function renderStudio(
   mode: GenerationMode = "video",
   assets = testMediaItems,
   models = testModels,
-  balance = 10.54,
   attachment?: string | ComposerAttachment,
   favorites: MediaItem[] = [],
   presets: MediaItem[] = [],
@@ -167,7 +171,6 @@ function renderStudio(
           assets={assets}
           favorites={favorites}
           presets={presets}
-          balance={balance}
         />
       </TooltipProvider>
     </Provider>,
@@ -183,16 +186,21 @@ describe("studio generation submit", () => {
   beforeEach(() => {
     authMock.signedIn = true;
     window.sessionStorage.clear();
+    resetLiveBalance();
+    readBalanceMock.mockReset().mockResolvedValue(null);
     submitGenerationMock.mockReset();
     getGenerationStatusesMock.mockReset();
     getGenerationsMock.mockReset();
     uploadAssetFileMock.mockReset();
     loadMediaPageMock.mockReset();
-    getGenerationStatusesMock.mockResolvedValue({ ok: false, status: 404, message: "not found" });
+    loadFavoritePageMock.mockReset();
+    getGenerationStatusesMock.mockResolvedValue({ ok: false, status: 503, message: "offline" });
   });
 
   afterEach(() => {
     globalThis.IntersectionObserver = OriginalObserver;
+    setSearchParams("");
+    resetLiveBalance();
   });
 
   it("submits the prompt and shows the accepted state", async () => {
@@ -208,21 +216,49 @@ describe("studio generation submit", () => {
       expect.objectContaining({
         prompt: "a lighthouse",
         idempotencyKey: expect.any(String),
+        maxPriceMicros: 637_500,
         inputs: [],
         settings: expect.objectContaining({ task: "text_to_video" }),
       }),
     );
   });
 
-  it("restores renders after a reload", async () => {
+  it("submits only the ratios and durations offered for the resolution and task", async () => {
+    const model = testModels[0]!;
+    renderStudio("video", testMediaItems, [
+      {
+        ...model,
+        capabilities: {
+          ...model.capabilities,
+          aspectRatiosByResolution: { "720p": ["16:9"], "1080p": ["9:16"] },
+          durationsByTask: { text_to_video: [4, 6, 8] },
+        },
+      },
+    ]);
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
-
-    const { unmount } = renderStudio();
     await generate();
-    await screen.findByText("Rendering your video…");
-    unmount();
+    expect(submitGenerationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        settings: expect.objectContaining({ resolution: "1080p", aspectRatio: "9:16", durationSeconds: 4 }),
+        maxPriceMicros: 510000,
+      }),
+    );
+  });
 
-    renderStudio();
+  it("resumes the server's active jobs on reload without storing private renders", async () => {
+    render(
+      <Provider>
+        <TooltipProvider>
+          <Studio
+            initialMode="video"
+            models={testModels}
+            initialGenerations={[generationToRender(generation, "Motion")]}
+          />
+        </TooltipProvider>
+      </Provider>,
+    );
+    await waitFor(() => expect(getGenerationStatusesMock).toHaveBeenCalledWith([generation.id]));
+    expect(window.sessionStorage.length).toBe(0);
 
     const generationsTab = screen.getByRole("tab", { name: /My generations/ });
     expect(generationsTab).toHaveAttribute("aria-selected", "false");
@@ -230,17 +266,78 @@ describe("studio generation submit", () => {
 
     await userEvent.click(generationsTab);
     expect(await screen.findByText("Rendering your video…")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove generation" })).not.toBeInTheDocument();
+  });
+
+  it("does not display or poll a previously signed-in account's history", async () => {
+    const store = createStore();
+    store.set(shellChromeAtom, Promise.resolve({ studio: { ...EMPTY_APP_SHELL_CHROME.studio, models: testModels } }));
+    await act(async () => {
+      render(
+        <Provider store={store}>
+          <TooltipProvider>
+            <Suspense fallback={null}>
+              <StudioRoute mode="video" owner="different" history={[generation]} cursor="private" />
+            </Suspense>
+          </TooltipProvider>
+        </Provider>,
+      );
+    });
+    await userEvent.click(await screen.findByRole("tab", { name: /My generations/ }));
+    expect(await screen.findByText("Nothing rendered yet")).toBeInTheDocument();
+    expect(getGenerationStatusesMock).not.toHaveBeenCalled();
+    expect(getGenerationsMock).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Reference images" }));
+    expect(screen.queryByRole("button", { name: "Image Frame 02" })).not.toBeInTheDocument();
   });
 
   it("redirects a signed-out visitor before checking the balance", async () => {
     authMock.signedIn = false;
 
-    renderStudio("video", testMediaItems, testModels, 0);
+    renderStudio("video", testMediaItems, testModels);
     await generate();
 
     expect(routerMock.push).toHaveBeenCalledWith("/login");
     expect(submitGenerationMock).not.toHaveBeenCalled();
     expect(screen.queryByText(/Not enough balance/)).not.toBeInTheDocument();
+  });
+
+  it("restores an anonymous draft once after a full login navigation", async () => {
+    authMock.signedIn = false;
+    const guest = renderStudio();
+    await selectTask("Edit Video");
+    await userEvent.click(screen.getByRole("button", { name: "Duration: 5s" }));
+    screen.getByRole("slider", { name: "Duration" }).focus();
+    await userEvent.keyboard("{ArrowRight}{Escape}");
+    await generate();
+    guest.unmount();
+
+    authMock.signedIn = true;
+    renderStudio();
+    expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveValue("a lighthouse");
+    expect(screen.getByRole("button", { name: "Duration: 6s" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add reference: Source video" })).toBeInTheDocument();
+    expect(window.sessionStorage.length).toBe(0);
+    expect(submitGenerationMock).not.toHaveBeenCalled();
+  });
+
+  it("retires missing active IDs and deleted outputs without leaving a spinner", async () => {
+    const missing = generationToRender(generation, "Motion");
+    const deleted = { ...missing, id: "deleted", generationId: "deleted" };
+    getGenerationStatusesMock.mockResolvedValue({
+      ok: true,
+      generations: [{ ...generationView, id: "deleted", output: null }],
+    });
+    render(
+      <Provider>
+        <TooltipProvider>
+          <Studio initialMode="video" models={testModels} initialGenerations={[missing, deleted]} />
+        </TooltipProvider>
+      </Provider>,
+    );
+    await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
+    expect(await screen.findByText("Nothing rendered yet")).toBeInTheDocument();
+    expect(getGenerationStatusesMock).toHaveBeenCalledTimes(1);
   });
 
   it("moves a queued render to ready when polling completes", async () => {
@@ -295,6 +392,7 @@ describe("studio generation submit", () => {
 
   it("shows a failed render and reuses its settings", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
+    readBalanceMock.mockResolvedValueOnce(0.5).mockResolvedValueOnce(1);
     getGenerationStatusesMock.mockResolvedValue({
       ok: true,
       generations: [{ ...generationView, status: "failed", output: null, failureCode: "MODEL_ERROR" }],
@@ -305,6 +403,7 @@ describe("studio generation submit", () => {
 
     expect(await screen.findByText("This render didn't finish")).toBeInTheDocument();
     expect(screen.getByText("MODEL_ERROR")).toBeInTheDocument();
+    await waitFor(() => expect(getLiveBalance()).toBe(1));
 
     await userEvent.click(screen.getByRole("button", { name: "Reuse settings" }));
 
@@ -320,7 +419,7 @@ describe("studio generation submit", () => {
       })
       .mockResolvedValueOnce({
         ok: true,
-        generation: { ...generation, id: "22222222-2222-4222-8222-222222222222" },
+        generation: { ...generation, prompt: "second", id: "22222222-2222-4222-8222-222222222222" },
       });
 
     renderStudio();
@@ -344,6 +443,44 @@ describe("studio generation submit", () => {
 
     expect(await screen.findByText("Network down")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveValue("a lighthouse");
+  });
+
+  it("retries a lost response with the same key and shows the actual completed replay", async () => {
+    submitGenerationMock.mockRejectedValueOnce(new Error("Offline")).mockResolvedValueOnce({
+      ok: true,
+      generation: { ...generationView, prompt: "server snapshot" },
+    });
+    renderStudio();
+    await generate();
+    await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(submitGenerationMock.mock.calls[1][0]).toEqual(submitGenerationMock.mock.calls[0][0]);
+    expect(await screen.findByRole("button", { name: "server snapshot" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", "/api/media/asset-1?download=1");
+    expect(getGenerationStatusesMock).not.toHaveBeenCalled();
+  });
+
+  it("rotates the retry key when the payload changes", async () => {
+    submitGenerationMock.mockRejectedValue(new Error("Offline"));
+    renderStudio();
+    await generate();
+    await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), " at night");
+    await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    const [first, second] = submitGenerationMock.mock.calls;
+    expect(first[0].prompt).toBe("a lighthouse");
+    expect(second[0].prompt).toBe("a lighthouse at night");
+    expect(second[0].idempotencyKey).not.toBe(first[0].idempotencyKey);
+  });
+
+  it("leaves a modified draft intact when the preceding submission is accepted", async () => {
+    const pending = Promise.withResolvers<{ ok: true; generation: EngineGenerationView }>();
+    submitGenerationMock.mockReturnValue(pending.promise);
+    renderStudio();
+    await generate();
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    await userEvent.type(prompt, " by the sea");
+    await act(async () => pending.resolve({ ok: true, generation }));
+    expect(prompt).toHaveValue("a lighthouse by the sea");
+    expect(await screen.findByText("Rendering your video…")).toBeInTheDocument();
   });
 
   it("clears the prompt and references after the generation is accepted", async () => {
@@ -373,11 +510,33 @@ describe("studio generation submit", () => {
     await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
 
     expect(await screen.findByRole("textbox", { name: "Prompt" })).toHaveValue("a lighthouse");
-    expect(routerMock.push).toHaveBeenCalledWith("/create/video");
+    expect(routerMock.push).toHaveBeenCalledWith("/create/video?model=aquile-motion-2");
+  });
+
+  it("carries the chosen model and opens a task that accepts the uploaded clip", async () => {
+    uploadAssetFileMock.mockResolvedValue({ ok: true, item: testMediaItems[0] });
+    const { container } = render(
+      <Provider>
+        <TooltipProvider>
+          <TransitionHarness mode="video" />
+        </TooltipProvider>
+      </Provider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Aquile Motion 2" }));
+    const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
+    await userEvent.click(within(dialog).getByRole("button", { name: /Seedance/ }));
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [new File(["clip"], "clip.mp4", { type: "video/mp4" })] },
+    });
+    await screen.findByText("clip.mp4");
+    await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
+    expect(await screen.findByRole("button", { name: "Remove Motion Clip 01" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Seedance" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Video Studio" })).toHaveTextContent("Edit Video");
   });
 
   it("attaches a matching home reference on load", async () => {
-    renderStudio("video", testMediaItems, testModels, 10.54, "Image Frame 02.png");
+    renderStudio("video", testMediaItems, testModels, "Image Frame 02.png");
 
     await waitFor(() => expect(screen.getByText("Reference images")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Remove Image Frame 02" })).toBeInTheDocument();
@@ -391,7 +550,7 @@ describe("studio generation submit", () => {
       origin: "uploaded" as const,
     };
 
-    renderStudio("video", [], testModels, 10.54, { name: "frame.png", asset: uploaded });
+    renderStudio("video", [], testModels, { name: "frame.png", asset: uploaded });
 
     await waitFor(() => expect(screen.getByText("Reference images")).toBeInTheDocument());
     expect(screen.getByRole("button", { name: "Remove Home Upload" })).toBeInTheDocument();
@@ -523,7 +682,7 @@ describe("studio generation submit", () => {
   });
 
   it("picks a reference from favorites", async () => {
-    renderStudio("video", testMediaItems, testModels, 10.54, undefined, [testMediaItems[1]!]);
+    renderStudio("video", testMediaItems, testModels, undefined, [testMediaItems[1]!]);
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
@@ -567,7 +726,7 @@ describe("studio generation submit", () => {
       kind: "image" as const,
     };
 
-    renderStudio("video", [], testModels, 10.54, undefined, [], [preset]);
+    renderStudio("video", [], testModels, undefined, [], [preset]);
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Viral" }));
@@ -587,7 +746,7 @@ describe("studio generation submit", () => {
       kind: "image" as const,
     };
 
-    renderStudio("video", [], testModels, 10.54, undefined, [], [preset]);
+    renderStudio("video", [], testModels, undefined, [], [preset]);
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
@@ -595,7 +754,7 @@ describe("studio generation submit", () => {
   });
 
   it("offers upload and explore when favorites are empty", async () => {
-    renderStudio("video", testMediaItems, testModels, 10.54, undefined, []);
+    renderStudio("video", testMediaItems, testModels, undefined, []);
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
@@ -616,7 +775,7 @@ describe("studio generation submit", () => {
     };
     uploadAssetFileMock.mockResolvedValue({ ok: true, item: uploaded });
 
-    renderStudio("video", [], testModels, 10.54);
+    renderStudio("video", [], testModels);
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Uploaded" }));
@@ -755,27 +914,28 @@ describe("studio generation submit", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  it("checks the balance before queuing", async () => {
-    renderStudio("video", testMediaItems, testModels, 0);
+  it("lets the engine authorize a hold after a top-up even if the page balance is stale", async () => {
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+    readBalanceMock.mockResolvedValue(8.25);
+    renderStudio("video", testMediaItems, testModels);
     await screen.findByText("$0.64");
     await generate();
 
-    expect((await screen.findAllByText("Not enough balance")).length).toBeGreaterThan(0);
-    expect(submitGenerationMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(getLiveBalance()).toBe(8.25));
+    expect(submitGenerationMock).toHaveBeenCalledOnce();
   });
 
-  it("hides the balance warning when the new options are affordable", async () => {
-    renderStudio("video", testMediaItems, testModels, 0.55);
-    await screen.findByText("$0.64");
+  it("shows a 402 even when the page balance looks sufficient and permits another attempt", async () => {
+    submitGenerationMock
+      .mockResolvedValueOnce({ ok: false, status: 402, message: "Short balance." })
+      .mockResolvedValueOnce({ ok: true, generation });
+    renderStudio();
     await generate();
 
-    expect((await screen.findAllByText("Not enough balance")).length).toBeGreaterThan(0);
-
-    await userEvent.click(screen.getByRole("button", { name: "Duration: 5s" }));
-    screen.getByRole("slider", { name: "Duration" }).focus();
-    await userEvent.keyboard("{ArrowLeft}");
-
-    await waitFor(() => expect(screen.queryByText("Not enough balance")).not.toBeInTheDocument());
+    expect(await screen.findByRole("alert")).toHaveTextContent("Not enough balance");
+    await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
+    expect(await screen.findByText("Rendering your video…")).toBeInTheDocument();
+    expect(screen.queryByText("Not enough balance")).not.toBeInTheDocument();
   });
 
   it("inserts an @ reference into the prompt", async () => {
@@ -904,7 +1064,7 @@ describe("studio generation submit", () => {
   it("routes a short balance to top-ups", async () => {
     submitGenerationMock.mockResolvedValue({ ok: false, status: 402, message: "Insufficient funds." });
 
-    renderStudio("video", testMediaItems, testModels, 0.4);
+    renderStudio("video", testMediaItems, testModels);
     await generate();
 
     expect((await screen.findAllByText("Not enough balance")).length).toBeGreaterThan(0);
@@ -912,7 +1072,6 @@ describe("studio generation submit", () => {
     expect(
       screen.getAllByText("Your balance is too low for this generation. Top up and try again.").length,
     ).toBeGreaterThan(0);
-    expect(screen.getByRole("tab", { name: /My generations/ })).not.toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -957,6 +1116,7 @@ describe("studio generation submit", () => {
 
     expect(submitGenerationMock).toHaveBeenCalledWith(
       expect.objectContaining({
+        maxPriceMicros: 18_000,
         settings: expect.objectContaining({
           mode: "audio",
           resolution: "MP3",
@@ -967,8 +1127,10 @@ describe("studio generation submit", () => {
     );
   });
 
-  it("stops loading assets when the next page fails", async () => {
-    loadMediaPageMock.mockResolvedValue({ ok: false, status: 500, message: "Nope." });
+  it("keeps loaded assets and only retries a failed page on request", async () => {
+    loadMediaPageMock
+      .mockResolvedValueOnce({ ok: false, status: 500, message: "Nope." })
+      .mockResolvedValueOnce({ ok: true, ownerId: "user-1", items: testMediaItems.slice(10), nextCursor: null });
     globalThis.IntersectionObserver = InViewObserver as never;
 
     render(
@@ -988,12 +1150,24 @@ describe("studio generation submit", () => {
     await selectTask("Edit Video");
     await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
-    await waitFor(() => expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load more items.");
+    expect(screen.getByRole("button", { name: "Motion Clip 01" })).toBeInTheDocument();
+    expect(document.querySelector("[data-picker-skeleton]")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Viral" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(loadMediaPageMock).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "Motion Clip 11" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("button", { name: "Motion Clip 11" })).toBeInTheDocument();
+    expect(loadMediaPageMock).toHaveBeenNthCalledWith(2, { cursor: "cursor-1" });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("stops loading assets when the next page throws", async () => {
-    loadMediaPageMock.mockRejectedValue(new Error("network"));
+  it("replaces an empty favorites skeleton with a retry after a network error", async () => {
+    loadFavoritePageMock
+      .mockRejectedValueOnce(new Error("network"))
+      .mockResolvedValueOnce({ ok: true, ownerId: "user-1", items: testMediaItems.slice(10), nextCursor: null });
     globalThis.IntersectionObserver = InViewObserver as never;
 
     render(
@@ -1003,7 +1177,7 @@ describe("studio generation submit", () => {
             initialMode="video"
             models={testModels}
             assets={testMediaItems.slice(0, 6)}
-            initialAssetsCursor="cursor-1"
+            initialFavoritesCursor="favorites-1"
           />
         </TooltipProvider>
       </Provider>,
@@ -1013,8 +1187,17 @@ describe("studio generation submit", () => {
     await selectTask("Edit Video");
     await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
-    await waitFor(() => expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" }));
-    expect(screen.queryByRole("button", { name: "Motion Clip 11" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Favorites" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load more items.");
+    expect(document.querySelector("[data-picker-skeleton]")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Favorites" }));
+    expect(loadFavoritePageMock).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("button", { name: "Motion Clip 11" })).toBeInTheDocument();
+    expect(loadFavoritePageMock).toHaveBeenNthCalledWith(2, "favorites-1");
+    expect(loadMediaPageMock).not.toHaveBeenCalled();
   });
 
   it("submits audio generations with audio settings", async () => {

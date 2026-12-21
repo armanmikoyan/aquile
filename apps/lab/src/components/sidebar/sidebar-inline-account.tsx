@@ -12,7 +12,7 @@ import { useDismiss } from "./hooks";
 import { SidebarInlinePane } from "./sidebar-inline-pane";
 import type { SidebarInlineAccountProps } from "./types";
 
-export function SidebarInlineAccount({ onNavigate, balance = 0, accountLinks }: SidebarInlineAccountProps) {
+export function SidebarInlineAccount({ onNavigate, balance, accountLinks }: SidebarInlineAccountProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { user, loading } = useSessionUser();

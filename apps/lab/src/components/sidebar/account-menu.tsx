@@ -11,7 +11,7 @@ export function AccountMenu({
   align,
   email,
   avatarUrl,
-  balance = 0,
+  balance,
   accountLinks = ACCOUNT_LINKS,
   onSignOut,
   onPointerEnter,

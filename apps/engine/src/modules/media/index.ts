@@ -5,12 +5,12 @@ import * as service from "./service";
 export const media = {
   deleteOwnedAsset: service.deleteOwnedAsset,
   getAsset: service.getAsset,
-  getOwnedAssets: service.getOwnedAssets,
   getSharedAsset: service.getSharedAsset,
   getSharedAssets: service.getSharedAssets,
   getVisibleAsset: service.getVisibleAsset,
   getVisibleAssets: service.getVisibleAssets,
   registerOutput: service.registerOutput,
+  publishOutput: service.publishOutput,
   runUploadSweeper: service.runUploadSweeper,
   sharedUrlTtlSeconds: SHARED_DOWNLOAD_URL_TTL_SECONDS,
 };

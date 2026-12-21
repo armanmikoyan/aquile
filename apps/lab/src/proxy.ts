@@ -2,9 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clearSessionCookies, setSessionCookies } from "@/lib/auth/cookies";
 import { ENGINE_AUTH_PATHS, REFRESH_COOKIE, SESSION_COOKIE } from "@/lib/auth/constants";
 import { OAUTH_COOKIE } from "@/lib/auth/oauth/constants";
+import { isOAuthCookie } from "@/lib/auth/oauth/cookies";
 import { publicOrigin } from "@/lib/auth/origin";
 import type { AuthSession } from "@aquile/contracts/auth";
-import { isRejectedToken } from "@/lib/auth/utils";
+import { isRejectedToken, loginHref } from "@/lib/auth/utils";
 import { engineRequest } from "@/lib/engine";
 
 const studios = new Set(["video", "image", "audio"]);
@@ -39,9 +40,17 @@ function route(request: NextRequest): NextResponse {
   const { pathname, search, searchParams } = request.nextUrl;
   const next = () => NextResponse.next({ request: { headers: request.headers } });
 
-  if (pathname === "/" && request.cookies.has(OAUTH_COOKIE) && searchParams.has("code")) {
+  if (pathname === "/" && searchParams.has("code")) {
+    const pending = request.cookies.getAll().filter(isOAuthCookie);
+    if (!pending.length) return next();
+
     const callback = new URL("/api/auth/callback", publicOrigin(request));
     callback.search = search;
+    // The provider's site-URL fallback may strip the attempt. Never guess
+    // between multiple verifiers.
+    if (!searchParams.has("attempt") && pending.length === 1 && pending[0].name !== OAUTH_COOKIE) {
+      callback.searchParams.set("attempt", pending[0].name.slice(OAUTH_COOKIE.length + 1));
+    }
 
     return NextResponse.redirect(callback);
   }
@@ -49,10 +58,7 @@ function route(request: NextRequest): NextResponse {
   if (pathname.startsWith("/settings")) {
     if (request.cookies.has(SESSION_COOKIE) || request.cookies.has(REFRESH_COOKIE)) return next();
 
-    const login = new URL("/login", publicOrigin(request));
-    login.searchParams.set("next", `${pathname}${search}`);
-
-    return NextResponse.redirect(login);
+    return NextResponse.redirect(new URL(loginHref(pathname, search), publicOrigin(request)));
   }
 
   const [section, mode, ...rest] = pathname.split("/").filter(Boolean);
@@ -64,6 +70,11 @@ function route(request: NextRequest): NextResponse {
 }
 
 export async function proxy(request: NextRequest) {
+  // Do not rotate a cookie while the route is clearing or replacing it.
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/api/auth/") && (pathname !== "/api/auth/session" || request.method !== "GET"))
+    return route(request);
+
   const session = await refreshSession(request);
   const response = route(request);
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, vi } from "vitest";
 
 const unexpected = new Set<string>();
-export async function rejectRequest(input: RequestInfo | URL): Promise<Response> {
+export async function rejectRequest(input: RequestInfo | URL, _init?: RequestInit): Promise<Response> {
   const url = input instanceof Request ? input.url : String(input);
   unexpected.add(url);
   throw new Error(`Unexpected fetch: ${url}`);

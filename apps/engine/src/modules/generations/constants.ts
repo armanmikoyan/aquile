@@ -24,6 +24,8 @@ export const QUEUE = {
   maxAttempts: 3,
   retryDelaysSeconds: [30, 120],
   idleDelayMs: 2000,
+  recoveryIntervalMs: 15_000,
+  recoveryBatch: 25,
 } as const;
 
 export const FAILURE_CODES = {
@@ -43,6 +45,9 @@ export const GENERATION_ERRORS = {
   invalidKind: "kind must be create or edit.",
   invalidPrompt: `prompt must be text of up to ${LIMITS.promptLength} characters.`,
   invalidModel: "modelId must be a model id or slug.",
+  invalidMaxPrice: "maxPriceMicros must be a nonnegative integer.",
+  priceChanged: "The generation price has increased. Refresh to review the new price before submitting.",
+  settling: "This generation is still being settled. Try again shortly.",
   invalidSettings:
     "settings needs mode (video, image or audio), resolution and aspectRatio; durationSeconds and audio are optional.",
   invalidInputs: `inputs must be up to ${LIMITS.inputs} items of { assetId, role }.`,

@@ -283,7 +283,7 @@ describe("referenceEntries", () => {
     expect(entries.map((entry) => entry.label)).toEqual(["@Image 1", "@Image 2", "@Video 1", "@Video 2"]);
   });
 
-  it("labels audio assets and skips ones missing from the library", () => {
+  it("labels audio assets and resolves off-page previews via the media route", () => {
     const audio = { ...testMediaItems[1], id: "audio-1", kind: "audio" as const, title: "Voiceover" };
     const entries = referenceEntries(
       [
@@ -293,7 +293,10 @@ describe("referenceEntries", () => {
       [audio],
     );
 
-    expect(entries).toEqual([expect.objectContaining({ asset: audio, label: "@Audio 1" })]);
+    expect(entries).toMatchObject([
+      { asset: audio, label: "@Audio 1" },
+      { asset: { id: "missing", src: "/api/media/missing" }, label: "@Image 1" },
+    ]);
   });
 
   it("splits prompt references and leaves unknown handles as text", () => {

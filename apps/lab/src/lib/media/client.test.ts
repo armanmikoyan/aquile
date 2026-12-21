@@ -9,7 +9,7 @@ describe("Studio reads", () => {
     vi.stubGlobal("fetch", fetchMock);
     await Promise.all([getGenerationStatuses(["b", "a"]), getGenerationStatuses(["a", "b"])]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith("/api/studio?resource=status&ids=a%2Cb", { cache: "no-store" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/generations?ids=a%2Cb", { cache: "no-store" });
     await getGenerationStatuses(["a", "b"]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });

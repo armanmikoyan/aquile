@@ -19,7 +19,7 @@ vi.mock("@/components/auth/hooks", () => ({
   useLoginHref: () => "/login",
 }));
 
-import { attachmentAtom } from "@/components/studio/state";
+import { attachmentAtom } from "@/lib/generations/draft";
 import { Assets } from ".";
 import { AssetsSkeleton } from "./assets-skeleton";
 import { routerMock, setSearchParams } from "@/test/mocks/navigation";
@@ -77,6 +77,35 @@ describe("assets", () => {
     expect(visibleTiles()).toHaveLength(assetItems.length + 1);
   });
 
+  it("keeps loaded assets and retries a failed cursor only on request", async () => {
+    const older = testMediaItems[10]!;
+    loadMediaPageMock
+      .mockResolvedValueOnce({ ok: false, status: 503, message: "Unavailable" })
+      .mockResolvedValueOnce({ ok: true, items: [older], nextCursor: "cursor-2" })
+      .mockResolvedValueOnce({ ok: true, items: [], nextCursor: null });
+    globalThis.IntersectionObserver = InViewObserver as never;
+
+    const { container } = render(<Assets assets={assetItems} initialCursor="cursor-1" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load more items.");
+    expect(visibleTiles()).toHaveLength(assetItems.length);
+    expect(loadMediaPageMock).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByRole("button", { name: /^Uploaded/ }));
+    expect(container.querySelector("[data-assets-loading]")).toBeNull();
+    expect(screen.queryByText("No assets in this filter")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^All/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByRole("img", { name: older.title })).toBeInTheDocument();
+    expect(loadMediaPageMock.mock.calls).toEqual([
+      [{ cursor: "cursor-1" }],
+      [{ cursor: "cursor-1" }],
+      [{ cursor: "cursor-2" }],
+    ]);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("narrows the grid to generated or uploaded assets", async () => {
     const origins = assetItems.map((asset, index) => ({
       ...asset,
@@ -93,7 +122,7 @@ describe("assets", () => {
     const asset = assetItems.find((item) => item.kind === "image")!;
     const { container } = render(<Assets assets={[asset]} />);
 
-    expect(container.querySelector("[data-media-skeleton]")).toBeNull();
+    expect(container.querySelector("[data-media-skeleton]")).not.toBeNull();
     expect(screen.queryByRole("img", { name: "Image" })).not.toBeInTheDocument();
 
     fireEvent.load(screen.getByRole("img", { name: asset.title }));

@@ -49,6 +49,8 @@ describe("formatUSD", () => {
     expect(formatUSD(0.6)).toBe("$0.60");
     expect(formatUSD(25)).toBe("$25.00");
     expect(formatUSD(0)).toBe("$0.00");
+    expect(formatUSD(0.000001)).toBe("$0.000001");
+    expect(formatUSD(-0.003)).toBe("-$0.003");
   });
 });
 
@@ -57,5 +59,6 @@ describe("formatUSDRate", () => {
     expect(formatUSDRate(0.085)).toBe("$0.085");
     expect(formatUSDRate(0.072)).toBe("$0.072");
     expect(formatUSDRate(0.1)).toBe("$0.10");
+    expect(formatUSDRate(0.000123)).toBe("$0.000123");
   });
 });

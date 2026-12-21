@@ -1,6 +1,6 @@
 import { formatUSD, microsToUSD } from "@/lib/billing/money";
 import { BILLING_COPY, TRANSACTION_DATE_LOCALE, TRANSACTION_DISPLAY } from "./constants";
-import type { EngineTransaction, UsageTransaction } from "./types";
+import type { EngineTransaction, EngineTransactionPage, UsageTransaction } from "./types";
 
 const transactionDate = new Intl.DateTimeFormat(TRANSACTION_DATE_LOCALE, {
   month: "short",
@@ -21,7 +21,30 @@ export function toTransaction(entry: EngineTransaction): UsageTransaction {
       ? `${BILLING_COPY.usage.generation} ${entry.generationId.slice(0, 8)}`
       : BILLING_COPY.usage.account,
     date,
-    amount: `${display.credit ? "+" : "−"}${formatUSD(microsToUSD(entry.amountMicros))}`,
+    amount: `${display.sign}${formatUSD(microsToUSD(entry.amountMicros))}`,
     status: display.status,
+  };
+}
+
+export function toUsagePage(data: EngineTransactionPage | null) {
+  const summary = data?.summary;
+  if (
+    !data ||
+    !Array.isArray(data.transactions) ||
+    !summary ||
+    !Number.isSafeInteger(summary.todayMicros) ||
+    !Number.isSafeInteger(summary.monthMicros) ||
+    !Number.isSafeInteger(summary.allTimeMicros)
+  )
+    return null;
+
+  return {
+    transactions: data.transactions.map(toTransaction),
+    summary: {
+      today: microsToUSD(summary.todayMicros),
+      month: microsToUSD(summary.monthMicros),
+      allTime: microsToUSD(summary.allTimeMicros),
+    },
+    nextCursor: data.nextCursor,
   };
 }

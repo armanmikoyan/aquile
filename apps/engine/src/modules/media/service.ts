@@ -1,3 +1,4 @@
+import type { Transaction } from "@/infra/database/types";
 import { randomUUID } from "node:crypto";
 import { logger } from "@/infra/logger";
 import * as storage from "@/infra/storage";
@@ -86,22 +87,7 @@ async function withGenerationInputUrls(assets: MediaAsset[], viewerId: string): 
   const urls = new Map(views.map((view) => [view.id, view.url]));
   for (const id of urls.keys()) inputIds.delete(id);
 
-  if (inputIds.size > 0) {
-    const wanted = [...inputIds];
-    const owned = await repository.findOwnedReady(viewerId, wanted);
-    const signedOwned = await Promise.all(owned.map((asset) => signedView(asset)));
-
-    for (const asset of signedOwned) urls.set(asset.id, asset.url);
-
-    const missing = wanted.filter((id) => !urls.has(id));
-
-    if (missing.length > 0) {
-      const shared = await repository.findSharedReady(missing);
-      const signedShared = await Promise.all(shared.map((asset) => signedView(asset)));
-
-      for (const asset of signedShared) urls.set(asset.id, asset.url);
-    }
-  }
+  for (const input of await getVisibleAssets(viewerId, [...inputIds])) urls.set(input.id, input.url);
 
   return views.map((view) => {
     if (!view.generation) return view;
@@ -159,6 +145,7 @@ export async function completeUpload(ownerUserId: string, assetId: string): Prom
   if (!asset || asset.ownerUserId !== ownerUserId) throw notFound(MEDIA_ERRORS.notFound);
 
   if (asset.completedAt) return signedView(asset);
+  if (asset.origin === "generated") throw notFound(MEDIA_ERRORS.notFound);
 
   const stored = await storage.headObject(objectLocation(asset));
 
@@ -172,19 +159,14 @@ export async function completeUpload(ownerUserId: string, assetId: string): Prom
     throw unprocessable(MEDIA_ERRORS.mismatch);
   }
 
-  return signedView(await repository.markCompleted(asset.id, stored.contentLength));
+  const ready = await repository.markCompleted(asset.id, stored.contentLength);
+  if (!ready) throw notFound(MEDIA_ERRORS.notFound);
+  return signedView(ready);
 }
 
 /** One page of the signed-in user's ready assets, newest first, each with a short-lived signed URL. */
 export async function listAssets(ownerUserId: string, query: MediaListQuery): Promise<AssetPage> {
-  const rows = await repository.listForOwner(
-    ownerUserId,
-    query.limit + 1,
-    query.cursor,
-    query.kind,
-    query.origin,
-    query.favorite,
-  );
+  const rows = await repository.listForOwner(ownerUserId, query.limit + 1, query.cursor, query.kind, query.origin);
   const page = toPage(rows, query.limit);
 
   return {
@@ -221,18 +203,7 @@ export async function getDownload(viewerId: string, assetId: string): Promise<As
   return signedView(asset, DOWNLOAD_URL_TTL_SECONDS, downloadDisposition(asset));
 }
 
-/** Save or clear a favorite on one of the owner's ready assets. */
-export async function setFavorite(ownerUserId: string, assetId: string, favorite: boolean): Promise<void> {
-  const asset = await findAsset(assetId);
-
-  if (!asset || asset.ownerUserId !== ownerUserId) throw notFound(MEDIA_ERRORS.notFound);
-
-  if (favorite && !asset.completedAt) throw unprocessable(MEDIA_ERRORS.notReady);
-
-  await repository.setFavorite(asset.id, favorite);
-}
-
-/** Store a file the server produced, such as a generation output, as a ready asset of its owner. */
+/** Stage an output before storage I/O. Only the winning generation attempt publishes it. */
 export async function registerOutput(ownerUserId: string, file: OutputFile): Promise<AssetView> {
   const type = mediaType(file.contentType);
 
@@ -241,41 +212,31 @@ export async function registerOutput(ownerUserId: string, file: OutputFile): Pro
   const id = randomUUID();
   const key = storageKey(ownerUserId, id, type.extension);
 
+  const asset = await repository.insert({
+    id,
+    ownerUserId,
+    kind: type.kind,
+    origin: "generated",
+    contentType: type.contentType,
+    sizeBytes: file.body.length,
+    storageKey: key,
+    width: file.width ?? null,
+    height: file.height ?? null,
+    durationMs: file.durationMs ?? null,
+    aspectRatio: file.aspectRatio ?? null,
+  });
   await storage.putObject({ bucket: bucketFor({ ownerUserId }), key, body: file.body, contentType: type.contentType });
-
-  const asset = await repository.insert(
-    {
-      id,
-      ownerUserId,
-      kind: type.kind,
-      origin: "generated",
-      contentType: type.contentType,
-      sizeBytes: file.body.length,
-      storageKey: key,
-      width: file.width ?? null,
-      height: file.height ?? null,
-      durationMs: file.durationMs ?? null,
-      aspectRatio: file.aspectRatio ?? null,
-    },
-    true,
-  );
 
   return toAssetView(asset);
 }
 
-/** A user's ready assets among `assetIds`, such as a generation's inputs and output, each with a URL. */
-export async function getOwnedAssets(ownerUserId: string, assetIds: string[]): Promise<AssetView[]> {
-  const ids = [...new Set(assetIds)].filter(isUuid);
-
-  if (ids.length === 0) return [];
-
-  const assets = await repository.findOwnedReady(ownerUserId, ids);
-
-  return Promise.all(assets.map((asset) => signedView(asset)));
+export async function publishOutput(id: string, tx: Transaction) {
+  if (!(await repository.publishOutput(id, tx))) throw conflict("Output expired before publication.");
 }
 
 /** Remove one of the owner's assets: the row first, then its stored object. */
-export async function deleteOwnedAsset(ownerUserId: string, assetId: string): Promise<void> {
+export async function deleteOwnedAsset(ownerUserId: string, assetId: string, tx?: Transaction): Promise<void> {
+  if (tx) return repository.deleteOwned(assetId, ownerUserId, tx);
   const asset = await findAsset(assetId);
 
   if (!asset || asset.ownerUserId !== ownerUserId) return;
@@ -284,6 +245,7 @@ export async function deleteOwnedAsset(ownerUserId: string, assetId: string): Pr
 
   try {
     await storage.deleteObject(objectLocation(asset));
+    await repository.acknowledgeDeletion(asset.id);
   } catch (error) {
     logger.warn({ err: error, assetId }, "Could not remove deleted asset object");
   }
@@ -344,18 +306,23 @@ export async function getVisibleAsset(ownerUserId: string, assetId: string): Pro
 }
 
 /**
- * Delete user uploads that were signed but never completed: the object, if
- * the client sent one, and then the row. Returns how many were removed.
+ * Claim expired uploads and retry previously queued object deletions.
  */
 export async function sweepAbandonedUploads(): Promise<number> {
-  const abandoned = await repository.findAbandoned(ABANDONED_UPLOAD_SECONDS, UPLOAD_SWEEP_BATCH);
+  const abandoned = await repository.claimDeletions(ABANDONED_UPLOAD_SECONDS, UPLOAD_SWEEP_BATCH);
 
+  let removed = 0;
   for (const asset of abandoned) {
-    await storage.deleteObject(objectLocation(asset));
-    await repository.deletePending(asset.id);
+    try {
+      await storage.deleteObject({ bucket: "media", key: asset.storageKey });
+      await repository.acknowledgeDeletion(asset.id);
+      removed++;
+    } catch (error) {
+      logger.warn({ err: error, assetId: asset.id }, "Storage deletion will retry");
+    }
   }
 
-  return abandoned.length;
+  return removed;
 }
 
 /** One logged pass; a failure waits for the next interval instead of stopping the sweeper. */

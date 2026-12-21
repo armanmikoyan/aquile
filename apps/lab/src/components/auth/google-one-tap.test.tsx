@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchMock } from "@/test/mocks/fetch";
 import { setPathname } from "@/test/mocks/navigation";
 import { GoogleOneTap } from "./google-one-tap";
+import { SIGNED_IN_EVENT, SIGN_OUT_FAILED_EVENT } from "./constants";
 import type { GoogleWindow } from "./types";
 import { navigate, reloadPage } from "./utils";
 
@@ -57,6 +58,7 @@ afterEach(() => {
   prompt.mockReset();
   cancel.mockReset();
   vi.mocked(navigate).mockReset();
+  vi.mocked(reloadPage).mockReset();
   window.history.replaceState(null, "", "/");
 });
 
@@ -78,10 +80,10 @@ describe("GoogleOneTap", () => {
       await options.callback({ credential: "credential" });
     });
 
-    expect(fetchMock).toHaveBeenCalledWith("/api/auth/google", expect.objectContaining({ method: "POST" }));
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/sessions", expect.objectContaining({ method: "POST" }));
 
     const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
-    const call = calls.find(([url]) => url === "/api/auth/google");
+    const call = calls.find(([url]) => url === "/api/auth/sessions");
     expect(JSON.parse(String(call?.[1].body))).toEqual({ credential: "credential", nonce: expect.any(String) });
     expect(reloadPage).toHaveBeenCalled();
   });
@@ -100,19 +102,51 @@ describe("GoogleOneTap", () => {
     expect(reloadPage).not.toHaveBeenCalled();
   });
 
-  it("ignores empty credentials and failed exchanges", async () => {
+  it("uses the current login destination even when the prompt began on a public page", async () => {
+    const options = await start();
+    window.history.replaceState(null, "", "/login?next=%2Fassets");
+    fetchMock.mockResolvedValueOnce(json({ user: { id: "user-1" } }));
+    await act(() => options.callback({ credential: "credential" }));
+    expect(navigate).toHaveBeenCalledWith("/assets");
+    expect(reloadPage).not.toHaveBeenCalled();
+  });
+
+  it("ignores a stale credential after another sign-in completes", async () => {
+    const options = await start();
+    fetchMock.mockResolvedValueOnce(json({ user: { id: "user-1" } }));
+    await act(async () => {
+      window.dispatchEvent(new Event(SIGNED_IN_EVENT));
+    });
+    await waitFor(() => expect(cancel).toHaveBeenCalled());
+    await options.callback({ credential: "stale" });
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/auth/sessions", expect.anything());
+  });
+
+  it("ignores empty credentials and reports failed exchanges", async () => {
     const options = await start();
 
     await options.callback({});
-    expect(fetchMock).not.toHaveBeenCalledWith("/api/auth/google", expect.anything());
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/auth/sessions", expect.anything());
 
     fetchMock.mockResolvedValueOnce(json({ error: "Nope" }, 500));
-    await options.callback({ credential: "credential" });
+    await act(() => options.callback({ credential: "credential" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Google sign-in failed");
+    await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(reloadPage).not.toHaveBeenCalled();
 
     fetchMock.mockRejectedValueOnce(new Error("offline"));
-    await options.callback({ credential: "credential" });
+    await act(() => options.callback({ credential: "credential" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Google sign-in failed");
     expect(reloadPage).not.toHaveBeenCalled();
+  });
+
+  it("reports failed sign-out even without Google configured", async () => {
+    vi.stubEnv("NEXT_PUBLIC_GOOGLE_CLIENT_ID", "");
+    fetchMock.mockResolvedValueOnce(json({ user: { id: "user-1" } }));
+    render(<GoogleOneTap />);
+    act(() => window.dispatchEvent(new Event(SIGN_OUT_FAILED_EVENT)));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t sign out");
   });
 
   it("prompts on the login page", async () => {

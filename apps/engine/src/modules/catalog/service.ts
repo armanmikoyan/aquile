@@ -1,5 +1,5 @@
 import { badRequest, isUuid, notFound } from "@/shared/utils";
-import { GENERATION_MODES } from "./constants";
+import { GENERATION_MODES, MODEL_WRITE_BATCH_SIZE } from "./constants";
 import { getProviderAdapter, listProviderAdapters, registerProviderAdapter as registerAdapter } from "./providers";
 import type { CatalogProviderAdapter } from "./providers/types";
 import * as repository from "./repository";
@@ -28,25 +28,31 @@ export async function listActiveModels(
   return includeCost ? models : models.map(toPublicModel);
 }
 
-export async function getModel(
-  idOrSlug: string,
-  includeCost: boolean = false,
-): Promise<CatalogModel | CatalogModelWithCost> {
+export async function getModel(idOrSlug: string): Promise<CatalogModel> {
+  const model = await getStoredModel(idOrSlug);
+  if (!model.active) throw notFound("Model not found.");
+  return toPublicModel(model);
+}
+
+/** Internal lookup also supports resuming a previously accepted job on a retired model. */
+export async function getStoredModel(idOrSlug: string): Promise<CatalogModelWithCost> {
   const key = idOrSlug.trim();
   const model = key ? (isUuid(key) ? await repository.findById(key) : await repository.findBySlug(key)) : null;
 
-  if (!model || (!includeCost && !model.active)) {
+  if (!model) {
     throw notFound("Model not found.");
   }
 
-  return includeCost ? model : toPublicModel(model);
+  return model;
 }
 
 export async function validateGenerationSettings(
   idOrSlug: string,
   settings: GenerationSettingsInput,
+  inputs?: readonly InputWithKind[],
 ): Promise<CatalogModel> {
-  const model = await getModel(idOrSlug, true);
+  const model = await getStoredModel(idOrSlug);
+  if (inputs) validateGenerationInputs(model, settings.task, inputs);
   const result = validateModelCapabilities(model, settings);
 
   if (!result.ok) {
@@ -57,12 +63,11 @@ export async function validateGenerationSettings(
 }
 
 /** Check a task's attached files against the model's declared slots. */
-export async function validateGenerationInputs(
-  idOrSlug: string,
+function validateGenerationInputs(
+  model: CatalogModelWithCost,
   task: string | null | undefined,
   inputs: readonly InputWithKind[],
-): Promise<void> {
-  const model = await getModel(idOrSlug, true);
+): void {
   const result = validateModelInputs(model, task, inputs);
 
   if (!result.ok) throw badRequest(result.message);
@@ -80,11 +85,9 @@ export async function setModelActive(id: string, active: boolean): Promise<Catal
 
 export async function syncProviderModels(inputs: readonly UpsertProviderModelInput[]): Promise<CatalogModelWithCost[]> {
   const updated: CatalogModelWithCost[] = [];
-
-  for (const input of inputs) {
-    updated.push(await repository.upsertProviderModel(input));
+  for (let i = 0; i < inputs.length; i += MODEL_WRITE_BATCH_SIZE) {
+    updated.push(...(await repository.upsertProviderModels(inputs.slice(i, i + MODEL_WRITE_BATCH_SIZE))));
   }
-
   return updated;
 }
 

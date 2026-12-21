@@ -56,7 +56,7 @@ describe("asset upload actions", () => {
     engineSendMock.mockResolvedValue({ ok: true, data: { asset } });
 
     await expect(completeAssetUpload(asset.id)).resolves.toEqual({ ok: true, asset });
-    expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/media/${asset.id}/complete`, { method: "POST" });
+    expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/media/uploads/${asset.id}/completion`, { method: "PUT" });
     expect(updateTagMock).toHaveBeenCalledWith("user-media");
   });
 

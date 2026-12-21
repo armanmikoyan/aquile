@@ -1,3 +1,5 @@
+import type { SizePreset } from "../types";
+
 export interface ProviderSyncTarget {
   slug: string;
   name: string;
@@ -19,6 +21,7 @@ export interface ProviderInputSlot {
 export interface ProviderCapabilities {
   modes: string[];
   inputs: string[];
+  presets?: SizePreset[];
   resolutions: string[];
   durationsSeconds: number[];
   aspectRatios: string[];

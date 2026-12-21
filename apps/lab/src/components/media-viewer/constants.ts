@@ -11,6 +11,7 @@ export const MEDIA_VIEWER_COPY = {
   aspect: "Aspect",
   duration: "Duration",
   cost: "Cost",
+  free: "Free",
   added: "Added",
   origin: "Source",
   generated: "Generated",

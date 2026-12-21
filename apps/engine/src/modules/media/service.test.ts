@@ -6,13 +6,12 @@ const repositoryMock = vi.hoisted(() => ({
   insert: vi.fn(),
   findById: vi.fn(),
   listForOwner: vi.fn(),
-  findOwnedReady: vi.fn(),
+  findVisibleReady: vi.fn(),
   findSharedReady: vi.fn(),
   markCompleted: vi.fn(),
-  findAbandoned: vi.fn(),
-  deletePending: vi.fn(),
+  claimDeletions: vi.fn(),
+  acknowledgeDeletion: vi.fn(),
   deleteOwned: vi.fn(),
-  setFavorite: vi.fn(),
 }));
 
 const storageMock = vi.hoisted(() => ({
@@ -47,7 +46,6 @@ const pending: MediaAsset = {
   height: null,
   durationMs: null,
   aspectRatio: null,
-  favorite: false,
   completedAt: null,
   createdAt: "2026-11-26T09:00:00.000Z",
 };
@@ -68,7 +66,6 @@ describe("media service", () => {
       height: null,
       durationMs: null,
       aspectRatio: null,
-      favorite: false,
       completedAt: completed ? ready.completedAt : null,
       createdAt: pending.createdAt,
     }));
@@ -89,7 +86,7 @@ describe("media service", () => {
     }
   });
   describe("registerOutput", () => {
-    it("stores the file under its owner and records a ready asset", async () => {
+    it("stores the file under its owner and stages an asset before publishing", async () => {
       const body = Buffer.from("frame");
 
       const asset = await service.registerOutput(OWNER, { contentType: "image/png", body });
@@ -99,9 +96,8 @@ describe("media service", () => {
       expect(key).toMatch(new RegExp(`^${OWNER}/[0-9a-f-]{36}\\.png$`));
       expect(repositoryMock.insert).toHaveBeenCalledWith(
         expect.objectContaining({ ownerUserId: OWNER, sizeBytes: body.length, storageKey: key }),
-        true,
       );
-      expect(asset).toMatchObject({ status: "ready", kind: "image" });
+      expect(asset).toMatchObject({ status: "pending", kind: "image" });
     });
 
     it("rejects an output type the bucket does not accept", async () => {
@@ -225,33 +221,6 @@ describe("media service", () => {
     });
   });
 
-  describe("setFavorite", () => {
-    it("saves or clears the flag on the owner's ready asset", async () => {
-      repositoryMock.findById.mockResolvedValue(ready);
-
-      await service.setFavorite(OWNER, ASSET_ID, true);
-      await service.setFavorite(OWNER, ASSET_ID, false);
-
-      expect(repositoryMock.setFavorite).toHaveBeenNthCalledWith(1, ASSET_ID, true);
-      expect(repositoryMock.setFavorite).toHaveBeenNthCalledWith(2, ASSET_ID, false);
-    });
-
-    it("rejects a pending asset when saving", async () => {
-      repositoryMock.findById.mockResolvedValue(pending);
-
-      await expect(service.setFavorite(OWNER, ASSET_ID, true)).rejects.toMatchObject({ status: 422 });
-      expect(repositoryMock.setFavorite).not.toHaveBeenCalled();
-    });
-
-    it("rejects another user's asset and a malformed id", async () => {
-      repositoryMock.findById.mockResolvedValue(ready);
-
-      await expect(service.setFavorite(OTHER, ASSET_ID, true)).rejects.toMatchObject({ status: 404 });
-      await expect(service.setFavorite(OWNER, "not-a-uuid", true)).rejects.toMatchObject({ status: 404 });
-      expect(repositoryMock.setFavorite).not.toHaveBeenCalled();
-    });
-  });
-
   describe("deleteOwnedAsset", () => {
     it("removes the owner's asset row and then its object", async () => {
       repositoryMock.findById.mockResolvedValue(ready);
@@ -305,11 +274,11 @@ describe("media service", () => {
           inputs: [{ assetId: inputId, role: "source_video", kind: "video" }],
         },
       });
-      repositoryMock.findOwnedReady.mockResolvedValue([input]);
+      repositoryMock.findVisibleReady.mockResolvedValue([input]);
 
       const asset = await service.getAsset(OWNER, ASSET_ID);
 
-      expect(repositoryMock.findOwnedReady).toHaveBeenCalledWith(OWNER, [inputId]);
+      expect(repositoryMock.findVisibleReady).toHaveBeenCalledWith(OWNER, [inputId]);
       expect(asset.generation?.inputs[0]?.url).toBe(`https://storage.test/${input.storageKey}?sig=d`);
     });
 
@@ -405,10 +374,9 @@ describe("media service", () => {
         cursor: null,
         kind: null,
         origin: null,
-        favorite: null,
       });
 
-      expect(repositoryMock.listForOwner).toHaveBeenCalledWith(OWNER, 2, null, null, null, null);
+      expect(repositoryMock.listForOwner).toHaveBeenCalledWith(OWNER, 2, null, null, null);
       expect(page).toEqual({
         assets: [expect.objectContaining({ id: ASSET_ID, url: `https://storage.test/${pending.storageKey}?sig=d` })],
         nextCursor: ASSET_ID,
@@ -458,24 +426,24 @@ describe("media service", () => {
 
   describe("sweepAbandonedUploads", () => {
     it("deletes each abandoned upload's object, then its row", async () => {
-      repositoryMock.findAbandoned.mockResolvedValue([pending]);
+      repositoryMock.claimDeletions.mockResolvedValue([pending]);
 
       await expect(service.sweepAbandonedUploads()).resolves.toBe(1);
 
-      expect(repositoryMock.findAbandoned).toHaveBeenCalledWith(4500, 100);
+      expect(repositoryMock.claimDeletions).toHaveBeenCalledWith(4500, 100);
       expect(storageMock.deleteObject).toHaveBeenCalledWith({ bucket: "media", key: pending.storageKey });
-      expect(repositoryMock.deletePending).toHaveBeenCalledWith(ASSET_ID);
+      expect(repositoryMock.acknowledgeDeletion).toHaveBeenCalledWith(ASSET_ID);
       expect(storageMock.deleteObject.mock.invocationCallOrder[0]).toBeLessThan(
-        repositoryMock.deletePending.mock.invocationCallOrder[0],
+        repositoryMock.acknowledgeDeletion.mock.invocationCallOrder[0],
       );
     });
 
     it("keeps the row when the object could not be deleted, so the next pass retries", async () => {
-      repositoryMock.findAbandoned.mockResolvedValue([pending]);
+      repositoryMock.claimDeletions.mockResolvedValue([pending]);
       storageMock.deleteObject.mockRejectedValueOnce(new Error("R2 down"));
 
-      await expect(service.sweepAbandonedUploads()).rejects.toThrow("R2 down");
-      expect(repositoryMock.deletePending).not.toHaveBeenCalled();
+      await expect(service.sweepAbandonedUploads()).resolves.toBe(0);
+      expect(repositoryMock.acknowledgeDeletion).not.toHaveBeenCalled();
     });
   });
 });

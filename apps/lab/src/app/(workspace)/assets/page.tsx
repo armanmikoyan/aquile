@@ -2,7 +2,6 @@ import { Assets } from "@/components/assets";
 import { firstMediaPage } from "@/lib/media/actions";
 import { getSite } from "@/lib/site/query";
 import { resolveMediaItems } from "@/lib/site/utils";
-import { getFavoriteIds } from "@/lib/favorites/query";
 
 export const metadata = {
   title: "Assets",
@@ -11,10 +10,10 @@ export const metadata = {
 const TRENDING_VIDEOS = 3;
 
 export default async function Page() {
-  const [{ items: assets, nextCursor }, favoriteIds] = await Promise.all([firstMediaPage("assets"), getFavoriteIds()]);
+  const { items: assets, nextCursor } = await firstMediaPage("assets");
 
   if (assets.length) {
-    return <Assets assets={assets} favoriteIds={favoriteIds} initialCursor={nextCursor} />;
+    return <Assets assets={assets} initialCursor={nextCursor} />;
   }
 
   const explore = await getSite("explore");

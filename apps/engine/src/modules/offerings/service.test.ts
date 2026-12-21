@@ -47,6 +47,12 @@ describe("offerings service", () => {
     vi.clearAllMocks();
   });
 
+  it("skips the price query for an empty catalog", async () => {
+    catalogMock.listActiveModels.mockResolvedValue([]);
+    await expect(service.listOfferings()).resolves.toEqual([]);
+    expect(pricingMock.listRates).not.toHaveBeenCalled();
+  });
+
   it("prices the active catalog models for the mode in one pass", async () => {
     catalogMock.listActiveModels.mockResolvedValue([model]);
     pricingMock.listRates.mockResolvedValue([rate]);

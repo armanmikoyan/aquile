@@ -9,7 +9,9 @@ import { StudioField } from "./studio-field";
 import type { StudioScopedProps } from "./types";
 import { supportsModelTask } from "@/lib/catalog/options";
 
-export function StudioModelField({ studio }: StudioScopedProps) {
+export function StudioModelField({
+  studio,
+}: StudioScopedProps<"activeModels" | "selectedModel" | "setModel" | "task" | "taskLabel">) {
   const model = studio.selectedModel;
   const task = studio.task;
   const isUnavailable = (option: (typeof studio.activeModels)[number]) =>

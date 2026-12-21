@@ -5,18 +5,14 @@ vi.mock("@/infra/logger", () => ({ logger: { error: vi.fn() } }));
 import { logger } from "@/infra/logger";
 import { publish, subscribe } from ".";
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-
 describe("events", () => {
   it("delivers a payload to every listener until it stops listening", async () => {
     const handler = vi.fn();
     const stop = subscribe("test.delivered", handler);
 
-    publish("test.delivered", { id: 1 });
-    await settle();
+    await expect(publish("test.delivered", { id: 1 })).resolves.toBe(true);
     stop();
-    publish("test.delivered", { id: 2 });
-    await settle();
+    await expect(publish("test.delivered", { id: 2 })).resolves.toBe(false);
 
     expect(handler).toHaveBeenCalledTimes(1);
     expect(handler).toHaveBeenCalledWith({ id: 1 });
@@ -27,8 +23,7 @@ describe("events", () => {
       throw new Error("boom");
     });
 
-    expect(() => publish("test.failing", {})).not.toThrow();
-    await settle();
+    await expect(publish("test.failing", {})).resolves.toBe(false);
     stop();
 
     expect(logger.error).toHaveBeenCalledWith(

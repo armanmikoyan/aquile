@@ -22,7 +22,7 @@ import { STUDIO_COPY } from "./constants";
 import { REFERENCE_MENTION_CLASS, StudioReferencePreview, useReferenceHover } from "./studio-reference-preview";
 import { formatDuration, referenceEntries, splitPromptReferences, type StudioReference } from "./utils";
 import { aspectRatioLabel } from "@/lib/catalog/options";
-import type { StudioScopedProps } from "./types";
+import type { StudioRender, StudioScopedProps } from "./types";
 
 function PreviewReference({ reference }: { reference: StudioReference }) {
   const [hovered, setHovered] = useState(false);
@@ -63,12 +63,21 @@ function OptionRow({ icon, label, value }: { icon: React.ReactNode; label: strin
   );
 }
 
-export function StudioPreviewInfo({ studio }: StudioScopedProps) {
+export function StudioPreviewInfo({
+  studio,
+}: StudioScopedProps<"activeRender" | "assets" | "presets" | "removeRender" | "reuseRender">) {
+  const render = studio.activeRender;
+  return render ? <RenderInfo key={render.id} render={render} studio={studio} /> : null;
+}
+
+function RenderInfo({
+  studio,
+  render,
+}: StudioScopedProps<"activeRender" | "assets" | "presets" | "removeRender" | "reuseRender"> & {
+  render: StudioRender;
+}) {
   const { hovered, setHovered } = useReferenceHover();
   const [confirming, setConfirming] = useState(false);
-  const render = studio.activeRender;
-
-  if (!render) return null;
 
   const item = render.output;
   const settings = render.settings;
@@ -78,12 +87,12 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
   const references = referenceEntries(render.inputs, studio.assets, studio.presets);
   const referenceByLabel = new Map(references.map((reference) => [reference.label, reference]));
 
-  const canReuse = render.status !== "submitting" && render.status !== "queued" && render.status !== "running";
+  const finished = render.status === "succeeded" || render.status === "failed";
 
   return (
     <div className="relative flex min-h-0 flex-col rounded-lg bg-surface p-4 xl:h-full xl:overflow-hidden">
       <div className="flex gap-2">
-        {confirming ? (
+        {finished && confirming ? (
           <>
             <Button
               variant="destructive"
@@ -101,7 +110,7 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
           </>
         ) : (
           <>
-            {canReuse ? (
+            {finished ? (
               <Button className="flex-1" onClick={() => studio.reuseRender(render)}>
                 <RotateCcw weight="bold" className="size-4" />
                 {STUDIO_COPY.preview.output.reuse}
@@ -120,15 +129,17 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
                 </a>
               </Button>
             ) : null}
-            <Button
-              variant="subtle"
-              size="icon"
-              aria-label={STUDIO_COPY.preview.output.remove}
-              onClick={() => setConfirming(true)}
-              className="border-transparent bg-surface-inset hover:bg-surface-hover"
-            >
-              <Trash weight="bold" className="size-4" />
-            </Button>
+            {finished && render.generationId ? (
+              <Button
+                variant="subtle"
+                size="icon"
+                aria-label={STUDIO_COPY.preview.output.remove}
+                onClick={() => setConfirming(true)}
+                className="border-transparent bg-surface-inset hover:bg-surface-hover"
+              >
+                <Trash weight="bold" className="size-4" />
+              </Button>
+            ) : null}
           </>
         )}
       </div>

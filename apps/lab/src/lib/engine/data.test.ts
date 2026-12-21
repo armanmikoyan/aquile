@@ -19,7 +19,7 @@ vi.mock("next/cache", () => ({
 vi.mock("next/headers", () => ({ cookies: cookiesMock }));
 vi.mock(".", () => ({ engineRequest: engineRequestMock }));
 
-import { engineCached, engineGet, engineSend, engineUser } from "./data";
+import { engineGet, engineSend, engineUser } from "./data";
 
 beforeEach(() => {
   engineRequestMock.mockReset();
@@ -29,28 +29,6 @@ beforeEach(() => {
 });
 
 describe("engine data helpers", () => {
-  it("extends caching only for seeded site data without expiring media", async () => {
-    const path = "/api/v1/site?v=23&keys=home";
-    engineRequestMock.mockResolvedValueOnce({ ok: true, data: { urlsExpireAt: null } });
-    await engineCached(path);
-    expect(cacheLifeMock).toHaveBeenLastCalledWith({ stale: 3600, revalidate: 86400, expire: 604800 });
-
-    engineRequestMock.mockResolvedValueOnce({ ok: true, data: { urlsExpireAt: "2030-01-01" } });
-    await engineCached(path);
-    expect(cacheLifeMock).toHaveBeenLastCalledWith("hours");
-  });
-
-  it("caches public data for hours on success and briefly on failure", async () => {
-    engineRequestMock.mockResolvedValueOnce({ ok: true, data: { models: [] } });
-    await expect(engineCached("/api/v1/models")).resolves.toEqual({ models: [] });
-    expect(cacheLifeMock).toHaveBeenLastCalledWith("hours");
-
-    engineRequestMock.mockResolvedValueOnce({ ok: false, status: 503, message: "offline" });
-    await expect(engineCached("/api/v1/models")).resolves.toBeNull();
-    expect(cacheLifeMock).toHaveBeenLastCalledWith("seconds");
-    expect(cacheTagMock).not.toHaveBeenCalled();
-  });
-
   it("returns null for user data when signed out", async () => {
     await expect(engineGet("/api/v1/me")).resolves.toBeNull();
     await expect(engineUser("/api/v1/media")).resolves.toBeNull();

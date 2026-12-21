@@ -1,6 +1,6 @@
 "use client";
 
-import { useLiveBalance } from "./balance-store";
+import { useLiveBalance } from "@/lib/billing/balance-store";
 import { useMobileSidebarDrawer } from "./hooks";
 import { MobileSidebarPanel } from "./mobile-sidebar-panel";
 import type { MobileSidebarProps } from "./types";

@@ -6,9 +6,9 @@ export const catalog = {
   isGenerationMode,
   isGenerationTask,
   listActiveModels: service.listActiveModels,
-  getModel: service.getModel,
+  getStoredModel: service.getStoredModel,
   validateGenerationSettings: service.validateGenerationSettings,
-  validateGenerationInputs: service.validateGenerationInputs,
+
   setModelActive: service.setModelActive,
   registerProviderAdapter: service.registerProviderAdapter,
   syncProviderModels: service.syncProviderModels,
@@ -30,5 +30,7 @@ export type {
   ModelInputKind,
   ModelVendor,
   ProviderCostUnit,
+  SizePreset,
   UpsertProviderModelInput,
 } from "./types";
+export type { InputWithKind } from "./utils";

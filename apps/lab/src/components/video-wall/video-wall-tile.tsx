@@ -1,3 +1,4 @@
+import { WALL_TILE_CLASS } from "./constants";
 import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
 import { HOME_POSTER_SIZES } from "@/components/media-poster/constants";
@@ -8,10 +9,7 @@ export function VideoWallTile({ item, live, preload, firstPass, priority = false
     // Three tiles plus their two gaps must fill the hero, or the loop exposes an
     // empty band at the seam. The aspect ratio is the preferred shape; on short
     // and narrow screens this min height takes over and makes them taller.
-    <div
-      data-wall-tile
-      className="relative aspect-[3/4] w-full min-h-[max(calc((100svh_-_4rem)/3),10.5rem)] overflow-hidden rounded-xl sm:rounded-2xl lg:aspect-[23/30]"
-    >
+    <div data-wall-tile className={WALL_TILE_CLASS}>
       {/* Preload only the two columns present at every width. Lazy images in
           other columns become high priority once the browser lays them out. */}
       <MediaPoster

@@ -23,7 +23,7 @@ async function renderStudio(mode: GenerationMode = "video", models = testModels,
   const view = render(
     <Provider>
       <TooltipProvider>
-        <Studio initialMode={mode} models={models} takes={takes} assets={testMediaItems} balance={10.54} />
+        <Studio initialMode={mode} models={models} takes={takes} assets={testMediaItems} />
       </TooltipProvider>
     </Provider>,
   );

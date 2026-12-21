@@ -6,7 +6,6 @@ import {
   isOneOf,
   isRecord,
   isWholeNumber,
-  parseBoolean,
   parseFailure,
   parsePageQuery,
   toIsoString,
@@ -42,7 +41,7 @@ export function fitsUploadLimit(kind: MediaKind, sizeBytes: number): boolean {
   return sizeBytes > 0 && sizeBytes <= MAX_UPLOAD_BYTES[kind];
 }
 
-/** `?kind=`, `?origin=` and `?favorite=` alongside the usual page query. */
+/** `?kind=` and `?origin=` alongside the usual page query. */
 export function parseMediaListQuery(query: unknown): ParseResult<MediaListQuery> {
   const page = parsePageQuery(query);
 
@@ -53,7 +52,6 @@ export function parseMediaListQuery(query: unknown): ParseResult<MediaListQuery>
   const favorite = isRecord(query) ? query.favorite : undefined;
   let parsedKind: MediaKind | null = null;
   let parsedOrigin: MediaListQuery["origin"] = null;
-  let parsedFavorite: boolean | null = null;
 
   if (kind !== undefined) {
     if (!isOneOf(MEDIA_KINDS, kind)) return parseFailure(MEDIA_ERRORS.invalidKind);
@@ -63,13 +61,9 @@ export function parseMediaListQuery(query: unknown): ParseResult<MediaListQuery>
     if (!isOneOf(ASSET_ORIGINS, origin)) return parseFailure(MEDIA_ERRORS.invalidOrigin);
     parsedOrigin = origin;
   }
-  if (favorite !== undefined) {
-    const parsed = parseBoolean(favorite);
-    if (parsed === null) return parseFailure(MEDIA_ERRORS.invalidFavorite);
-    parsedFavorite = parsed;
-  }
+  if (favorite !== undefined) return parseFailure("Use the favorites collection.");
 
-  return { ok: true, value: { ...page.value, kind: parsedKind, origin: parsedOrigin, favorite: parsedFavorite } };
+  return { ok: true, value: { ...page.value, kind: parsedKind, origin: parsedOrigin } };
 }
 
 export function parseUploadRequest(body: unknown): ParseResult<UploadRequest> {
@@ -99,7 +93,6 @@ export function mapAssetRow(row: AssetRow): MediaAsset {
     height: row.height ?? null,
     durationMs: row.duration_ms ?? null,
     aspectRatio: row.aspect_ratio ?? null,
-    favorite: row.favorite,
     completedAt: row.completed_at ? toIsoString(row.completed_at) : null,
     createdAt: toIsoString(row.created_at),
     generation: row.generation ?? null,
@@ -112,6 +105,7 @@ export function toAssetView(
 ): AssetView {
   return {
     id: asset.id,
+    isFavorite: asset.isFavorite,
     kind: asset.kind,
     origin: asset.origin,
     contentType: asset.contentType,
@@ -120,7 +114,6 @@ export function toAssetView(
     height: asset.height,
     durationMs: asset.durationMs,
     aspectRatio: asset.aspectRatio,
-    favorite: asset.favorite,
     status: asset.completedAt ? ASSET_STATUS.ready : ASSET_STATUS.pending,
     createdAt: asset.createdAt,
     url: download?.url ?? null,

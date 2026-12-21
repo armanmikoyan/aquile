@@ -22,9 +22,9 @@ describe("favorites queries", () => {
     expect(engineUserMock).toHaveBeenLastCalledWith("/api/v1/favorites?limit=20&cursor=cursor-1");
 
     engineUserMock.mockResolvedValueOnce({ ids: ["a", "b"] });
-    await expect(getFavoriteIds()).resolves.toEqual(["a", "b"]);
+    await expect(getFavoriteIds(["a", "b"])).resolves.toEqual(["a", "b"]);
 
     engineUserMock.mockResolvedValueOnce(null);
-    await expect(getFavoriteIds()).resolves.toEqual([]);
+    await expect(getFavoriteIds(["a", "b"])).resolves.toEqual([]);
   });
 });

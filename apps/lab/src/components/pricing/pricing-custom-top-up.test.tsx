@@ -6,12 +6,11 @@ import { modelsForMode } from "@/lib/catalog/options";
 import { toModelOption } from "@/lib/catalog/utils";
 import { testOfferings as offerings } from "@/test/fixtures/catalog";
 import { routerMock } from "@/test/mocks/navigation";
-import { resetLiveBalance, setLiveBalance, getLiveBalance } from "@/components/sidebar/balance-store";
+import { resetLiveBalance, setLiveBalance, getLiveBalance } from "@/lib/billing/balance-store";
 import { PricingCustomTopUp } from "./pricing-custom-top-up";
 
 const createTopUpCheckoutMock = vi.hoisted(() => vi.fn());
 const confirmTopUpCheckoutMock = vi.hoisted(() => vi.fn());
-const fetchTopUpBalanceMock = vi.hoisted(() => vi.fn());
 const initializePaddleCheckoutMock = vi.hoisted(() => vi.fn());
 const openPaddleCheckoutMock = vi.hoisted(() => vi.fn());
 const closePaddleCheckoutMock = vi.hoisted(() => vi.fn());
@@ -21,7 +20,6 @@ const fireBalanceRewardMock = vi.hoisted(() => vi.fn());
 vi.mock("./actions", () => ({
   createTopUpCheckout: createTopUpCheckoutMock,
   confirmTopUpCheckout: confirmTopUpCheckoutMock,
-  fetchTopUpBalance: fetchTopUpBalanceMock,
 }));
 vi.mock("./paddle", () => ({
   initializePaddleCheckout: initializePaddleCheckoutMock,
@@ -35,7 +33,7 @@ const models = offerings.map(toModelOption);
 const videoRates = modelsForMode(models, "video");
 const imageRates = modelsForMode(models, "image");
 
-function Harness() {
+function Harness({ token = "test_token" }: { token?: string }) {
   const [amount, setAmount] = useState(5);
 
   return (
@@ -44,7 +42,7 @@ function Harness() {
       imageModels={imageRates}
       amount={amount}
       onAmountChange={setAmount}
-      paddleClientToken="test_token"
+      paddleClientToken={token}
     />
   );
 }
@@ -54,9 +52,9 @@ function renderCard() {
 }
 
 function paddleEvent() {
-  return initializePaddleCheckoutMock.mock.calls[0]?.[0]?.onEvent as (event: {
+  return initializePaddleCheckoutMock.mock.calls.at(-1)?.[0]?.onEvent as (event: {
     name?: string;
-    data?: { totals?: { tax: number; total: number } };
+    data?: { transaction_id: string; totals?: { tax: number; total: number } };
   }) => void;
 }
 
@@ -64,7 +62,6 @@ describe("custom top-up", () => {
   beforeEach(() => {
     createTopUpCheckoutMock.mockReset();
     confirmTopUpCheckoutMock.mockReset();
-    fetchTopUpBalanceMock.mockReset();
     initializePaddleCheckoutMock.mockReset();
     openPaddleCheckoutMock.mockReset();
     closePaddleCheckoutMock.mockReset();
@@ -82,10 +79,10 @@ describe("custom top-up", () => {
       return { taxCents: Math.round(totals.tax * 100), totalCents: Math.round(totals.total * 100) };
     });
     confirmTopUpCheckoutMock.mockResolvedValue({ ok: true, balance: 100 });
-    fetchTopUpBalanceMock.mockResolvedValue({ ok: true, balance: 100 });
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     Object.defineProperty(navigator, "vibrate", { configurable: true, value: undefined });
     resetLiveBalance();
   });
@@ -137,6 +134,27 @@ describe("custom top-up", () => {
 
     expect(createTopUpCheckoutMock).toHaveBeenCalledWith(5);
     expect(await screen.findByRole("alert")).toHaveTextContent("Checkout could not start.");
+  });
+
+  it("does not create a transaction without a client token", async () => {
+    render(<Harness token="" />);
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Checkout is unavailable");
+    expect(createTopUpCheckoutMock).not.toHaveBeenCalled();
+  });
+
+  it("shows a local error when Paddle cannot load instead of following a payment link loop", async () => {
+    createTopUpCheckoutMock.mockResolvedValue({
+      ok: true,
+      transactionId: "txn_1",
+      checkoutUrl: "/settings/billing?_ptxn=txn_1",
+      feeCents: 46,
+    });
+    initializePaddleCheckoutMock.mockRejectedValue(new Error("Offline"));
+    renderCard();
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Checkout could not open");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("opens the Paddle checkout modal for the created transaction", async () => {
@@ -213,7 +231,9 @@ describe("custom top-up", () => {
     await waitFor(() => expect(initializePaddleCheckoutMock).toHaveBeenCalled());
 
     const onEvent = paddleEvent();
-    act(() => onEvent({ name: "checkout.updated", data: { totals: { tax: 0.53, total: 5.99 } } }));
+    act(() =>
+      onEvent({ name: "checkout.updated", data: { transaction_id: "txn_1", totals: { tax: 0.53, total: 5.99 } } }),
+    );
 
     const dialog = screen.getByRole("dialog");
     expect(dialog).not.toHaveTextContent("Calculated by Paddle");
@@ -234,7 +254,7 @@ describe("custom top-up", () => {
     await waitFor(() => expect(initializePaddleCheckoutMock).toHaveBeenCalled());
 
     const onEvent = paddleEvent();
-    act(() => onEvent({ name: "checkout.payment.initiated" }));
+    act(() => onEvent({ name: "checkout.payment.initiated", data: { transaction_id: "txn_1" } }));
 
     const dialog = screen.getByRole("dialog");
     expect(dialog.querySelector("[data-paddle-processing]")).not.toBeInTheDocument();
@@ -266,10 +286,11 @@ describe("custom top-up", () => {
 
     await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
     await waitFor(() => expect(initializePaddleCheckoutMock).toHaveBeenCalled());
-    act(() => paddleEvent()({ name: "checkout.completed" }));
+    act(() => paddleEvent()({ name: "checkout.completed", data: { transaction_id: "txn_1" } }));
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(getLiveBalance()).toBe(10);
+    expect(screen.getByRole("status")).toHaveTextContent("Confirming your top-up");
     expect(confirmTopUpCheckoutMock).toHaveBeenCalledWith("txn_1");
     expect(closePaddleCheckoutMock).not.toHaveBeenCalled();
     expect(screen.queryByRole("heading", { name: "Payment received" })).not.toBeInTheDocument();
@@ -313,13 +334,100 @@ describe("custom top-up", () => {
 
     await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
     await waitFor(() => expect(initializePaddleCheckoutMock).toHaveBeenCalled());
-    act(() => paddleEvent()({ name: "checkout.completed" }));
+    act(() => paddleEvent()({ name: "checkout.completed", data: { transaction_id: "txn_1" } }));
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     await waitFor(() => expect(confirmTopUpCheckoutMock).toHaveBeenCalledTimes(2), { timeout: 2000 });
     expect(getLiveBalance()).toBe(15);
     expect(routerMock.refresh).not.toHaveBeenCalled();
     expect(fireBalanceRewardMock).toHaveBeenCalledOnce();
+  });
+
+  it("ignores closed, mismatched, duplicate and missing-ID events and confirms only the active transaction", async () => {
+    createTopUpCheckoutMock
+      .mockResolvedValueOnce({ ok: true, transactionId: "txn_1", feeCents: 46 })
+      .mockResolvedValueOnce({ ok: true, transactionId: "txn_2", feeCents: 46 });
+    renderCard();
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+    const stale = paddleEvent();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+    const active = paddleEvent();
+    act(() => {
+      stale({ name: "checkout.completed", data: { transaction_id: "txn_1" } });
+      active({ name: "checkout.completed", data: { transaction_id: "txn_1", totals: { tax: 9, total: 14 } } });
+      active({ name: "checkout.completed" });
+    });
+    expect(screen.getByRole("dialog")).not.toHaveTextContent("$14.00");
+    expect(confirmTopUpCheckoutMock).not.toHaveBeenCalled();
+    await act(async () => {
+      active({ name: "checkout.completed", data: { transaction_id: "txn_2" } });
+      active({ name: "checkout.completed", data: { transaction_id: "txn_2" } });
+    });
+    expect(confirmTopUpCheckoutMock).toHaveBeenCalledExactlyOnceWith("txn_2");
+    expect(fireBalanceRewardMock).toHaveBeenCalledOnce();
+  });
+
+  it("keeps unrelated balance changes separate from a pending payment even after closing", async () => {
+    createTopUpCheckoutMock.mockResolvedValue({ ok: true, transactionId: "txn_1", feeCents: 46 });
+    confirmTopUpCheckoutMock.mockResolvedValue({ ok: false, status: 409 });
+    renderCard();
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+    vi.useFakeTimers();
+    act(() => paddleEvent()({ name: "checkout.completed", data: { transaction_id: "txn_1" } }));
+    act(() => setLiveBalance(8));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    vi.useRealTimers();
+    await userEvent.keyboard("{Escape}");
+    expect(getLiveBalance()).toBe(8);
+    expect(fireBalanceRewardMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toHaveTextContent("pending");
+  });
+
+  it("shows a terminal confirmation error without crediting the balance", async () => {
+    createTopUpCheckoutMock.mockResolvedValue({ ok: true, transactionId: "txn_1", feeCents: 46 });
+    confirmTopUpCheckoutMock.mockResolvedValue({ ok: false, status: 404 });
+    renderCard();
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+    act(() => paddleEvent()({ name: "checkout.completed", data: { transaction_id: "txn_1" } }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("couldn’t confirm");
+    expect(confirmTopUpCheckoutMock).toHaveBeenCalledOnce();
+    expect(fireBalanceRewardMock).not.toHaveBeenCalled();
+  });
+
+  it("ignores a slow confirmation from a previous checkout", async () => {
+    createTopUpCheckoutMock
+      .mockResolvedValueOnce({ ok: true, transactionId: "txn_1", feeCents: 46 })
+      .mockResolvedValueOnce({ ok: true, transactionId: "txn_2", feeCents: 46 });
+    let finish!: (value: { ok: true; balance: number }) => void;
+    confirmTopUpCheckoutMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderCard();
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+    act(() => paddleEvent()({ name: "checkout.completed", data: { transaction_id: "txn_1" } }));
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+    await act(async () => finish({ ok: true, balance: 15 }));
+    expect(getLiveBalance()).toBeNull();
+    expect(fireBalanceRewardMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toHaveTextContent("Confirm payment method");
+  });
+
+  it("surfaces Paddle payment failures and flat checkout errors", async () => {
+    createTopUpCheckoutMock.mockResolvedValue({ ok: true, transactionId: "txn_1", feeCents: 46 });
+    renderCard();
+    await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
+    act(() => paddleEvent()({ name: "checkout.payment.failed", data: { transaction_id: "txn_1" } }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Payment failed");
+    act(() => paddleEvent()({ name: "checkout.error" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Checkout could not open");
+    expect(confirmTopUpCheckoutMock).not.toHaveBeenCalled();
   });
 
   it("sends signed-out buyers to sign in before checkout", async () => {

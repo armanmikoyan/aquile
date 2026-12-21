@@ -40,13 +40,13 @@ export function aspectRatioOption(value: string): AspectRatioOption {
     : { value, label, width: shortest, height: longest };
 }
 
-/** Every ratio the model advertises, in catalog order, with only shape metadata derived. */
-export function aspectRatiosFor(model: Pick<ModelOption, "capabilities">) {
-  return model.capabilities.aspectRatios.map(aspectRatioOption);
+export function aspectRatiosFor({ capabilities }: Pick<ModelOption, "capabilities">, resolution?: string) {
+  const ratios = resolution ? capabilities.aspectRatiosByResolution?.[resolution] : undefined;
+  return (ratios ?? capabilities.aspectRatios).map(aspectRatioOption);
 }
 
-export function durationsFor(model: Pick<ModelOption, "capabilities">) {
-  return model.capabilities.durationsSeconds;
+export function durationsFor({ capabilities }: Pick<ModelOption, "capabilities">, task?: GenerationTask | null) {
+  return (task && capabilities.durationsByTask?.[task]) ?? capabilities.durationsSeconds;
 }
 
 export function resolutionsFor(model: Pick<ModelOption, "capabilities">) {

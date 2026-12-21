@@ -1,24 +1,17 @@
 "use client";
 
-import { microsToUSD } from "@/lib/billing/money";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useSetAtom } from "jotai";
-import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
-import { useMediaPages } from "@/lib/media/use-media-pages";
+import { prepareSubmission, submissionRetry } from "../submission";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSetAtom, useStore } from "jotai";
+import { useStudioMedia } from "./use-studio-media";
+
 import type { MediaItem } from "@/lib/media/types";
-import type {
-  StudioRender,
-  StudioSubmission,
-  StudioWorkspaceProps,
-  StudioValidation,
-  SubmitGenerationInput,
-} from "../types";
-import type { GenerationInputRef } from "@/lib/generations/types";
+import type { StudioRender, StudioSubmission, StudioWorkspaceProps, StudioValidation } from "../types";
+import { useStudioInputs } from "./use-studio-inputs";
 import type { GenerationTask, StudioTake } from "@/lib/catalog/types";
 import { MAX_ACTIVE_RENDERS, STUDIO_COPY, STUDIO_TASKS, TASK_FIELDS } from "../constants";
-import { submitGeneration } from "../actions";
-import { attachmentAsset, availableTaskTabs, formatDuration, inputSlotsForTask, resolveGenerationTask } from "../utils";
+import { readStudioBalance, revalidateUserMedia, submitGeneration } from "../actions";
+import { availableTaskTabs, formatDuration, generationToRender, mergeRenders, resolveGenerationTask } from "../utils";
 import {
   aspectRatioLabel,
   aspectRatiosFor,
@@ -28,22 +21,25 @@ import {
 } from "@/lib/catalog/options";
 import {
   aspectRatioAtom,
-  attachmentAtom,
   audioAtom,
   consentAtom,
+  draftOwnerAtom,
   durationAtom,
   inputsAtom,
-  previewTabAtom,
   promptAtom,
   resolutionAtom,
   selectedModelAtom,
+  studioDraftAtom,
   taskAtom,
-} from "../state";
+} from "@/lib/generations/draft";
 import { useSharedState } from "@/hooks/use-shared-state";
 import { useGenerationCost } from "./use-generation-cost";
 import { syncStudioQuery } from "../studio-query";
 import { useStudioHistory } from "./use-studio-history";
 import { useGenerationPolling } from "./use-generation-polling";
+import { previewTabAtom } from "../state";
+import { useRefreshBalance } from "@/lib/billing/use-refresh-balance";
+import { useLoginDraft } from "./use-login-draft";
 
 const EMPTY_MEDIA: MediaItem[] = [];
 const EMPTY_RENDERS: StudioRender[] = [];
@@ -55,17 +51,16 @@ export function useStudio({
   selectedModel,
   takes = EMPTY_TAKES,
   presets = EMPTY_MEDIA,
-  assets: initialAssets = EMPTY_MEDIA,
-  favorites: initialFavorites = EMPTY_MEDIA,
-  balance: credits = 0,
+  assets: initialAssets,
+  favorites: initialFavorites,
   initialGenerations = EMPTY_RENDERS,
   initialGenerationsCursor = null,
   initialAssetsCursor = null,
   initialFavoritesCursor = null,
 }: StudioWorkspaceProps) {
-  const router = useRouter();
-  const loginHref = useLoginHref();
-  const { user: signedInUser, loading: sessionLoading } = useSessionUser();
+  const store = useStore();
+  const { signIn, user: signedInUser, loading: sessionLoading } = useLoginDraft(initialMode, activeModels);
+  const refreshBalance = useRefreshBalance(readStudioBalance);
   const [task, setTaskValue] = useSharedState(taskAtom);
   const [prompt, setPrompt] = useSharedState(promptAtom);
   const [, setModel] = useSharedState(selectedModelAtom);
@@ -75,7 +70,7 @@ export function useStudio({
   const [audio, setAudio] = useSharedState(audioAtom);
   const safeAspect = aspect || selectedModel.capabilities.aspectRatios[0] || "1:1";
   const safeResolution = resolution || selectedModel.capabilities.resolutions[0] || "Original";
-  const [inputRefs, setInputs] = useSharedState(inputsAtom);
+  const setInputs = useSetAtom(inputsAtom);
   const [consent, setConsent] = useSharedState(consentAtom);
   const [submission, setSubmission] = useState<StudioSubmission>({ status: "idle" });
   const [validation, setValidation] = useState<StudioValidation>({
@@ -84,22 +79,23 @@ export function useStudio({
     inputs: [],
     version: 0,
   });
-  const idempotencyKey = useRef<string | null>(null);
+
   const [activeId, setActiveId] = useState("");
   const setPreviewTab = useSetAtom(previewTabAtom);
-  const {
-    renders,
-    setRenders,
-    activeRenderId,
-    setActiveRenderId,
-    historyCursor,
-    loadingHistory,
-    removeRender,
-    loadMoreGenerations,
-  } = useStudioHistory(initialMode, activeModels, initialGenerations, initialGenerationsCursor);
-  const library = useMediaPages("assets", initialAssets, initialAssetsCursor);
-  const liked = useMediaPages("favorites", initialFavorites, initialFavoritesCursor);
-  const { items: assets, add: addAsset } = library;
+  const { renders, setRenders, activeRenderId, setActiveRenderId, historyPage, removeRender } = useStudioHistory(
+    initialMode,
+    activeModels,
+    initialGenerations,
+    initialGenerationsCursor,
+  );
+  const media = useStudioMedia(
+    signedInUser?.id,
+    initialAssets,
+    initialAssetsCursor,
+    initialFavorites,
+    initialFavoritesCursor,
+  );
+  const { assets, favorites, assetPage, favoritePage, addAsset } = media;
   const taskTabs = useMemo(() => availableTaskTabs(initialMode, activeModels), [initialMode, activeModels]);
 
   useEffect(() => {
@@ -148,27 +144,14 @@ export function useStudio({
     [activeModels, resolvedTask, setModel],
   );
 
-  const taskSlots = useMemo(() => {
-    if (!resolvedTask) return [];
-
-    const slots = inputSlotsForTask(selectedModel, resolvedTask);
-
-    if (resolvedTask === "text_to_video" && supportsModelTask(selectedModel, "reference_image")) {
-      const references = inputSlotsForTask(selectedModel, "reference_image").map((slot) => ({
-        ...slot,
-        min: 0,
-      }));
-
-      return [...slots, ...references.filter((slot) => !slots.some((existing) => existing.role === slot.role))];
+  const { inputs, addInput, removeInput, taskSlots } = useStudioInputs(selectedModel, resolvedTask, presets, media);
+  const effectiveTask = resolvedTask ? resolveGenerationTask(resolvedTask, inputs) : null;
+  const durationOptions = durationsFor(selectedModel, effectiveTask);
+  useEffect(() => {
+    if (durationOptions.length && !durationOptions.includes(duration) && store.get(durationAtom) === duration) {
+      setDuration(durationOptions[0]);
     }
-
-    return slots;
-  }, [selectedModel, resolvedTask]);
-
-  const inputs = useMemo(
-    () => inputRefs.filter((input) => taskSlots.some((slot) => slot.role === input.role)),
-    [inputRefs, taskSlots],
-  );
+  }, [durationOptions, duration, store, setDuration]);
 
   const taskFields = useMemo(
     () =>
@@ -185,53 +168,6 @@ export function useStudio({
           },
     [resolvedTask, initialMode],
   );
-
-  const addInput = useCallback(
-    (assetId: string, role: GenerationInputRef["role"]) => {
-      setInputs((current) => {
-        const slot = taskSlots.find((item) => item.role === role);
-
-        if (!slot) return current;
-        if (current.some((input) => input.assetId === assetId)) return current;
-
-        const count = current.filter((input) => input.role === role).length;
-
-        if (count >= slot.max) return current;
-
-        return [...current, { assetId, role }];
-      });
-    },
-    [setInputs, taskSlots],
-  );
-
-  const removeInput = useCallback(
-    (assetId: string) => setInputs((current) => current.filter((input) => input.assetId !== assetId)),
-    [setInputs],
-  );
-
-  const [attachment, setAttachment] = useSharedState(attachmentAtom);
-
-  useEffect(() => {
-    if (!attachment) return;
-
-    const asset = attachment.asset ?? attachmentAsset(assets, attachment.name);
-    const slot = asset ? taskSlots.find((item) => item.kind === asset.kind) : null;
-    let cancelled = false;
-
-    queueMicrotask(() => {
-      if (cancelled) return;
-
-      if (asset && slot) {
-        addAsset(asset);
-        addInput(asset.id, slot.role);
-      }
-      setAttachment(null);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [attachment, assets, taskSlots, addAsset, addInput, setAttachment]);
 
   const resetSubmission = useCallback(() => {
     setSubmission({ status: "idle" });
@@ -303,7 +239,7 @@ export function useStudio({
     if (sessionLoading) return;
 
     if (!signedInUser) {
-      router.push(loginHref);
+      signIn();
       return;
     }
 
@@ -327,79 +263,61 @@ export function useStudio({
     setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
     setActiveId("");
 
-    if (cost.total !== null && credits < cost.total) {
-      setSubmission({ status: "funds", message: STUDIO_COPY.queue.fundsBody });
-      return;
-    }
-
+    const draft = store.get(studioDraftAtom);
     setPreviewTab("generations");
 
-    const settings: SubmitGenerationInput["settings"] = {
-      mode: initialMode,
-      resolution: safeResolution,
-      aspectRatio: safeAspect,
-      durationSeconds:
-        initialMode === "image" || (initialMode === "audio" && selectedModel.capabilities.durationsSeconds.length === 0)
-          ? null
-          : duration,
-      audio,
-      task: resolvedTask ? resolveGenerationTask(resolvedTask, inputs) : null,
-    };
-    const key = idempotencyKey.current ?? crypto.randomUUID();
-    const localId = crypto.randomUUID();
-    idempotencyKey.current = key;
-
-    const render: StudioRender = {
-      id: localId,
-      generationId: null,
-      prompt: text,
-      modelId: selectedModel.id,
-      modelName: selectedModel.displayName,
-      settings,
-      inputs,
-      status: "submitting",
-      price: cost.total ?? 0,
-      createdAt: new Date().toISOString(),
-      output: null,
-      failureCode: null,
-    };
-
+    const retry = submissionRetry(signedInUser.id, initialMode);
+    const prepared = prepareSubmission(
+      {
+        prompt: text,
+        modelId: selectedModel.id,
+        inputs,
+        settings: {
+          mode: initialMode,
+          resolution: safeResolution,
+          aspectRatio: safeAspect,
+          durationSeconds:
+            initialMode === "image" ||
+            (initialMode === "audio" && selectedModel.capabilities.durationsSeconds.length === 0)
+              ? null
+              : duration,
+          audio,
+          task: effectiveTask,
+        },
+      },
+      selectedModel.displayName,
+      cost.total,
+      retry.current,
+    );
+    const { render } = prepared;
+    const localId = render.id;
+    retry.save(prepared.retry);
     setSubmission({ status: "submitting" });
     setRenders((current) => [render, ...current]);
     setActiveRenderId(localId);
 
-    const input: SubmitGenerationInput = {
-      idempotencyKey: key,
-      prompt: text,
-      modelId: selectedModel.id,
-      settings,
-      inputs,
-    };
-
     try {
-      const result = await submitGeneration(input);
+      const result = await submitGeneration(prepared.input);
+      if (store.get(draftOwnerAtom) !== signedInUser.id) return;
 
       if (result.ok) {
-        idempotencyKey.current = null;
+        const accepted = generationToRender(result.generation, selectedModel.displayName);
+        retry.save(null);
         setRenders((current) =>
-          current.map((item) =>
-            item.id === localId
-              ? {
-                  ...item,
-                  id: result.generation.id,
-                  generationId: result.generation.id,
-                  status: result.generation.status,
-                  price: microsToUSD(result.generation.priceMicros),
-                  failureCode: result.generation.failureCode,
-                }
-              : item,
+          mergeRenders(
+            current.filter((item) => item.id !== localId),
+            [accepted],
           ),
         );
-        setActiveRenderId((current) => (current === localId ? result.generation.id : current));
-        setPrompt("");
-        setInputs([]);
-        setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
+        setActiveRenderId((current) => (current === localId ? accepted.id : current));
+        if (store.get(studioDraftAtom) === draft) {
+          setPrompt("");
+          setInputs([]);
+          setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
+        }
         setSubmission({ status: "accepted", generation: result.generation });
+        void refreshBalance();
+        if (accepted.status === "succeeded") void revalidateUserMedia();
         return;
       }
 
@@ -407,18 +325,20 @@ export function useStudio({
       setActiveRenderId((current) => (current === localId ? "" : current));
 
       if (result.status === 401) {
-        idempotencyKey.current = null;
-        router.push(loginHref);
+        retry.save(null);
+        setSubmission({ status: "idle" });
+        signIn();
         return;
       }
 
       if (result.status === 402) {
-        idempotencyKey.current = null;
+        retry.save(null);
         setSubmission({ status: "funds", message: result.message });
+        void refreshBalance();
         return;
       }
 
-      if (result.status === 400 || result.status === 422) idempotencyKey.current = null;
+      if (result.status === 400 || result.status === 409 || result.status === 422) retry.save(null);
 
       const message = /is not supported by/i.test(result.message) ? STUDIO_COPY.queue.errorBody : result.message;
 
@@ -440,15 +360,15 @@ export function useStudio({
     safeAspect,
     duration,
     audio,
-    resolvedTask,
+    effectiveTask,
     taskSlots,
     taskFields,
     inputs,
     consent,
     cost.total,
-    credits,
-    loginHref,
-    router,
+    store,
+    refreshBalance,
+    signIn,
     sessionLoading,
     setPrompt,
     setInputs,
@@ -456,7 +376,7 @@ export function useStudio({
     setPreviewTab,
   ]);
 
-  useGenerationPolling(renders, setRenders);
+  useGenerationPolling(renders, setRenders, refreshBalance);
   const active = takes.find((item) => item.id === activeId) ?? null;
   const isVideo = initialMode === "video";
   const isAudio = initialMode === "audio";
@@ -478,13 +398,9 @@ export function useStudio({
       STUDIO_TASKS[initialMode].find((tab) => tab.task === resolvedTask)?.label,
     inputs,
     assets,
-    favorites: liked.items,
-    hasMoreAssets: Boolean(library.cursor),
-    loadingAssets: library.loading,
-    loadMoreAssets: library.loadMore,
-    hasMoreFavorites: Boolean(liked.cursor),
-    loadingFavorites: liked.loading,
-    loadMoreFavorites: liked.loadMore,
+    favorites,
+    assetPage,
+    favoritePage,
     addAsset,
     addInput,
     removeInput,
@@ -500,9 +416,9 @@ export function useStudio({
     resolutionLabel: isAudio ? STUDIO_COPY.controls.format : STUDIO_COPY.controls.resolution,
     audio,
     setAudio,
-    credits,
     submission,
     validation,
+    signIn,
     submit,
     resetSubmission,
     activeId,
@@ -512,17 +428,15 @@ export function useStudio({
     removeRender,
     reuseRender,
     activeRender,
-    activeRenderId,
+    activeRenderId: activeRender?.id ?? "",
     renders,
     activeRenderCount,
     maxRenders: MAX_ACTIVE_RENDERS,
-    loadMoreGenerations,
-    hasMoreGenerations: Boolean(historyCursor),
-    loadingHistory,
+    historyPage,
     activeModels,
     selectedModel,
-    aspectOptions: aspectRatiosFor(selectedModel),
-    durationOptions: durationsFor(selectedModel),
+    aspectOptions: aspectRatiosFor(selectedModel, safeResolution),
+    durationOptions,
     resolutionOptions: resolutionsFor(selectedModel),
     cost,
     takes,

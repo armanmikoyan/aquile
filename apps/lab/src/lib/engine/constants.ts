@@ -6,7 +6,7 @@ export const ENGINE_PATHS = {
   offerings: "/api/v1/offerings",
   quote: "/api/v1/pricing/quote",
   user: "/api/v1/users/me",
-  balance: "/api/v1/billing",
+  balance: "/api/v1/billing/balance",
   transactions: "/api/v1/billing/transactions",
   topUps: "/api/v1/billing/top-ups",
   notifications: "/api/v1/notifications",

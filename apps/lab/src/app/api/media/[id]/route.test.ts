@@ -49,7 +49,7 @@ describe("media route", () => {
 
     const response = await GET(new Request("http://lab.test/api/media/id?download=1"), context);
 
-    expect(engineRequestMock).toHaveBeenCalledWith(`/api/v1/media/${ID}/download`, { token: "token" });
+    expect(engineRequestMock).toHaveBeenCalledWith(`/api/v1/media/${ID}/download-url`, { token: "token" });
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("https://media.test/download");
   });

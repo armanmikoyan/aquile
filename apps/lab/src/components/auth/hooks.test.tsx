@@ -4,8 +4,23 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchMock } from "@/test/mocks/fetch";
 import { routerMock, setPathname } from "@/test/mocks/navigation";
 import { NAVIGATION_SETTLED_EVENT, NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
-import { SESSION_FRESH_MS, SIGNED_IN_EVENT, SIGN_OUT_MIN_MS } from "./constants";
+import {
+  SESSION_FRESH_MS,
+  SIGNED_IN_EVENT,
+  SIGNED_OUT_EVENT,
+  SIGN_OUT_FAILED_EVENT,
+  SIGN_OUT_MIN_MS,
+} from "./constants";
 import { useLoginHref, useRequireAuth, useSessionUser, useSignOut } from "./hooks";
+import { reloadPage, replacePage } from "./utils";
+
+vi.mock("./utils", () => ({ reloadPage: vi.fn(), replacePage: vi.fn() }));
+
+afterEach(() => {
+  window.history.replaceState(null, "", "/");
+  vi.mocked(reloadPage).mockClear();
+  vi.mocked(replacePage).mockClear();
+});
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -34,19 +49,51 @@ describe("useSessionUser", () => {
     expect(result.current.user).toBeNull();
   });
 
-  it("settles on no user for an error response", async () => {
+  it("marks a failed check unavailable instead of signing out", async () => {
     fetchMock.mockResolvedValueOnce(json({ error: "Nope" }, 500));
     const { result } = renderHook(() => useSessionUser());
 
-    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.unavailable).toBe(true));
     expect(result.current.user).toBeNull();
   });
 
-  it("settles on no user when the request fails", async () => {
+  it("rechecks an unavailable session when back online", async () => {
     fetchMock.mockRejectedValueOnce(new Error("offline"));
     const { result } = renderHook(() => useSessionUser());
 
-    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.unavailable).toBe(true));
+    fetchMock.mockResolvedValueOnce(json({ user }));
+    act(() => window.dispatchEvent(new Event("online")));
+    await waitFor(() => expect(result.current.user).toEqual(user));
+  });
+
+  it("keeps the last known account when revalidation fails", async () => {
+    fetchMock.mockResolvedValueOnce(json({ user }));
+    const { result } = renderHook(() => useRequireAuth());
+    await waitFor(() => expect(result.current.user).toEqual(user));
+
+    fetchMock.mockResolvedValueOnce(json({}, 503));
+    await act(async () => {
+      window.dispatchEvent(new Event(SIGNED_IN_EVENT));
+    });
+    expect(result.current.user).toEqual(user);
+    expect(routerMock.replace).not.toHaveBeenCalled();
+    expect(reloadPage).not.toHaveBeenCalled();
+  });
+
+  it.each([null, { id: "other" }])("discards mounted account data on an identity change to %j", async (next) => {
+    fetchMock.mockResolvedValueOnce(json({ user }));
+    const { result } = renderHook(() => useSessionUser());
+    await waitFor(() => expect(result.current.user).toEqual(user));
+
+    const cleared = vi.fn();
+    window.addEventListener(SIGNED_OUT_EVENT, cleared, { once: true });
+    fetchMock.mockResolvedValueOnce(json({ user: next }));
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(cleared).toHaveBeenCalledOnce();
+    expect(reloadPage).toHaveBeenCalledOnce();
     expect(result.current.user).toBeNull();
   });
 
@@ -96,7 +143,7 @@ describe("useSessionUser", () => {
     fetchMock.mockRejectedValueOnce(new Error("offline"));
     const first = renderHook(() => useSessionUser());
 
-    await waitFor(() => expect(first.result.current.loading).toBe(false));
+    await waitFor(() => expect(first.result.current.unavailable).toBe(true));
     first.unmount();
     fetchMock.mockResolvedValueOnce(json({ user }));
 
@@ -130,6 +177,7 @@ describe("useSessionUser", () => {
     act(() => window.dispatchEvent(new Event(SIGNED_IN_EVENT)));
 
     await waitFor(() => expect(result.current.user).toEqual(user));
+    expect(reloadPage).toHaveBeenCalledOnce();
   });
 });
 
@@ -138,7 +186,7 @@ describe("useSignOut", () => {
     vi.useRealTimers();
   });
 
-  it("clears the session through the BFF and stays on a public page", async () => {
+  it("clears the session through the BFF and reloads a public page", async () => {
     setPathname("/assets");
     const { result } = renderHook(() => useSignOut());
 
@@ -146,8 +194,42 @@ describe("useSignOut", () => {
       await result.current.signOut();
     });
 
-    expect(fetchMock).toHaveBeenCalledWith("/api/auth/sign-out", { method: "POST" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/session", { method: "DELETE" });
     expect(routerMock.replace).not.toHaveBeenCalled();
+    expect(reloadPage).toHaveBeenCalledOnce();
+  });
+
+  it.each(["offline", "server", "unexpected 200"])("does not announce a failed logout (%s)", async (reason) => {
+    fetchMock.mockResolvedValueOnce(json({ user }));
+    const { result } = renderHook(() => ({ auth: useSessionUser(), ...useSignOut() }));
+    await waitFor(() => expect(result.current.auth.user).toEqual(user));
+    const failed = vi.fn();
+    const cleared = vi.fn();
+    window.addEventListener(SIGN_OUT_FAILED_EVENT, failed, { once: true });
+    window.addEventListener(SIGNED_OUT_EVENT, cleared);
+    if (reason === "offline") fetchMock.mockRejectedValueOnce(new Error("offline"));
+    else fetchMock.mockResolvedValueOnce(json({}, reason === "server" ? 503 : 200));
+
+    await act(() => result.current.signOut());
+    expect(result.current.pending).toBe(false);
+    expect(result.current.auth.user).toEqual(user);
+    expect(failed).toHaveBeenCalledOnce();
+    expect(cleared).not.toHaveBeenCalled();
+    expect(reloadPage).not.toHaveBeenCalled();
+    window.removeEventListener(SIGNED_OUT_EVENT, cleared);
+  });
+
+  it("ignores a check that completes after local logout", async () => {
+    let resolve!: (response: Response) => void;
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((done) => (resolve = done)));
+    const { result } = renderHook(() => ({ auth: useSessionUser(), ...useSignOut() }));
+
+    await act(() => result.current.signOut());
+    await act(async () => {
+      resolve(json({ user }));
+    });
+    expect(result.current.auth).toEqual({ user: null, loading: false });
+    expect(reloadPage).toHaveBeenCalledOnce();
   });
 
   it("drives the navigation bar and holds it for a moment before settling", async () => {
@@ -180,6 +262,7 @@ describe("useSignOut", () => {
   it("lets a protected route's auth gate go home instead of login", async () => {
     fetchMock.mockResolvedValueOnce(json({ user }));
     setPathname("/settings/account");
+    window.history.replaceState(null, "", "/settings/account");
     const { result } = renderHook(() => ({
       auth: useRequireAuth(),
       signOut: useSignOut(),
@@ -191,12 +274,25 @@ describe("useSignOut", () => {
       await result.current.signOut.signOut();
     });
 
-    expect(fetchMock).toHaveBeenCalledWith("/api/auth/sign-out", { method: "POST" });
-    await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith("/"));
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/session", { method: "DELETE" });
+    expect(replacePage).toHaveBeenCalledWith("/");
+    expect(routerMock.replace).not.toHaveBeenCalled();
   });
 });
 
 describe("useLoginHref", () => {
+  it("keeps filters and query-only navigation but excludes auth parameters and fragments", () => {
+    setPathname("/assets");
+    window.history.replaceState(null, "", "/assets?kinds=image&code=abc&token=secret#anchor");
+    const { result } = renderHook(() => useLoginHref());
+    expect(result.current).toBe("/login?next=%2Fassets%3Fkinds%3Dimage");
+    act(() => {
+      window.history.replaceState(null, "", "/assets?kinds=video");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(result.current).toBe("/login?next=%2Fassets%3Fkinds%3Dvideo");
+  });
+
   it("keeps the current page for the return trip", () => {
     setPathname("/assets");
     const { result } = renderHook(() => useLoginHref());

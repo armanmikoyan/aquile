@@ -3,6 +3,7 @@
 import { CompassIcon as Compass, HeartIcon as Heart } from "@phosphor-icons/react/ssr";
 import { useCallback, useMemo, useState } from "react";
 import { PresenceList } from "@/motion/presence-list";
+import { MediaPageRetry } from "@/components/assets/media-page-retry";
 import { Link } from "@/components/link";
 import { MediaCard } from "@/components/media-card";
 import { assetKey } from "@/lib/media/utils";
@@ -26,7 +27,7 @@ export function Favorites({
 }) {
   const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
   const [exiting, setExiting] = useState(false);
-  const { items: all, cursor, loading, sentinelRef } = useMediaGrid("favorites", items, initialCursor);
+  const { items: all, cursor, loading, retry, sentinelRef } = useMediaGrid("favorites", items, initialCursor);
   const setFavorite = useCallback((assetId: string, favorite: boolean) => {
     if (!favorite) setExiting(true);
 
@@ -66,7 +67,7 @@ export function Favorites({
   );
   const awaitingMore = Boolean(cursor) || loading;
   const empty = visible.length === 0 && !awaitingMore && !exiting;
-  const showSkeleton = loading || (visible.length === 0 && Boolean(cursor));
+  const showSkeleton = loading || (visible.length === 0 && awaitingMore && !retry);
 
   return (
     <PageShell>
@@ -107,7 +108,7 @@ export function Favorites({
           </div>
 
           {showSkeleton ? <MediaGridSkeleton className="mt-3" tiles={4} /> : null}
-          {cursor ? <div ref={sentinelRef} className="h-8" /> : null}
+          {retry ? <MediaPageRetry onRetry={retry} /> : cursor ? <div ref={sentinelRef} className="h-8" /> : null}
         </>
       )}
     </PageShell>

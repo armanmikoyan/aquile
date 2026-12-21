@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { useLiveBalance } from "./balance-store";
+import { useLiveBalance } from "@/lib/billing/balance-store";
 import { SidebarBody } from "./sidebar-body";
 import { SidebarToggle } from "./sidebar-toggle";
 import type { SidebarProps } from "./types";

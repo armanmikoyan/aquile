@@ -14,15 +14,14 @@ const ENGINE_AUTH = "/api/v1/auth";
 
 /** Engine endpoints behind the auth routes. */
 export const ENGINE_AUTH_PATHS = {
-  otp: `${ENGINE_AUTH}/otp`,
-  verify: `${ENGINE_AUTH}/verify`,
-  googleToken: `${ENGINE_AUTH}/google/token`,
+  otp: `${ENGINE_AUTH}/challenges`,
+  sessions: `${ENGINE_AUTH}/sessions`,
   callback: `${ENGINE_AUTH}/callback`,
   session: `${ENGINE_AUTH}/session`,
-  refresh: `${ENGINE_AUTH}/refresh`,
-  signOut: `${ENGINE_AUTH}/sign-out`,
+  refresh: `${ENGINE_AUTH}/session/refreshes`,
+  signOut: `${ENGINE_AUTH}/session`,
   oauth: {
-    google: `${ENGINE_AUTH}/google`,
-    github: `${ENGINE_AUTH}/github`,
+    google: `${ENGINE_AUTH}/oauth/google`,
+    github: `${ENGINE_AUTH}/oauth/github`,
   } satisfies Record<OAuthProvider, string>,
 };

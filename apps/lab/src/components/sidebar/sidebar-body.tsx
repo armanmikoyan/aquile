@@ -16,7 +16,7 @@ export function SidebarBody({
   onNavigate,
   inlineAccount = false,
   config,
-  balance = 0,
+  balance,
 }: SidebarBodyProps) {
   const isActive = useIsActive();
   const { primaryLinks, secondaryLinks, accountLinks } = useMemo(() => hydrateSidebarLinks(config), [config]);

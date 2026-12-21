@@ -1,15 +1,17 @@
-import { isRecord } from "@/shared/utils";
+import { isRecord, isWholeNumber } from "@/shared/utils";
+import type { SizePreset } from "../../types";
 import {
   MICROS_PER_USD,
   RUNWARE_AUDIO_CAPABILITY,
   RUNWARE_COST_UNITS,
-  RUNWARE_INPUT_KINDS,
   RUNWARE_LIVE_STATUS,
   RUNWARE_MODES,
   RUNWARE_MUSIC_MODELS,
   RUNWARE_PRESET_TITLE,
   RUNWARE_SPEECH_MODELS,
+  RUNWARE_SPEECH_SUPPORTED,
   RUNWARE_TASKS,
+  RUNWARE_VEO_MODELS,
 } from "./constants";
 import type {
   RunwareCapabilities,
@@ -18,7 +20,7 @@ import type {
   RunwareModelSchema,
   RunwareModelUpdate,
   RunwareProperty,
-  RunwareSizePreset,
+  RunwareTaskSchema,
   RunwareVendor,
 } from "./types";
 
@@ -26,40 +28,44 @@ function unique<T>(values: readonly T[]): T[] {
   return [...new Set(values)];
 }
 
-export function sizePresets(node: unknown): RunwareSizePreset[] {
+export function sizePresets(node: unknown): SizePreset[] {
   if (Array.isArray(node)) return node.flatMap(sizePresets);
   if (!isRecord(node)) return [];
 
   const match = typeof node.title === "string" ? RUNWARE_PRESET_TITLE.exec(node.title) : null;
-  const own = match?.[1] && match[2] ? [{ resolution: match[1], aspectRatio: match[2] }] : [];
+  if (match && isRecord(node.properties)) {
+    const { width, height } = node.properties;
+    if (
+      isRecord(width) &&
+      isWholeNumber(width.const) &&
+      width.const > 0 &&
+      isRecord(height) &&
+      isWholeNumber(height.const) &&
+      height.const > 0
+    ) {
+      return [{ resolution: match[1], aspectRatio: match[2], width: width.const, height: height.const }];
+    }
+  }
 
-  return [...own, ...Object.values(node).flatMap(sizePresets)];
+  return Object.values(node).flatMap(sizePresets);
 }
 
 export function durationOptions(property: RunwareProperty | undefined): number[] {
   if (!property) return [];
 
-  const listed = property.enum?.filter((value): value is number => Number.isInteger(value));
+  if (isWholeNumber(property.const) && property.const > 0) return [property.const];
+  const listed = property.enum?.filter((value): value is number => isWholeNumber(value) && value > 0);
 
   if (listed?.length) return listed;
 
   const { minimum, maximum } = property;
 
   if (Number.isInteger(minimum) && Number.isInteger(maximum) && minimum !== undefined && maximum !== undefined) {
-    return Array.from({ length: Math.max(0, maximum - minimum + 1) }, (_, index) => minimum + index);
+    const first = Math.max(1, minimum);
+    return Array.from({ length: Math.max(0, maximum - first + 1) }, (_, index) => first + index);
   }
 
-  for (const option of property.oneOf ?? []) {
-    const values = durationOptions(option);
-
-    if (values.length > 0) return values;
-  }
-
-  return [];
-}
-
-export function inputKinds(names: readonly string[]): string[] {
-  return RUNWARE_INPUT_KINDS.filter(([, pattern]) => names.some((name) => pattern.test(name))).map(([kind]) => kind);
+  return unique((property.oneOf ?? []).flatMap(durationOptions));
 }
 
 function slotMax(property: RunwareProperty, fallback = 1): number {
@@ -104,7 +110,7 @@ export function taskVariants(
   for (const tag of tags) {
     const task = RUNWARE_TASKS[tag];
 
-    if (task) found.add(task);
+    if (task && modes.includes(RUNWARE_MODES[tag])) found.add(task);
   }
 
   const roles = new Set(slots.map((slot) => slot.role));
@@ -112,6 +118,9 @@ export function taskVariants(
   const hasImage = modes.includes("image");
   const hasAudio = modes.includes("audio");
 
+  if (!roles.has("first_frame")) found.delete("image_to_video");
+  if (!roles.has("reference_image")) found.delete("image_to_image");
+  if (!roles.has("source_video")) found.delete("video_to_video");
   if (hasVideo && roles.has("first_frame") && roles.has("last_frame")) found.add("first_last_frame");
   if ((hasVideo || hasImage) && roles.has("reference_image")) found.add("reference_image");
   if (hasVideo && roles.has("source_video")) found.add("video_to_video");
@@ -121,41 +130,87 @@ export function taskVariants(
     if (RUNWARE_MUSIC_MODELS.test(providerModelKey)) found.add("text_to_music");
   }
 
-  if (found.size === 0) {
-    if (hasVideo) found.add("text_to_video");
-    if (hasImage) found.add("text_to_image");
-    if (hasAudio) found.add("text_to_audio");
-  }
-
   return [...found];
 }
 
-export function toCapabilities(schema: RunwareModelSchema, providerModelKey = ""): RunwareCapabilities {
+/** Reject audio schemas that need a voice, lyrics or other settings we cannot supply. */
+function supportsAudioRequest(task: RunwareTaskSchema, key: string): boolean {
+  const properties = task.properties ?? {};
+  const speech = properties.speech;
+  if (speech || RUNWARE_SPEECH_MODELS.test(key)) {
+    if (!RUNWARE_SPEECH_SUPPORTED.has(key) || !speech?.properties?.text) return false;
+    const voices = speech.properties.voice?.enum;
+    if (key === "minimax:speech@2.8" && voices && !voices.includes("English_expressive_narrator")) return false;
+    if (speech.required?.some((name) => name !== "text" && !(name === "voice" && key === "minimax:speech@2.8"))) {
+      return false;
+    }
+  } else if (!properties.positivePrompt) {
+    return false;
+  }
+
+  const fields = [
+    "taskType",
+    "taskUUID",
+    "model",
+    "deliveryMethod",
+    "outputFormat",
+    speech ? "speech" : "positivePrompt",
+  ];
+  if (!speech && durationOptions(properties.duration).length) fields.push("duration");
+  return (task.required ?? []).every((name) => fields.includes(name));
+}
+
+export function toCapabilities(
+  schema: RunwareModelSchema,
+  providerModelKey = schema.info["x-air-id"],
+): RunwareCapabilities {
   const task = schema.components.schemas.RequestBody.items;
   const properties = task.properties ?? {};
-  const presets = sizePresets(task.allOf ?? []);
   const tags = schema.info["x-capabilities"];
   const resolutionEnum = properties.resolution?.enum?.filter((value): value is string => typeof value === "string");
+  // Keep the enum's spelling (pricing uses it), even when the title says "4K" and the enum says "4k".
+  const presets = sizePresets(task.allOf ?? []).map((preset) => ({
+    ...preset,
+    resolution:
+      resolutionEnum?.find((key) => key.toLowerCase() === preset.resolution.toLowerCase()) ?? preset.resolution,
+  }));
   const outputFormats = properties.outputFormat?.enum?.filter((value): value is string => typeof value === "string");
-  const modes = unique(tags.flatMap((tag): string[] => (RUNWARE_MODES[tag] ? [RUNWARE_MODES[tag]] : [])));
+  const taskType = properties.taskType?.const;
+  const modes = unique(tags.flatMap((tag): string[] => (RUNWARE_MODES[tag] ? [RUNWARE_MODES[tag]] : []))).filter(
+    (mode) => !taskType || taskType === `${mode}Inference`,
+  );
   const inputProperties = properties.inputs?.properties ?? {};
-  const slots = inputSlots(inputProperties);
+  const variants = schema.info["x-modes"];
+  const isAudio = modes.includes("audio");
+  const slots = isAudio
+    ? []
+    : inputSlots(
+        Object.fromEntries(
+          Object.entries(inputProperties).filter(
+            ([key]) => !variants || variants.some(({ inputs }) => inputs.length === 1 && inputs[0] === key),
+          ),
+        ),
+      );
   const presetsResolution = unique(presets.map((preset) => preset.resolution));
   const presetsAspect = unique(presets.map((preset) => preset.aspectRatio));
-  const isAudio = modes.includes("audio");
+  const supportsText =
+    !task.required?.includes("inputs") && (!variants || variants.some(({ inputs }) => !inputs.length));
+  const tasks = taskVariants(tags, modes, slots, providerModelKey).filter(
+    (name) => !name.startsWith("text_to_") || supportsText,
+  );
+  const audioSetting = RUNWARE_VEO_MODELS.has(providerModelKey)
+    ? properties.providerSettings?.properties?.google?.properties?.generateAudio
+    : properties.settings?.properties?.audio;
 
   return {
     modes,
-    inputs: inputKinds(Object.keys(inputProperties)),
-    resolutions: resolutionEnum?.length
-      ? resolutionEnum
-      : isAudio && outputFormats?.length
-        ? outputFormats
-        : presetsResolution,
+    inputs: unique(slots.map((slot) => slot.kind)),
+    presets,
+    resolutions: isAudio ? (outputFormats ?? []) : presetsResolution,
     durationsSeconds: durationOptions(properties.duration),
     aspectRatios: presetsAspect.length > 0 ? presetsAspect : isAudio ? ["1:1"] : [],
-    audio: tags.includes(RUNWARE_AUDIO_CAPABILITY),
-    tasks: taskVariants(tags, modes, slots, providerModelKey),
+    audio: tags.includes(RUNWARE_AUDIO_CAPABILITY) && Boolean(audioSetting),
+    tasks: isAudio && !supportsAudioRequest(task, providerModelKey) ? [] : tasks,
     inputSlots: slots,
   };
 }
@@ -167,7 +222,8 @@ export function toCapabilities(schema: RunwareModelSchema, providerModelKey = ""
 export function toCost(schema: RunwareModelSchema): RunwareCost | null {
   const pricing = schema.info["x-pricing"];
 
-  if (!pricing || pricing.currency !== "USD") return null;
+  // Some models publish measured examples without a billable unit rate.
+  if (pricing?.currency !== "USD" || !Array.isArray(pricing.rates)) return null;
 
   const rates = pricing.rates.filter((rate) => RUNWARE_COST_UNITS[rate.unit]);
   const units = unique(rates.map((rate) => RUNWARE_COST_UNITS[rate.unit]));
@@ -188,10 +244,16 @@ export function toSyncUpdate(providerModelKey: string, schema: RunwareModelSchem
   if (!schema) return { providerModelKey, active: false, capabilities: null, cost: null, vendor: null };
 
   const capabilities = toCapabilities(schema, providerModelKey);
+  const [mode] = capabilities.modes;
+  const supported =
+    capabilities.modes.length === 1 &&
+    capabilities.tasks.length > 0 &&
+    capabilities.resolutions.length > 0 &&
+    (mode !== "video" || capabilities.durationsSeconds.length > 0);
 
   return {
     providerModelKey,
-    active: schema.info["x-status"] === RUNWARE_LIVE_STATUS && capabilities.tasks.length > 0,
+    active: schema.info["x-status"] === RUNWARE_LIVE_STATUS && supported,
     capabilities,
     cost: toCost(schema),
     vendor: toVendor(schema),

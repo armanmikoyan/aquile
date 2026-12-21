@@ -38,7 +38,7 @@ describe("media viewer actions", () => {
     engineSendMock.mockResolvedValue({ ok: true, data: { generation } });
 
     await expect(getAssetGeneration(ASSET)).resolves.toEqual(generation);
-    expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/generations/by-asset/${ASSET}`, {});
+    expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/media/${ASSET}/generation`, {});
   });
 
   it("returns null when the asset has no generation", async () => {

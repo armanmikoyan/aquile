@@ -5,7 +5,7 @@ import { STUDIO_COPY } from "./constants";
 import { StudioSelectField } from "./studio-select-field";
 import type { StudioScopedProps } from "./types";
 
-export function StudioAspectField({ studio }: StudioScopedProps) {
+export function StudioAspectField({ studio }: StudioScopedProps<"aspect" | "aspectOptions" | "setAspect">) {
   return (
     <StudioSelectField
       label={STUDIO_COPY.controls.aspectRatio}

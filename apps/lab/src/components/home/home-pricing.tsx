@@ -1,3 +1,4 @@
+import { MediaSkeleton } from "@/components/media-skeleton";
 import { Link } from "@/components/link";
 import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
 import { SectionHeader } from "@/components/section-header";
@@ -8,8 +9,8 @@ import { HOME_COPY, PRICING_GRID_CELLS, PRICING_POINTS } from "./constants";
 import { HomeMediaTile } from "./home-media-tile";
 import type { HomePricingProps } from "./types";
 
-export function HomePricing({ items = [], pricingPoints = PRICING_POINTS }: HomePricingProps) {
-  const cells = items.slice(0, PRICING_GRID_CELLS.length);
+export function HomePricing({ loading, items = [], pricingPoints = PRICING_POINTS }: HomePricingProps) {
+  const cells = loading ? PRICING_GRID_CELLS.map(() => null) : items.slice(0, PRICING_GRID_CELLS.length);
 
   return (
     <section>
@@ -45,18 +46,27 @@ export function HomePricing({ items = [], pricingPoints = PRICING_POINTS }: Home
         <div className="relative">
           <div className="overflow-hidden lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
             <div className="grid grid-cols-2 auto-rows-[9rem] gap-2 lg:h-full lg:auto-rows-auto lg:grid-cols-8 lg:grid-rows-11">
-              {cells.map((item, index) => (
-                <HomeMediaTile
-                  key={`${item.id}-${index}`}
-                  item={item}
-                  sizes="(min-width: 1024px) 25vw, 50vw"
-                  ratio={null}
-                  compact
-                  showCost
-                  showBadges
-                  className={`h-full ${PRICING_GRID_CELLS[index]}`}
-                />
-              ))}
+              {cells.map((item, index) =>
+                item ? (
+                  <HomeMediaTile
+                    key={`${item.id}-${index}`}
+                    item={item}
+                    sizes="(min-width: 1024px) 25vw, 50vw"
+                    ratio={null}
+                    compact
+                    showCost
+                    showBadges
+                    className={`h-full ${PRICING_GRID_CELLS[index]}`}
+                  />
+                ) : (
+                  <div
+                    key={index}
+                    className={`relative h-full overflow-hidden rounded-xl ${PRICING_GRID_CELLS[index]}`}
+                  >
+                    <MediaSkeleton />
+                  </div>
+                ),
+              )}
             </div>
           </div>
           <SectionMore href="/explore" label={HOME_COPY.pricing.action} />

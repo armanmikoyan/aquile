@@ -25,7 +25,6 @@ const asset: MediaAsset = {
   height: null,
   durationMs: null,
   aspectRatio: null,
-  favorite: false,
   completedAt: null,
   createdAt: "2026-11-26T09:00:00.000Z",
 };
@@ -69,21 +68,16 @@ describe("parseMediaListQuery", () => {
   it("accepts a page with optional kind and origin filters", () => {
     expect(parseMediaListQuery({ limit: "15", kind: "video", origin: "generated" })).toEqual({
       ok: true,
-      value: { limit: 15, cursor: null, kind: "video", origin: "generated", favorite: null },
+      value: { limit: 15, cursor: null, kind: "video", origin: "generated" },
     });
     expect(parseMediaListQuery({})).toEqual({
       ok: true,
-      value: { limit: 20, cursor: null, kind: null, origin: null, favorite: null },
+      value: { limit: 20, cursor: null, kind: null, origin: null },
     });
   });
 
-  it("accepts a favorite filter and rejects anything else", () => {
-    expect(parseMediaListQuery({ favorite: "true" })).toEqual({
-      ok: true,
-      value: { limit: 20, cursor: null, kind: null, origin: null, favorite: true },
-    });
-    expect(parseMediaListQuery({ favorite: "false" })).toMatchObject({ ok: true, value: { favorite: false } });
-    expect(parseMediaListQuery({ favorite: "yes" }).ok).toBe(false);
+  it("rejects the retired flag instead of returning unrelated assets", () => {
+    expect(parseMediaListQuery({ favorite: "true" }).ok).toBe(false);
   });
 
   it("rejects an unknown kind or origin", () => {
@@ -134,7 +128,6 @@ describe("mapAssetRow", () => {
         height: null,
         duration_ms: null,
         aspect_ratio: null,
-        favorite: false,
         completed_at: null,
         created_at: "2026-11-26T09:00:00.000Z",
         generation,
@@ -156,7 +149,6 @@ describe("mapAssetRow", () => {
         height: 1920,
         duration_ms: 15000,
         aspect_ratio: "9:16",
-        favorite: true,
         completed_at: new Date("2026-11-26T09:05:00.000Z"),
         created_at: "2026-11-26T09:00:00.000Z",
       }),
@@ -167,7 +159,6 @@ describe("mapAssetRow", () => {
       height: 1920,
       durationMs: 15000,
       aspectRatio: "9:16",
-      favorite: true,
       completedAt: "2026-11-26T09:05:00.000Z",
     });
   });

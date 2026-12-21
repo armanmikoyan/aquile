@@ -1,7 +1,14 @@
+import type { PendingGeneration } from "@aquile/contracts/generations";
 import type { GenerationSettings as GenerationSettingInput } from "@aquile/contracts/generations";
 export type { GenerationSettings as GenerationSettingInput } from "@aquile/contracts/generations";
-import type { MediaKind, MediaOrigin } from "@/lib/media/types";
+import type { MediaItem, MediaKind, MediaOrigin } from "@/lib/media/types";
 import type { InputRole } from "@/lib/catalog/types";
+
+/** A reference chosen in the home composer, waiting for the studio to attach it. */
+export type ComposerAttachment = {
+  name: string;
+  asset?: MediaItem;
+};
 
 export type GenerationInputRef = {
   assetId: string;
@@ -10,7 +17,7 @@ export type GenerationInputRef = {
 
 export type EngineGenerationStatus = "queued" | "running" | "succeeded" | "failed";
 
-/** The accepted generation as `POST /api/v1/generations` returns it. */
+/** Fields shared by all generation responses. */
 export type EngineGeneration = {
   id: string;
   status: EngineGenerationStatus;
@@ -32,14 +39,13 @@ export type EngineAssetView = {
   height: number | null;
   durationMs: number | null;
   aspectRatio: string | null;
-  favorite?: boolean;
   createdAt: string;
   url: string | null;
   urlExpiresAt: string | null;
   status: string;
 };
 
-/** The generation as `GET /api/v1/generations/:id` returns it, with signed output. */
+/** Both create (including an idempotent replay) and reads return the full view. */
 export type EngineGenerationView = EngineGeneration & {
   prompt: string | null;
   modelId: string;
@@ -49,17 +55,17 @@ export type EngineGenerationView = EngineGeneration & {
 };
 
 export type GenerationResponse = {
-  generation: EngineGeneration;
+  generation: EngineGenerationView;
 };
 
-export type GetGenerationsResult =
-  | { ok: true; generations: EngineGenerationView[]; nextCursor: string | null; total: number }
-  | { ok: false; status: number; message: string };
-
-export type DeleteGenerationResult = { ok: true } | { ok: false; status: number; message: string };
-
-export type EngineGenerationPage = {
-  generations: EngineGenerationView[];
+export type StatusPage = {
+  generations: (EngineGenerationView | PendingGeneration)[];
   nextCursor: string | null;
   total: number;
 };
+export type StatusResult = GetGenerationsResult<EngineGenerationView | PendingGeneration>;
+export type GetGenerationsResult<T = EngineGenerationView> =
+  | { ok: true; generations: T[]; nextCursor: string | null; total: number }
+  | { ok: false; status: number; message: string };
+
+export type DeleteGenerationResult = { ok: true } | { ok: false; status: number; message: string };

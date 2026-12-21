@@ -13,7 +13,7 @@ import { AccountMenu } from "./account-menu";
 import { RailTooltip } from "./rail-tooltip";
 import type { SidebarAccountTriggerProps } from "./types";
 
-export function SidebarAccountTrigger({ expanded, showToggle, balance = 0, accountLinks }: SidebarAccountTriggerProps) {
+export function SidebarAccountTrigger({ expanded, showToggle, balance, accountLinks }: SidebarAccountTriggerProps) {
   const { user, loading } = useSessionUser();
   const { signOut, pending } = useSignOut();
   const loginHref = useLoginHref();

@@ -21,15 +21,7 @@ export interface OtpRequestBody {
   email?: unknown;
 }
 
-export interface OtpVerifyBody {
-  email?: unknown;
-  token?: unknown;
-}
-
-export interface GoogleIdTokenBody {
-  credential?: unknown;
-  nonce?: unknown;
-}
+export type SessionCredentials = { email: string; token: string } | { credential: string; nonce: string };
 
 export interface RefreshBody {
   refreshToken?: unknown;

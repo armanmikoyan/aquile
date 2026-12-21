@@ -8,19 +8,19 @@ const serviceMock = vi.hoisted(() => ({
   deleteOwnedAsset: vi.fn(),
   getAsset: vi.fn(),
   getDownload: vi.fn(),
-  setFavorite: vi.fn(),
 }));
 
+const lookup = vi.hoisted(() => vi.fn());
+vi.mock("@/modules/generations", () => ({ generations: { getGenerationForAsset: lookup } }));
 vi.mock("./service", () => serviceMock);
 
 import {
-  addFavorite,
   completeUpload,
   deleteAsset,
   downloadAsset,
   getAsset,
+  getGenerationForAsset,
   listAssets,
-  removeFavorite,
   requestUpload,
 } from "./controller";
 
@@ -38,6 +38,14 @@ function createResponse() {
 describe("media controller", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("reads the generation for an asset under the caller's account", async () => {
+    const { response, json } = createResponse();
+    lookup.mockResolvedValueOnce({ id: "generated" });
+    await getGenerationForAsset({ auth, params: { id: ASSET_ID } } as unknown as Request<{ id: string }>, response);
+    expect(lookup).toHaveBeenCalledWith(auth.userId, ASSET_ID);
+    expect(json).toHaveBeenCalledWith({ generation: { id: "generated" } });
   });
 
   it("passes a parsed upload request for the signed-in user and replies 201", async () => {
@@ -99,20 +107,6 @@ describe("media controller", () => {
     expect(json).toHaveBeenCalledWith({ asset: { id: ASSET_ID, url: "https://storage.test/download" } });
   });
 
-  it("saves and clears a favorite", async () => {
-    const saved = createResponse();
-    const cleared = createResponse();
-    const request = { auth, params: { id: ASSET_ID } } as unknown as Request<{ id: string }>;
-
-    await addFavorite(request, saved.response);
-    await removeFavorite(request, cleared.response);
-
-    expect(serviceMock.setFavorite).toHaveBeenNthCalledWith(1, auth.userId, ASSET_ID, true);
-    expect(serviceMock.setFavorite).toHaveBeenNthCalledWith(2, auth.userId, ASSET_ID, false);
-    expect(saved.status).toHaveBeenCalledWith(204);
-    expect(cleared.status).toHaveBeenCalledWith(204);
-  });
-
   it("removes an owned asset", async () => {
     const { response, status, end } = createResponse();
     const request = { auth, params: { id: ASSET_ID } } as unknown as Request<{ id: string }>;
@@ -136,9 +130,8 @@ describe("media controller", () => {
       cursor: null,
       kind: null,
       origin: null,
-      favorite: null,
     });
     expect(status).toHaveBeenCalledWith(200);
-    expect(json).toHaveBeenCalledWith(page);
+    expect(json).toHaveBeenCalledWith({ ...page, ownerId: auth.userId });
   });
 });

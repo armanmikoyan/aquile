@@ -112,6 +112,10 @@ export function rateExample(unit: PriceUnit, price: ModelPrice): RateExample {
   };
 }
 
+function sellingUnit(mode: GenerationMode, model: CatalogModel): PriceUnit {
+  return mode === "audio" && !model.capabilities.durationsSeconds.length ? "per_render" : PRICE_UNITS[mode];
+}
+
 export function buildRates(models: readonly CatalogModel[], prices: readonly ModelPrice[]): PricingRate[] {
   const byModel = new Map(prices.map((price) => [price.modelId, price]));
 
@@ -121,7 +125,7 @@ export function buildRates(models: readonly CatalogModel[], prices: readonly Mod
 
     if (!price || !mode) return [];
 
-    const unit = PRICE_UNITS[mode];
+    const unit = sellingUnit(mode, model);
 
     return [
       {
@@ -139,7 +143,7 @@ export function buildRates(models: readonly CatalogModel[], prices: readonly Mod
 
 export function buildQuote(request: QuoteRequest, model: CatalogModel, price: ModelPrice, quotedAt: Date): Quote {
   const { settings, quantity } = request;
-  const unit = PRICE_UNITS[settings.mode];
+  const unit = sellingUnit(settings.mode, model);
   const units = unit === PRICE_UNITS.video ? (settings.durationSeconds ?? 0) : 1;
   const unitPriceMicros = tierUnitPrice(price, quantity);
   const { subtotalMicros, discountMicros } = priceTotals(
@@ -171,7 +175,7 @@ export function buildQuote(request: QuoteRequest, model: CatalogModel, price: Mo
 
 /** Read the quote query string into a typed request; model support and limits are the service's to judge. */
 export function parseQuoteQuery(query: Record<string, unknown>): ParseResult<QuoteRequest> {
-  const { kind, modelId, mode, resolution, aspectRatio, durationSeconds, audio, quantity } = query;
+  const { kind, modelId, mode, resolution, aspectRatio, durationSeconds, audio, quantity, task } = query;
 
   if (!isOneOf(QUOTE_KINDS, kind)) {
     return parseFailure(`Kind must be one of: ${QUOTE_KINDS.join(", ")}.`);
@@ -184,6 +188,8 @@ export function parseQuoteQuery(query: Record<string, unknown>): ParseResult<Quo
   if (!isPricedMode(mode)) {
     return parseFailure(`Mode must be one of: ${Object.keys(PRICE_UNITS).join(", ")}.`);
   }
+
+  if (task !== undefined && !isNonEmptyText(task)) return parseFailure("A valid task is required.");
 
   if (!isNonEmptyText(resolution)) {
     return parseFailure("A resolution is required.");
@@ -216,7 +222,7 @@ export function parseQuoteQuery(query: Record<string, unknown>): ParseResult<Quo
     value: {
       kind,
       modelId: modelId.trim(),
-      settings: { mode, resolution, aspectRatio, durationSeconds: seconds, audio: withAudio },
+      settings: { mode, resolution, aspectRatio, durationSeconds: seconds, audio: withAudio, task },
       quantity: count,
     },
   };

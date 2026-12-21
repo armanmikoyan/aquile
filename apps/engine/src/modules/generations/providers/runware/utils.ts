@@ -1,88 +1,54 @@
-import { randomUUID } from "node:crypto";
 import type { AspectRatio, OutputFile } from "@/modules/media";
 import type { ProviderJob } from "../types";
 import {
+  FISH_SPEECH,
+  MINIMAX_SPEECH,
+  MINIMAX_VOICE,
   RUNWARE_AUDIO_TYPES,
   RUNWARE_FALLBACK_TYPES,
   RUNWARE_PROMPT_HANDLE,
   RUNWARE_TASK_TYPES,
   RUNWARE_URL_FIELDS,
   RUNWARE_VIDEO_TYPES,
+  SEEDANCE_MODEL,
+  VEO_MODELS,
 } from "./constants";
-import type { RunwareTaskResult } from "./client";
+import { RunwareError, type RunwareTaskResult } from "./client";
 
 const STORED_ASPECT_RATIOS = new Set<string>(["21:9", "16:9", "4:3", "4:5", "2:3", "1:1", "3:4", "9:16"]);
 
-function parseAspect(ratio: string): { width: number; height: number } {
-  const [width, height] = ratio.split(":").map((part) => Number.parseFloat(part));
-
-  return width && height && Number.isFinite(width) && Number.isFinite(height)
-    ? { width, height }
-    : { width: 1, height: 1 };
+function invalidRequest(message: string): RunwareError {
+  return new RunwareError("unsupported_settings", message, false);
 }
 
-function even(value: number): number {
-  return Math.max(2, Math.round(value / 2) * 2);
+/** These video models take the aspect ratio from a frame or source clip. */
+function usesInputSize(job: ProviderJob): boolean {
+  return (
+    job.settings.mode === "video" &&
+    (VEO_MODELS.has(job.providerModelKey) || SEEDANCE_MODEL.test(job.providerModelKey)) &&
+    job.inputs.some(({ role }) => role === "first_frame" || role === "source_video")
+  );
 }
 
-function imageDimensions(resolution: string, aspectRatio: string): { width: number; height: number } {
-  const aspect = parseAspect(aspectRatio);
-  const megapixels = /^([\d.]+)\s*MP$/i.exec(resolution.trim());
-  const thousands = /^([\d.]+)k$/i.exec(resolution.trim());
+function dimensionsFor(job: ProviderJob): { width: number; height: number } | null {
+  const { mode, resolution, aspectRatio } = job.settings;
+  if (mode === "audio" || resolution === "Original" || aspectRatio === "Original" || usesInputSize(job)) return null;
 
-  if (megapixels) {
-    const pixels = Number.parseFloat(megapixels[1]!) * 1_000_000;
-    const width = Math.sqrt(pixels * (aspect.width / aspect.height));
-    const height = width / (aspect.width / aspect.height);
-
-    return { width: even(width), height: even(height) };
-  }
-
-  const longEdge = thousands ? Number.parseFloat(thousands[1]!) * 1024 : 1024;
-  const landscape = aspect.width >= aspect.height;
-  const width = landscape ? longEdge : (longEdge * aspect.width) / aspect.height;
-  const height = landscape ? (longEdge * aspect.height) / aspect.width : longEdge;
-
-  return { width: even(width), height: even(height) };
+  const preset = job.presets?.find(
+    (size) => size.resolution.toLowerCase() === resolution.toLowerCase() && size.aspectRatio === aspectRatio,
+  );
+  if (!preset) throw invalidRequest(`No Runware preset for ${job.providerModelKey}: ${resolution} (${aspectRatio}).`);
+  return { width: preset.width, height: preset.height };
 }
 
-function videoDimensions(resolution: string, aspectRatio: string): { width: number; height: number } {
-  const aspect = parseAspect(aspectRatio);
-  const scanlines = /^(\d+)p$/i.exec(resolution.trim());
-  const thousands = /^([\d.]+)k$/i.exec(resolution.trim());
-
-  if (thousands) {
-    const longEdge = Number.parseFloat(thousands[1]!) * 1024;
-    const landscape = aspect.width >= aspect.height;
-    const width = landscape ? longEdge : (longEdge * aspect.width) / aspect.height;
-    const height = landscape ? (longEdge * aspect.height) / aspect.width : longEdge;
-
-    return { width: even(width), height: even(height) };
-  }
-
-  const height = scanlines ? Number.parseInt(scanlines[1]!, 10) : 720;
-  const width = (height * aspect.width) / aspect.height;
-
-  return { width: even(width), height: even(height) };
-}
-
-/** Pixel dimensions for the settings pair; audio has no dimensions. */
-export function dimensionsFor(
-  mode: string,
-  resolution: string,
-  aspectRatio: string,
-): { width: number; height: number } | null {
-  if (mode === "video") return videoDimensions(resolution, aspectRatio);
-  if (mode === "image") return imageDimensions(resolution, aspectRatio);
-
-  return null;
-}
-
-/** Remove the studio's @Image 1 / @Video 1 / @Audio 1 handles and tidy spacing. */
-export function cleanPrompt(prompt: string | null): string | null {
+/** Seedance addresses references by numbered mentions. Other models don't use the studio handles. */
+export function cleanPrompt(prompt: string | null, seedance = false): string | null {
   if (!prompt) return null;
 
-  const cleaned = prompt.replace(RUNWARE_PROMPT_HANDLE, " ").replace(/\s+/g, " ").trim();
+  const cleaned = prompt
+    .replace(RUNWARE_PROMPT_HANDLE, seedance ? "@$1$2" : " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
   return cleaned || null;
 }
@@ -90,14 +56,17 @@ export function cleanPrompt(prompt: string | null): string | null {
 /** Map catalog roles to the nested Runware `inputs` fields. */
 export function providerInputs(job: ProviderJob): Record<string, unknown> | undefined {
   const inputs: Record<string, unknown> = {};
-  const frames: string[] = [];
+  let firstFrame: string | undefined;
+  let lastFrame: string | undefined;
   const referenceImages: string[] = [];
 
   for (const input of job.inputs) {
     switch (input.role) {
       case "first_frame":
+        firstFrame = input.url;
+        break;
       case "last_frame":
-        frames.push(input.url);
+        lastFrame = input.url;
         break;
       case "reference_image":
         referenceImages.push(input.url);
@@ -106,59 +75,69 @@ export function providerInputs(job: ProviderJob): Record<string, unknown> | unde
         inputs.video = input.url;
         break;
       default:
-        break;
+        throw invalidRequest(`Unsupported Runware input role: ${input.role}.`);
     }
   }
 
-  if (frames.length > 0) inputs.frameImages = frames;
+  if (lastFrame && !firstFrame) throw invalidRequest("A last frame requires a first frame.");
+  if (firstFrame) inputs.frameImages = lastFrame ? [firstFrame, lastFrame] : [firstFrame];
   if (referenceImages.length > 0) inputs.referenceImages = referenceImages;
 
   return Object.keys(inputs).length > 0 ? inputs : undefined;
 }
 
 export function buildRunwareTask(job: ProviderJob, id: string): Record<string, unknown> {
-  const { mode, resolution, aspectRatio, durationSeconds, audio } = job.settings;
-  const taskType = RUNWARE_TASK_TYPES[mode as keyof typeof RUNWARE_TASK_TYPES] ?? "imageInference";
+  const { mode, resolution, durationSeconds, audio = false, task } = job.settings;
+  const taskType = RUNWARE_TASK_TYPES[mode as keyof typeof RUNWARE_TASK_TYPES];
+  if (!taskType) throw invalidRequest(`Unsupported Runware mode: ${mode}.`);
   const request: Record<string, unknown> = {
     taskType,
     taskUUID: id,
     model: job.providerModelKey,
     deliveryMethod: "async",
   };
-  const prompt = cleanPrompt(job.prompt);
-
-  if (prompt) request.positivePrompt = prompt;
-
-  if ((mode === "image" || mode === "video") && resolution !== "Original" && aspectRatio !== "Original") {
-    const dimensions = dimensionsFor(mode, resolution, aspectRatio);
-
-    if (dimensions) {
-      request.width = dimensions.width;
-      request.height = dimensions.height;
-    }
-  }
-
-  if (mode === "video" || mode === "audio") {
-    if (durationSeconds !== null) request.duration = durationSeconds;
-  }
-
-  if (mode === "video" && audio) request.settings = { audio: true };
-
-  if (mode === "audio") {
-    const format = resolution.trim().toUpperCase();
-
-    if (format) request.outputFormat = format;
-  }
-
+  const veo = VEO_MODELS.has(job.providerModelKey);
+  const seedance = SEEDANCE_MODEL.test(job.providerModelKey);
   const inputs = providerInputs(job);
-
   if (inputs) request.inputs = inputs;
 
-  return request;
-}
+  if (mode === "audio") {
+    request.outputFormat = resolution.trim().toUpperCase();
+    const miniMax = job.providerModelKey === MINIMAX_SPEECH;
+    if (miniMax || job.providerModelKey === FISH_SPEECH) {
+      if (!job.prompt?.trim()) throw invalidRequest("Speech requires text.");
+      if (!miniMax && Array.from(job.prompt).length > 3000)
+        throw invalidRequest("Fish speech exceeds 3000 characters.");
+      request.speech = miniMax ? { text: job.prompt, voice: MINIMAX_VOICE } : { text: job.prompt };
+      return request;
+    }
+    if (task === "text_to_speech") throw invalidRequest(`Unsupported speech model: ${job.providerModelKey}.`);
+  }
 
-export function newTaskUUID(): string {
-  return randomUUID();
+  const prompt = cleanPrompt(job.prompt, seedance);
+  const length = Array.from(prompt ?? "").length;
+  if (veo && (length < 2 || length > 3000)) throw invalidRequest("Veo requires a prompt of 2–3000 characters.");
+  if (seedance && (prompt || !inputs) && length < 2) throw invalidRequest("Seedance requires at least 2 characters.");
+  if (job.providerModelKey === "google:4@3" && length < 3)
+    throw invalidRequest("Nano Banana 2 requires at least 3 characters.");
+  if (prompt) request.positivePrompt = prompt;
+
+  const dimensions = dimensionsFor(job);
+  if (dimensions) {
+    request.width = dimensions.width;
+    request.height = dimensions.height;
+  } else if (usesInputSize(job) && !(veo && inputs?.video) && resolution !== "Original") {
+    request.resolution = resolution;
+  }
+
+  if ((mode === "video" || mode === "audio") && durationSeconds !== null) request.duration = durationSeconds;
+  if (mode === "video") {
+    // Both default to audio on, so omission would turn a silent request into paid audio.
+    if (veo) request.providerSettings = { google: { generateAudio: audio } };
+    else if (seedance || audio) request.settings = { audio };
+  }
+
+  return request;
 }
 
 export function outputUrl(task: RunwareTaskResult, mode: string): string | null {
@@ -198,7 +177,7 @@ function contentTypeFor(response: Response, job: ProviderJob): string {
 
 export function toOutputFile(job: ProviderJob, response: Response, body: Buffer): OutputFile {
   const contentType = contentTypeFor(response, job);
-  const dimensions = dimensionsFor(job.settings.mode, job.settings.resolution, job.settings.aspectRatio);
+  const dimensions = dimensionsFor(job);
   const durationMs =
     (job.settings.mode === "video" || job.settings.mode === "audio") && job.settings.durationSeconds !== null
       ? job.settings.durationSeconds * 1000
@@ -210,6 +189,6 @@ export function toOutputFile(job: ProviderJob, response: Response, body: Buffer)
     width: dimensions?.width ?? null,
     height: dimensions?.height ?? null,
     durationMs,
-    aspectRatio: job.settings.mode === "audio" ? null : storedAspect(job.settings.aspectRatio),
+    aspectRatio: dimensions ? storedAspect(job.settings.aspectRatio) : null,
   };
 }

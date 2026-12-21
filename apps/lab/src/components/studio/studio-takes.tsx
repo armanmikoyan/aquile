@@ -8,6 +8,7 @@ import {
   WarningIcon as TriangleAlert,
 } from "@phosphor-icons/react/ssr";
 import { MediaPoster } from "@/components/media-poster";
+import { MediaPageRetry } from "@/components/assets/media-page-retry";
 import { useMarkMediaLoaded, useMediaLoaded } from "@/components/media-cache";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { cn } from "cn";
@@ -79,15 +80,14 @@ function StudioTake({ render, active, onSelect }: { render: StudioRender; active
   );
 }
 
-export function StudioTakes({
-  studio: { renders, activeRenderId, selectRender, hasMoreGenerations, loadingHistory, loadMoreGenerations },
-}: StudioScopedProps) {
-  const sentinelRef = useInfiniteScroll(loadMoreGenerations, {
-    enabled: hasMoreGenerations && !loadingHistory,
-    rearmOn: renders.length,
+export function StudioTakes({ studio: { renders, activeRenderId, selectRender, historyPage } }: StudioScopedProps) {
+  const { cursor, loading, retry, loadMore } = historyPage;
+  const sentinelRef = useInfiniteScroll(loadMore, {
+    enabled: Boolean(cursor) && !loading && !retry,
+    rearmOn: cursor,
   });
 
-  if (renders.length === 0 && !hasMoreGenerations && !loadingHistory) return null;
+  if (renders.length === 0 && !cursor) return null;
 
   return (
     <div className="mt-7">
@@ -112,7 +112,7 @@ export function StudioTakes({
             onSelect={() => selectRender(render.id)}
           />
         ))}
-        {loadingHistory
+        {loading
           ? Array.from({ length: GENERATIONS_PAGE_SIZE }, (_, index) => (
               <div
                 key={`loading-${index}`}
@@ -123,8 +123,10 @@ export function StudioTakes({
             ))
           : null}
       </div>
-      {loadingHistory ? <span className="sr-only">{STUDIO_COPY.takes.loading}</span> : null}
-      {hasMoreGenerations || loadingHistory ? (
+      {loading ? <span className="sr-only">{STUDIO_COPY.takes.loading}</span> : null}
+      {retry ? (
+        <MediaPageRetry onRetry={retry} />
+      ) : cursor ? (
         <div ref={sentinelRef} className="mt-3 flex h-8 items-center justify-center" />
       ) : null}
     </div>

@@ -1,16 +1,8 @@
 import type { Request, Response } from "express";
 import { badRequest, unauthorized } from "@/shared/utils";
 import * as service from "./service";
-import type {
-  CallbackBody,
-  GoogleIdTokenBody,
-  OAuthBody,
-  OAuthProvider,
-  OtpRequestBody,
-  OtpVerifyBody,
-  RefreshBody,
-} from "./types";
-import { bearer } from "./utils";
+import type { CallbackBody, OAuthBody, OAuthProvider, OtpRequestBody, RefreshBody } from "./types";
+import { bearer, parseSessionCredentials } from "./utils";
 
 export async function sendOtpCode(request: Request, response: Response) {
   const { email } = (request.body ?? {}) as OtpRequestBody;
@@ -24,27 +16,9 @@ export async function sendOtpCode(request: Request, response: Response) {
   response.status(202).json({ ok: true });
 }
 
-export async function verifyOtpCode(request: Request, response: Response) {
-  const { email, token } = (request.body ?? {}) as OtpVerifyBody;
-
-  if (typeof email !== "string" || !email.trim() || typeof token !== "string" || !token.trim()) {
-    throw badRequest("An email and code are required.");
-  }
-
-  const session = await service.verifyOtpCode(email.trim(), token.trim());
-
-  response.status(200).json(session);
-}
-
-export async function signInWithGoogleIdToken(request: Request, response: Response) {
-  const { credential, nonce } = (request.body ?? {}) as GoogleIdTokenBody;
-
-  if (typeof credential !== "string" || !credential || typeof nonce !== "string" || !nonce) {
-    throw badRequest("A Google credential and nonce are required.");
-  }
-
-  const session = await service.signInWithGoogleIdToken(credential, nonce);
-
+export async function createSession(request: Request, response: Response) {
+  const credentials = parseSessionCredentials(request.body);
+  const session = await service.createSession(credentials);
   response.status(200).json(session);
 }
 

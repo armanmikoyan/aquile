@@ -11,15 +11,15 @@ import { ACCOUNT_CREDITS_COPY, ACCOUNT_CREDITS_DOTS, BALANCE_RING_FULL_USD } fro
 const MAX_CREDIT_ROWS = 5;
 let hasBouncedCreditsDots = false;
 
-export function CreditsCard({ balance = 0, onNavigate }: { balance?: number; onNavigate?: () => void }) {
+export function CreditsCard({ balance, onNavigate }: { balance?: number; onNavigate?: () => void }) {
   const reduceMotion = useReducedMotion() ?? false;
   const [bounceDots] = useState(() => {
     if (typeof window === "undefined" || hasBouncedCreditsDots) return false;
     hasBouncedCreditsDots = true;
     return true;
   });
-  const safeBalance = Number.isFinite(balance) && balance > 0 ? balance : 0;
-  const rows = Math.min(MAX_CREDIT_ROWS, Math.max(1, Math.ceil(safeBalance / BALANCE_RING_FULL_USD)));
+  const available = balance !== undefined && Number.isFinite(balance);
+  const rows = available ? Math.min(MAX_CREDIT_ROWS, Math.max(1, Math.ceil(balance / BALANCE_RING_FULL_USD))) : 0;
   const dotValue = BALANCE_RING_FULL_USD / ACCOUNT_CREDITS_DOTS;
 
   return (
@@ -27,12 +27,12 @@ export function CreditsCard({ balance = 0, onNavigate }: { balance?: number; onN
       <div className="flex items-center justify-between gap-3 text-xs">
         <span className="font-semibold text-foreground">{ACCOUNT_CREDITS_COPY.title}</span>
         <span data-credit-balance className="font-semibold text-foreground tabular-nums">
-          {formatUSD(safeBalance)} {ACCOUNT_CREDITS_COPY.left}
+          {available ? `${formatUSD(balance)} ${ACCOUNT_CREDITS_COPY.left}` : ACCOUNT_CREDITS_COPY.unavailable}
         </span>
       </div>
       <div className="mt-2 flex flex-col gap-1.5" aria-hidden="true">
         {Array.from({ length: rows }, (_rowValue, rowIndex) => {
-          const remaining = Math.max(0, safeBalance - rowIndex * BALANCE_RING_FULL_USD);
+          const remaining = Math.max(0, (balance ?? 0) - rowIndex * BALANCE_RING_FULL_USD);
           const filled = remaining > 0 ? Math.ceil(Math.min(remaining, BALANCE_RING_FULL_USD) / dotValue) : 0;
 
           return (

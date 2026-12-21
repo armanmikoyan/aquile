@@ -28,6 +28,7 @@ export interface GenerationInput {
 
 export interface CreateGenerationRequest {
   kind: GenerationKind;
+  maxPriceMicros?: number;
   prompt: string | null;
   modelId: string;
   settings: GenerationSettings;
@@ -38,6 +39,7 @@ export interface Generation {
   id: string;
   userId: string;
   idempotencyKey: string;
+  requestHash?: string | null;
   kind: GenerationKind;
   prompt: string | null;
   modelId: string;
@@ -48,6 +50,8 @@ export interface Generation {
   failureCode: string | null;
   outputAssetId: string | null;
   attempts: number;
+  providerSubmitted?: boolean;
+  reconcileAfter?: string | null;
   runAfter: string | null;
   createdAt: string;
   completedAt: string | null;
@@ -57,6 +61,7 @@ export interface GenerationRow {
   id: string;
   user_id: string;
   idempotency_key: string;
+  request_hash?: string | null;
   kind: GenerationKind;
   prompt: string | null;
   model_id: string;
@@ -67,6 +72,8 @@ export interface GenerationRow {
   failure_code: string | null;
   output_asset_id: string | null;
   attempts: number;
+  provider_submitted: boolean;
+  reconcile_after: Date | string | null;
   run_after: Date | string | null;
   created_at: Date | string;
   completed_at: Date | string | null;
@@ -74,7 +81,7 @@ export interface GenerationRow {
 
 export type NewGeneration = Pick<
   Generation,
-  "id" | "userId" | "idempotencyKey" | "kind" | "prompt" | "modelId" | "settings" | "inputs" | "quote"
+  "requestHash" | "id" | "userId" | "idempotencyKey" | "kind" | "prompt" | "modelId" | "settings" | "inputs" | "quote"
 >;
 
 export interface Outcome {
@@ -113,7 +120,7 @@ export interface GenerationPage {
   total: number;
 }
 
-/** Published once, when a generation reaches a terminal status. */
+/** Delivered at least once after settlement. Consumers deduplicate by generation and outcome. */
 export interface GenerationFinished {
   generationId: string;
   userId: string;

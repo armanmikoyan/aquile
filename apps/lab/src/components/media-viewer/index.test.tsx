@@ -4,6 +4,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { testMediaItems } from "@/test/fixtures/media";
+import { fetchMock } from "@/test/mocks/fetch";
+import { setPathname } from "@/test/mocks/navigation";
 
 const removeAssetMock = vi.hoisted(() => vi.fn());
 const getAssetGenerationMock = vi.hoisted(() => vi.fn());
@@ -39,6 +41,7 @@ describe("media viewer", () => {
   });
 
   it("opens a full-screen dialog with the asset, details and actions", async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ user: { id: "user-1" } }));
     render(
       <MediaViewerProvider>
         <Trigger item={owned} />
@@ -53,12 +56,40 @@ describe("media viewer", () => {
       "href",
       `/create/${owned.kind}?${new URLSearchParams({ prompt: owned.prompt }).toString()}`,
     );
-    expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute(
-      "href",
-      `/api/media/${owned.assetId}?download=1`,
-    );
+    const download = await screen.findByRole("link", { name: "Download" });
+    expect(download).toHaveAttribute("href", `/api/media/${owned.assetId}?download=1`);
+    expect(download).toHaveAttribute("download");
     expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
     expect(screen.getByText(owned.model)).toBeInTheDocument();
+    expect(screen.getByText("$0.07")).toBeInTheDocument();
+  });
+
+  it("sends anonymous downloads to sign-in with a return path to Explore", async () => {
+    setPathname("/explore");
+    render(
+      <MediaViewerProvider>
+        <Trigger item={testMediaItems[1]!} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+
+    const download = await screen.findByRole("link", { name: "Download" });
+    expect(download).toHaveAttribute("href", "/login?next=%2Fexplore");
+    expect(download).not.toHaveAttribute("download");
+  });
+
+  it("omits the cost of a generated asset when the price is unknown", async () => {
+    render(
+      <MediaViewerProvider>
+        <Trigger item={{ ...owned, cost: 0 }} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+
+    expect(screen.queryByText("Cost")).not.toBeInTheDocument();
+    expect(screen.queryByText("Free")).not.toBeInTheDocument();
   });
 
   it("removes an owned asset after confirmation", async () => {

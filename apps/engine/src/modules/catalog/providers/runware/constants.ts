@@ -1,13 +1,11 @@
 export const RUNWARE_PROVIDER = "runware";
 
-export const RUNWARE_API_URL = "https://api.runware.ai/v1";
-
 /** Public index of every Runware model, each linking to its published schema. */
 export const RUNWARE_MODEL_INDEX_URL = "https://runware.ai/docs/models/index.json";
 
 export const RUNWARE_TIMEOUT_MS = 15_000;
 
-export const RUNWARE_SEARCH_LIMIT = 5;
+export const RUNWARE_SCHEMA_BATCH_SIZE = 6;
 
 export const RUNWARE_LIVE_STATUS = "live";
 
@@ -43,13 +41,10 @@ export const RUNWARE_COST_UNITS: Readonly<Record<string, string>> = {
 export const RUNWARE_SPEECH_MODELS = /speech|tts|voice|clone|seed-audio|fishaudio|inworld|heygen|qwen.*customvoice/i;
 
 /** Music models get the music task in addition to the provider tag. */
-export const RUNWARE_MUSIC_MODELS = /music|lyria|score|ace-step|suno|udio/i;
+export const RUNWARE_MUSIC_MODELS = /music|lyria|score|ace-step|suno|\budio\b/i;
 
-export const RUNWARE_INPUT_KINDS: ReadonlyArray<readonly [string, RegExp]> = [
-  ["image", /image/i],
-  ["video", /video/i],
-  ["audio", /audio/i],
-];
+export const RUNWARE_VEO_MODELS = new Set(["google:3@2", "google:3@3", "google:veo@3.1-lite"]);
+export const RUNWARE_SPEECH_SUPPORTED = new Set(["minimax:speech@2.8", "fishaudio:s2.1@pro"]);
 
-/** Size presets are titled "<resolution> (<aspect ratio>)", such as "720p (16:9)". */
-export const RUNWARE_PRESET_TITLE = /^(.+?) \((\d+:\d+)\)$/;
+/** A tilde marks an approximate ratio; the pixel constants remain exact. */
+export const RUNWARE_PRESET_TITLE = /^(.+?) \(~?(\d+:\d+)\)$/;

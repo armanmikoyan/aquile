@@ -7,18 +7,16 @@ export const MEDIA_PAGE_SIZE = 20;
 export type MediaListQuery = {
   kind?: MediaKind;
   origin?: MediaOrigin;
-  favorite?: boolean;
   limit?: number;
   cursor?: string | null;
 };
 
 /** Build one engine media-list URL so every caller sends the same filter names. */
-export function mediaPath({ kind, origin, favorite, limit, cursor }: MediaListQuery = {}): string {
+export function mediaPath({ kind, origin, limit, cursor }: MediaListQuery = {}): string {
   const params = new URLSearchParams();
 
   if (origin) params.set("origin", origin);
   if (kind) params.set("kind", kind);
-  if (favorite !== undefined) params.set("favorite", String(favorite));
   if (limit !== undefined) params.set("limit", String(limit));
   if (cursor) params.set("cursor", cursor);
 

@@ -1,19 +1,34 @@
 "use client";
 
-import { useLiveBalance } from "@/components/sidebar/balance-store";
+import type { ReactNode } from "react";
+import { useLiveBalance } from "@/lib/billing/balance-store";
 import { BillingBalanceCard } from "./billing-balance-card";
 import { BillingFooter } from "./billing-footer";
 import { BillingHeader } from "./billing-header";
+import { BillingReadError } from "./billing-read-error";
+import { BILLING_COPY } from "./constants";
 
-export function BillingPane({ balance = 0, reserved = 0 }: { balance?: number; reserved?: number }) {
-  const liveBalance = useLiveBalance(balance);
+type BillingPaneProps = {
+  balance: number;
+  reserved: number;
+  unavailable?: boolean;
+  children?: ReactNode;
+};
+
+export function BillingPane({ balance, reserved, unavailable, children }: BillingPaneProps) {
+  const liveBalance = useLiveBalance(unavailable ? undefined : balance);
 
   return (
     <div>
       <BillingHeader />
 
       <div className="space-y-3 p-5">
-        <BillingBalanceCard balance={liveBalance} reserved={reserved} />
+        {children}
+        {unavailable ? (
+          <BillingReadError message={BILLING_COPY.balance.unavailable} />
+        ) : (
+          <BillingBalanceCard balance={liveBalance} reserved={reserved} />
+        )}
         <BillingFooter />
       </div>
     </div>

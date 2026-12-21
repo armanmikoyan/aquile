@@ -3,14 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchMock } from "@/test/mocks/fetch";
 import { routerMock } from "@/test/mocks/navigation";
-import { navigate } from "@/components/auth/utils";
+import { navigate, replacePage } from "@/components/auth/utils";
 import { Login } from ".";
 import { OAUTH_PROVIDERS } from "@/lib/auth/oauth/constants";
 import { loginCopy, RESEND_COOLDOWN_SECONDS, SENDING_PHASE_MS } from "./constants";
 
 vi.mock("@/components/auth/utils", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/components/auth/utils")>();
-  return { ...actual, navigate: vi.fn() };
+  return { ...actual, navigate: vi.fn(), replacePage: vi.fn() };
 });
 
 function json(body: unknown, status = 200) {
@@ -33,6 +33,8 @@ async function enterCode(code = "123456") {
 describe("login", () => {
   afterEach(() => {
     vi.useRealTimers();
+    vi.mocked(replacePage).mockClear();
+    vi.mocked(navigate).mockClear();
   });
 
   it("starts with the email step", () => {
@@ -85,7 +87,7 @@ describe("login", () => {
     await enterEmail();
 
     await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith("/api/auth/otp", expect.objectContaining({ method: "POST" })),
+      expect(fetchMock).toHaveBeenCalledWith("/api/auth/challenges", expect.objectContaining({ method: "POST" })),
     );
     // The code step moves focus in an effect after its inputs mount.
     await waitFor(() => expect(screen.getByRole("textbox", { name: "Digit 1 of 6" })).toHaveFocus(), { timeout: 2000 });
@@ -101,10 +103,9 @@ describe("login", () => {
     await enterCode();
 
     await waitFor(() =>
-      expect(fetchMock).toHaveBeenLastCalledWith("/api/auth/verify", expect.objectContaining({ method: "POST" })),
+      expect(fetchMock).toHaveBeenLastCalledWith("/api/auth/sessions", expect.objectContaining({ method: "POST" })),
     );
-    expect(routerMock.replace).toHaveBeenCalledWith("/settings/account");
-    expect(routerMock.refresh).toHaveBeenCalled();
+    expect(replacePage).toHaveBeenCalledWith("/settings/account");
   });
 
   it("rejects an off-site return path", async () => {
@@ -115,7 +116,7 @@ describe("login", () => {
     await enterEmail();
     await enterCode();
 
-    await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith("/"));
+    await waitFor(() => expect(replacePage).toHaveBeenCalledWith("/"));
   });
 
   it("shows the engine message when sending a code fails", async () => {
@@ -362,6 +363,23 @@ describe("login", () => {
     expect(google).toHaveTextContent(loginCopy.connecting);
   });
 
+  it("ignores a late email failure once an OAuth attempt has started", async () => {
+    let reply!: (response: Response) => void;
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((resolve) => (reply = resolve)));
+    fetchMock.mockResolvedValueOnce(json({ url: "https://provider.test/auth" }));
+    render(<Login />);
+    await enterEmail();
+    await screen.findByRole("textbox", { name: "Digit 1 of 6" }, { timeout: 2000 });
+    await userEvent.click(screen.getByRole("button", { name: loginCopy.google }));
+    await act(async () => {
+      reply(json({ error: "Late error" }, 400));
+    });
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: loginCopy.github })).toBeDisabled();
+    expect(navigate).toHaveBeenCalledOnce();
+  });
+
   it("keeps the sending state briefly, then reveals the code step before the request finishes", async () => {
     let resolveFetch!: (response: Response) => void;
     fetchMock.mockImplementationOnce(
@@ -433,7 +451,7 @@ describe("login", () => {
     const code = screen.getByRole("textbox", { name: "Digit 1 of 6" });
 
     await waitFor(() =>
-      expect(fetchMock).toHaveBeenLastCalledWith("/api/auth/verify", expect.objectContaining({ method: "POST" })),
+      expect(fetchMock).toHaveBeenLastCalledWith("/api/auth/sessions", expect.objectContaining({ method: "POST" })),
     );
     expect(screen.queryByRole("button", { name: /verify code/i })).not.toBeInTheDocument();
     expect(code).toBeDisabled();
@@ -445,7 +463,7 @@ describe("login", () => {
       resolveFetch(json({ user: { id: "user-1", email: "arman@wildscape.ai" } }));
     });
 
-    expect(routerMock.replace).toHaveBeenCalledWith("/");
+    expect(replacePage).toHaveBeenCalledWith("/");
     expect(code).toBeDisabled();
   });
 
@@ -457,13 +475,34 @@ describe("login", () => {
     await enterEmail();
     await enterCode("12345");
 
-    expect(fetchMock.mock.calls.some(([url]) => url === "/api/auth/verify")).toBe(false);
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/auth/sessions")).toBe(false);
 
     await userEvent.keyboard("6");
 
     await waitFor(() =>
-      expect(fetchMock).toHaveBeenLastCalledWith("/api/auth/verify", expect.objectContaining({ method: "POST" })),
+      expect(fetchMock).toHaveBeenLastCalledWith("/api/auth/sessions", expect.objectContaining({ method: "POST" })),
     );
+  });
+
+  it("replaces a failed code when pasting into the refocused last digit", async () => {
+    fetchMock.mockResolvedValueOnce(json({ ok: true }, 202));
+    fetchMock.mockResolvedValueOnce(json({ error: "Invalid" }, 403));
+    fetchMock.mockResolvedValueOnce(json({ user: { id: "user-1" } }));
+    render(<Login next="/assets?kinds=image" />);
+
+    await enterEmail();
+    await enterCode();
+    await screen.findByRole("alert");
+    expect(screen.getByRole("textbox", { name: "Digit 6 of 6" })).toHaveFocus();
+    await userEvent.paste("987 654");
+
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      "/api/auth/sessions",
+      expect.objectContaining({
+        body: JSON.stringify({ email: "arman@wildscape.ai", token: "987654" }),
+      }),
+    );
+    expect(replacePage).toHaveBeenCalledWith("/assets?kinds=image");
   });
 
   it("counts wrong codes and restarts from the email step after five", async () => {

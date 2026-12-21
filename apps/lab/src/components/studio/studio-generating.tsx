@@ -5,7 +5,7 @@ import { SparkleIcon as Sparkle } from "@phosphor-icons/react/ssr";
 import { STUDIO_COPY } from "./constants";
 import type { StudioScopedProps } from "./types";
 
-export function StudioGenerating({ studio }: StudioScopedProps) {
+export function StudioGenerating({ studio }: StudioScopedProps<"activeRender" | "mode">) {
   const render = studio.activeRender;
   const mode = studio.mode;
   const status = render?.status ?? "submitting";

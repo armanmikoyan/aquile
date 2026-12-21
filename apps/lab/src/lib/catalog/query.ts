@@ -1,13 +1,25 @@
 import "server-only";
 import { cache } from "react";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
-import { engineCached } from "@/lib/engine/data";
+import { engineRequest } from "@/lib/engine";
+import { cacheLife, io } from "next/cache";
 import type { OfferingsResponse } from "@/lib/catalog/types";
 import { toModelOption } from "@/lib/catalog/utils";
 
+async function readOfferings() {
+  "use cache";
+  const result = await engineRequest<OfferingsResponse>(ENGINE_PATHS.offerings);
+  const offerings = result.ok ? (result.data?.offerings ?? []) : [];
+  // The first catalog sync after a migration can still be pending.
+  if (offerings.length) cacheLife("minutes");
+  else if (result.ok) cacheLife({ stale: 30, revalidate: 30, expire: 60 });
+  else cacheLife("seconds");
+  return offerings;
+}
+
 export const getCatalog = cache(async () => {
-  const data = await engineCached<OfferingsResponse>(ENGINE_PATHS.offerings);
-  const offerings = data?.offerings ?? [];
+  await io();
+  const offerings = await readOfferings();
 
   return { offerings, models: offerings.map(toModelOption) };
 });

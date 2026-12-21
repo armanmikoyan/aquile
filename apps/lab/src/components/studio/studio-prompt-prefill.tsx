@@ -2,7 +2,7 @@
 
 import { Suspense, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { promptAtom, selectedModelAtom, taskAtom } from "./state";
+import { promptAtom, selectedModelAtom, taskAtom } from "@/lib/generations/draft";
 import { syncStudioQuery } from "@/components/studio/studio-query";
 import { useSharedState } from "@/hooks/use-shared-state";
 import { STUDIO_TASKS } from "./constants";

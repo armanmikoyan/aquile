@@ -4,20 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const serviceMock = vi.hoisted(() => ({
   createGeneration: vi.fn(),
   listGenerations: vi.fn(),
+  getHistory: vi.fn(),
   getGeneration: vi.fn(),
-  getGenerationForAsset: vi.fn(),
   deleteGeneration: vi.fn(),
 }));
 
 vi.mock("./service", () => serviceMock);
 
-import {
-  createGeneration,
-  deleteGeneration,
-  getGeneration,
-  getGenerationForAsset,
-  listGenerations,
-} from "./controller";
+import { createGeneration, deleteGeneration, getGeneration, listGenerations, getHistory } from "./controller";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const auth = { userId: USER };
@@ -39,6 +33,18 @@ function createResponse() {
 describe("generation controller", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("scopes history to the caller and only accepts a first page for one mode", async () => {
+    const { response, json } = createResponse();
+    const page = { generations: [], nextCursor: null };
+    serviceMock.getHistory.mockResolvedValue(page);
+    await getHistory({ auth, query: { mode: "video", limit: "12" } } as unknown as Request, response);
+    expect(serviceMock.getHistory).toHaveBeenCalledWith(USER, "video", 12);
+    expect(json).toHaveBeenCalledWith({ ...page, ownerId: USER });
+    for (const query of [{}, { mode: "video", status: "active" }, { mode: "invalid" }]) {
+      await expect(getHistory({ auth, query } as unknown as Request, response)).rejects.toMatchObject({ status: 400 });
+    }
   });
 
   it("accepts a generation with 202", async () => {
@@ -118,19 +124,6 @@ describe("generation controller", () => {
     await getGeneration({ auth, params: { id: "g" } } as unknown as Request<{ id: string }>, response);
 
     expect(serviceMock.getGeneration).toHaveBeenCalledWith(USER, "g");
-    expect(json).toHaveBeenCalledWith({ generation: { id: "g" } });
-  });
-
-  it("replies with the generation behind an asset", async () => {
-    serviceMock.getGenerationForAsset.mockResolvedValue({ id: "g" });
-    const { response, json } = createResponse();
-
-    await getGenerationForAsset(
-      { auth, params: { assetId: "a" } } as unknown as Request<{ assetId: string }>,
-      response,
-    );
-
-    expect(serviceMock.getGenerationForAsset).toHaveBeenCalledWith(USER, "a");
     expect(json).toHaveBeenCalledWith({ generation: { id: "g" } });
   });
 

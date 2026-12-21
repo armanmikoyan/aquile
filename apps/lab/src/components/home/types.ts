@@ -14,10 +14,12 @@ export type HomeMediaTileProps = {
 };
 
 export type HomeSectionProps = {
+  loading?: boolean;
   items?: MediaItem[];
 };
 
 export type HomePricingProps = {
+  loading?: boolean;
   items?: MediaItem[];
   pricingPoints?: string[];
 };
@@ -28,6 +30,7 @@ export type HomeHeroProps = {
 };
 
 export type HomeProps = {
+  loading?: boolean;
   wallColumns?: MediaItem[][];
   imageItems?: MediaItem[];
   videoItems?: MediaItem[];

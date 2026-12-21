@@ -1,9 +1,10 @@
+import type { TopUpStatus } from "@aquile/contracts/billing";
 import { transaction } from "@/infra/database";
 import type { Transaction } from "@/infra/database/types";
 import { logger } from "@/infra/logger";
 import { users } from "@/modules/users";
 import type { PageQuery } from "@/shared/types";
-import { badRequest, conflict, notFound, paymentRequired, toPage } from "@/shared/utils";
+import { badRequest, conflict, httpError, notFound, paymentRequired, toPage } from "@/shared/utils";
 import { BILLING_ERRORS, CURRENCY, PAYMENT_PROVIDER } from "./constants";
 import * as paddle from "./providers/paddle";
 import * as repository from "./repository";
@@ -17,7 +18,13 @@ import type {
   TopUpCredit,
   TransactionPage,
 } from "./types";
-import { microsFromCents, reserveKey, settleKey, topUpKey, toTransactionView } from "./utils";
+import { microsFromCents, reserveKey, reversedPrincipalCents, settleKey, topUpKey, toTransactionView } from "./utils";
+
+export async function getTopUp(userId: string, transactionId: string): Promise<TopUpStatus> {
+  const status = await repository.topUpStatus(userId, transactionId);
+  if (!status) throw notFound(BILLING_ERRORS.paymentNotFound);
+  return status === "credited" ? { status, balance: await repository.getBalance(userId) } : { status };
+}
 
 export async function getBalance(userId: string): Promise<Balance> {
   return repository.getBalance(userId);
@@ -83,7 +90,7 @@ async function resolveCustomerId(userId: string): Promise<string | null> {
   return paddle.createCustomer({ userId, email: user.email });
 }
 
-async function creditCompletedPayment(payment: CompletedPayment, tx: Transaction): Promise<void> {
+async function storeCompletedPayment(payment: CompletedPayment, tx: Transaction): Promise<void> {
   await repository.upsertPayment(
     {
       userId: payment.userId,
@@ -100,37 +107,69 @@ async function creditCompletedPayment(payment: CompletedPayment, tx: Transaction
     tx,
   );
 
-  const credited = await repository.markPaymentCredited(payment.transactionId, tx);
-
-  if (!credited) return;
-
-  await repository.insertEntry(
-    {
-      userId: credited.userId,
-      generationId: null,
-      type: "top_up",
-      amountMicros: credited.amountMicros,
-      idempotencyKey: topUpKey(`${PAYMENT_PROVIDER}:${payment.transactionId}`),
-    },
-    tx,
-  );
+  for (const adjustment of payment.adjustments) await repository.recordAdjustment(adjustment, tx);
 }
 
-async function reverseTopUp(reversal: PaymentReversal, tx: Transaction): Promise<void> {
-  const refunded = await repository.markPaymentRefunded(reversal.transactionId, tx);
+/** Confirmation and webhooks share one lock, durable adjustment set and ledger
+ * claim. A reversal can precede both the checkout insert and the completion. */
+async function reconcilePayment(event: CompletedPayment | PaymentReversal, tx: Transaction): Promise<boolean> {
+  const { transactionId } = event;
+  await repository.lockPayment(transactionId, tx);
 
-  if (!refunded?.credited) return;
+  if ("adjustmentId" in event) await repository.recordAdjustment(event, tx);
+  else await storeCompletedPayment(event, tx);
 
-  await repository.insertEntry(
-    {
-      userId: refunded.userId,
-      generationId: null,
-      type: "top_up_reversal",
-      amountMicros: refunded.amountMicros,
-      idempotencyKey: `top-up-reversal:${PAYMENT_PROVIDER}:${reversal.transactionId}`,
-    },
-    tx,
-  );
+  const payment = await repository.lockConfirmedPayment(transactionId, tx);
+  if (!payment) {
+    if ("adjustmentId" in event) return false;
+    throw new Error("Missing confirmed Paddle payment");
+  }
+
+  const { amountCents, userId, revision, credited, reversedCents } = payment;
+  // Pre-migration full refunds have no adjustment IDs to match against.
+  if (revision === 0 && reversedCents === amountCents) return false;
+
+  const lines = "lines" in event ? event.lines : paddle.storedPaymentLines(payment.raw, amountCents);
+  const target = reversedPrincipalCents(amountCents, lines, await repository.listAdjustments(transactionId, tx));
+  const funded = target < amountCents;
+  if (target === reversedCents && (credited || !funded)) return funded;
+
+  await repository.lockUser(tx, userId);
+  await repository.claimPayment(transactionId, revision, target, tx);
+
+  const reference = `${PAYMENT_PROVIDER}:${transactionId}`;
+  if (!credited) {
+    // No transient spendable credit or spurious ledger rows for a fully
+    // refunded checkout. A later chargeback undo can still fund it once.
+    if (!funded) return false;
+    const credit = await repository.insertEntry(
+      {
+        userId,
+        generationId: null,
+        type: "top_up",
+        amountMicros: microsFromCents(amountCents),
+        idempotencyKey: topUpKey(reference),
+      },
+      tx,
+    );
+    if (!credit) throw new Error("Paddle credit already exists without its payment claim");
+  }
+
+  const delta = target - (credited ? reversedCents : 0);
+  if (delta !== 0) {
+    const entry = await repository.insertEntry(
+      {
+        userId,
+        generationId: null,
+        type: delta > 0 ? "top_up_reversal" : "top_up",
+        amountMicros: microsFromCents(Math.abs(delta)),
+        idempotencyKey: `top-up-${delta > 0 ? "reversal" : "restoration"}:${reference}:${revision + 1}`,
+      },
+      tx,
+    );
+    if (!entry) throw new Error("Paddle adjustment already exists without its payment claim");
+  }
+  return funded;
 }
 
 /**
@@ -143,20 +182,17 @@ export async function handlePaddleWebhook(rawBody: string, signature: string): P
 
   if (!event) throw badRequest(BILLING_ERRORS.invalidWebhook);
 
-  const payment = paddle.completedPayment(event);
-  const reversal = paddle.approvedReversal(event);
+  const change = paddle.completedPayment(event) ?? paddle.approvedReversal(event);
+  if (!change && event.eventType === "transaction.completed") {
+    if (paddle.unrelatedCompletion(event) && !(await repository.hasPayment(event.data.id))) return;
+    logger.error({ eventId: event.eventId, transactionId: event.data.id }, "Unverified completed Paddle payment");
+    throw httpError(502, BILLING_ERRORS.paymentVerificationFailed);
+  }
 
   await transaction(async (tx) => {
     const fresh = await repository.recordWebhookEvent(event.eventId, event.eventType, event.occurredAt, tx);
 
-    if (!fresh) return;
-
-    if (payment) {
-      await creditCompletedPayment(payment, tx);
-      return;
-    }
-
-    if (reversal) await reverseTopUp(reversal, tx);
+    if (fresh && change) await reconcilePayment(change, tx);
   });
 }
 
@@ -172,10 +208,23 @@ export async function confirmTopUp(userId: string, transactionId: string): Promi
 
   if (payment.userId !== userId) throw notFound(BILLING_ERRORS.paymentNotFound);
 
-  return transaction(async (tx) => {
-    await creditCompletedPayment(payment, tx);
-
+  const balance = await transaction(async (tx) => {
+    if (!(await reconcilePayment(payment, tx))) return null;
     return repository.getBalance(userId, tx);
+  });
+
+  // Commit any newly discovered adjustments before reporting the refund.
+  if (!balance) throw httpError(410, BILLING_ERRORS.paymentRefunded);
+  return balance;
+}
+
+/** Close an unpaid admission without charging a customer during recovery. */
+export async function cancelIfUnfunded(userId: string, generationId: string): Promise<boolean> {
+  return transaction(async (tx) => {
+    await repository.lockUser(tx, userId);
+    if (await repository.findByKey(reserveKey(generationId), tx)) return false;
+    await repository.cancelReservation(tx, generationId);
+    return true;
   });
 }
 
@@ -193,6 +242,9 @@ export async function reserve(request: ReserveRequest): Promise<void> {
     const key = reserveKey(request.generationId);
 
     if (await repository.findByKey(key, tx)) return;
+    if (await repository.reservationCancelled(tx, request.generationId)) {
+      throw conflict("This generation was not funded. Submit it again.");
+    }
 
     const balance = await repository.getBalance(request.userId, tx);
 
@@ -212,26 +264,29 @@ export async function reserve(request: ReserveRequest): Promise<void> {
 }
 
 /** End a generation's hold once, for its exact amount; a second settlement of either kind is a no-op. */
-async function settle(generationId: string, type: Settlement): Promise<void> {
-  const hold = await repository.findByKey(reserveKey(generationId));
+async function settle(generationId: string, type: Settlement, tx?: Transaction): Promise<void> {
+  const hold = await repository.findByKey(reserveKey(generationId), tx);
 
   if (!hold) return;
 
-  await repository.insertEntry({
-    userId: hold.userId,
-    generationId,
-    type,
-    amountMicros: hold.amountMicros,
-    idempotencyKey: settleKey(generationId),
-  });
+  await repository.insertEntry(
+    {
+      userId: hold.userId,
+      generationId,
+      type,
+      amountMicros: hold.amountMicros,
+      idempotencyKey: settleKey(generationId),
+    },
+    tx,
+  );
 }
 
 /** Spend a succeeded generation's hold. */
-export async function capture(generationId: string): Promise<void> {
-  await settle(generationId, "capture");
+export async function capture(generationId: string, tx?: Transaction): Promise<void> {
+  await settle(generationId, "capture", tx);
 }
 
 /** Return a failed generation's hold to the available balance. */
-export async function release(generationId: string): Promise<void> {
-  await settle(generationId, "release");
+export async function release(generationId: string, tx?: Transaction): Promise<void> {
+  await settle(generationId, "release", tx);
 }

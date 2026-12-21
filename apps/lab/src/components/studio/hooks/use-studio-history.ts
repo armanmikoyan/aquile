@@ -1,41 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMarkAssetRemoved, useRemovedAssetIds } from "@/components/media-viewer/removed";
 import { getGenerations } from "@/lib/media/client";
 import type { StudioRender } from "../types";
 import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
 import { deleteGeneration } from "../actions";
 import { generationToRender, mergeRenders } from "../utils";
-
-const RENDERS_STORAGE_PREFIX = "studio:renders:v3";
-type StoredRenders = {
-  renders: StudioRender[];
-  activeRenderId: string;
-};
-
-function readStoredRenders(key: string): StoredRenders | null {
-  if (typeof window === "undefined") return null;
-
-  try {
-    const raw = window.sessionStorage.getItem(key);
-
-    if (!raw) return null;
-
-    const parsed = JSON.parse(raw) as Partial<StoredRenders>;
-    const renders = Array.isArray(parsed.renders)
-      ? parsed.renders.filter((item): item is StudioRender =>
-          Boolean(item && typeof item.id === "string" && item.status !== "submitting"),
-        )
-      : [];
-
-    return {
-      renders,
-      activeRenderId: typeof parsed.activeRenderId === "string" ? parsed.activeRenderId : "",
-    };
-  } catch {
-    return null;
-  }
-}
 
 export function useStudioHistory(
   initialMode: GenerationMode,
@@ -43,111 +14,75 @@ export function useStudioHistory(
   initialGenerations: StudioRender[],
   initialGenerationsCursor: string | null,
 ) {
-  const [renders, setRenders] = useState<StudioRender[]>(initialGenerations);
+  const [history, setRenders] = useState(() => mergeRenders(initialGenerations));
+  const removed = useRemovedAssetIds();
+  const markRemoved = useMarkAssetRemoved();
+  const renders = useMemo(
+    () => history.filter((row) => !row.output || !removed.has(row.output.id)),
+    [history, removed],
+  );
   const [activeRenderId, setActiveRenderId] = useState("");
   const [historyCursor, setHistoryCursor] = useState(initialGenerationsCursor);
-  const [loadingHistory, setLoadingHistory] = useState(false);
-  const initialGenerationsRef = useRef(initialGenerations);
+  const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
   const rendersRef = useRef(renders);
-  const historyCursorRef = useRef(initialGenerationsCursor);
-  const loadingHistoryRef = useRef(false);
-  const storageKey = `${RENDERS_STORAGE_PREFIX}:${initialMode}`;
-  const skipPersist = useRef(true);
-  const skipInitialData = useRef(true);
+  const requested = useRef<string | null>(null);
+  const previousPage = useRef({ rows: initialGenerations, cursor: initialGenerationsCursor });
 
   useEffect(() => {
-    if (skipInitialData.current) {
-      skipInitialData.current = false;
-      return;
-    }
-
-    if (!initialGenerations.length && !initialGenerationsCursor) return;
-
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (cancelled) return;
-
-      initialGenerationsRef.current = mergeRenders(initialGenerationsRef.current, initialGenerations);
-      setRenders((current) => mergeRenders(current, initialGenerations));
-      historyCursorRef.current = initialGenerationsCursor;
+    const previous = previousPage.current;
+    if (previous.rows === initialGenerations && previous.cursor === initialGenerationsCursor) return;
+    // Replace the refreshed page, but retain older pages and local submissions.
+    // Active rows stay under the status poll until their final outcome is known.
+    const replaced = new Set(previous.rows.filter((row) => row.status === "succeeded").map((row) => row.id));
+    previousPage.current = { rows: initialGenerations, cursor: initialGenerationsCursor };
+    setRenders((current) =>
+      mergeRenders(
+        current.filter((row) => !replaced.has(row.id)),
+        initialGenerations,
+      ),
+    );
+    if (previous.cursor !== initialGenerationsCursor) {
+      requested.current = null;
+      setStatus("idle");
       setHistoryCursor(initialGenerationsCursor);
-    });
-
-    return () => {
-      cancelled = true;
-    };
+    }
   }, [initialGenerations, initialGenerationsCursor]);
-
-  useEffect(() => {
-    const stored = readStoredRenders(storageKey);
-
-    if (!stored) return;
-
-    let cancelled = false;
-
-    queueMicrotask(() => {
-      if (cancelled) return;
-
-      const known = new Set(initialGenerationsRef.current.map((render) => render.id));
-      const storedRenders = stored.renders.filter((render) => render.status !== "succeeded" || known.has(render.id));
-      const restored = mergeRenders(initialGenerationsRef.current, storedRenders);
-
-      setRenders(restored);
-      setActiveRenderId(stored.activeRenderId || restored[0]?.id || "");
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [storageKey]);
-
-  useEffect(() => {
-    if (skipPersist.current) {
-      skipPersist.current = false;
-      return;
-    }
-
-    if (typeof window === "undefined") return;
-
-    try {
-      window.sessionStorage.setItem(storageKey, JSON.stringify({ renders, activeRenderId }));
-    } catch {
-      // Storage can be unavailable in private mode or full; renders still work in memory.
-    }
-  }, [renders, activeRenderId, storageKey]);
 
   useEffect(() => {
     rendersRef.current = renders;
   }, [renders]);
 
-  const removeRender = useCallback(async (id: string) => {
-    const target = rendersRef.current.find((item) => item.id === id);
-    const finished = target?.status === "succeeded" || target?.status === "failed";
+  const removeRender = useCallback(
+    async (id: string) => {
+      const target = rendersRef.current.find((item) => item.id === id);
+      const finished = target?.status === "succeeded" || target?.status === "failed";
 
-    if (target?.generationId && finished) {
-      const result = await deleteGeneration(target.generationId);
+      if (!target?.generationId || !finished) return;
+      try {
+        const result = await deleteGeneration(target.generationId);
+        if (!result.ok) return;
+      } catch {
+        return;
+      }
 
-      if (!result.ok) return;
-    }
+      if (target.output) markRemoved(target.output.id);
+      setRenders((current) => current.filter((item) => item.id !== id));
+      setActiveRenderId((current) => (current === id ? "" : current));
+    },
+    [markRemoved],
+  );
 
-    setRenders((current) => current.filter((item) => item.id !== id));
-    setActiveRenderId((current) => (current === id ? "" : current));
-  }, []);
-
-  const loadMoreGenerations = useCallback(async () => {
-    const cursor = historyCursorRef.current;
-
-    if (!cursor || loadingHistoryRef.current) return;
-
-    loadingHistoryRef.current = true;
-    setLoadingHistory(true);
+  const loadMore = useCallback(async () => {
+    const cursor = historyCursor;
+    if (!cursor || requested.current === cursor) return;
+    requested.current = cursor;
+    setStatus("loading");
 
     try {
       const result = await getGenerations(initialMode, cursor);
-
+      if (requested.current !== cursor) return;
       if (!result.ok) {
-        historyCursorRef.current = null;
-        setHistoryCursor(null);
+        setStatus("failed");
         return;
       }
 
@@ -157,25 +92,29 @@ export function useStudioHistory(
       );
 
       setRenders((current) => mergeRenders(current, page));
-      historyCursorRef.current = result.nextCursor;
-      setHistoryCursor(result.nextCursor);
+      setHistoryCursor(result.nextCursor === cursor ? null : result.nextCursor);
+      setStatus("idle");
     } catch {
-      historyCursorRef.current = null;
-      setHistoryCursor(null);
-    } finally {
-      loadingHistoryRef.current = false;
-      setLoadingHistory(false);
+      if (requested.current === cursor) setStatus("failed");
     }
-  }, [activeModels, initialMode]);
+  }, [activeModels, historyCursor, initialMode]);
+
+  function retry() {
+    requested.current = null;
+    return loadMore();
+  }
 
   return {
     renders,
     setRenders,
     activeRenderId,
     setActiveRenderId,
-    historyCursor,
-    loadingHistory,
+    historyPage: {
+      cursor: historyCursor,
+      loading: status === "loading",
+      retry: status === "failed" ? retry : null,
+      loadMore,
+    },
     removeRender,
-    loadMoreGenerations,
   };
 }

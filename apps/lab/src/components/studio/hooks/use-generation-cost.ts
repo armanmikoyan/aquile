@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { ModelOption, Quote } from "@/lib/catalog/types";
 import { quoteTotalFor } from "../utils";
-import { audioAtom, durationAtom, resolutionAtom } from "../state";
+import { audioAtom, durationAtom, resolutionAtom } from "@/lib/generations/draft";
 import { useSharedState } from "@/hooks/use-shared-state";
 
 export function useGenerationCost(model: ModelOption | null): Quote {

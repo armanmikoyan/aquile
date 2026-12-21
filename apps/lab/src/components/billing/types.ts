@@ -39,7 +39,7 @@ export type UsageSummary = {
 };
 
 export type TransactionDisplay = Pick<UsageTransaction, "kind" | "title" | "status"> & {
-  credit: boolean;
+  sign: "+" | "−" | "";
 };
 
 export type UsageTransactionRowProps = {
