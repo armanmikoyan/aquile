@@ -33,6 +33,7 @@ export type MenuModel = {
 };
 
 export type SerializedMegaMenu = {
+  pending?: boolean;
   key: string;
   label: string;
   title: string;
@@ -45,6 +46,7 @@ export type SerializedMegaMenu = {
 };
 
 export type MegaMenu = {
+  pending?: boolean;
   key: string;
   label: string;
   title: string;

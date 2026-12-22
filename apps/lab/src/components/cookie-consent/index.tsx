@@ -1,6 +1,6 @@
 "use client";
 
-import { CookieIcon as Cookie } from "@phosphor-icons/react/ssr";
+import { useLayoutEffect, useRef } from "react";
 import { Link } from "@/components/link";
 import { cn } from "cn";
 import { Button } from "@/ui/button";
@@ -10,47 +10,46 @@ import { useCookieConsent } from "./hooks";
 export function CookieConsent() {
   const { open, leaving, choose } = useCookieConsent();
 
+  const banner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = banner.current;
+    if (!open || !element || typeof ResizeObserver === "undefined") return;
+    const resize = () => document.documentElement.style.setProperty("--consent-height", element.offsetHeight + "px");
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--consent-height");
+    };
+  }, [open]);
+
   if (!open) return null;
 
   return (
     <div
+      ref={banner}
       role="region"
       aria-label={COOKIE_CONSENT_COPY.regionLabel}
       className={cn(
-        "fixed inset-x-3 bottom-3 z-60 overflow-hidden rounded-2xl border border-transparent bg-surface-inset shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-104",
-        "duration-200 ease-out motion-reduce:animate-none",
-        leaving ? "animate-out fade-out-0 slide-out-to-bottom-2" : "animate-in fade-in-0 slide-in-from-bottom-3",
+        "flex flex-col items-center justify-center gap-2 bg-surface-inset px-3 py-2 md:flex-row md:gap-5",
+        "duration-150 ease-out motion-reduce:animate-none",
+        leaving ? "animate-out fade-out-0" : "animate-in fade-in-0",
       )}
     >
-      <div className="flex items-start gap-3 p-4">
-        <span
-          aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-inset text-foreground/70"
-        >
-          <Cookie weight="bold" className="size-4" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm font-medium tracking-[-0.02em]">{COOKIE_CONSENT_COPY.title}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{COOKIE_CONSENT_COPY.description}</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 px-4">
-        <Button variant="subtle" size="lg" onClick={() => choose("essential")} className="w-full">
-          {COOKIE_CONSENT_COPY.essential}
-        </Button>
-        <Button onClick={() => choose("all")} className="h-9 w-full px-3">
-          {COOKIE_CONSENT_COPY.accept}
-        </Button>
-      </div>
-
-      <div className="mt-4 border-t border-border bg-surface-inset px-4 py-2.5">
-        <Link
-          href="/privacy#cookies"
-          className="text-xs text-foreground/80 underline-offset-4 transition-colors hover:text-foreground hover:underline"
-        >
+      <p className="text-xs text-muted-foreground">
+        {COOKIE_CONSENT_COPY.description}{" "}
+        <Link href="/privacy#cookies" className="underline underline-offset-2 hover:text-foreground">
           {COOKIE_CONSENT_COPY.policyLink}
         </Link>
+      </p>
+      <div className="grid w-full shrink-0 grid-cols-2 gap-2 md:w-auto">
+        <Button variant="subtle" size="lg" onClick={() => choose("essential")}>
+          {COOKIE_CONSENT_COPY.essential}
+        </Button>
+        <Button size="lg" onClick={() => choose("all")}>
+          {COOKIE_CONSENT_COPY.accept}
+        </Button>
       </div>
     </div>
   );

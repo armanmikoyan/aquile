@@ -59,7 +59,7 @@ export function SegmentedSlider({
       onPointerUp={() => setDragging(false)}
       onPointerCancel={() => setDragging(false)}
       className={cn(
-        "group relative cursor-pointer touch-none rounded-md py-0.5 select-none outline-ring/50 focus-visible:outline-2 focus-visible:outline-offset-4",
+        "group relative cursor-pointer touch-none rounded-md py-0.5 select-none outline-foreground/50 focus-visible:outline-2 focus-visible:outline-offset-4",
         className,
       )}
     >

@@ -16,23 +16,19 @@ export const CODE_BOX_HIDDEN = { opacity: 0, y: 16, scale: 0.84 };
 export const CODE_BOX_SHOWN = { opacity: 1, y: 0, scale: 1 };
 
 export const CODE_EMPTY_TONE = {
-  borderColor: "var(--border)",
-  boxShadow: "0 0 0 transparent",
+  backgroundColor: "var(--color-surface-inset)",
 };
 
 export const CODE_FILLED_TONE = {
-  borderColor: "color-mix(in srgb, var(--brand) 55%, transparent)",
-  boxShadow: "0 0 18px color-mix(in srgb, var(--brand) 14%, transparent)",
+  backgroundColor: "var(--color-surface-raised)",
 };
 
 export const CODE_FOCUSED_TONE = {
-  borderColor: "color-mix(in srgb, var(--brand-tertiary) 85%, transparent)",
-  boxShadow: "0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent)",
+  backgroundColor: "var(--color-surface-hover)",
 };
 
 export const CODE_BUSY_TONE = {
-  borderColor: "color-mix(in srgb, var(--brand-secondary) 85%, transparent)",
-  boxShadow: "0 0 22px color-mix(in srgb, var(--brand) 24%, transparent)",
+  backgroundColor: "var(--color-surface-hover)",
 };
 
 export const loginErrors: LoginErrors = {

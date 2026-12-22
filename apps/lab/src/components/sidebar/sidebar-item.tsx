@@ -23,7 +23,7 @@ export function SidebarItem({
           onClick={onNavigate}
           onPointerEnter={(event) => onHover?.(event.currentTarget)}
           className={cn(
-            "group relative flex h-9 w-full shrink-0 items-center gap-2.5 self-center overflow-hidden rounded-lg px-2.25 text-foreground/50 transition-[max-width,height,background-color,color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] hover:text-foreground motion-reduce:transition-none",
+            "group relative flex h-11 lg:h-9 w-full shrink-0 items-center gap-2.5 self-center overflow-hidden rounded-lg px-2.25 text-foreground/50 transition-[max-width,height,background-color,color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] hover:text-foreground motion-reduce:transition-none",
             expanded ? (rail ? "max-w-45" : "max-w-full") : "max-w-9",
             active && "bg-surface-inset text-foreground",
           )}
@@ -35,7 +35,7 @@ export function SidebarItem({
           />
           <span
             className={cn(
-              "truncate text-[0.8125rem] leading-[1.125rem] font-semibold transition-opacity duration-200 motion-reduce:transition-none",
+              "truncate text-xs leading-[1.125rem] font-semibold transition-opacity duration-200 motion-reduce:transition-none",
               expanded ? "opacity-100" : "opacity-0",
             )}
           >

@@ -1,3 +1,4 @@
+import { Skeleton } from "@/ui/skeleton";
 import { PaneHeader } from "@/components/pane-header";
 import { SETTINGS_COPY } from "./constants";
 import { SettingsField } from "./settings-field";
@@ -10,21 +11,21 @@ export function SettingsAccountSkeleton() {
     <div>
       <PaneHeader title={SETTINGS_COPY.account.title} description={SETTINGS_COPY.account.description} />
 
-      <div className="space-y-4 p-5">
+      <div className="space-y-4 p-3 sm:p-5">
         <SettingsField
           label={SETTINGS_COPY.account.email}
           hint={SETTINGS_COPY.account.emailHint}
           htmlFor="account-email"
         >
-          <span aria-hidden="true" className="mt-1.5 block h-9 w-full skeleton-pulse rounded-lg bg-surface-raised" />
+          <Skeleton className="mt-1.5 h-11 md:h-9 w-full rounded-lg" />
         </SettingsField>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <SettingsField label={SETTINGS_COPY.account.userId}>
-            <span aria-hidden="true" className="mt-1.5 block h-9 w-full skeleton-pulse rounded-lg bg-surface-raised" />
+            <Skeleton className="mt-1.5 h-11 md:h-9 w-full rounded-lg" />
           </SettingsField>
           <SettingsField label={SETTINGS_COPY.account.createdAt}>
-            <span aria-hidden="true" className="mt-1.5 block h-9 w-full skeleton-pulse rounded-lg bg-surface-raised" />
+            <Skeleton className="mt-1.5 h-11 md:h-9 w-full rounded-lg" />
           </SettingsField>
         </div>
       </div>
@@ -38,20 +39,20 @@ export function SettingsNotificationsSkeleton() {
     <div>
       <PaneHeader title={SETTINGS_COPY.notifications.title} description={SETTINGS_COPY.notifications.description} />
 
-      <div className="p-5">
+      <div className="p-3 sm:p-5">
         <div
           aria-hidden="true"
-          className="skeleton-pulse divide-y divide-border overflow-hidden rounded-xl border border-border"
+          className="bg-surface divide-y divide-border overflow-hidden rounded-xl border border-border"
         >
           {NOTIFICATION_SLOTS.map((slot) => (
             <div key={slot} className="flex items-start gap-3 px-4 py-3">
-              <span className="mt-0.5 size-7 shrink-0 rounded-full bg-surface-inset" />
+              <Skeleton className="mt-0.5 size-7 shrink-0 rounded-full" />
               <div className="min-w-0 flex-1 space-y-1.5">
-                <span className="block h-3.5 w-32 rounded bg-surface-inset" />
-                <span className="block h-3 w-44 rounded bg-surface-inset" />
-                <span className="block h-3 w-24 rounded bg-surface-inset" />
+                <Skeleton className="h-3.5 w-32 rounded" />
+                <Skeleton className="h-3 w-44 rounded" />
+                <Skeleton className="h-3 w-24 rounded" />
               </div>
-              <span className="h-3 w-12 shrink-0 rounded bg-surface-inset" />
+              <Skeleton className="h-3 w-12 shrink-0 rounded" />
             </div>
           ))}
         </div>

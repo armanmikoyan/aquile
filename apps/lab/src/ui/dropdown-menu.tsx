@@ -1,11 +1,10 @@
 "use client";
 
+import { useMobile } from "@/hooks/use-mobile";
 import * as React from "react";
 import { cn } from "cn";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { CaretRightIcon as ChevronRightIcon } from "@phosphor-icons/react/ssr";
-
-const TAP_SLOP = 10;
 
 type DropdownMenuState = {
   open: boolean;
@@ -20,6 +19,7 @@ function DropdownMenu({
   onOpenChange,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  const mobile = useMobile();
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const controlled = openProp !== undefined;
   const open = controlled ? openProp : uncontrolledOpen;
@@ -37,7 +37,13 @@ function DropdownMenu({
 
   return (
     <DropdownMenuStateContext.Provider value={state}>
-      <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} open={open} onOpenChange={setOpen} />
+      <DropdownMenuPrimitive.Root
+        data-slot="dropdown-menu"
+        {...props}
+        modal={mobile || props.modal}
+        open={open}
+        onOpenChange={setOpen}
+      />
     </DropdownMenuStateContext.Provider>
   );
 }
@@ -49,13 +55,11 @@ function DropdownMenuPortal({ ...props }: React.ComponentProps<typeof DropdownMe
 function DropdownMenuTrigger({
   disabled,
   onPointerDown,
-  onPointerMove,
-  onPointerUp,
-  onPointerCancel,
+  onClick,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   const menu = React.useContext(DropdownMenuStateContext);
-  const tap = React.useRef<{ x: number; y: number; scrolled: boolean } | null>(null);
+  const touch = React.useRef(false);
 
   return (
     <DropdownMenuPrimitive.Trigger
@@ -64,30 +68,16 @@ function DropdownMenuTrigger({
       {...props}
       onPointerDown={(event) => {
         onPointerDown?.(event);
-        if (disabled || event.defaultPrevented || event.pointerType === "mouse") return;
-
-        event.preventDefault();
-        tap.current = { x: event.clientX, y: event.clientY, scrolled: false };
+        touch.current =
+          !disabled && !event.defaultPrevented && (event.pointerType === "touch" || event.pointerType === "pen");
+        // Wait for the native click. Opening on pointerup can send the
+        // following click to a newly mounted option underneath the finger.
+        if (touch.current) event.preventDefault();
       }}
-      onPointerMove={(event) => {
-        onPointerMove?.(event);
-        const gesture = tap.current;
-        if (!gesture || gesture.scrolled) return;
-
-        const distance = Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y);
-        if (distance > TAP_SLOP) gesture.scrolled = true;
-      }}
-      onPointerUp={(event) => {
-        onPointerUp?.(event);
-        const gesture = tap.current;
-        tap.current = null;
-        if (!gesture || gesture.scrolled) return;
-
-        menu?.setOpen((open) => !open);
-      }}
-      onPointerCancel={(event) => {
-        onPointerCancel?.(event);
-        tap.current = null;
+      onClick={(event) => {
+        onClick?.(event);
+        if (touch.current && !event.defaultPrevented) menu?.setOpen((open) => !open);
+        touch.current = false;
       }}
     />
   );
@@ -106,7 +96,7 @@ function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         className={cn(
-          "bg-surface-inset shadow-2xl z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg p-1 text-xs text-foreground duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "bg-surface-raised shadow-floating z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg p-1 text-xs text-foreground duration-150 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className,
         )}
         {...props}
@@ -134,7 +124,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item relative my-0.5 flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground not-data-[variant=destructive]:focus:**:text-foreground data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:focus:text-destructive data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
+        "group/dropdown-menu-item relative my-0.5 flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground not-data-[variant=destructive]:focus:**:text-foreground data-inset:pl-7 data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger/20 data-[variant=destructive]:focus:text-danger data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-danger",
         className,
       )}
       {...props}
@@ -270,7 +260,7 @@ function DropdownMenuSubContent({
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        "bg-surface-inset shadow-2xl z-50 min-w-24 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-lg p-1 text-foreground duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+        "bg-surface-raised shadow-floating z-50 min-w-24 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-lg p-1 text-foreground duration-150 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
         className,
       )}
       {...props}

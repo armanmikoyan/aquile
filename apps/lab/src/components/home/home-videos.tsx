@@ -10,7 +10,7 @@ export function HomeVideos({ loading, items = [] }: HomeSectionProps) {
 
   return (
     <section>
-      <div className="w-full px-5 pt-16">
+      <div className="w-full px-3 pt-7 sm:px-5 sm:pt-16">
         <SectionHeader
           title={
             <>

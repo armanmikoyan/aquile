@@ -35,7 +35,7 @@ function FeatureRow({
         className="size-4.5 shrink-0 text-muted-foreground transition-[color,scale] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-hover:text-brand-secondary group-focus-visible:scale-115 group-focus-visible:text-brand-secondary motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
         strokeWidth={1.8}
       />
-      <span className="min-w-0 truncate text-[0.8125rem] font-medium text-foreground">{feature.name}</span>
+      <span className="min-w-0 truncate text-xs font-medium text-foreground">{feature.name}</span>
     </Link>
   );
 }
@@ -125,7 +125,7 @@ export function MegaMenuFeatures({
               }}
               className="flex items-center gap-1.5 self-start rounded-lg px-2.5 py-2 text-left text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
             >
-              <span className="text-[0.8125rem] font-medium">{expanded ? "Less" : "More"}</span>
+              <span className="text-xs font-medium">{expanded ? "Less" : "More"}</span>
               <CaretDownIcon
                 weight="bold"
                 className={cn(

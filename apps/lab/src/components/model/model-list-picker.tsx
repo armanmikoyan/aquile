@@ -33,7 +33,7 @@ export function ListPicker({
   useSearchFocus(searchRef);
 
   return (
-    <div className="flex max-h-[30rem] flex-col text-xs">
+    <div className="flex max-h-[min(75dvh,36rem)] md:max-h-[30rem] flex-col text-xs">
       <div className="border-b border-border p-2">
         <SearchInput
           value={query}

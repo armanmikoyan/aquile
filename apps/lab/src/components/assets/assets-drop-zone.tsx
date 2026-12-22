@@ -85,7 +85,7 @@ export function AssetsDropZone({ onUploaded }: AssetsDropZoneProps) {
         }}
         className={cn(
           "mt-5 rounded-xl border border-dashed border-border bg-surface transition-colors hover:border-foreground/20 hover:bg-surface-hover",
-          dragging && "border-ring bg-surface-hover",
+          dragging && "border-foreground bg-surface-hover",
           uploading && "cursor-wait opacity-70",
         )}
       >
@@ -114,7 +114,7 @@ export function AssetsDropZone({ onUploaded }: AssetsDropZoneProps) {
         </label>
       </div>
       {error ? (
-        <p role="alert" className="mt-2 px-1 text-xs leading-relaxed text-destructive">
+        <p role="alert" className="mt-2 px-1 text-xs leading-relaxed text-danger">
           {error}
         </p>
       ) : null}

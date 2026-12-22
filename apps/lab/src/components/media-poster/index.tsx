@@ -101,7 +101,7 @@ export function MediaPoster({
         {immediate && placeholder}
         <span
           className={cn(
-            "absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none",
+            "absolute inset-0 transition-opacity duration-180 motion-reduce:transition-none",
             immediate || loaded ? "opacity-100" : "opacity-0",
           )}
         >
@@ -130,7 +130,7 @@ export function MediaPoster({
       <>
         <span
           className={cn(
-            "absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none",
+            "absolute inset-0 transition-opacity duration-180 motion-reduce:transition-none",
             loaded ? "opacity-100" : "opacity-0",
           )}
         >

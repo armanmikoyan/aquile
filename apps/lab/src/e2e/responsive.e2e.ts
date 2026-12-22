@@ -51,3 +51,25 @@ test("the drawer leaves the page visible behind it", async ({ page }) => {
   expect(box!.width / 360).toBeGreaterThan(0.7);
   expect(box!.width / 360).toBeLessThan(0.95);
 });
+
+test.describe("phone option sheets", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test("a tap opens a bottom sheet and an outside tap returns focus", async ({ page }) => {
+    await openApp(page, "/explore");
+    const trigger = page.getByRole("button", { name: "Notifications" });
+    await trigger.tap();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = await menu.boundingBox();
+        return box && Math.round(box.y + box.height);
+      })
+      .toBe(844);
+    await expect(menu).toHaveCSS("width", "390px");
+    await page.touchscreen.tap(30, 160);
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+});

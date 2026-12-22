@@ -46,6 +46,23 @@ function renderTopNav(onOpenMenu = vi.fn(), menus = menusFromOfferings()) {
 }
 
 describe("top nav", () => {
+  it("reserves individual rows and previews only while the catalog is pending", () => {
+    const menus = menusFromOfferings([]);
+    const open = () => fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
+    const pending = renderTopNav(
+      vi.fn(),
+      menus.map((menu) => ({ ...menu, pending: true })),
+    );
+    open();
+    expect(document.querySelectorAll('[aria-hidden="false"][aria-busy="true"] .skeleton-pulse').length).toBeGreaterThan(
+      4,
+    );
+    pending.unmount();
+    renderTopNav(vi.fn(), menus);
+    open();
+    expect(document.querySelector('[aria-hidden="false"] .skeleton-pulse')).toBeNull();
+  });
+
   it("is the brand entry point", () => {
     renderTopNav();
     expect(screen.getByRole("link", { name: "Wildscape.ai home" })).toHaveAttribute("href", "/");

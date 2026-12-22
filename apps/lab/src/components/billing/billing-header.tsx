@@ -5,9 +5,9 @@ import { BILLING_COPY } from "./constants";
 
 export function BillingHeader() {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+    <div className="flex items-start justify-between gap-3 border-b border-border px-3 py-3 sm:px-5 sm:py-4">
       <div>
-        <h2 className="text-sm font-medium">{BILLING_COPY.title}</h2>
+        <h2 className="text-sm">{BILLING_COPY.title}</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">{BILLING_COPY.description}</p>
       </div>
       <Button asChild size="cta-xs" className="shrink-0">

@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { StudioCost } from "./studio-cost";
 
 describe("studio cost", () => {
-  it("pulses until the quote arrives", () => {
-    const { container } = render(<StudioCost cost={{ total: null, pending: true }} />);
+  it("shows unavailable when there is no price", () => {
+    const { container } = render(<StudioCost cost={{ total: null, pending: false }} />);
 
-    expect(screen.getByText("Calculating price")).toBeInTheDocument();
-    expect(container.querySelector(".skeleton-pulse")).not.toBeNull();
+    expect(screen.getByText("Price unavailable")).toBeInTheDocument();
+    expect(container.querySelector(".skeleton-pulse")).toBeNull();
     expect(container.textContent).not.toMatch(/\$/);
   });
 

@@ -41,7 +41,7 @@ export function MediaCard({
           type="button"
           aria-label={`View ${item.title}`}
           onClick={() => openMedia(item, { favorite })}
-          className="absolute inset-0 z-[1] cursor-zoom-in rounded-xl focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset focus-visible:outline-none"
+          className="absolute inset-0 z-[1] cursor-zoom-in rounded-xl focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-inset focus-visible:outline-none"
         />
         <MediaCardOverlay item={item} loaded={loaded} favorite={favorite} onFavoriteChange={onFavoriteChange} />
       </div>

@@ -31,5 +31,8 @@ describe("account pane", () => {
     const notifications = render(<SettingsNotificationsSkeleton />);
     expect(notifications.getByRole("heading", { name: "Notifications" })).toBeInTheDocument();
     expect(notifications.container.querySelector("[aria-hidden='true']")).not.toBeNull();
+    const placeholders = notifications.container.querySelectorAll(".skeleton-pulse");
+    expect(placeholders.length).toBeGreaterThan(1);
+    expect([...placeholders].every((node) => node.childElementCount === 0)).toBe(true);
   });
 });

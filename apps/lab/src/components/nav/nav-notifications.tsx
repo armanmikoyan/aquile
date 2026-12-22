@@ -25,7 +25,7 @@ export function NavNotifications({ notifications: initial = [] }: { notification
         <Button
           variant="ghost"
           size="icon"
-          className="relative size-8 rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+          className="relative size-11 md:size-8 rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground"
           aria-label={NOTIFICATIONS_COPY.label}
         >
           <Bell weight="bold" className="size-4.25" />
@@ -57,7 +57,7 @@ export function NavNotifications({ notifications: initial = [] }: { notification
                 </span>
                 <span>
                   <span className="block font-medium">{NOTIFICATION_TYPE_LABELS[item.type] ?? item.type}</span>
-                  <span className="mt-0.5 block font-mono text-muted-foreground">{item.generationId}</span>
+                  <span className="mt-0.5 block tabular-nums text-muted-foreground">{item.generationId}</span>
                 </span>
               </Link>
             </DropdownMenuItem>

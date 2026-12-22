@@ -6,7 +6,7 @@ import { HELP_COPY, SUPPORT_EMAIL } from "./constants";
 export function HelpSupportCard() {
   return (
     <div className="h-fit rounded-xl bg-surface-inset p-4">
-      <h3 className="text-sm font-medium tracking-[-0.02em]">{HELP_COPY.stuckTitle}</h3>
+      <h3 className="text-sm tracking-[-0.02em]">{HELP_COPY.stuckTitle}</h3>
       <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{HELP_COPY.stuckDescription}</p>
       <Button asChild size="cta-sm" className="mt-3.5 w-full">
         <Link href={`mailto:${SUPPORT_EMAIL}`}>

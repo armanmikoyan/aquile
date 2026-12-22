@@ -15,6 +15,8 @@ export function Studio({
   favorites,
   initialAssetsCursor,
   initialFavoritesCursor,
+  catalogPending,
+  historyPending,
   initialGenerations,
   initialGenerationsCursor,
 }: StudioProps) {
@@ -43,6 +45,8 @@ export function Studio({
         favorites={favorites}
         initialAssetsCursor={initialAssetsCursor}
         initialFavoritesCursor={initialFavoritesCursor}
+        catalogPending={catalogPending}
+        historyPending={historyPending}
         initialGenerations={initialGenerations}
         initialGenerationsCursor={initialGenerationsCursor}
       />

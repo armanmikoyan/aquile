@@ -23,7 +23,7 @@ export const SIDEBAR_ICONS: Record<string, { icon: NavLink["icon"]; iconClassNam
   settings: { icon: Settings },
 };
 
-export const EXIT_MS = 260;
+export const EXIT_MS = 220;
 
 export const CTA_BEVEL = "inset 0 -0.1875rem 0 0 rgba(0, 0, 0, 0.43)";
 
@@ -33,7 +33,7 @@ export const BALANCE_RING_FULL_USD = 1000;
 export const ACCOUNT_REWARD_LIFETIME_MS = 10000;
 
 export const ACCOUNT_PANE_ITEM_CLASS =
-  "flex h-8 items-center gap-2 rounded-sm px-2 text-[0.8125rem] leading-[1.125rem] font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground";
+  "flex h-8 items-center gap-2 rounded-sm px-2 text-xs leading-[1.125rem] font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground";
 
 export const AVATAR_PLACEHOLDER_CLASS = "size-7 shrink-0 rounded-full bg-surface-raised";
 /** Plain circular avatar. The signed-in state is carried by the row chip, not the mark. */

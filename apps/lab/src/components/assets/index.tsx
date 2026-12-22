@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/ui/skeleton";
 import { SquaresFourIcon as LayoutGrid } from "@phosphor-icons/react/ssr";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSetAtom } from "jotai";
@@ -121,9 +122,9 @@ export function Assets({
           className="mt-2 columns-2 gap-2.5 sm:columns-3 lg:columns-4 xl:columns-6"
         >
           {Array.from({ length: LOADING_TILES }, (_, index) => (
-            <div
+            <Skeleton
               key={index}
-              className="skeleton-pulse mb-2.5 aspect-square break-inside-avoid rounded-lg border border-transparent bg-surface-raised"
+              className="mb-2.5 aspect-square break-inside-avoid rounded-lg border border-transparent"
             />
           ))}
         </div>

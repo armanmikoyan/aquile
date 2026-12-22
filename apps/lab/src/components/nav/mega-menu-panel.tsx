@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 import { INSTANT_TRANSITION } from "@/motion/constants";
+import { Skeleton } from "@/ui/skeleton";
 import { MegaMenuAudioPreviews } from "./mega-menu-audio-previews";
 import { MegaMenuFeatures } from "./mega-menu-features";
 import { MegaMenuModelCard, MegaMenuModels } from "./mega-menu-models";
@@ -17,6 +18,20 @@ type HoveredModel = {
   model: MenuModel;
   top: number;
 };
+
+function MenuRowsSkeleton({ title }: { title: string }) {
+  return (
+    <div className="p-4">
+      <div className="mb-2 px-2.5 text-xs text-muted-foreground">{title}</div>
+      {["w-28", "w-32", "w-24", "w-36", "w-20"].map((width) => (
+        <div key={width} className="mb-1 flex h-9 items-center gap-3 px-2.5">
+          <Skeleton className="size-4.5 rounded" />
+          <Skeleton className={cn("h-3 rounded", width)} />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function MegaMenuContent({
   menu,
@@ -33,21 +48,38 @@ function MegaMenuContent({
 }) {
   return (
     <>
-      {menu.key === "audio" ? (
+      {menu.pending && !(menu.key === "audio" ? menu.features : menu.previews).length ? (
+        <div className="grid grid-cols-4 gap-2 p-4">
+          {[0, 1, 2, 3].map((slot) => (
+            <div key={slot}>
+              <Skeleton className={cn("rounded-xl", menu.key === "audio" ? "h-28" : "aspect-[16/10]")} />
+              <Skeleton className="mx-auto mt-3 mb-1 h-3 w-2/3 rounded" />
+            </div>
+          ))}
+        </div>
+      ) : menu.key === "audio" ? (
         <MegaMenuAudioPreviews features={menu.features} onClose={onClose} />
       ) : (
         <MegaMenuPreviews previews={menu.previews} features={menu.features} active={active} onClose={onClose} />
       )}
       <div className="mx-4 h-px bg-border" />
       <div className="grid grid-cols-2">
-        <MegaMenuFeatures features={menu.features} onClose={onClose} onHold={onHold} />
-        <MegaMenuModels
-          mode={menu.key}
-          models={menu.models}
-          onClose={onClose}
-          onModelHover={onModelHover}
-          onHold={onHold}
-        />
+        {menu.pending && !menu.features.length ? (
+          <MenuRowsSkeleton title="Features" />
+        ) : (
+          <MegaMenuFeatures features={menu.features} onClose={onClose} onHold={onHold} />
+        )}
+        {menu.pending && !menu.models.length ? (
+          <MenuRowsSkeleton title="Models" />
+        ) : (
+          <MegaMenuModels
+            mode={menu.key}
+            models={menu.models}
+            onClose={onClose}
+            onModelHover={onModelHover}
+            onHold={onHold}
+          />
+        )}
       </div>
     </>
   );
@@ -123,7 +155,7 @@ export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: Meg
     <div ref={wrapperRef} className="absolute top-12 z-50 pt-1" style={{ left, width }}>
       <div
         ref={panelRef}
-        className="menu-enter relative max-h-[calc(100dvh-4.5rem)] bg-surface-inset shadow-2xl overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl border border-transparent [scrollbar-gutter:stable]"
+        className="menu-enter relative max-h-[calc(100dvh-4.5rem)] bg-surface-raised shadow-floating overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl border border-transparent [scrollbar-gutter:stable]"
       >
         {menus.map((item) => {
           const active = item.key === menu.key;
@@ -132,6 +164,7 @@ export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: Meg
             <div
               key={item.key}
               aria-hidden={!active}
+              aria-busy={item.pending}
               inert={!active}
               className={cn(
                 "mega-layer",
@@ -158,7 +191,7 @@ export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: Meg
             exit={{ opacity: 0, x: 4, scale: 0.98 }}
             transition={reduceMotion ? INSTANT_TRANSITION : { duration: 0.18, ease: [0.32, 0.72, 0, 1] }}
             style={{ height: CARD_HEIGHT }}
-            className="pointer-events-none absolute left-full z-20 ml-1 w-[17rem] bg-surface-inset shadow-2xl overflow-hidden rounded-2xl p-4"
+            className="pointer-events-none absolute left-full z-20 ml-1 w-[17rem] bg-surface-raised shadow-floating overflow-hidden rounded-2xl p-4"
           >
             <MegaMenuModelCard model={activeHovered.model} mode={menu.key} />
           </motion.aside>

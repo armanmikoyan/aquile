@@ -31,7 +31,7 @@ export function AssetTile({ asset, favorite, onFavoriteChange, onSelect }: Asset
           aria-label={onSelect ? `Choose ${asset.title}` : `View ${asset.title}`}
           onClick={() => (onSelect ? onSelect(asset) : openMedia(asset, { favorite }))}
           className={cn(
-            "absolute inset-0 z-[1] rounded-lg focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset focus-visible:outline-none",
+            "absolute inset-0 z-[1] rounded-lg focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-inset focus-visible:outline-none",
             onSelect ? "cursor-pointer" : "cursor-zoom-in",
           )}
         />

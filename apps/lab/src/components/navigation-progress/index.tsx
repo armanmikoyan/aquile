@@ -5,8 +5,8 @@ import { useNavigationProgress } from "./hooks";
 
 /* Kept inline so the bar can never go invisible if a stylesheet chunk is stale. */
 const FILL: CSSProperties = {
-  backgroundColor: "var(--brand)",
-  boxShadow: "0 0 10px color-mix(in oklab, var(--brand) 65%, transparent)",
+  backgroundColor: "var(--color-brand)",
+  boxShadow: "0 0 10px color-mix(in oklab, var(--color-brand) 65%, transparent)",
 };
 
 export function NavigationProgress() {

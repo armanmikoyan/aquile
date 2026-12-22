@@ -29,6 +29,11 @@ Supabase project. Supabase lives only in the engine: the browser never sees its
 URL or key. Generations are processed by the worker, so keep `dev:worker`
 running alongside the API or jobs stay queued.
 
+When the public models or rates change, run `npm run catalog:snapshot` against
+the running Engine (default `http://localhost:4000`, override with `ENGINE_URL`).
+Commit the updated `apps/lab/src/lib/catalog/models.json` and rebuild Lab.
+The snapshot supplies menus, Studio controls and initial cost estimates. Studio refreshes rates and availability from Engine before enabling generation.
+
 ### Database
 
 The engine owns the schema. Migrations live in
@@ -101,5 +106,5 @@ The product is **Wildscape.ai**. The lockup, the nav mark and the app icons
 (`favicon.ico`, `icon-192.png`, `apple-icon.png`) are in
 `apps/lab/public/brand`, declared through `metadata.icons` in
 `apps/lab/src/app/layout.tsx`; `/favicon.ico` is rewritten there. The brand
-colour is cyan (`--brand` in `apps/lab/src/app/globals.css`); anything filled
-with it carries the dark `--brand-foreground` text.
+colour is cyan (`--color-brand` in `apps/lab/src/app/globals.css`). Use
+`text-brand-foreground` on cyan fills.

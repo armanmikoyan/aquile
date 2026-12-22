@@ -37,7 +37,7 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
               ) : null}
               <div className="absolute inset-0 bg-background/40 opacity-70" />
             </div>
-            <p className="mt-2 truncate px-0.5 text-center text-[0.8125rem] font-medium text-foreground">{label}</p>
+            <p className="mt-2 truncate px-0.5 text-center text-xs font-medium text-foreground">{label}</p>
           </Link>
         );
       })}

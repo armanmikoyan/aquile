@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { useAtomValue } from "jotai";
+import { unwrap } from "jotai/utils";
+import { atom, useAtomValue } from "jotai";
 import { useSessionUser } from "@/components/auth/hooks";
 import { shellChromeAtom } from "@/components/shell/state";
 import { STUDIO_LABELS } from "./constants";
@@ -9,22 +10,44 @@ import { Studio } from "./index";
 import type { StudioRouteProps } from "./types";
 import { generationToRender } from "./utils";
 
-export function StudioRoute({ mode, owner, history, cursor }: StudioRouteProps) {
-  const { models, takes, presets } = useAtomValue(shellChromeAtom).studio;
+const subscribe = () => () => {};
+const chromeAtom = unwrap(shellChromeAtom);
+export function StudioRoute({ mode, initialModels, historyPromise }: StudioRouteProps) {
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const chrome = useAtomValue(chromeAtom);
+  const studio = hydrated ? chrome?.studio : undefined;
+  const models = studio?.models ?? initialModels;
+  const pageAtom = useMemo(() => unwrap(atom(() => historyPromise)), [historyPromise]);
+  const history = useAtomValue(pageAtom);
+  const page = hydrated ? history : undefined;
+  const owner = page?.owner ?? null;
   const router = useRouter();
   const { user, loading } = useSessionUser();
   const account = loading ? owner : (user?.id ?? null);
   const matches = account !== null && account === owner;
 
+  const refreshedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (!loading && account && !matches) router.refresh();
-  }, [account, loading, matches, router]);
+    if (!page || loading) return;
+    if (!account || matches) {
+      refreshedFor.current = null;
+    } else if (refreshedFor.current !== account) {
+      refreshedFor.current = account;
+      router.refresh();
+    }
+  }, [account, loading, matches, router, page]);
 
   const generations = useMemo(() => {
-    if (!matches) return [];
+    if (!matches || !page) return [];
     const names = new Map(models.map((model) => [model.id, model.displayName]));
-    return history.map((generation) => generationToRender(generation, names.get(generation.modelId) ?? "Generated"));
-  }, [models, history, matches]);
+    return page.history.map((generation) =>
+      generationToRender(generation, names.get(generation.modelId) ?? "Generated"),
+    );
+  }, [models, page, matches]);
 
   return (
     <>
@@ -33,10 +56,12 @@ export function StudioRoute({ mode, owner, history, cursor }: StudioRouteProps) 
         key={`${mode}:${account}`}
         initialMode={mode}
         models={models}
-        takes={takes[mode]}
-        presets={presets}
+        takes={studio?.takes[mode]}
+        presets={studio?.presets}
+        catalogPending={!studio}
+        historyPending={!page}
         initialGenerations={generations}
-        initialGenerationsCursor={matches ? cursor : null}
+        initialGenerationsCursor={matches && page ? page.cursor : null}
       />
     </>
   );

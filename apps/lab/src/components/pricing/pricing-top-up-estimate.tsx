@@ -99,7 +99,7 @@ export function PricingTopUpEstimate({
           <button
             type="button"
             id="custom-top-up-model"
-            className="mt-1.5 flex h-9 w-full items-center justify-between gap-1.5 rounded-lg bg-surface-inset py-2 pl-2.5 pr-2 text-xs text-foreground outline-none transition-colors hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-surface-hover"
+            className="mt-1.5 flex h-9 w-full items-center justify-between gap-1.5 rounded-lg bg-surface-inset py-2 pl-2.5 pr-2 text-xs text-foreground outline-none transition-colors hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-foreground/50 aria-expanded:bg-surface-hover"
           >
             <span className="flex min-w-0 items-center gap-2">
               <ModelLogo vendor={selectedModel?.vendor ?? null} />
@@ -112,7 +112,7 @@ export function PricingTopUpEstimate({
         <div className="mt-3 border-t border-border pt-3">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-xs text-muted-foreground">{PRICING_COPY.topUps.custom.estimateLabel}</p>
-            <p className="text-[0.9375rem] font-medium leading-none tracking-[-0.02em] tabular-nums">
+            <p className="text-sm font-medium leading-none tracking-[-0.02em] tabular-nums">
               <RollingNumber value={capacity} />
               <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">{unit}</span>
             </p>

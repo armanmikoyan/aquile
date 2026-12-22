@@ -8,7 +8,7 @@ import { PromptDemo } from "./guide-prompt";
 import { SettingsDemo } from "./guide-settings";
 import { MentionText } from "./guide-references";
 
-export function EditDemo({ frame, guide }: GuideFrameProps) {
+export function EditDemo({ frame, guide, settings }: GuideFrameProps) {
   const settingsFrame = Math.max(0, frame - EDIT_GUIDE.settingsStart);
   const promptStart = IMAGE_GUIDE.settings.length * IMAGE_GUIDE.menuDuration;
   const typing = settingsFrame >= promptStart;
@@ -20,7 +20,7 @@ export function EditDemo({ frame, guide }: GuideFrameProps) {
           typing && "-translate-y-full opacity-0",
         )}
       >
-        <SettingsDemo guide={guide} frame={settingsFrame} />
+        <SettingsDemo settings={settings} guide={guide} frame={settingsFrame} />
       </div>
       <div
         className={cn(
@@ -34,7 +34,7 @@ export function EditDemo({ frame, guide }: GuideFrameProps) {
   );
 }
 
-export function ResultDemo({ frame: tick, guide }: GuideFrameProps) {
+export function ResultDemo({ frame: tick, guide, settings }: GuideFrameProps) {
   const frame = Math.max(0, tick - guide.generateStart);
   const ready = frame >= 26;
   const pressing = frame >= 58 && frame < 61;
@@ -52,16 +52,16 @@ export function ResultDemo({ frame: tick, guide }: GuideFrameProps) {
       <div
         aria-hidden
         className={cn(
-          "relative w-5/6 max-w-64 origin-bottom rounded-xl bg-surface p-3 shadow-2xl motion-safe:transition motion-safe:duration-700",
-          ready && "-translate-y-14 scale-125 bg-transparent shadow-none",
+          "relative w-5/6 max-w-64 origin-bottom rounded-xl bg-surface p-3 shadow-floating motion-safe:transition motion-safe:duration-700",
+          ready && "-translate-y-14 scale-100 bg-transparent shadow-none",
           reveal && "opacity-0",
         )}
       >
         <div className={cn("motion-safe:transition-opacity motion-safe:duration-300", ready && "opacity-0")}>
-          <div className="mb-2 flex justify-between gap-2 text-[0.8125rem] text-muted-foreground">
-            {IMAGE_GUIDE.settings.map(({ label, options }) => (
+          <div className="mb-2 flex justify-between gap-2 text-xs text-muted-foreground">
+            {IMAGE_GUIDE.settings.map(({ label, options }, index) => (
               <span key={label} className="truncate">
-                {options[1]}
+                {settings?.[index] || options[1]}
               </span>
             ))}
           </div>
@@ -82,7 +82,7 @@ export function ResultDemo({ frame: tick, guide }: GuideFrameProps) {
         </div>
         <div
           className={cn(
-            "relative grid h-10 place-items-center rounded-lg bg-brand text-sm font-medium text-brand-foreground motion-safe:transition motion-safe:duration-150",
+            "relative grid h-9 place-items-center rounded-lg bg-surface-hover text-xs font-medium text-foreground motion-safe:transition motion-safe:duration-150",
             pressing && "scale-95",
             queued && "bg-surface-inset text-muted-foreground",
           )}

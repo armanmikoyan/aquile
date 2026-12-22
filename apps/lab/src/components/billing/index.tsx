@@ -22,7 +22,7 @@ export function BillingPane({ balance, reserved, unavailable, children }: Billin
     <div>
       <BillingHeader />
 
-      <div className="space-y-3 p-5">
+      <div className="space-y-3 p-3 sm:p-5">
         {children}
         {unavailable ? (
           <BillingReadError message={BILLING_COPY.balance.unavailable} />

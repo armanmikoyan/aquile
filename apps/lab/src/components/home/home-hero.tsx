@@ -7,7 +7,7 @@ import type { HomeHeroProps } from "./types";
 
 export function HomeHero({ wallColumns = [], loading }: HomeHeroProps) {
   return (
-    <section className="relative h-[calc(100svh-3rem)] min-h-130 overflow-hidden">
+    <section className="relative h-[calc(100svh-3rem-var(--consent-height,0px))] min-h-90 md:min-h-130 overflow-hidden">
       {loading ? (
         <div aria-hidden className="flex gap-2 px-4">
           {WALL_COLUMN_VISIBILITY.map((visibility, index) => (
@@ -23,7 +23,7 @@ export function HomeHero({ wallColumns = [], loading }: HomeHeroProps) {
       ) : (
         <VideoWall columns={wallColumns} />
       )}
-      <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-4 md:pb-5">
+      <div className="absolute inset-x-0 bottom-0 z-10 px-2 pb-2 sm:px-4 md:pb-5">
         {!loading && (
           <Suspense fallback={null}>
             <HomeComposer />

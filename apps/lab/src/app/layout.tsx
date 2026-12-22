@@ -13,11 +13,18 @@ import { menuFeaturesFromOfferings, menuModelsFromOfferings } from "@/components
 import type { SerializedMegaMenu } from "@/components/nav/types";
 import { getSite } from "@/lib/site/query";
 import { getCatalog } from "@/lib/catalog/query";
+import { catalogSnapshot } from "@/lib/catalog/snapshot";
 import { resolveMediaItems, resolvePresetItems, studioTakes } from "@/lib/site/utils";
-import { INTER, SPACE_MONO } from "@/app/fonts";
+import { GEIST, OUTFIT } from "@/app/fonts";
 import "./globals.css";
 
-const menus = SITE_ENTRIES.nav?.megaMenus.map((menu) => ({ ...menu, previews: [] }));
+const menus = SITE_ENTRIES.nav?.megaMenus.map((menu) => ({
+  ...menu,
+  features: menuFeaturesFromOfferings(catalogSnapshot, menu.key),
+  models: menuModelsFromOfferings(catalogSnapshot, menu.key),
+  previews: [],
+  pending: true,
+}));
 const SITE_URL = process.env.SITE_URL ?? "https://wildscape.ai";
 
 export const metadata: Metadata = {
@@ -49,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f1113",
+  themeColor: "#0b0d10",
   colorScheme: "dark",
 };
 
@@ -92,10 +99,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`dark scroll-smooth motion-reduce:scroll-auto ${INTER.variable} ${SPACE_MONO.variable}`}
+      className={`dark scroll-smooth motion-reduce:scroll-auto ${GEIST.variable} ${OUTFIT.variable}`}
     >
       <body>
         <Providers>
+          <CookieConsent />
           <AppShell
             menus={menus}
             sidebar={SITE_ENTRIES.sidebar}
@@ -105,7 +113,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </AppShell>
           <GoogleOneTap />
-          <CookieConsent />
         </Providers>
       </body>
     </html>

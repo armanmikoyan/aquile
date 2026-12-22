@@ -30,7 +30,7 @@ export function StudioDurationMenu({
           aria-label={`${label}: ${formatDuration(value)}`}
           className={cn("justify-between disabled:opacity-100", className)}
         >
-          <span className="font-mono tabular-nums">{formatDuration(value)}</span>
+          <span className="tabular-nums">{formatDuration(value)}</span>
           {fixed ? null : <ChevronDown weight="bold" className="size-3.5 text-muted-foreground/80" />}
         </Button>
       </DropdownMenuTrigger>

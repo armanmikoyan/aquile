@@ -8,8 +8,8 @@ export function SiteFooter({ footer }: { footer?: SiteFooterEntry | null }) {
   const copy = footer?.copy ?? FOOTER_COPY;
 
   return (
-    <footer id="site-footer" className="px-5 py-10">
-      <div className="flex w-full flex-col gap-10">
+    <footer id="site-footer" className="px-3 py-5 sm:px-5 sm:py-10">
+      <div className="flex w-full flex-col gap-5 sm:gap-10">
         <div className="flex flex-col justify-between gap-8 md:flex-row">
           <div>
             <LogoLockup compact className="w-68" />

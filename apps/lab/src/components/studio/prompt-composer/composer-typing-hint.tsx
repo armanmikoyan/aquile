@@ -19,7 +19,7 @@ export function ComposerTypingHint({ mode }: { mode: GenerationMode }) {
     <span
       ref={ref}
       aria-hidden
-      className="pointer-events-none absolute inset-x-3 top-2 text-sm lg:text-[0.8125rem] leading-relaxed text-muted-foreground/80"
+      className="pointer-events-none absolute inset-x-3 top-2 line-clamp-2 text-base lg:text-xs leading-relaxed text-muted-foreground/80"
     >
       {text}
       <span className="ml-0.5 inline-block h-[1.05em] w-px translate-y-[0.12em] bg-muted-foreground/60 motion-safe:animate-pulse" />

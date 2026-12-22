@@ -277,7 +277,11 @@ describe("studio generation submit", () => {
         <Provider store={store}>
           <TooltipProvider>
             <Suspense fallback={null}>
-              <StudioRoute mode="video" owner="different" history={[generation]} cursor="private" />
+              <StudioRoute
+                mode="video"
+                initialModels={testModels}
+                historyPromise={Promise.resolve({ owner: "different", history: [generation], cursor: "private" })}
+              />
             </Suspense>
           </TooltipProvider>
         </Provider>,
@@ -901,9 +905,9 @@ describe("studio generation submit", () => {
 
     const prompt = screen.getByRole("textbox", { name: "Prompt" });
     expect(prompt).toHaveAttribute("aria-invalid", "true");
-    expect(prompt.className).not.toContain("border-destructive");
+    expect(prompt.className).not.toContain("border-danger");
     expect(prompt.closest(".field-shake")).not.toBeNull();
-    expect(screen.getByText("Required")).toHaveClass("text-destructive");
+    expect(screen.getByText("Required")).toHaveClass("text-danger");
     expect(screen.getByRole("status")).toHaveTextContent("Required fields 0/1");
     expect(screen.getByRole("status")).toHaveClass("field-shake");
     expect(submitGenerationMock).not.toHaveBeenCalled();

@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/ui/skeleton";
 import { useCallback, useState } from "react";
 import { Link } from "@/components/link";
 import { DropdownMenu, DropdownMenuTrigger } from "@/ui/dropdown-menu";
@@ -35,7 +36,7 @@ export function SidebarAccountTrigger({ expanded, showToggle, balance, accountLi
       <div aria-hidden className={rowClass}>
         <AccountAvatar variant="loading" />
         <span className={cn("min-w-0 flex-1", expanded ? "opacity-100" : "opacity-0")}>
-          <span className="block h-2 w-16 skeleton-pulse rounded-full bg-surface-raised" />
+          <Skeleton className="h-2 w-16 rounded-full" />
         </span>
       </div>
     );

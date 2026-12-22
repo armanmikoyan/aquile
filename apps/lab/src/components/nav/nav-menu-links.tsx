@@ -65,7 +65,7 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
                 aria-current={selected ? "page" : undefined}
                 data-active={selected || undefined}
                 className={cn(
-                  "relative flex h-8 items-center rounded-lg px-2.5 text-[0.8125rem] leading-[1.125rem] font-semibold transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-foreground motion-reduce:transition-none",
+                  "relative flex h-8 items-center rounded-lg px-2.5 text-xs leading-[1.125rem] font-semibold transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-foreground motion-reduce:transition-none",
                   selected || open ? "text-foreground" : "text-foreground/50",
                 )}
               >

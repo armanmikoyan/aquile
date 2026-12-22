@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/components/link";
 import {
@@ -147,7 +148,7 @@ export function AssetPickerContent({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
+          className="grid size-11 md:size-6 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
         >
           <X weight="bold" className="size-3.5" />
         </button>
@@ -173,7 +174,7 @@ export function AssetPickerContent({
       </div>
 
       {uploadError ? (
-        <p role="alert" className="px-4 pt-3 text-xs leading-relaxed text-destructive">
+        <p role="alert" className="px-4 pt-3 text-xs leading-relaxed text-danger">
           {uploadError}
         </p>
       ) : null}
@@ -222,11 +223,11 @@ export function AssetPickerContent({
             })}
             {loadingMore || (options.length === 0 && hasMore && !retry)
               ? Array.from({ length: 4 }, (_, index) => (
-                  <div
+                  <Skeleton
                     key={`loading-${index}`}
                     aria-hidden="true"
                     data-picker-skeleton
-                    className="skeleton-pulse aspect-square rounded-lg bg-surface-raised"
+                    className="aspect-square rounded-lg"
                   />
                 ))
               : null}

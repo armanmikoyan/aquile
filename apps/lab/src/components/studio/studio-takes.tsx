@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/ui/skeleton";
 import { Link } from "@/components/link";
 import {
   ArrowUpRightIcon as ArrowUpRight,
@@ -35,7 +36,7 @@ function RenderThumb({ render, onLoad }: { render: StudioRender; onLoad: () => v
 
   if (render.status === "failed") {
     return (
-      <span className="grid size-full place-items-center bg-destructive/8 text-destructive">
+      <span className="grid size-full place-items-center bg-danger/8 text-danger">
         <TriangleAlert weight="bold" className="size-5" />
       </span>
     );
@@ -62,7 +63,7 @@ function StudioTake({ render, active, onSelect }: { render: StudioRender; active
       aria-pressed={active}
       className={cn(
         "group relative aspect-3/4 overflow-hidden rounded-lg bg-surface-raised text-left transition-[opacity,transform] duration-200 motion-reduce:transition-none",
-        active && "ring-2 ring-ring/20",
+        active && "ring-2 ring-foreground/20",
       )}
     >
       <RenderThumb render={render} onLoad={() => markLoaded(outputId)} />
@@ -92,12 +93,10 @@ export function StudioTakes({ studio: { renders, activeRenderId, selectRender, h
   return (
     <div className="mt-7">
       <div className="flex items-center justify-between">
-        <span className="text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-          {STUDIO_COPY.takes.title}
-        </span>
+        <span className="text-label font-medium text-muted-foreground">{STUDIO_COPY.takes.title}</span>
         <Link
           href="/assets"
-          className="flex items-center gap-1 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
+          className="flex items-center gap-1 text-label font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           {STUDIO_COPY.takes.viewAll}
           <ArrowUpRight weight="bold" className="size-2.5" />
@@ -114,11 +113,11 @@ export function StudioTakes({ studio: { renders, activeRenderId, selectRender, h
         ))}
         {loading
           ? Array.from({ length: GENERATIONS_PAGE_SIZE }, (_, index) => (
-              <div
+              <Skeleton
                 key={`loading-${index}`}
                 aria-hidden="true"
                 data-generation-skeleton
-                className="skeleton-pulse aspect-3/4 rounded-lg bg-surface-raised"
+                className="aspect-3/4 rounded-lg"
               />
             ))
           : null}

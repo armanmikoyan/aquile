@@ -51,7 +51,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
       />
 
       <div className="mt-4 overflow-hidden rounded-2xl bg-surface">
-        <div className="hidden grid-cols-[1fr_14rem] bg-surface px-5 py-3 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground md:grid">
+        <div className="hidden grid-cols-[1fr_14rem] bg-surface px-5 py-3 tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground md:grid">
           <span>Model</span>
           <span className="text-right">Rate</span>
         </div>
@@ -76,7 +76,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
                     transition: reduceMotion ? INSTANT_TRANSITION : { duration: 0.1 },
                   }}
                   transition={reduceMotion ? INSTANT_TRANSITION : LAYOUT_SPRING}
-                  className="relative grid gap-3 bg-surface px-5 py-4 after:absolute after:inset-x-5 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden md:grid-cols-[1fr_14rem] md:items-start md:gap-6"
+                  className="relative grid gap-3 bg-surface px-3 py-3 sm:px-5 sm:py-4 after:absolute after:inset-x-5 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden md:grid-cols-[1fr_14rem] md:items-start md:gap-6"
                 >
                   <PricingModelRow row={row} />
                 </motion.div>

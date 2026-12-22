@@ -17,9 +17,7 @@ import type { GenerationTask } from "@/lib/catalog/types";
 export function StudioHeader({ mode }: StudioHeaderProps) {
   return (
     <div className="flex min-h-14 shrink-0 items-center bg-background px-3 py-2 sm:px-4">
-      <span className="whitespace-nowrap text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-        {STUDIO_LABELS[mode]}
-      </span>
+      <span className="whitespace-nowrap text-label font-medium text-muted-foreground">{STUDIO_LABELS[mode]}</span>
     </div>
   );
 }
@@ -50,7 +48,7 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
               <span className="flex h-9 w-full min-w-0 items-center justify-between rounded-lg px-3 text-left sm:px-3.5">
                 <span className="flex min-w-0 items-center gap-2">
                   <StudioTaskIcon task={selected.task} className="size-3.5 shrink-0 text-muted-foreground" />
-                  <span className="truncate text-xs font-medium sm:text-[0.8125rem]">{selected.label}</span>
+                  <span className="truncate text-xs font-medium sm:text-xs">{selected.label}</span>
                 </span>
                 <CaretUpDown weight="bold" className="size-3.5 shrink-0 text-muted-foreground/80" />
               </span>

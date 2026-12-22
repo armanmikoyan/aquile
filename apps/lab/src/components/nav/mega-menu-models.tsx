@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { ModelImage } from "@/components/model/model-image";
 import { Link } from "@/components/link";
 import {
   CaretDownIcon,
@@ -58,7 +58,7 @@ function ModelBadge({ label }: { label: string }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[0.625rem] leading-none font-medium",
+        "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-2xs leading-none font-medium",
         BADGE_TONE[label],
       )}
     >
@@ -80,11 +80,10 @@ function ModelMark({ model }: { model: MenuModel }) {
   }
 
   return (
-    <Image
+    <ModelImage
       src={src}
-      alt=""
-      width={18}
-      height={18}
+      size={18}
+      fallback={<SparkleIcon className="size-4.5 shrink-0 text-muted-foreground" />}
       className="size-4.5 shrink-0 object-contain transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-focus-visible:scale-115 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
     />
   );
@@ -97,7 +96,14 @@ function ModelLogo({ model, className }: { model: MenuModel; className?: string 
     return <SparkleIcon weight="bold" className={cn("size-6 text-muted-foreground", className)} />;
   }
 
-  return <Image src={src} alt="" width={48} height={48} className={cn("object-contain", className)} />;
+  return (
+    <ModelImage
+      src={src}
+      size={48}
+      className={cn("size-12", className)}
+      fallback={<SparkleIcon className={className} />}
+    />
+  );
 }
 
 export function MegaMenuModelCard({ model, mode }: { model: MenuModel; mode: string }) {
@@ -112,7 +118,7 @@ export function MegaMenuModelCard({ model, mode }: { model: MenuModel; mode: str
       ) : null}
       <ul className="mt-4 space-y-2">
         {highlights.map(({ icon: Icon, label }) => (
-          <li key={label} className="flex items-center gap-2.5 text-[0.8125rem] text-foreground">
+          <li key={label} className="flex items-center gap-2.5 text-xs text-foreground">
             <Icon weight="bold" className="size-4 shrink-0 text-muted-foreground" />
             {label}
           </li>
@@ -153,7 +159,7 @@ function ModelRow({
     >
       <ModelMark model={model} />
       <span className="flex min-w-0 items-center gap-2">
-        <span className="min-w-0 truncate text-[0.8125rem] font-medium text-foreground">{model.name}</span>
+        <span className="min-w-0 truncate text-xs font-medium text-foreground">{model.name}</span>
         {model.badge ? <ModelBadge label={model.badge} /> : null}
       </span>
     </Link>
@@ -278,7 +284,7 @@ export function MegaMenuModels({
               }}
               className="flex items-center gap-1.5 self-start rounded-lg px-2.5 py-2 text-left text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
             >
-              <span className="text-[0.8125rem] font-medium">{expanded ? "Less" : "More"}</span>
+              <span className="text-xs font-medium">{expanded ? "Less" : "More"}</span>
               <CaretDownIcon
                 weight="bold"
                 className={cn(

@@ -146,9 +146,7 @@ function RenderInfo({
 
       <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
         <div className="shrink-0">
-          <p className="mb-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-            {STUDIO_COPY.preview.output.settings}
-          </p>
+          <p className="mb-1.5 text-label font-medium text-muted-foreground">{STUDIO_COPY.preview.output.settings}</p>
           <div className="space-y-2 rounded-lg bg-surface-inset p-3.5">
             <OptionRow
               icon={<Cpu weight="bold" className="size-3.5" />}
@@ -186,16 +184,14 @@ function RenderInfo({
                 <Coins weight="bold" className="size-3.5" />
                 {STUDIO_COPY.preview.output.cost}
               </span>
-              <span className="font-mono text-foreground/90">{price}</span>
+              <span className="tabular-nums text-foreground/90">{price}</span>
             </div>
           </div>
         </div>
 
         {references.length > 0 ? (
           <div className="shrink-0">
-            <p className="mb-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-              {STUDIO_COPY.preview.output.assets}
-            </p>
+            <p className="mb-1.5 text-label font-medium text-muted-foreground">{STUDIO_COPY.preview.output.assets}</p>
             <div className="rounded-lg bg-surface-inset p-3">
               <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {references.map((reference) => (
@@ -209,14 +205,12 @@ function RenderInfo({
         {render.status === "failed" ? (
           <div className="shrink-0 rounded-lg bg-surface-inset p-3.5 text-xs leading-relaxed text-muted-foreground">
             {STUDIO_COPY.preview.output.failedBody}
-            {render.failureCode ? <span className="ml-1 font-mono text-[0.6875rem]">{render.failureCode}</span> : null}
+            {render.failureCode ? <span className="ml-1 tabular-nums text-2xs">{render.failureCode}</span> : null}
           </div>
         ) : null}
 
         <div className="flex min-h-20 flex-1 flex-col">
-          <p className="mb-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-            {STUDIO_COPY.preview.output.prompt}
-          </p>
+          <p className="mb-1.5 text-label font-medium text-muted-foreground">{STUDIO_COPY.preview.output.prompt}</p>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-surface-inset p-3.5">
             <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-foreground/85">

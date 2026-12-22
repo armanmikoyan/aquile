@@ -51,11 +51,7 @@ export function LoginCodeStep({
         />
       </div>
 
-      <p
-        role="status"
-        title={email}
-        className="mt-3 truncate text-xs leading-4 text-muted-foreground lg:text-[0.8125rem]"
-      >
+      <p role="status" title={email} className="mt-3 truncate text-xs leading-4 text-muted-foreground lg:text-xs">
         {loginCopy.codeSentBefore}
         {email}
       </p>
@@ -65,12 +61,12 @@ export function LoginCodeStep({
           type="button"
           onClick={onUseDifferentEmail}
           disabled={pending !== null || resending}
-          className="shrink-0 text-xs leading-4 text-brand-secondary underline-offset-2 transition-colors hover:text-brand-tertiary hover:underline disabled:pointer-events-none disabled:opacity-50 lg:text-[0.8125rem]"
+          className="min-h-11 md:min-h-0 shrink-0 text-xs leading-4 text-brand-secondary underline-offset-2 transition-colors hover:text-brand hover:underline disabled:pointer-events-none disabled:opacity-50 lg:text-xs"
         >
           {loginCopy.differentEmail}
         </button>
 
-        <span className="ml-auto flex min-w-0 items-center gap-1.5 text-xs leading-4 text-brand-secondary lg:text-[0.8125rem]">
+        <span className="ml-auto flex min-w-0 items-center gap-1.5 text-xs leading-4 text-brand-secondary lg:text-xs">
           {pending === "code" ? (
             <span aria-live="polite" className="flex items-center gap-1.5">
               <LoaderCircle weight="bold" className="size-3 animate-spin motion-reduce:animate-none" />
@@ -82,7 +78,7 @@ export function LoginCodeStep({
               onClick={onResend}
               disabled={cooldown > 0 || resending || pending !== null || emailBlocked}
               aria-busy={resending}
-              className="flex shrink-0 items-center gap-1.5 underline-offset-2 transition-colors hover:text-brand-tertiary hover:underline disabled:pointer-events-none disabled:no-underline disabled:opacity-60"
+              className="flex min-h-11 md:min-h-0 shrink-0 items-center gap-1.5 underline-offset-2 transition-colors hover:text-brand hover:underline disabled:pointer-events-none disabled:no-underline disabled:opacity-60"
             >
               {resending ? (
                 <LoaderCircle weight="bold" className="size-3 animate-spin motion-reduce:animate-none" />

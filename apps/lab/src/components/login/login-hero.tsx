@@ -22,7 +22,7 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
         <LogoLockup className="w-96" />
 
         <div className="max-w-125">
-          <h1 className="text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[0.98] tracking-[-0.06em] text-foreground">
+          <h1 className="text-[clamp(2.25rem,4vw,3.5rem)] leading-[0.98] tracking-[-0.06em] text-foreground">
             {loginCopy.heroTitleBefore}
             <br />
             <span className="font-normal">{loginCopy.heroTitleAccent}</span>

@@ -92,7 +92,7 @@ describe("sidebar rail", () => {
     const gem = pricing.querySelector("svg");
     expect(gem).toBeInTheDocument();
     expect(gem).toHaveClass("text-brand-secondary");
-    expect(gem?.getAttribute("class")).not.toContain("stroke-brand-tertiary");
+    expect(gem?.getAttribute("class")).not.toContain("stroke-brand");
 
     const helpIcon = screen.getByRole("link", { name: "Help" }).querySelector("svg");
     expect(helpIcon).not.toHaveClass("text-brand-secondary");
@@ -358,8 +358,9 @@ describe("mobile drawer", () => {
     rerender(drawer(true));
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(await within(dialog).findByRole("button", { name: "Account menu" }));
-    expect(dialog.querySelector("[data-credit-balance]")).toHaveTextContent("Unavailable");
-    expect(dialog.querySelector("[data-credit-row]")).toBeNull();
+    const account = await screen.findByRole("dialog", { name: "Account menu" });
+    expect(account.querySelector("[data-credit-balance]")).toHaveTextContent("Unavailable");
+    expect(account.querySelector("[data-credit-row]")).toBeNull();
     expect(getLiveBalance()).toBeNull();
   });
 
@@ -386,13 +387,13 @@ describe("mobile drawer", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("reveals the account panel inline", async () => {
+  it("reveals the account sheet", async () => {
     mockSession();
     renderDrawer(true);
     const dialog = await screen.findByRole("dialog");
     await userEvent.click(within(dialog).getByRole("button", { name: "Account menu" }));
 
-    const panel = await screen.findByRole("dialog");
+    const panel = await screen.findByRole("dialog", { name: "Account menu" });
     expect(within(panel).getByText("Credits")).toBeInTheDocument();
     expect(panel.querySelector("[data-credit-balance]")).toHaveTextContent("$10.54 left");
     expect(within(panel).getByRole("link", { name: /Top up credit/ })).toHaveAttribute("href", "/pricing#top-ups");
@@ -418,9 +419,10 @@ describe("mobile drawer", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Account menu" }));
     expect(await screen.findByRole("link", { name: /Top up credit/ })).toBeVisible();
 
-    await userEvent.click(document.body);
-
-    expect(screen.queryByRole("link", { name: /Top up credit/ })).not.toBeInTheDocument();
+    fireEvent.pointerDown(document.body, { pointerType: "touch" });
+    fireEvent.pointerUp(document.body, { pointerType: "touch" });
+    fireEvent.click(document.body);
+    await waitFor(() => expect(screen.queryByRole("link", { name: /Top up credit/ })).not.toBeInTheDocument());
   });
 
   it("links to login without a session", async () => {

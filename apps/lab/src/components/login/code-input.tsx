@@ -85,7 +85,7 @@ export function CodeInput({
                     : CODE_EMPTY_TONE),
             }}
             transition={reduceMotion ? { duration: 0 } : CODE_DIGIT}
-            className="aspect-square w-full min-w-0 rounded-lg border bg-surface-inset text-center text-base font-normal text-foreground caret-transparent tabular-nums outline-none disabled:pointer-events-none disabled:opacity-50 lg:text-base"
+            className="aspect-square w-full min-w-0 rounded-lg bg-surface-inset text-center text-base font-normal text-foreground caret-transparent tabular-nums outline-none disabled:pointer-events-none disabled:opacity-50 lg:text-base"
           />
           {active && !reduceMotion ? (
             <motion.span
@@ -93,7 +93,7 @@ export function CodeInput({
               initial={{ opacity: 0.7, scale: 0.96 }}
               animate={{ opacity: 0, scale: 1.12 }}
               transition={flareTransition(index)}
-              className="pointer-events-none absolute inset-0 rounded-lg border border-brand-secondary/70"
+              className="pointer-events-none absolute inset-0 rounded-lg bg-brand/10"
             />
           ) : null}
           {focused === index ? (

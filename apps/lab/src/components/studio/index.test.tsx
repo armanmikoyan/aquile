@@ -1,13 +1,15 @@
 import "@/test/setup/media";
 import "@/test/mocks/session";
-import { Provider } from "jotai";
+import { Provider, createStore } from "jotai";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testMediaItems } from "@/test/fixtures/media";
 import { testModels } from "@/test/fixtures/catalog";
 import { Studio } from ".";
-import { StudioSkeleton } from "./studio-skeleton";
+import { StudioRoute } from "./studio-route";
+import { studioModels } from "@/lib/catalog/snapshot";
+import { shellChromeAtom } from "@/components/shell/state";
 import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
 import { TooltipProvider } from "@/ui/tooltip";
 import { fetchMock } from "@/test/mocks/fetch";
@@ -19,7 +21,11 @@ const GENERATE_LABEL: Record<GenerationMode, RegExp> = {
   audio: /^Generate audio/,
 };
 
-async function renderStudio(mode: GenerationMode = "video", models = testModels, takes = testMediaItems.slice(0, 4)) {
+async function renderStudio(
+  mode: GenerationMode = "video",
+  models: ModelOption[] = testModels,
+  takes = testMediaItems.slice(0, 4),
+) {
   const view = render(
     <Provider>
       <TooltipProvider>
@@ -495,7 +501,7 @@ describe("studio", () => {
   });
 });
 
-describe("studio skeleton", () => {
+describe("static Studio controls", () => {
   it.each([
     {
       path: "/create/image",
@@ -521,20 +527,36 @@ describe("studio skeleton", () => {
       generate: "Generate audio",
       assets: false,
       references: false,
-      duration: true,
+      duration: false,
       format: true,
     },
   ])(
-    "matches the $path chrome before the studio loads",
+    "renders usable $path options before the live catalog and history resolve",
     ({ path, title, generate, assets, references, duration, format }) => {
       setPathname(path);
-      render(<StudioSkeleton />);
+      const store = createStore();
+      store.set(shellChromeAtom, new Promise(() => {}));
+      const mode = path.split("/")[2] as GenerationMode;
+      render(
+        <Provider store={store}>
+          <TooltipProvider>
+            <StudioRoute mode={mode} initialModels={studioModels} historyPromise={new Promise(() => {})} />
+          </TooltipProvider>
+        </Provider>,
+      );
+      expect(
+        screen.getByRole("button", { name: mode === "image" ? "1K" : mode === "video" ? "1080p" : "MP3" }),
+      ).toBeEnabled();
+      if (!format) expect(screen.getByRole("button", { name: "16:9" })).toBeEnabled();
 
       expect(screen.getByRole("group", { name: title })).toBeInTheDocument();
       expect(screen.getByText("Prompt")).toBeInTheDocument();
       expect(screen.queryByText("Assets") !== null).toBe(assets);
-      expect(screen.queryByText(/Type @/) !== null).toBe(references);
-      expect(screen.getByText(generate, { selector: "button", exact: false })).toBeInTheDocument();
+      expect(Boolean(screen.getByRole("textbox").getAttribute("placeholder")?.includes("Type @"))).toBe(references);
+      const button = screen.getByText(generate, { selector: "button", exact: false });
+      expect(button).toBeDisabled();
+      expect(button).toHaveTextContent(/\$/);
+      expect(button.querySelector(".skeleton-pulse")).toBeNull();
       expect(screen.queryByText("Duration") !== null).toBe(duration);
       expect(screen.queryByText("Format") !== null).toBe(format);
       expect(screen.queryByText("Aspect ratio") !== null).toBe(!format);

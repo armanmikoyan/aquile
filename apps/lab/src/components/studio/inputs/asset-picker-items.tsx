@@ -165,7 +165,7 @@ export function PickerAssetButton({
       onBlur={() => setHovered(false)}
       className={cn(
         "group relative aspect-square overflow-hidden rounded-lg bg-surface-raised transition-all",
-        selected && "ring-2 ring-ring/35",
+        selected && "ring-2 ring-foreground/35",
         disabled && "cursor-not-allowed opacity-35",
       )}
     >

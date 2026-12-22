@@ -7,7 +7,7 @@ export function FavoritesSkeleton() {
   return (
     <PageShell>
       <FavoritesHeader />
-      <MediaGridSkeleton className="mt-5" />
+      <MediaGridSkeleton className="mt-3 sm:mt-5" />
     </PageShell>
   );
 }

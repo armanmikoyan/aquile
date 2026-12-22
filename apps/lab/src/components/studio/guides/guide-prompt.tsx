@@ -34,7 +34,7 @@ export function PromptDemo({ frame, guide }: GuideFrameProps) {
         )}
       >
         {IMAGE_GUIDE.settings.slice(1).map(({ label, options }) => (
-          <div key={label} className="text-[0.8125rem] text-muted-foreground">
+          <div key={label} className="text-xs text-muted-foreground">
             {label}
             <div className="mt-1 flex items-center justify-between rounded-lg bg-surface-inset p-2 text-foreground">
               {options[0]}
@@ -45,11 +45,11 @@ export function PromptDemo({ frame, guide }: GuideFrameProps) {
       </div>
       <div
         className={cn(
-          "rounded-lg bg-surface-inset p-3 shadow-2xl motion-safe:transition",
-          focused && frame >= 21 && "ring-1 ring-brand",
+          "rounded-lg bg-surface-raised p-3 shadow-floating motion-safe:transition",
+          focused && frame >= 21 && "bg-surface-hover",
         )}
       >
-        <div className="mb-2 flex items-center gap-2 text-[0.8125rem] text-muted-foreground">
+        <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
           <TextTIcon className="text-brand" />
           {IMAGE_GUIDE.label}
         </div>

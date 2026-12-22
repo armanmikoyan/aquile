@@ -14,7 +14,7 @@ export function SettingsAccountPane({ user = null }: { user?: User | null }) {
   return (
     <div>
       <PaneHeader title={SETTINGS_COPY.account.title} description={SETTINGS_COPY.account.description} />
-      <div className="space-y-4 p-5">
+      <div className="space-y-4 p-3 sm:p-5">
         <SettingsField
           label={SETTINGS_COPY.account.email}
           hint={SETTINGS_COPY.account.emailHint}
@@ -31,7 +31,7 @@ export function SettingsAccountPane({ user = null }: { user?: User | null }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <SettingsField label={SETTINGS_COPY.account.userId}>
-            <div className="mt-1.5 flex h-9 items-center rounded-lg bg-surface-inset px-3 font-mono text-muted-foreground">
+            <div className="mt-1.5 flex h-9 items-center rounded-lg bg-surface-inset px-3 tabular-nums text-muted-foreground">
               {user?.id ?? "—"}
             </div>
           </SettingsField>

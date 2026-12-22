@@ -187,10 +187,12 @@ export function useSignOut() {
 
 function subscribeToSearch(listener: () => void) {
   const navigation = (window as Window & { navigation?: EventTarget }).navigation;
-  navigation?.addEventListener("currententrychange", listener);
+  // Next writes history during its insertion effect. Notify React after that commit.
+  const onEntryChange = () => queueMicrotask(listener);
+  navigation?.addEventListener("currententrychange", onEntryChange);
   window.addEventListener("popstate", listener);
   return () => {
-    navigation?.removeEventListener("currententrychange", listener);
+    navigation?.removeEventListener("currententrychange", onEntryChange);
     window.removeEventListener("popstate", listener);
   };
 }

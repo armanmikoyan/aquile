@@ -1,12 +1,11 @@
-import { Inter, Space_Mono } from "next/font/google";
+import { Geist, Outfit } from "next/font/google";
 
-export const INTER = Inter({
-  variable: "--font-inter",
+export const GEIST = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
 });
 
-export const SPACE_MONO = Space_Mono({
-  variable: "--font-space-mono",
+export const OUTFIT = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
-  weight: "400",
 });

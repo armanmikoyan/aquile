@@ -3,10 +3,15 @@ import { cn } from "cn";
 import { IMAGE_GUIDE } from "./guide-constants";
 import type { GuideFrameProps } from "../types";
 
-export function SettingsDemo({ frame }: GuideFrameProps) {
+export function SettingsDemo({ frame, settings }: GuideFrameProps) {
   const current = Math.floor(frame / IMAGE_GUIDE.menuDuration);
   const phase = frame % IMAGE_GUIDE.menuDuration;
-  const field = IMAGE_GUIDE.settings[current];
+  const fields = IMAGE_GUIDE.settings.map(({ label, options }, index) => {
+    const value = settings?.[index] || options[1];
+    const alternatives = options.filter((option) => option !== value);
+    return { label, options: [alternatives[0], value, alternatives[1]] };
+  });
+  const field = fields[current];
   const open = field && phase >= 10 && phase < 34;
   const pointing = open && phase >= 21;
   // Keep the pointer on the chosen row until the menu closes, then aim
@@ -21,20 +26,20 @@ export function SettingsDemo({ frame }: GuideFrameProps) {
     <div
       aria-hidden
       className={cn(
-        "relative grid w-11/12 max-w-64 grid-cols-2 gap-x-2 gap-y-3 rounded-xl bg-surface p-3 shadow-2xl motion-safe:transition-transform motion-safe:duration-500",
+        "relative grid w-11/12 max-w-64 grid-cols-2 gap-x-2 gap-y-3 rounded-xl bg-surface p-3 shadow-floating motion-safe:transition-transform motion-safe:duration-500",
         !field && "scale-95",
       )}
     >
-      {IMAGE_GUIDE.settings.map(({ label, options }, index) => {
+      {fields.map(({ label, options }, index) => {
         const active = current === index;
         const selected = current > index || (active && picked);
         return (
-          <div key={label} className={cn("min-w-0 text-[0.8125rem]", index === 0 && "col-span-2")}>
+          <div key={label} className={cn("min-w-0 text-xs", index === 0 && "col-span-2")}>
             <span className={cn("text-muted-foreground", active && "text-brand")}>{label}</span>
             <div
               className={cn(
                 "mt-1 flex h-9 items-center justify-between gap-1 rounded-lg bg-surface-inset px-2.5",
-                active && open && "ring-1 ring-brand",
+                active && open && "bg-surface-hover",
               )}
             >
               <span className="truncate">{options[selected ? 1 : 0]}</span>
@@ -48,7 +53,7 @@ export function SettingsDemo({ frame }: GuideFrameProps) {
       {field && (
         <div
           className={cn(
-            "absolute inset-x-3 rounded-lg bg-surface-inset p-1 shadow-2xl motion-safe:transition motion-safe:duration-200",
+            "absolute inset-x-3 rounded-lg bg-surface-raised p-1 shadow-floating motion-safe:transition motion-safe:duration-200",
             model ? "top-19 origin-top" : "bottom-13 origin-bottom",
             !open && "scale-90 opacity-0",
           )}
@@ -57,14 +62,14 @@ export function SettingsDemo({ frame }: GuideFrameProps) {
             <div
               key={option}
               className={cn(
-                "flex h-7 items-center gap-2 rounded-md px-2 text-[0.8125rem]",
+                "flex h-7 items-center gap-2 rounded-md px-2 text-xs",
                 pointing && index === 1 && "bg-surface-hover text-brand",
               )}
             >
               {current === 1 && (
                 <span className={cn("rounded-xs border", ["size-3", "h-3 w-4", "h-2.5 w-4.5"][index])} />
               )}
-              {option}
+              <span className="truncate">{option}</span>
               {index === (picked ? 1 : 0) && <CheckIcon weight="bold" className="ml-auto size-4 text-brand" />}
             </div>
           ))}

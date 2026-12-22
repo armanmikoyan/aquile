@@ -35,14 +35,14 @@ function FlatRange({ value, max, label, onChange, className }: FlatRangeProps) {
     <div className={cn("relative flex h-4 select-none items-center", className)}>
       <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-surface-hover">
         <div
-          className="h-full rounded-full bg-brand shadow-[0_0_12px_var(--brand)]"
+          className="h-full rounded-full bg-brand shadow-[0_0_12px_var(--color-brand)]"
           style={{ width: `${progress}%` }}
         />
       </div>
       {progress > 0 ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 h-3 w-0.5 -translate-y-1/2 rounded-[1px] bg-brand-tertiary shadow-[0_0_8px_var(--brand-tertiary)]"
+          className="pointer-events-none absolute top-1/2 h-3 w-0.5 -translate-y-1/2 rounded-[1px] bg-brand shadow-[0_0_8px_var(--color-brand)]"
           style={{ left: `calc(${progress}% - 1px)` }}
         />
       ) : null}
@@ -127,13 +127,13 @@ export function MediaControls({
           </div>
         ) : null}
 
-        <span className="hidden w-9 shrink-0 text-right font-mono text-[0.6875rem] text-foreground/55 sm:inline">
+        <span className="hidden w-9 shrink-0 text-right tabular-nums text-2xs text-foreground/55 sm:inline">
           {formatClock(currentTime)}
         </span>
 
         <FlatRange value={currentTime} max={duration} label="Seek" onChange={onSeek} className="min-w-0 flex-1" />
 
-        <span className="shrink-0 font-mono text-[0.6875rem] text-foreground/55">
+        <span className="shrink-0 tabular-nums text-2xs text-foreground/55">
           {duration > 0 ? formatClock(duration) : durationLabel}
         </span>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { VideoPlayer } from "@/components/video-player";
 import {
   WaveformIcon as AudioLines,
   FilmSlateIcon as Clapperboard,
@@ -11,6 +11,7 @@ import {
   SparkleIcon as Sparkles,
   MagicWandIcon as Wand2,
 } from "@phosphor-icons/react/ssr";
+import type { GuideSettings } from "./types";
 import { cn } from "cn";
 import { AUDIO_GUIDE, GUIDE_CLIPS, TASK_GUIDES } from "./guides/guide-constants";
 import { StudioImageGuide } from "./guides/studio-image-guide";
@@ -33,57 +34,49 @@ export function StudioPreviewEmpty({
   mode,
   task,
   taskLabel,
+  settings,
 }: {
   mode: GenerationMode;
   task: GenerationTask | null;
   taskLabel?: string;
+  settings?: GuideSettings;
 }) {
   const title = taskLabel ?? (mode === "audio" ? "Text to Speech" : "Start creating");
   const Icon = task ? TASK_ICONS[task] : AudioLines;
-  const reduceMotion = useReducedMotion();
+
   if (task === "text_to_image" || task === "image_to_image" || (mode === "image" && task === "reference_image"))
-    return <StudioImageGuide key={task} title={title} task={task} />;
+    return <StudioImageGuide settings={settings} key={task} title={title} task={task} />;
 
   const guide = task ? TASK_GUIDES[task] : AUDIO_GUIDE;
   const showIcon = mode === "audio";
 
   return (
-    <div className="relative overflow-hidden rounded-lg bg-surface px-5 py-8 text-center sm:px-9 sm:py-10">
+    <div className="relative overflow-hidden lg:min-h-full lg:flex lg:flex-col lg:justify-center rounded-lg bg-surface px-3 py-4 text-center sm:px-9 sm:py-10">
       {showIcon ? (
         <div className="relative mx-auto grid size-12 place-items-center rounded-lg bg-surface-hover text-foreground/90">
           <Icon weight="bold" className="size-5" strokeWidth={1.6} />
         </div>
       ) : null}
       <p className={cn("relative text-base font-medium tracking-[-0.01em]", showIcon && "mt-3")}>{title}</p>
-      <p className="relative mx-auto mt-1 max-w-md text-[0.8125rem] leading-relaxed text-muted-foreground">
-        {guide.body}
-      </p>
-      <div className="relative mx-auto mt-6 grid w-full max-w-4xl grid-cols-3 gap-2 sm:gap-3.5">
+      <p className="relative mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">{guide.body}</p>
+      <div className="relative mx-auto mt-4 sm:mt-6 grid w-full max-w-4xl sm:grid-cols-3 gap-2 sm:gap-3.5">
         {guide.steps.map((step, index) => {
           const clip = GUIDE_CLIPS[step.clip];
 
           return (
-            <div key={step.title} className="overflow-hidden rounded-lg bg-surface-inset text-left">
-              <div className="relative aspect-[4/3] overflow-hidden bg-background/30">
-                <video
-                  src={clip.src}
-                  poster={clip.poster}
-                  autoPlay={!reduceMotion}
-                  loop={!reduceMotion}
-                  muted
-                  playsInline
-                  preload="metadata"
-                  aria-hidden
-                  tabIndex={-1}
-                  className="absolute inset-0 size-full object-cover"
-                />
+            <div
+              key={step.title}
+              className="flex items-center overflow-hidden rounded-lg bg-surface-inset text-left sm:block"
+            >
+              <div className="relative aspect-[4/3] w-1/3 shrink-0 sm:w-full overflow-hidden bg-background/30">
+                <VideoPlayer src={clip.src} poster={clip.poster} className="absolute inset-0 size-full object-cover" />
               </div>
               <div className="p-2.5">
-                <span className="grid size-4.5 place-items-center rounded-md bg-surface-hover font-mono text-[0.625rem] text-muted-foreground">
+                <span className="grid size-4.5 place-items-center rounded-md bg-surface-hover tabular-nums text-2xs text-muted-foreground">
                   {index + 1}
                 </span>
                 <p className="mt-2 text-xs font-medium leading-tight text-foreground/90">{step.title}</p>
-                <p className="mt-1 text-[0.6875rem] leading-snug text-muted-foreground">{step.detail}</p>
+                <p className="mt-1 text-2xs leading-snug text-muted-foreground">{step.detail}</p>
               </div>
             </div>
           );

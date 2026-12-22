@@ -18,20 +18,20 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
   const swap = reduceMotion ? { duration: 0 } : STEP_SWAP;
 
   return (
-    <main className="min-h-screen lg:grid lg:grid-cols-[1.08fr_1fr]">
+    <main className="min-h-[calc(100dvh-var(--consent-height,0px))] lg:grid lg:grid-cols-[1.08fr_1fr]">
       <LoginHero hero={hero} thumbnails={thumbnails} />
 
-      <section className="flex min-h-screen flex-col">
-        <div className="flex items-center justify-between p-5 lg:hidden">
-          <LogoLockup compact className="w-56" />
+      <section className="flex min-h-[calc(100dvh-var(--consent-height,0px))] flex-col">
+        <div className="flex items-center justify-between p-3 lg:hidden">
+          <LogoLockup compact className="w-44 sm:w-56" />
           <Link href="/" className="text-xs text-muted-foreground">
             {loginCopy.backToStudio}
           </Link>
         </div>
 
-        <div className="flex flex-1 items-center justify-center px-5 py-10">
-          <div className="w-full max-w-md rounded-2xl bg-surface px-6 py-9 text-sm lg:text-[0.8125rem]">
-            <h2 className="text-[1.75rem] font-medium tracking-[-0.05em]">{loginCopy.title}</h2>
+        <div className="flex flex-1 items-center justify-center px-3 py-4 sm:px-5 sm:py-10">
+          <div className="w-full max-w-md rounded-2xl bg-surface px-4 py-5 sm:px-6 sm:py-9 text-sm lg:text-xs">
+            <h2 className="text-[1.75rem] tracking-[-0.05em]">{loginCopy.title}</h2>
 
             <LoginOAuthButtons
               pending={login.resending ? "email" : login.pending}

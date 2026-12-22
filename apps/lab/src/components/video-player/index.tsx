@@ -5,7 +5,7 @@ import { useVideoPlayer } from "./hooks";
 import type { VideoPlayerProps } from "./types";
 
 /** A muted loop that stays hidden over its poster until it has a frame, then shows at once. */
-export function VideoPlayer({ src, className, preload = "none" }: VideoPlayerProps) {
+export function VideoPlayer({ src, poster, className, preload = "none" }: VideoPlayerProps) {
   const { videoRef, failed, setFailed, ready } = useVideoPlayer();
 
   if (failed) return null;
@@ -14,13 +14,16 @@ export function VideoPlayer({ src, className, preload = "none" }: VideoPlayerPro
     <video
       ref={videoRef}
       src={src}
+      poster={poster}
+      aria-hidden
+      tabIndex={-1}
       muted
       loop
       playsInline
       disablePictureInPicture
       preload={preload}
       onError={() => setFailed(true)}
-      className={cn(className, ready ? "opacity-100" : "opacity-0")}
+      className={cn(className, poster || ready ? "opacity-100" : "opacity-0")}
     />
   );
 }

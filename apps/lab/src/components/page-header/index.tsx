@@ -5,16 +5,16 @@ export function PageHeader({ title, description, action, className }: PageHeader
   return (
     <div
       className={cn(
-        "flex flex-col justify-between gap-5 border-b border-border pb-6 sm:flex-row sm:items-end",
+        "flex items-center justify-between gap-2 sm:gap-5 sm:border-b sm:border-border sm:pb-6 sm:items-end",
         className,
       )}
     >
       <div>
-        <h1 className="text-[2rem] font-medium leading-[1.05] tracking-[-0.04em] text-brand sm:text-[2.5rem]">
-          {title}
-        </h1>
+        <h1 className="text-[1.75rem] leading-[1.15] tracking-[-0.045em] text-foreground sm:text-[2.5rem]">{title}</h1>
         {description ? (
-          <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+          <p className="sr-only sm:not-sr-only sm:mt-2.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            {description}
+          </p>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

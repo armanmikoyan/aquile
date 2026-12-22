@@ -29,7 +29,7 @@ export function UsagePane({ unavailable, ...props }: UsagePaneProps & { unavaila
   return (
     <div>
       <PaneHeader title={BILLING_COPY.usage.title} description={BILLING_COPY.usage.description} />
-      <div className="space-y-3 p-5">
+      <div className="space-y-3 p-3 sm:p-5">
         {unavailable ? <BillingReadError message={BILLING_COPY.usage.unavailable} /> : <UsageHistory {...props} />}
       </div>
     </div>

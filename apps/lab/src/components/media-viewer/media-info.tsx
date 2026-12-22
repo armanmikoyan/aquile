@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/ui/skeleton";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowCounterClockwiseIcon as RotateCcw,
@@ -232,7 +233,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         </div>
       </div>
 
-      <div className="px-5 pb-5 sm:px-6">
+      <div className="px-3 pb-3 sm:pb-5 sm:px-6">
         {confirming ? (
           <div className="flex flex-col gap-2">
             <div className="flex gap-2">
@@ -244,7 +245,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
                 {MEDIA_VIEWER_COPY.cancel}
               </Button>
             </div>
-            {error ? <p className="text-xs text-destructive">{error}</p> : null}
+            {error ? <p className="text-xs text-danger">{error}</p> : null}
           </div>
         ) : (
           <div className="flex gap-2">
@@ -296,9 +297,9 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         )}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 pb-5 [scrollbar-width:none] sm:px-6 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3 sm:pb-5 [scrollbar-width:none] sm:px-6 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
         <div className="shrink-0">
-          <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.settings}</p>
+          <p className="mb-1.5 text-2xs font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.settings}</p>
           <div className="space-y-2 rounded-xl bg-surface-inset p-3.5">
             <Detail
               icon={<Cpu weight="bold" className="size-3.5" />}
@@ -334,7 +335,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
         {references.length > 0 ? (
           <div className="shrink-0">
-            <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.assets}</p>
+            <p className="mb-1.5 text-2xs font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.assets}</p>
             <div className="rounded-xl bg-surface-inset p-3">
               <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {references.map((reference) => (
@@ -346,13 +347,13 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         ) : null}
 
         <div className="flex min-h-32 flex-1 flex-col">
-          <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.prompt}</p>
+          <p className="mb-1.5 text-2xs font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.prompt}</p>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-surface-inset p-3.5">
             <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {generationLoading ? (
                 <div aria-hidden="true" className="space-y-2">
-                  <span className="block h-2.5 w-4/5 animate-pulse rounded-full bg-surface-hover" />
-                  <span className="block h-2.5 w-3/5 animate-pulse rounded-full bg-surface-hover" />
+                  <Skeleton className="h-2.5 w-4/5 rounded-full" />
+                  <Skeleton className="h-2.5 w-3/5 rounded-full" />
                 </div>
               ) : (
                 <p className="text-xs leading-relaxed text-foreground/70 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">

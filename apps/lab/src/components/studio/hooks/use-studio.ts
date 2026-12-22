@@ -53,6 +53,8 @@ export function useStudio({
   presets = EMPTY_MEDIA,
   assets: initialAssets,
   favorites: initialFavorites,
+  catalogPending = false,
+  historyPending = false,
   initialGenerations = EMPTY_RENDERS,
   initialGenerationsCursor = null,
   initialAssetsCursor = null,
@@ -68,8 +70,10 @@ export function useStudio({
   const [duration, setDuration] = useSharedState(durationAtom);
   const [resolution, setResolution] = useSharedState(resolutionAtom);
   const [audio, setAudio] = useSharedState(audioAtom);
-  const safeAspect = aspect || selectedModel.capabilities.aspectRatios[0] || "1:1";
-  const safeResolution = resolution || selectedModel.capabilities.resolutions[0] || "Original";
+  const caps = selectedModel.capabilities;
+  const safeResolution = caps.resolutions.includes(resolution) ? resolution : (caps.resolutions[0] ?? "Original");
+  const ratios = caps.aspectRatiosByResolution?.[safeResolution] ?? caps.aspectRatios;
+  const safeAspect = ratios.includes(aspect) ? aspect : (ratios[0] ?? "1:1");
   const setInputs = useSetAtom(inputsAtom);
   const [consent, setConsent] = useSharedState(consentAtom);
   const [submission, setSubmission] = useState<StudioSubmission>({ status: "idle" });
@@ -236,7 +240,7 @@ export function useStudio({
   const submit = useCallback(async () => {
     if (submission.status === "submitting" || activeRenderCount >= MAX_ACTIVE_RENDERS) return;
 
-    if (sessionLoading) return;
+    if (sessionLoading || catalogPending || cost.total === null) return;
 
     if (!signedInUser) {
       signIn();
@@ -369,6 +373,7 @@ export function useStudio({
     store,
     refreshBalance,
     signIn,
+    catalogPending,
     sessionLoading,
     setPrompt,
     setInputs,
@@ -433,6 +438,8 @@ export function useStudio({
     activeRenderCount,
     maxRenders: MAX_ACTIVE_RENDERS,
     historyPage,
+    catalogPending,
+    historyPending,
     activeModels,
     selectedModel,
     aspectOptions: aspectRatiosFor(selectedModel, safeResolution),

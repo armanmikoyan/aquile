@@ -281,6 +281,25 @@ describe("useSignOut", () => {
 });
 
 describe("useLoginHref", () => {
+  it("defers history updates until navigation finishes committing", async () => {
+    const navigation = new EventTarget();
+    const original = Object.getOwnPropertyDescriptor(window, "navigation");
+    Object.defineProperty(window, "navigation", { configurable: true, value: navigation });
+    try {
+      setPathname("/assets");
+      const { result } = renderHook(() => useLoginHref());
+      act(() => {
+        window.history.pushState(null, "", "/assets?q=tree");
+        navigation.dispatchEvent(new Event("currententrychange"));
+      });
+      expect(result.current).toBe("/login?next=%2Fassets");
+      await waitFor(() => expect(result.current).toBe("/login?next=%2Fassets%3Fq%3Dtree"));
+    } finally {
+      if (original) Object.defineProperty(window, "navigation", original);
+      else Reflect.deleteProperty(window, "navigation");
+    }
+  });
+
   it("keeps filters and query-only navigation but excludes auth parameters and fragments", () => {
     setPathname("/assets");
     window.history.replaceState(null, "", "/assets?kinds=image&code=abc&token=secret#anchor");

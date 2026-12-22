@@ -48,9 +48,9 @@ export function AssetsGrid({ groups, favoriteIds, onFavoriteChange, onSelect }: 
 
         return (
           <section key={group.key} aria-label={group.label}>
-            <h3 className="sticky top-12 z-20 -mx-1 flex items-baseline gap-2 bg-background px-1 py-2 text-xs font-medium text-muted-foreground backdrop-blur">
+            <h3 className="sticky top-12 z-20 -mx-1 flex items-baseline gap-2 bg-background px-1 py-2 text-xs text-muted-foreground backdrop-blur">
               {group.label}
-              <span className="text-[0.6875rem] tabular-nums text-muted-foreground/60">{group.items.length}</span>
+              <span className="text-2xs tabular-nums text-muted-foreground/60">{group.items.length}</span>
             </h3>
             <div className="mt-2 flex items-start gap-2.5">
               {columns.map((items, index) => (

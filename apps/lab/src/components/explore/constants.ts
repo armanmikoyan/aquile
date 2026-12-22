@@ -16,7 +16,7 @@ export const EXPLORE_PAGE_SIZE = 14;
  * A fixed 12 x 12 mosaic. Every page reuses the same slot map, so a page
  * fetched while scrolling looks exactly like the one above it.
  */
-export const EXPLORE_BOARD_CLASS = "grid w-full grid-cols-12 gap-3";
+export const EXPLORE_BOARD_CLASS = "explore-board grid w-full grid-cols-12 gap-3";
 
 /**
  * Column and row spans for the 14 frames of one page, top to bottom. The row

@@ -6,9 +6,6 @@ export const PRICE_UNIT_SUFFIX: Record<PriceUnit, string> = {
   per_render: "/render",
 };
 
-export const SKELETON_BAR = "block rounded-full bg-surface-raised";
-export const SKELETON_DETAIL = "block rounded-full bg-surface-inset";
-export const SKELETON_SURFACE = "rounded-lg bg-surface-raised";
 export const DURATION_SPOKEN_UNIT = "seconds";
 export const ZERO_WIDTH_SPACE = "\u200b";
 

@@ -14,13 +14,13 @@ export function PricingModelRow({ row: { kind, model } }: PricingModelRowProps) 
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <ModelMark vendor={model.vendor} size="sm" />
-          <h3 className="text-[0.9375rem] font-medium tracking-[-0.015em]">{model.displayName}</h3>
-          <span className="rounded-md bg-surface-inset px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+          <h3 className="text-sm tracking-[-0.015em]">{model.displayName}</h3>
+          <span className="rounded-md bg-surface-inset px-1.5 py-0.5 tabular-nums text-xs uppercase tracking-[0.08em] text-muted-foreground">
             {isVideo ? PRICING_COPY.rates.videoLabel : PRICING_COPY.rates.imageLabel}
           </span>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">{model.summary}</p>
-        <p className="mt-2 font-mono text-xs text-muted-foreground/80">
+        <p className="mt-2 tabular-nums text-xs text-muted-foreground/80">
           {model.capabilities.resolutions.join(" / ")}
           {isVideo
             ? `, ${formatDurationRange(model.capabilities.durationsSeconds)}, ${
@@ -31,7 +31,7 @@ export function PricingModelRow({ row: { kind, model } }: PricingModelRowProps) 
       </div>
 
       <div className="md:text-right">
-        <p className="flex items-baseline gap-1.5 text-[0.9375rem] font-medium tracking-[-0.02em] tabular-nums md:justify-end">
+        <p className="flex items-baseline gap-1.5 text-sm font-medium tracking-[-0.02em] tabular-nums md:justify-end">
           {model.priceVaries ? (
             <span className="text-xs font-normal tracking-normal text-muted-foreground">{PRICING_COPY.rates.from}</span>
           ) : null}

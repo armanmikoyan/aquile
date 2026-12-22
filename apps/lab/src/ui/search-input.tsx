@@ -60,7 +60,7 @@ export function SearchInput({
         placeholder={placeholder}
         aria-label={ariaLabel}
         className={cn(
-          "h-9 w-full min-w-0 appearance-none rounded-lg bg-surface-inset pl-8 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:ring-0 lg:h-8 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+          "h-9 w-full min-w-0 appearance-none rounded-lg bg-surface-inset pl-8 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-surface-hover caret-brand hover:bg-surface-raised focus:bg-surface-hover focus-visible:ring-0 lg:h-8 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
           value ? "pr-9" : showHint ? "pr-2.5 lg:pr-11" : "pr-2.5",
           inputClassName,
         )}
@@ -73,14 +73,14 @@ export function SearchInput({
               type="button"
               onClick={clear}
               aria-label={clearLabel}
-              className="grid size-3.5 shrink-0 appearance-none place-items-center rounded-full bg-foreground/20 p-0 leading-none text-background transition-colors hover:bg-foreground/35"
+              className="relative grid size-3.5 shrink-0 before:absolute before:-inset-3 appearance-none place-items-center rounded-full bg-foreground/20 p-0 leading-none text-background transition-colors hover:bg-foreground/35"
             >
               <X weight="bold" className="block size-3 shrink-0" strokeWidth={2.5} />
             </button>
           ) : (
             <kbd
               aria-hidden
-              className="pointer-events-none hidden min-w-12 items-center justify-center rounded bg-surface-inset px-1.5 py-0.5 font-mono text-xs leading-none text-muted-foreground lg:flex"
+              className="pointer-events-none hidden min-w-12 items-center justify-center rounded bg-surface-inset px-1.5 py-0.5 tabular-nums text-xs leading-none text-muted-foreground lg:flex"
             >
               {hint}
             </kbd>

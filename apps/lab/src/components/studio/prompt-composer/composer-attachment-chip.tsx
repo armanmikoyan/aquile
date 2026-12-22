@@ -31,7 +31,7 @@ export function ComposerAttachmentChip({
         </p>
       ) : null}
       {attachError ? (
-        <p role="alert" className="mx-2 mb-1.5 text-xs leading-relaxed text-destructive">
+        <p role="alert" className="mx-2 mb-1.5 text-xs leading-relaxed text-danger">
           {attachError}
         </p>
       ) : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/ui/skeleton";
 import { useRef, useState } from "react";
 import { cn } from "cn";
 import type { MediaItem } from "@/lib/media/types";
@@ -76,10 +77,10 @@ export function MediaVideo({ item, autoPlay = true, showVolume = true, durationL
     <div ref={frameRef} className="relative z-10 flex size-full min-h-0 min-w-0 flex-col">
       <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-3 sm:p-5">
         {ready || failed ? null : (
-          <span
+          <Skeleton
             aria-hidden="true"
             data-media-skeleton
-            className="skeleton-pulse absolute inset-3 rounded-xl bg-surface-raised sm:inset-5 sm:rounded-2xl"
+            className="absolute inset-3 rounded-xl sm:inset-5 sm:rounded-2xl"
           />
         )}
         <video

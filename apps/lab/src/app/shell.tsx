@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Suspense, use, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useHydrateAtoms } from "jotai/utils";
 import { usePathname } from "next/navigation";
 import { usePrimaryPrefetch } from "@/hooks/use-prefetch";
@@ -75,10 +75,6 @@ export function AppShell({ children, sidebar, menus, chromePromise, balancePromi
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [pathname]);
 
   if (pathname === "/login") return <>{children}</>;
 

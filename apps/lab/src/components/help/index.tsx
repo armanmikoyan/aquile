@@ -26,9 +26,9 @@ export function Help() {
 
       <HelpGuides />
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_18.75rem]">
+      <div className="mt-4 grid gap-4 sm:mt-10 sm:gap-8 lg:grid-cols-[1fr_18.75rem]">
         <div>
-          <h2 className="text-base font-medium tracking-[-0.035em]">{HELP_COPY.commonQuestions}</h2>
+          <h2 className="text-base tracking-[-0.035em]">{HELP_COPY.commonQuestions}</h2>
           <div className="mt-3">
             <HelpQuestions />
           </div>

@@ -61,7 +61,7 @@ export const COMPOSER_COPY = {
 };
 
 export const MODE_OPTIONS: { value: GenerationMode; label: string }[] = [
-  { value: "video", label: COMPOSER_COPY.modeLabels.video },
   { value: "image", label: COMPOSER_COPY.modeLabels.image },
+  { value: "video", label: COMPOSER_COPY.modeLabels.video },
   { value: "audio", label: COMPOSER_COPY.modeLabels.audio },
 ];

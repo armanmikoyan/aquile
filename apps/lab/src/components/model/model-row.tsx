@@ -79,7 +79,7 @@ export function ModelRow({
           {selected ? <Check weight="bold" className="size-3.5 shrink-0 text-brand" /> : null}
         </span>
         {showVendor ? (
-          <span className={cn("truncate text-[0.6875rem] text-muted-foreground", minimal && "xl:hidden")}>
+          <span className={cn("truncate text-2xs text-muted-foreground", minimal && "xl:hidden")}>
             {model.vendor?.name ?? MODEL_PICKER_COPY.other}
           </span>
         ) : null}
@@ -90,18 +90,18 @@ export function ModelRow({
               {model.capabilities.resolutions.slice(0, 3).map((resolution) => (
                 <span
                   key={resolution}
-                  className="rounded-sm border border-border px-1 py-px text-[0.625rem] text-muted-foreground"
+                  className="rounded-sm border border-border px-1 py-px text-2xs text-muted-foreground"
                 >
                   {resolution}
                 </span>
               ))}
               {model.capabilities.modes.includes("video") && model.capabilities.durationsSeconds.length > 0 ? (
-                <span className="rounded-sm border border-border px-1 py-px text-[0.625rem] text-muted-foreground">
+                <span className="rounded-sm border border-border px-1 py-px text-2xs text-muted-foreground">
                   {formatDurationRange(model.capabilities.durationsSeconds)}
                 </span>
               ) : null}
               {model.capabilities.audio ? (
-                <span className="rounded-sm border border-border px-1 py-px text-[0.625rem] text-muted-foreground">
+                <span className="rounded-sm border border-border px-1 py-px text-2xs text-muted-foreground">
                   {MODEL_PICKER_COPY.nativeAudio}
                 </span>
               ) : null}
@@ -133,7 +133,7 @@ export function ModelBadge({ label }: { label: string }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-[0.625rem] leading-none font-medium",
+        "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-2xs leading-none font-medium",
         MODEL_BADGE_TONES[label] ?? MODEL_BADGE_TONES.Soon,
       )}
     >

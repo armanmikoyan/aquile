@@ -1,18 +1,11 @@
 import { CircleNotchIcon as LoaderCircle } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { formatUSD } from "@/lib/billing/money";
-import { SKELETON_BAR, STUDIO_COPY } from "./constants";
+import { STUDIO_COPY } from "./constants";
 import type { StudioCostProps } from "./types";
 
 export function StudioCost({ cost: { total, pending } }: StudioCostProps) {
-  if (total === null) {
-    return (
-      <span className="inline-flex items-center align-middle">
-        <span className={cn(SKELETON_BAR, "h-3 w-8 skeleton-pulse")} />
-        <span className="sr-only">{STUDIO_COPY.controls.pricing}</span>
-      </span>
-    );
-  }
+  if (total === null) return <span>Price unavailable</span>;
 
   return (
     <span aria-busy={pending} className="inline-flex items-center gap-1 align-middle">

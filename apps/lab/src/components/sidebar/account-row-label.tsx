@@ -9,9 +9,7 @@ export function AccountRowLabel({ children, visible = true }: AccountRowLabelPro
         visible ? "opacity-100" : "opacity-0",
       )}
     >
-      <span className="block truncate text-[0.8125rem] leading-[1.125rem] font-semibold text-foreground">
-        {children}
-      </span>
+      <span className="block truncate text-xs leading-[1.125rem] font-semibold text-foreground">{children}</span>
     </span>
   );
 }

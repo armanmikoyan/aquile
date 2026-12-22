@@ -8,27 +8,30 @@ import { SettingsDemo } from "./guide-settings";
 import { DropDemo, ReferencesDemo, MentionDemo } from "./guide-references";
 import { EditDemo, ResultDemo } from "./guide-result";
 
-export const StudioImageGuide = memo(function StudioImageGuide({ title, task }: StudioImageGuideProps) {
+export const StudioImageGuide = memo(function StudioImageGuide({ title, task, settings }: StudioImageGuideProps) {
   const guide = IMAGE_TASK_GUIDES[task];
   const { stage, paused, reduced, toggle, frame } = useImageGuide(guide.duration);
   const Playback = paused ? PlayIcon : PauseIcon;
   return (
-    <section ref={stage} className="@container mx-auto max-w-5xl rounded-lg bg-surface px-3 py-8 sm:px-6">
-      <div className="relative mb-6 text-center">
-        <h2 className="text-lg font-medium">{title}</h2>
+    <section
+      ref={stage}
+      className="@container mx-auto max-w-5xl lg:min-h-full lg:flex lg:flex-col lg:justify-center rounded-lg bg-surface px-3 py-4 sm:py-8 sm:px-6"
+    >
+      <div className="relative mb-3 sm:mb-6 text-center">
+        <h2 className="text-lg">{title}</h2>
         <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{guide.body}</p>
         {!reduced && (
           <button
             type="button"
             onClick={toggle}
             aria-label={paused ? IMAGE_GUIDE.play : IMAGE_GUIDE.pause}
-            className="absolute -top-1 right-0 grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="absolute -top-1 right-0 grid size-11 md:size-9 place-items-center rounded-full text-muted-foreground hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground"
           >
             <Playback weight="fill" className="size-4" />
           </button>
         )}
       </div>
-      <ol className="grid gap-6 @2xl:grid-cols-3 @2xl:gap-4">
+      <ol className="grid gap-4 @2xl:grid-cols-3 @2xl:gap-4">
         {guide.steps.map(({ art, title: heading, detail }, index) => {
           const Demo = {
             references: ReferencesDemo,
@@ -42,10 +45,10 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task }: 
           return (
             <li key={art} className="mx-auto w-full max-w-sm">
               <div className="relative isolate grid aspect-4/3 min-h-52 place-items-center overflow-hidden rounded-xl bg-background">
-                <Demo guide={guide} frame={frame} />
+                <Demo settings={settings} guide={guide} frame={frame} />
               </div>
-              <h3 className="mt-4 flex items-center gap-2 text-sm font-medium">
-                <span className="font-mono text-brand">0{index + 1}</span>
+              <h3 className="mt-2 flex items-center gap-2 text-sm">
+                <span className="tabular-nums text-brand">0{index + 1}</span>
                 {heading}
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">{detail}</p>

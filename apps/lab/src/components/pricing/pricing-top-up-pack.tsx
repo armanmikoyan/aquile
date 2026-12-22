@@ -13,7 +13,7 @@ const selectionWash = (accent: string) => `${accent}14`;
 const selectionGradient = (accent: string) =>
   `linear-gradient(155deg, ${accent}38 0%, ${accent}14 55%, ${accent}05 100%)`;
 const restingGradient = (accent: string) =>
-  `linear-gradient(160deg, ${accent}26 0%, color-mix(in srgb, var(--foreground) 1%, transparent) 62%, color-mix(in srgb, var(--foreground) 2%, transparent) 100%)`;
+  `linear-gradient(160deg, ${accent}26 0%, color-mix(in srgb, var(--color-foreground) 1%, transparent) 62%, color-mix(in srgb, var(--color-foreground) 2%, transparent) 100%)`;
 
 export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackProps) {
   const { pulse } = useHaptics();
@@ -27,13 +27,13 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
       }}
       aria-pressed={selected}
       aria-label={`${PRICING_COPY.topUps.select} ${PRICING_COPY.topUps.currency}${pack.price}`}
-      className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border p-3 text-left transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none lg:min-w-25 lg:flex-1 lg:basis-0"
+      className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border p-3 text-left transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:outline-none lg:min-w-25 lg:flex-1 lg:basis-0"
       style={{
         borderColor: selected ? selectionBorder(pack.accent) : `${pack.accent}3d`,
         backgroundColor: selected ? selectionWash(pack.accent) : undefined,
         backgroundImage: selected ? selectionGradient(pack.accent) : restingGradient(pack.accent),
         boxShadow: selected
-          ? `inset 0 1px 0 color-mix(in srgb, var(--foreground) 12%, transparent), 0 14px 34px -20px ${pack.accent}99`
+          ? `inset 0 1px 0 color-mix(in srgb, var(--color-foreground) 12%, transparent), 0 14px 34px -20px ${pack.accent}99`
           : undefined,
       }}
     >
@@ -61,7 +61,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
           style={
             selected
               ? undefined
-              : { backgroundImage: `linear-gradient(160deg, var(--foreground) 10%, ${pack.accent} 130%)` }
+              : { backgroundImage: `linear-gradient(160deg, var(--color-foreground) 10%, ${pack.accent} 130%)` }
           }
         >
           {`${PRICING_COPY.topUps.currency}${pack.price}`}

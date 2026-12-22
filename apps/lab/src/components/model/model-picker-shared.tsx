@@ -1,5 +1,6 @@
 "use client";
 
+import { isMobile } from "@/hooks/use-mobile";
 import { useEffect, type ReactNode, type RefObject } from "react";
 import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
@@ -50,10 +51,7 @@ export function EmptyResults() {
 export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p
-      className={cn(
-        "px-2 pb-1 pt-2 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground",
-        className,
-      )}
+      className={cn("px-2 pb-1 pt-2 text-2xs font-medium uppercase tracking-[0.16em] text-muted-foreground", className)}
     >
       {children}
     </p>
@@ -62,6 +60,7 @@ export function SectionLabel({ children, className }: { children: ReactNode; cla
 
 export function useSearchFocus(ref: RefObject<HTMLInputElement | null>) {
   useEffect(() => {
+    if (isMobile()) return;
     const frame = window.requestAnimationFrame(() => ref.current?.focus());
 
     return () => window.cancelAnimationFrame(frame);

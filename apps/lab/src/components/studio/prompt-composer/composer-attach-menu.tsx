@@ -47,7 +47,7 @@ export function ComposerAttachMenu({ composer }: ComposerProps) {
                 type="button"
                 variant="ghost"
                 size="icon-lg"
-                className="text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+                className="size-11 md:size-9 text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                 aria-label={COMPOSER_COPY.attach.ariaLabel}
                 disabled={attaching}
               >

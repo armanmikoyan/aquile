@@ -70,12 +70,12 @@ export function SegmentedTabs<T extends string>({
             className={cn(
               appearance === "studio"
                 ? cn(
-                    "relative flex h-9 flex-none items-center gap-1.5 rounded-lg px-3 py-0 text-xs font-medium whitespace-nowrap sm:px-3.5 sm:text-[0.8125rem]",
+                    "relative flex h-9 flex-none items-center gap-1.5 rounded-lg px-3 py-0 text-xs font-medium whitespace-nowrap sm:px-3.5 sm:text-xs",
                     active
                       ? "text-brand data-active:text-brand data-active:hover:text-brand"
                       : "text-muted-foreground hover:text-foreground",
                   )
-                : "flex-none gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-surface-hover data-active:text-foreground lg:px-2.5 lg:text-[0.8125rem]",
+                : "flex-none gap-1.5 rounded-md px-2.5 text-xs font-medium group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-surface-hover data-active:text-foreground lg:px-2.5 lg:text-xs",
               fullWidth && "flex-1",
             )}
           >
@@ -91,7 +91,7 @@ export function SegmentedTabs<T extends string>({
             ) : null}
             <span className="relative z-10">{option.label}</span>
             {typeof option.count === "number" ? (
-              <span className="relative z-10 tabular-nums text-[0.6875rem] text-muted-foreground/60">
+              <span className="tab-count relative z-10 tabular-nums text-2xs text-muted-foreground/60">
                 {option.count}
               </span>
             ) : null}

@@ -23,19 +23,17 @@ work.
 The visual system lives in `apps/lab/src/app/globals.css` and is the only
 source of truth for colour, type and radius. Never invent a one-off style.
 
-- Use the tokens only: `background`, `surface`, `surface-inset`,
-  `surface-raised`, `surface-hover`, `popover`, `border`, `muted`, `brand`,
-  `danger` and `heart`. Content panels are `bg-surface`, chrome (nav/sidebar)
-  is `bg-background`, fields and inset wells (dropdowns, prompt wells, tab
-  rails, nested info cards) are `bg-surface-inset`, media thumbs and media
-  skeletons are `bg-surface-raised`, hover is `bg-surface-hover`, and floating
-  menus are `bg-surface-inset` with `shadow-2xl`. Never hardcode a hex, `bg-white/*`, `bg-black/*` or a new CSS
-  variable in a component.
-- Fonts are Inter (`font-sans`) and Space Mono (`font-mono`) only.
+- Use the color tokens in `globals.css` directly. Navigation uses `bg-background`,
+  panels use `bg-surface`, and fields use `bg-surface-inset`. Media placeholders
+  and menus share `bg-surface-raised`. Floating menus add `shadow-floating`.
+  Use `bg-surface-hover` for interaction states. Keep text fields outline-free
+  and show focus through the field background and caret.
+- Fonts are Geist (`font-sans`) and Outfit (`font-heading`) only.
+- Give each loading tile or text bar its own `skeleton-pulse` class. Keep the surrounding layout stable.
 - No decorative gradients or borders. Functional media scrims may fade to
   transparent, and separators are allowed where surface tone and spacing are
   not enough (nav/sidebar edges, table rows, settings, help, dropzones, focus
-  and selection). Use `border-border` and `ring-ring` for those.
+  and selection). Use `border-border` and `ring-foreground` for those.
 - If a component needs a new value, add it to `globals.css` once and reuse it.
   Never patch the design system locally.
 

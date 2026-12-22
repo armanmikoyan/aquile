@@ -38,26 +38,6 @@ export function useIsActive() {
   };
 }
 
-export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, onDismiss: () => void) {
-  useEffect(() => {
-    if (!open) return;
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) onDismiss();
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onDismiss();
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [ref, open, onDismiss]);
-}
-
 export function useMobileSidebarDrawer(
   open: boolean,
   onOpenChange: (open: boolean) => void,
@@ -96,7 +76,7 @@ export function useMobileSidebarDrawer(
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timing = {
-      duration: reduce ? 140 : 260,
+      duration: reduce ? 0 : EXIT_MS,
       easing: "cubic-bezier(0.32, 0.72, 0, 1)",
       fill: "both" as const,
     };
@@ -137,7 +117,8 @@ export function useMobileSidebarDrawer(
     if (!open) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onOpenChange(false);
+      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector('[data-slot="popover-content"]'))
+        onOpenChange(false);
     };
 
     document.addEventListener("keydown", onKeyDown);

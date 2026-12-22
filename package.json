@@ -13,6 +13,7 @@
     "dev:worker": "npm run dev:worker --workspace @aquile/engine",
     "db:migrate": "npm run db:migrate --workspace @aquile/engine",
     "catalog:sync": "npm run catalog:sync --workspace @aquile/engine",
+    "catalog:snapshot": "cd apps/lab && tsx scripts/catalog-snapshot.mts",
     "build": "npm run build --workspace @aquile/lab",
     "start": "npm run start --workspace @aquile/lab --",
     "lint": "oxlint && node scripts/check-boundaries.mjs",

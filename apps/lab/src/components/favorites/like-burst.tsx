@@ -95,7 +95,7 @@ export function LikeBurstLayer() {
           {PARTICLES.map((particle, index) => (
             <motion.span
               key={index}
-              className={`absolute size-2 rounded-full ${particle.color} shadow-[0_0_8px_var(--heart)]`}
+              className={`absolute size-2 rounded-full ${particle.color} shadow-[0_0_8px_var(--color-heart)]`}
               initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
               animate={{ opacity: 0, x: particle.x, y: particle.y, scale: 0.25 }}
               transition={{ duration: 0.7, ease: "easeOut", delay: particle.delay }}

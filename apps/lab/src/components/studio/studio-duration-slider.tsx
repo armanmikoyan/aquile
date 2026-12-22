@@ -96,9 +96,9 @@ export function StudioDurationSlider({ options, value, onValueChange, label, cla
           setDragging(false);
         }}
         className={cn(
-          "flex h-6 touch-none items-center justify-between rounded-md px-0.5 select-none [-webkit-tap-highlight-color:transparent]",
+          "flex h-11 md:h-6 touch-none items-center justify-between rounded-md px-0.5 select-none [-webkit-tap-highlight-color:transparent]",
           multiple
-            ? "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring/50"
+            ? "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground/50"
             : "opacity-50",
           multiple && (dragging ? "cursor-grabbing" : "cursor-grab"),
         )}
@@ -116,7 +116,7 @@ export function StudioDurationSlider({ options, value, onValueChange, label, cla
           );
         })}
       </div>
-      <div className="mt-0.5 flex items-center justify-between font-mono text-xs text-muted-foreground">
+      <div className="mt-0.5 flex items-center justify-between tabular-nums text-xs text-muted-foreground">
         <span>{formatDurationRange(options)}</span>
         <span className="text-foreground">{formatDuration(value)}</span>
       </div>

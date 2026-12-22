@@ -1,8 +1,8 @@
 "use client";
 
 import { assetKey } from "@/lib/media/utils";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
 import { useMediaLoaded } from "@/components/media-cache";
 import { PlusIcon as Plus, XIcon as X } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
@@ -40,19 +40,6 @@ function AssetThumb({ asset, onRemove }: { asset: MediaItem; onRemove: () => voi
   );
 }
 
-function pickerAnchor(rect: DOMRect) {
-  const gap = 12;
-  const isMobile = window.innerWidth < 1024;
-  const width = isMobile ? window.innerWidth - gap * 2 : Math.min(560, window.innerWidth - rect.right - gap * 2);
-  const left = isMobile ? gap : rect.right + gap;
-  const top = isMobile ? gap : Math.max(gap, rect.top);
-  const height = isMobile
-    ? Math.min(560, window.innerHeight - gap * 2)
-    : Math.min(560, Math.max(240, window.innerHeight - top - gap));
-
-  return { left, top, width, height };
-}
-
 export function InputSlotRow({
   studio,
   slot,
@@ -60,32 +47,12 @@ export function InputSlotRow({
   onOpen,
   onClose,
 }: StudioScopedProps & { slot: InputSlot; open: boolean; onOpen: () => void; onClose: () => void }) {
-  const addRef = useRef<HTMLButtonElement>(null);
-  const [anchor, setAnchor] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const task = studio.task;
   const selected = referenceEntries(studio.inputs, [...studio.assets, ...studio.favorites], studio.presets).filter(
     (reference) => reference.input.role === slot.role,
   );
   const full = selected.length >= slot.max;
   const missing = slot.min > 0 && selected.length < slot.min && studio.validation.inputs.includes(slot.role);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const update = () => {
-      const rect = addRef.current?.getBoundingClientRect();
-      if (rect) setAnchor(pickerAnchor(rect));
-    };
-
-    update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-
-    return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
-    };
-  }, [open]);
 
   if (!task) return null;
 
@@ -101,46 +68,34 @@ export function InputSlotRow({
         </div>
       </div>
       <div className="relative mt-2 flex flex-wrap gap-2">
-        <button
-          ref={addRef}
-          type="button"
-          data-studio-input-add
-          onClick={() => {
-            const rect = addRef.current?.getBoundingClientRect();
-            if (rect) setAnchor(pickerAnchor(rect));
-            onOpen();
-          }}
-          disabled={full}
-          aria-label={`${STUDIO_COPY.controls.addReference}: ${slotLabel(task, slot.role)}`}
-          className="flex size-17.5 flex-col items-center justify-center gap-1.5 rounded-lg bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-hover disabled:hover:text-muted-foreground"
-        >
-          <Plus weight="bold" className="size-3.5" />
-          <span className="text-xs">{STUDIO_COPY.controls.add}</span>
-        </button>
+        <Popover open={open} onOpenChange={(next) => (next ? onOpen() : onClose())}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              data-studio-input-add
+              disabled={full}
+              aria-label={`${STUDIO_COPY.controls.addReference}: ${slotLabel(task, slot.role)}`}
+              className="flex size-17.5 flex-col items-center justify-center gap-1.5 rounded-lg bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-hover disabled:hover:text-muted-foreground"
+            >
+              <Plus weight="bold" className="size-3.5" />
+              <span className="text-xs">{STUDIO_COPY.controls.add}</span>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            data-studio-picker
+            aria-label={slotLabel(task, slot.role)}
+            side="right"
+            align="start"
+            sideOffset={12}
+            collisionPadding={12}
+            className="flex h-[min(35rem,calc(100dvh-2rem))] w-[min(35rem,calc(100vw-2rem))] flex-col overflow-hidden"
+          >
+            <AssetPickerContent studio={studio} slot={slot} onClose={onClose} />
+          </PopoverContent>
+        </Popover>
         {selected.map(({ asset }) => (
           <AssetThumb key={asset.id} asset={asset} onRemove={() => studio.removeInput(asset.id)} />
         ))}
-        {open && anchor
-          ? createPortal(
-              <>
-                <div aria-hidden className="fixed inset-0 z-40" />
-                <div
-                  data-studio-picker
-                  style={{
-                    position: "fixed",
-                    left: anchor.left,
-                    top: anchor.top,
-                    width: anchor.width,
-                    height: anchor.height,
-                  }}
-                  className="z-50 flex flex-col overflow-hidden rounded-lg bg-surface-inset shadow-2xl"
-                >
-                  <AssetPickerContent studio={studio} slot={slot} onClose={onClose} />
-                </div>
-              </>,
-              document.body,
-            )
-          : null}
       </div>
     </div>
   );

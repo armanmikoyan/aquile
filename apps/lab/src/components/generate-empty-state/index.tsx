@@ -44,7 +44,7 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
   const copy = GENERATE_EMPTY_COPY[kind];
 
   return (
-    <div className={cn("rounded-xl bg-surface px-5 py-8 sm:px-6", className)}>
+    <div className={cn("rounded-xl bg-surface px-3 py-4 sm:py-8 sm:px-6", className)}>
       <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
         <p className="text-sm font-medium">{copy.title}</p>
         <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">{copy.description}</p>
@@ -91,7 +91,7 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
                   className="group overflow-hidden rounded-xl bg-surface-raised p-1.5 transition-colors hover:bg-surface-hover"
                 >
                   <TrendingMedia item={item} />
-                  <p className="mt-2 truncate px-0.5 text-[0.8125rem] font-medium text-foreground">{item.title}</p>
+                  <p className="mt-2 truncate px-0.5 text-xs font-medium text-foreground">{item.title}</p>
                   <p className="line-clamp-2 px-0.5 pb-0.5 text-xs leading-relaxed text-muted-foreground">
                     {item.prompt}
                   </p>

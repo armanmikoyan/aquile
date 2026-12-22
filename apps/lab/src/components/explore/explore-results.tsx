@@ -32,8 +32,8 @@ export function ExploreResults({
   const sentinelRef = useInfiniteScroll(loadMore, { enabled: hasMore, rearmOn: visible.length });
 
   return (
-    <div className="pt-6">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="pt-1">
+      <div className="sr-only" role="status">
         <p className="text-xs text-muted-foreground">
           {filtered.length} {filtered.length === 1 ? EXPLORE_RESULTS_COPY.frame : EXPLORE_RESULTS_COPY.frames}
           {kind !== "all" ? ` (${kind})` : ""}

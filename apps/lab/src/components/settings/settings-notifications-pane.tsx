@@ -18,7 +18,7 @@ export function SettingsNotificationsPane({ notifications: initial = [] }: { not
   return (
     <div>
       <PaneHeader title={SETTINGS_COPY.notifications.title} description={SETTINGS_COPY.notifications.description} />
-      <div className="p-5">
+      <div className="p-3 sm:p-5">
         {notifications.length === 0 ? (
           <p className="text-xs text-muted-foreground">{SETTINGS_COPY.notifications.empty}</p>
         ) : (
@@ -42,7 +42,7 @@ export function SettingsNotificationsPane({ notifications: initial = [] }: { not
                   <p className="text-xs font-medium">
                     {NOTIFICATION_TYPE_LABELS[notification.type] ?? notification.type}
                   </p>
-                  <p className="mt-0.5 font-mono text-xs text-muted-foreground">{notification.generationId}</p>
+                  <p className="mt-0.5 tabular-nums text-xs text-muted-foreground">{notification.generationId}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {formatter.format(new Date(notification.createdAt))}
                   </p>

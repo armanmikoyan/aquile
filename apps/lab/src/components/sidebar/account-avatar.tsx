@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/ui/skeleton";
 import { SignInIcon as LogIn, UserCircleIcon as UserRound } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { BalanceRing } from "./balance-ring";
@@ -8,7 +9,7 @@ import type { AccountAvatarProps } from "./types";
 
 export function AccountAvatar({ avatarUrl, variant = "user", balance }: AccountAvatarProps) {
   if (variant === "loading") {
-    return <span className={cn(AVATAR_PLACEHOLDER_CLASS, "skeleton-pulse")} />;
+    return <Skeleton className={AVATAR_PLACEHOLDER_CLASS} />;
   }
 
   if (variant === "login") {

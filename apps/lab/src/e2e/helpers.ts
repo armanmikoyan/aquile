@@ -57,11 +57,6 @@ export async function openApp(page: Page, path: string) {
   await dismissConsent(page);
 }
 
-/**
- * The consent banner is fixed to the bottom of the viewport, so it can sit on
- * top of controls a spec wants to click. Dismissing it here keeps every other
- * spec focused on its own screen.
- */
 export async function dismissConsent(page: Page) {
   const banner = page.getByRole("region", { name: "Cookie consent" });
   if (!(await banner.isVisible().catch(() => false))) return;

@@ -16,10 +16,7 @@ export function DropDemo({ frame }: GuideFrameProps) {
     >
       <div
         aria-hidden
-        className={cn(
-          "grid justify-items-center gap-2 text-[0.8125rem] motion-safe:transition-opacity",
-          dropped && "opacity-0",
-        )}
+        className={cn("grid justify-items-center gap-2 text-xs motion-safe:transition-opacity", dropped && "opacity-0")}
       >
         <ImageSquareIcon className="size-7" />
         {EDIT_GUIDE.drop}
@@ -32,7 +29,7 @@ export function DropDemo({ frame }: GuideFrameProps) {
       >
         <div
           className={cn(
-            "absolute inset-0 overflow-hidden rounded-lg bg-surface-raised shadow-2xl motion-safe:transition-transform motion-safe:duration-300",
+            "absolute inset-0 overflow-hidden rounded-lg bg-surface-raised shadow-floating motion-safe:transition-transform motion-safe:duration-300",
             !dropped && "scale-50",
           )}
         >
@@ -91,7 +88,7 @@ export function ReferencesDemo({ frame }: GuideFrameProps) {
               >
                 <div
                   className={cn(
-                    "relative size-full overflow-hidden rounded-lg bg-surface-raised shadow-2xl motion-safe:transition-transform motion-safe:duration-300",
+                    "relative size-full overflow-hidden rounded-lg bg-surface-raised shadow-floating motion-safe:transition-transform motion-safe:duration-300",
                     dropped ? "scale-100" : "scale-60",
                   )}
                 >
@@ -161,7 +158,7 @@ export function MentionDemo({ frame }: Pick<GuideFrameProps, "frame">) {
       <div
         aria-hidden
         className={cn(
-          "relative rounded-lg bg-surface-inset p-3 text-sm leading-5 shadow-2xl motion-safe:transition-transform motion-safe:duration-300",
+          "relative rounded-lg bg-surface-raised p-3 text-sm leading-5 shadow-floating motion-safe:transition-transform motion-safe:duration-300",
           open && (second ? "-translate-y-14" : "-translate-y-9"),
         )}
       >
@@ -171,16 +168,16 @@ export function MentionDemo({ frame }: Pick<GuideFrameProps, "frame">) {
         </div>
         <div
           className={cn(
-            "absolute inset-x-0 top-full mt-1 origin-top rounded-lg bg-surface-inset p-1 shadow-2xl motion-safe:transition motion-safe:duration-200",
+            "absolute inset-x-0 top-full mt-1 origin-top rounded-lg bg-surface-raised p-1 shadow-floating motion-safe:transition motion-safe:duration-200",
             !open && "scale-95 opacity-0",
           )}
         >
-          <div className="px-2 text-[0.8125rem] text-muted-foreground">{REFERENCE_GUIDE.picker}</div>
+          <div className="px-2 text-xs text-muted-foreground">{REFERENCE_GUIDE.picker}</div>
           {REFERENCE_GUIDE.references.slice(0, frame >= 57 ? 2 : 1).map(({ src }, index) => (
             <div
               key={src}
               className={cn(
-                "flex h-10 items-center gap-2 rounded-md px-2 font-mono text-[0.8125rem]",
+                "flex h-10 items-center gap-2 rounded-md px-2 tabular-nums text-xs",
                 hover && index === Number(second) && "bg-surface-hover text-brand",
               )}
             >

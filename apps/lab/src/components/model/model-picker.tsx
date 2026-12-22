@@ -1,5 +1,6 @@
 "use client";
 
+import { useMobile } from "@/hooks/use-mobile";
 import { useState, type ReactNode } from "react";
 import { cn } from "cn";
 import type { ModelOption } from "@/lib/catalog/types";
@@ -37,6 +38,7 @@ export function ModelPicker({
   isUnavailable,
   unavailableTooltip,
 }: ModelPickerProps) {
+  const mobile = useMobile();
   const [open, setOpen] = useState(false);
   const select = (id: string) => {
     const model = models.find((item) => item.id === id);
@@ -51,6 +53,14 @@ export function ModelPicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent
+        onOpenAutoFocus={
+          mobile
+            ? (event) => {
+                event.preventDefault();
+                (event.target as HTMLElement).focus({ preventScroll: true });
+              }
+            : undefined
+        }
         side={side}
         align={align}
         sideOffset={8}
@@ -62,7 +72,7 @@ export function ModelPicker({
           className,
         )}
       >
-        {variant === "detailed" ? (
+        {!mobile && variant === "detailed" ? (
           <DetailedPicker
             models={models}
             value={value}

@@ -60,7 +60,7 @@ export function GoogleOneTap() {
         <Script src={GOOGLE_ONE_TAP_SCRIPT_SRC} strategy="afterInteractive" onReady={() => setReady(true)} />
       ) : null}
       {retry || error ? (
-        <div className="fixed inset-x-4 bottom-6 z-50 mx-auto w-fit rounded-lg bg-surface-inset shadow-2xl">
+        <div className="fixed inset-x-4 bottom-6 z-50 mx-auto w-fit rounded-lg bg-surface-raised shadow-floating">
           {retry ? (
             <SessionRetry />
           ) : (

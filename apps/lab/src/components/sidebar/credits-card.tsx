@@ -75,7 +75,7 @@ export function CreditsCard({ balance, onNavigate }: { balance?: number; onNavig
       <Link
         href="/pricing#top-ups"
         onClick={onNavigate}
-        className="group mt-3 flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group mt-3 flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-foreground"
       >
         <Coins className="size-5 shrink-0 text-brand-secondary" aria-hidden="true" />
         <span className="flex-1 text-xs font-semibold text-foreground">{ACCOUNT_CREDITS_COPY.topUp}</span>

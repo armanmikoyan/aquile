@@ -24,6 +24,7 @@ function MediaViewer({ item, favorite, onClose }: MediaViewerProps) {
       }}
     >
       <DialogContent
+        data-fullscreen
         showCloseButton={false}
         className="inset-0 top-0 left-0 flex h-svh max-h-svh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-background p-0 ring-0 sm:max-w-none"
       >

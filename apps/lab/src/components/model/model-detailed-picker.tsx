@@ -144,7 +144,7 @@ export function DetailedPicker({
             count={models.length}
             onClick={() => chooseCategory(ALL)}
           />
-          <p className="px-3 pb-1.5 pt-4 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
+          <p className="px-3 pb-1.5 pt-4 text-2xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
             {MODEL_PICKER_COPY.vendors}
           </p>
           {groups.map((item) => (
@@ -167,11 +167,11 @@ export function DetailedPicker({
                   {!searching && group ? (
                     <ModelLogo vendor={group.models[0]?.vendor ?? null} className="size-3.5" />
                   ) : null}
-                  <p className="truncate text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
+                  <p className="truncate text-2xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
                     {title}
                   </p>
                 </span>
-                <span className="tabular-nums text-[0.625rem] text-muted-foreground/60">{visible.length}</span>
+                <span className="tabular-nums text-2xs text-muted-foreground/60">{visible.length}</span>
               </div>
             ) : null}
             {visible.length === 0 ? (
@@ -197,7 +197,7 @@ export function DetailedPicker({
             ) : (
               groups.map((item) => (
                 <div key={item.key} className="mb-3 last:mb-0">
-                  <p className="flex items-center gap-1.5 px-3 pb-1.5 pt-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
+                  <p className="flex items-center gap-1.5 px-3 pb-1.5 pt-1 text-2xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
                     <ModelLogo vendor={item.models[0]?.vendor ?? null} className="size-3.5" />
                     {item.name}
                   </p>
@@ -259,7 +259,7 @@ function CategoryButton({
       <span className="grid size-4 shrink-0 place-items-center">{icon}</span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {count === undefined ? null : (
-        <span className="shrink-0 text-[0.6875rem] tabular-nums text-muted-foreground/60">{count}</span>
+        <span className="shrink-0 text-2xs tabular-nums text-muted-foreground/60">{count}</span>
       )}
     </button>
   );

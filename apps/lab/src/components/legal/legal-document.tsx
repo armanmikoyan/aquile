@@ -17,7 +17,7 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
         }
       />
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
+      <div className="mt-4 grid gap-5 sm:mt-8 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
         <article className="max-w-168">
           {document.sections.map((section) => (
             <section
@@ -25,7 +25,7 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
               id={section.id}
               className="scroll-mt-20 border-b border-border py-6 first:pt-0 last:border-b-0 last:pb-0"
             >
-              <h2 className="text-base font-medium tracking-[-0.035em]">{section.title}</h2>
+              <h2 className="text-base tracking-[-0.035em]">{section.title}</h2>
               <div className="mt-3 flex flex-col gap-3">
                 {section.paragraphs.map((paragraph) => (
                   <p key={paragraph} className="text-sm leading-relaxed text-muted-foreground">

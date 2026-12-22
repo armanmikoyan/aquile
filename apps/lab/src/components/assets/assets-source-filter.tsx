@@ -48,17 +48,14 @@ export function AssetsSourceFilter({
                 onSourceChange(option.value);
               }}
               className={cn(
-                "relative flex h-7 shrink-0 items-center gap-1 text-xs font-medium transition-colors",
+                "relative flex h-11 md:h-7 shrink-0 items-center gap-1 text-xs font-medium transition-colors",
                 active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {option.label}
               {showCounts ? (
                 <span
-                  className={cn(
-                    "tabular-nums text-[0.6875rem]",
-                    active ? "text-foreground/55" : "text-muted-foreground/60",
-                  )}
+                  className={cn("tabular-nums text-2xs", active ? "text-foreground/55" : "text-muted-foreground/60")}
                 >
                   {counts[option.value]}
                 </span>

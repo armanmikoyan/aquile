@@ -86,11 +86,11 @@ export function Favorites({
               </Link>
             </Button>
           }
-          className="mt-6"
+          className="mt-2 sm:mt-6"
         />
       ) : (
         <>
-          <div className="mt-5 columns-1 gap-3 sm:columns-2 lg:columns-3 xl:columns-4">
+          <div className="mt-3 sm:mt-5 columns-2 gap-3 lg:columns-3 xl:columns-4">
             <PresenceList
               items={visible}
               itemClassName="relative mb-3 break-inside-avoid"

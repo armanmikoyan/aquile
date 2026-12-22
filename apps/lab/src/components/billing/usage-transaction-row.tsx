@@ -21,7 +21,7 @@ export function UsageTransactionRow({ transaction }: UsageTransactionRowProps) {
       <div className="min-w-16 shrink-0 whitespace-nowrap text-right">
         <p
           className={cn(
-            "font-mono text-xs",
+            "tabular-nums text-xs",
             transaction.amount.startsWith("+") ? "text-foreground" : "text-foreground/75",
           )}
         >

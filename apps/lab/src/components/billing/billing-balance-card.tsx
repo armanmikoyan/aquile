@@ -1,3 +1,4 @@
+import { Skeleton } from "@/ui/skeleton";
 import { CoinsIcon as Coins } from "@phosphor-icons/react/ssr";
 import { formatUSD } from "@/lib/billing/money";
 import { BILLING_COPY } from "./constants";
@@ -15,20 +16,20 @@ export function BillingBalanceCard({
     return (
       <div aria-hidden="true" className="rounded-xl bg-surface p-4">
         <div className="flex items-center gap-2">
-          <span className="skeleton-pulse block h-3 w-16 rounded bg-surface-raised" />
-          <span className="skeleton-pulse block h-4 w-10 rounded bg-surface-raised" />
+          <Skeleton className="h-3 w-16 rounded" />
+          <Skeleton className="h-4 w-10 rounded" />
         </div>
-        <span className="skeleton-pulse mt-2 block h-3 w-52 rounded bg-surface-raised" />
+        <Skeleton className="mt-2 h-3 w-52 rounded" />
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
-            <span className="skeleton-pulse block h-3 w-24 rounded bg-surface-raised" />
-            <span className="skeleton-pulse mt-2 block h-7 w-28 rounded bg-surface-raised" />
-            <span className="skeleton-pulse mt-2 block h-3 w-28 rounded bg-surface-raised" />
+            <Skeleton className="h-3 w-24 rounded" />
+            <Skeleton className="mt-2 h-7 w-28 rounded" />
+            <Skeleton className="mt-2 h-3 w-28 rounded" />
           </div>
           <div>
-            <span className="skeleton-pulse block h-3 w-32 rounded bg-surface-raised" />
-            <span className="skeleton-pulse mt-2 block h-7 w-20 rounded bg-surface-raised" />
-            <span className="skeleton-pulse mt-2 block h-3 w-36 rounded bg-surface-raised" />
+            <Skeleton className="h-3 w-32 rounded" />
+            <Skeleton className="mt-2 h-7 w-20 rounded" />
+            <Skeleton className="mt-2 h-3 w-36 rounded" />
           </div>
         </div>
       </div>
@@ -39,7 +40,7 @@ export function BillingBalanceCard({
     <section className="rounded-xl bg-surface p-4">
       <div className="flex items-center gap-2">
         <p className="text-xs font-medium">{BILLING_COPY.balance.title}</p>
-        <span className="rounded-md bg-surface-inset px-1.5 py-0.5 font-mono text-2xs text-muted-foreground">
+        <span className="rounded-md bg-surface-inset px-1.5 py-0.5 tabular-nums text-2xs text-muted-foreground">
           {BILLING_COPY.balance.tag}
         </span>
       </div>

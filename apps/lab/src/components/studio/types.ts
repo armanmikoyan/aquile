@@ -58,6 +58,8 @@ export type StudioProps = {
   favorites?: MediaItem[];
   initialAssetsCursor?: string | null;
   initialFavoritesCursor?: string | null;
+  catalogPending?: boolean;
+  historyPending?: boolean;
   initialGenerations?: StudioRender[];
   initialGenerationsCursor?: string | null;
 };
@@ -142,12 +144,20 @@ export type StudioValidation = {
   version: number;
 };
 
-export type StudioImageGuideProps = { title: string; task: keyof typeof IMAGE_TASK_GUIDES };
+export type GuideSettings = readonly [string | undefined, string, string];
+export type StudioImageGuideProps = { settings?: GuideSettings; title: string; task: keyof typeof IMAGE_TASK_GUIDES };
 
-export type GuideFrameProps = { frame: number; guide: (typeof IMAGE_TASK_GUIDES)[StudioImageGuideProps["task"]] };
+export type GuideFrameProps = {
+  settings?: GuideSettings;
+  frame: number;
+  guide: (typeof IMAGE_TASK_GUIDES)[StudioImageGuideProps["task"]];
+};
 export type StudioRouteProps = {
   mode: GenerationMode;
-  owner: string | null;
-  history: EngineGenerationView[];
-  cursor: string | null;
+  initialModels: ModelOption[];
+  historyPromise: Promise<{
+    owner: string | null;
+    history: EngineGenerationView[];
+    cursor: string | null;
+  }>;
 };
