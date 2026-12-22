@@ -1,9 +1,18 @@
 import { Home } from "./index";
 import { IMAGE_GRID_CELLS, VIDEO_GRID_CELLS, PRICING_GRID_CELLS } from "./constants";
 import "@/test/setup/media";
-import { fireEvent, render, screen } from "@testing-library/react";
+import "@/test/mocks/session";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createStore, Provider } from "jotai";
 import { describe, expect, it } from "vitest";
+import { EMPTY_APP_SHELL_CHROME, shellChromeAtom, type AppShellChrome } from "@/components/shell/state";
+import { studioModels } from "@/lib/catalog/snapshot";
+import { EMPTY_SITE } from "@/lib/site/constants";
+import type { SitePayload } from "@/lib/site/types";
+import { testModels } from "@/test/fixtures/catalog";
 import { testMediaItems } from "@/test/fixtures/media";
+import { TooltipProvider } from "@/ui/tooltip";
 import { HomeMediaTile } from "./home-media-tile";
 
 const videoItem = testMediaItems.find((item) => item.kind === "video")!;
@@ -54,11 +63,34 @@ describe("home media tile", () => {
   });
 });
 
-it("keeps individual placeholders in the hero and each gallery while site data loads", () => {
-  const { container } = render(<Home loading />);
+it("keeps the composer usable and focused while media and live models stream in", async () => {
+  const site = Promise.withResolvers<SitePayload>();
+  const chrome = Promise.withResolvers<AppShellChrome>();
+  const store = createStore();
+  store.set(shellChromeAtom, chrome.promise);
+  await act(async () => {
+    render(
+      <Provider store={store}>
+        <TooltipProvider>
+          <Home site={site.promise} initialModels={studioModels} />
+        </TooltipProvider>
+      </Provider>,
+    );
+  });
   const counts = Array.from(
-    container.querySelectorAll("section"),
+    document.querySelectorAll("section"),
     (section) => section.querySelectorAll("[data-media-skeleton]").length,
   );
   expect(counts).toEqual([15, VIDEO_GRID_CELLS.length, IMAGE_GRID_CELLS.length, PRICING_GRID_CELLS.length]);
+  const prompt = screen.getByRole("textbox", { name: "Describe your generation" });
+  expect(screen.getByRole("button", { name: "16:9" })).toBeEnabled();
+  await userEvent.type(prompt, "A sunrise over the sea");
+
+  await act(async () => site.resolve(EMPTY_SITE));
+  expect(document.querySelector("[data-media-skeleton]")).toBeNull();
+  await act(async () => chrome.resolve({ studio: { ...EMPTY_APP_SHELL_CHROME.studio, models: testModels } }));
+  expect(await screen.findByRole("button", { name: "Aquile Motion 2" })).toBeEnabled();
+  expect(screen.getByRole("textbox", { name: "Describe your generation" })).toBe(prompt);
+  expect(prompt).toHaveValue("A sunrise over the sea");
+  expect(prompt).toHaveFocus();
 });

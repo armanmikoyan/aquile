@@ -6,7 +6,7 @@ import type { SettingsProps } from "./types";
 
 export function Settings({ children }: SettingsProps) {
   return (
-    <PageShell>
+    <PageShell className="px-4">
       <PageHeader title={SETTINGS_COPY.title} description={SETTINGS_COPY.description} />
       <div className="mt-2 grid gap-2 sm:mt-5 sm:gap-4 lg:grid-cols-[9.75rem_1fr]">
         <SettingsNav />

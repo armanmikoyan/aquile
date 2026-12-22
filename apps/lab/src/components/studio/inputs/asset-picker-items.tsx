@@ -20,29 +20,24 @@ import { ReferenceHoverVideo } from "@/components/media-reference/hover-video";
 import type { MediaSourceFilter } from "@/lib/media/types";
 import { STUDIO_COPY } from "../constants";
 import type { MediaItem } from "@/lib/media/types";
-import type { Icon } from "@phosphor-icons/react";
 
 export function PickerMessage({
-  icon: Icon,
+  visual,
   title,
   body,
   children,
 }: {
-  icon: Icon;
+  visual: ReactNode;
   title: string;
   body: string;
   children?: ReactNode;
 }) {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center px-6 pb-8 text-center">
-      <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-inset text-muted-foreground">
-        <Icon weight="bold" className="relative size-5" />
-      </span>
-      <p className="mt-4 text-sm font-medium">{title}</p>
-      <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">{body}</p>
-      {children ? (
-        <div className="pointer-events-auto mt-4 flex flex-wrap items-center justify-center gap-2">{children}</div>
-      ) : null}
+    <div className="flex w-full flex-1 flex-col items-center justify-center px-4 py-5 text-center">
+      {visual}
+      <h3 className="mt-3 text-xl tracking-tight">{title}</h3>
+      <p className="mt-1 max-w-xs text-balance text-sm leading-relaxed text-muted-foreground">{body}</p>
+      {children ? <div className="mt-4 flex flex-wrap items-center justify-center gap-2">{children}</div> : null}
     </div>
   );
 }
@@ -64,6 +59,7 @@ export function PickerEmpty({
 }) {
   const favorites = source === "favorites";
   const viral = source === "viral";
+  const Icon = favorites ? Heart : viral ? Fire : Images;
   const title = favorites
     ? favoritesEmpty
       ? STUDIO_COPY.controls.noFavorites
@@ -88,8 +84,12 @@ export function PickerEmpty({
         : STUDIO_COPY.controls.noAssetsBody;
 
   return (
-    <div className="flex min-h-0 flex-1">
-      <PickerMessage icon={favorites ? Heart : viral ? Fire : Images} title={title} body={body}>
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <PickerMessage
+        visual={<Icon aria-hidden weight="duotone" className="size-9 shrink-0 text-brand" />}
+        title={title}
+        body={body}
+      >
         <Button asChild size="sm">
           <Link href="/explore">
             <ArrowUpRight weight="bold" className="size-3.5" />

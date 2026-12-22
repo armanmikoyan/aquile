@@ -511,7 +511,7 @@ describe("studio generation submit", () => {
     );
 
     await userEvent.type(screen.getByRole("textbox", { name: "Describe your generation" }), "a lighthouse");
-    await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
 
     expect(await screen.findByRole("textbox", { name: "Prompt" })).toHaveValue("a lighthouse");
     expect(routerMock.push).toHaveBeenCalledWith("/create/video?model=aquile-motion-2");
@@ -533,7 +533,7 @@ describe("studio generation submit", () => {
       target: { files: [new File(["clip"], "clip.mp4", { type: "video/mp4" })] },
     });
     await screen.findByText("clip.mp4");
-    await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
     expect(await screen.findByRole("button", { name: "Remove Motion Clip 01" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Seedance" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Video Studio" })).toHaveTextContent("Edit Video");

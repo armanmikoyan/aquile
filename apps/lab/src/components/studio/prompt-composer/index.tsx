@@ -18,7 +18,7 @@ export function PromptComposer({ className, models = [] }: PromptComposerProps) 
         composer.submit();
       }}
       className={cn(
-        "group/composer relative w-full rounded-2xl bg-surface/95 p-1.5 shadow-overlay has-[textarea:focus]:bg-surface-inset transition-colors backdrop-blur-2xl backdrop-brightness-88 backdrop-saturate-75",
+        "group/composer @container relative w-full rounded-2xl bg-surface/95 p-1.5 shadow-overlay has-[textarea:focus]:bg-surface-inset transition-colors backdrop-blur-2xl backdrop-brightness-88 backdrop-saturate-75",
         className,
       )}
     >

@@ -265,6 +265,7 @@ export const STUDIO_COPY = {
   preview: {
     title: "Preview",
     tabs: {
+      create: "Create",
       guide: "How it works",
       generations: "My generations",
     },
@@ -285,7 +286,8 @@ export const STUDIO_COPY = {
       settings: "Settings",
       noPrompt: "No prompt",
       emptyTitle: "Nothing rendered yet",
-      emptyBody: "Press Generate to start a take. Renders in this session appear here.",
+      emptyBody: "Start a generation to track its progress and see the finished result here.",
+      emptyAction: "Back to creation",
       readyTitle: "Your take is ready",
       readyBody: "Open it in Assets to download or use it in another generation.",
       failedTitle: "This render didn't finish",

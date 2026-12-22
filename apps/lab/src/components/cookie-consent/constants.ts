@@ -4,8 +4,8 @@ export const CONSENT_EVENT = "wildscape:cookie-consent";
 
 export const COOKIE_CONSENT_COPY = {
   regionLabel: "Cookie consent",
-  title: "We use cookies",
-  description: "Essential cookies keep you signed in. Optional analytics help improve the studio.",
+  title: "Cookie choices",
+  description: "Essential cookies keep you signed in. Analytics are optional.",
   policyLink: "Privacy policy",
   accept: "Accept all",
   essential: "Essential only",

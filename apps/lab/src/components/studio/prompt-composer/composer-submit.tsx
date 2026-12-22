@@ -1,4 +1,4 @@
-import { ArrowUpIcon as ArrowUp } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { COMPOSER_COPY } from "./constants";
 
@@ -8,10 +8,10 @@ export function ComposerSubmit() {
       <Button
         type="submit"
         size="icon-lg"
-        className="size-11 md:size-9 transition-colors"
+        className="size-11 transition-colors lg:pointer-fine:size-9"
         aria-label={COMPOSER_COPY.submit}
       >
-        <ArrowUp weight="bold" className="size-4" strokeWidth={2.4} />
+        <ArrowRight aria-hidden weight="bold" className="size-4.5" />
       </Button>
     </div>
   );

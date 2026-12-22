@@ -10,21 +10,21 @@ import type { ComposerProps } from "./types";
 
 export function ComposerToolbar({ composer }: ComposerProps) {
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-1 px-0.5 pb-0.5 sm:flex sm:flex-wrap sm:gap-1">
+    <div className="grid grid-cols-[1fr_auto] items-center gap-x-1 px-0.5 pb-0.5 @lg:flex @lg:flex-wrap @lg:gap-1">
       {/* DOM order is the desktop order; mobile order puts the model first. */}
-      <div className="order-2 justify-self-end flex min-w-0 items-center gap-1 sm:order-none sm:contents">
+      <div className="order-2 justify-self-end flex min-w-0 items-center gap-1 @lg:order-none @lg:contents">
         <ComposerAttachMenu composer={composer} />
       </div>
 
-      <span className="hidden h-3.5 w-px shrink-0 bg-surface-hover sm:block" />
+      <span className="hidden h-3.5 w-px shrink-0 bg-surface-hover @lg:block" />
 
-      <div className="order-1 flex w-full min-w-0 items-center gap-1 sm:order-none sm:contents">
+      <div className="order-1 flex w-full min-w-0 items-center gap-1 @lg:order-none @lg:contents">
         <ComposerModelMenu composer={composer} />
       </div>
 
-      <span className="hidden sm:block order-3 h-3.5 w-px shrink-0 bg-surface-hover sm:order-none" />
+      <span className="hidden @lg:block order-3 h-3.5 w-px shrink-0 bg-surface-hover @lg:order-none" />
 
-      <div className="order-4 flex min-w-0 items-center gap-0 overflow-x-auto no-scrollbar max-sm:[&_button]:px-2 max-sm:[&_button]:shrink-0 sm:order-none sm:contents">
+      <div className="order-4 flex min-w-0 items-center gap-0 overflow-x-auto no-scrollbar @max-xl:[&_button]:px-1.5 @lg:order-none @lg:contents">
         {composer.mode === "audio" ? null : (
           <>
             <ComposerAspectMenu composer={composer} />
@@ -38,11 +38,11 @@ export function ComposerToolbar({ composer }: ComposerProps) {
         {composer.durationOptions.length > 0 ? (
           <ComposerDurationMenu composer={composer} />
         ) : (
-          <span aria-hidden className="hidden sm:block h-9 w-14 shrink-0" />
+          <span aria-hidden className="hidden @lg:block h-9 w-14 shrink-0" />
         )}
       </div>
 
-      <div className="order-5 ml-auto flex items-center gap-1 sm:order-none sm:contents">
+      <div className="order-5 ml-auto flex items-center gap-1 @lg:order-none @lg:contents">
         <ComposerSubmit />
       </div>
     </div>

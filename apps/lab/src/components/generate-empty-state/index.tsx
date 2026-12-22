@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { ArrowUpRightIcon as ArrowUpRight, FilmSlateIcon as Clapperboard, ImageIcon } from "@phosphor-icons/react/ssr";
-import { cn } from "cn";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
 import { MediaKindBadge } from "@/components/media-card/media-kind-badge";
 import type { MediaItem } from "@/lib/media/types";
 import { Button } from "@/ui/button";
+import { EmptyState, MediaIllustration } from "@/ui/empty-state";
 import { GENERATE_EMPTY_ACTIONS, GENERATE_EMPTY_COPY, type GenerateEmptyKind } from "./constants";
 
 type GenerateEmptyStateProps = {
@@ -25,7 +25,7 @@ function TrendingMedia({ item }: { item: MediaItem }) {
       <MediaPoster
         item={item}
         alt={item.title}
-        sizes="(min-width: 640px) 220px, 100vw"
+        sizes="(min-width: 1024px) 320px, (min-width: 640px) 33vw, 100vw"
         className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
         onLoad={() => setLoaded(true)}
         onError={() => setLoaded(true)}
@@ -44,63 +44,63 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
   const copy = GENERATE_EMPTY_COPY[kind];
 
   return (
-    <div className={cn("rounded-xl bg-surface px-3 py-4 sm:py-8 sm:px-6", className)}>
-      <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-        <p className="text-sm font-medium">{copy.title}</p>
-        <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">{copy.description}</p>
-
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <Button asChild size="cta-xs">
-            <Link href="/create/video">
-              <Clapperboard weight="bold" className="size-3.5" />
-              {GENERATE_EMPTY_ACTIONS.video}
-            </Link>
-          </Button>
-          <Button asChild variant="subtle" size="cta-xs">
-            <Link href="/create/image">
-              <ImageIcon weight="bold" className="size-3.5" />
-              {GENERATE_EMPTY_ACTIONS.image}
-            </Link>
-          </Button>
-        </div>
-
-        {trending.length ? (
-          <div className="mt-9 w-full text-left">
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium">{GENERATE_EMPTY_ACTIONS.trendingLabel}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">{GENERATE_EMPTY_ACTIONS.trendingDescription}</p>
-              </div>
-              <Link
-                href="/explore"
-                className="group inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {GENERATE_EMPTY_ACTIONS.trendingAction}
-                <ArrowUpRight
-                  weight="bold"
-                  className="size-3 transition-transform group-hover:-translate-y-px group-hover:translate-x-px"
-                />
+    <div className={className}>
+      <EmptyState
+        illustration={<MediaIllustration />}
+        title={copy.title}
+        description={copy.description}
+        action={
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button asChild size="cta" className="h-11">
+              <Link href="/create/video">
+                <Clapperboard weight="bold" className="size-4.5" />
+                {GENERATE_EMPTY_ACTIONS.video}
               </Link>
-            </div>
-
-            <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              {trending.map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/create/video?prompt=${encodeURIComponent(item.prompt)}`}
-                  className="group overflow-hidden rounded-xl bg-surface-raised p-1.5 transition-colors hover:bg-surface-hover"
-                >
-                  <TrendingMedia item={item} />
-                  <p className="mt-2 truncate px-0.5 text-xs font-medium text-foreground">{item.title}</p>
-                  <p className="line-clamp-2 px-0.5 pb-0.5 text-xs leading-relaxed text-muted-foreground">
-                    {item.prompt}
-                  </p>
-                </Link>
-              ))}
-            </div>
+            </Button>
+            <Button asChild variant="secondary" size="cta" className="h-11">
+              <Link href="/create/image">
+                <ImageIcon weight="bold" className="size-4.5" />
+                {GENERATE_EMPTY_ACTIONS.image}
+              </Link>
+            </Button>
           </div>
-        ) : null}
-      </div>
+        }
+      />
+
+      {trending.length ? (
+        <div className="mx-auto mt-6 w-full max-w-5xl">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl tracking-tight sm:text-2xl">{GENERATE_EMPTY_ACTIONS.trendingLabel}</h2>
+            <Link
+              href="/explore"
+              className="group inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap text-xs text-brand transition-colors hover:text-brand-hover"
+            >
+              {GENERATE_EMPTY_ACTIONS.trendingAction}
+              <ArrowUpRight
+                weight="bold"
+                className="size-3 transition-transform group-hover:-translate-y-px group-hover:translate-x-px"
+              />
+            </Link>
+          </div>
+          <p className="text-xs text-muted-foreground">{GENERATE_EMPTY_ACTIONS.trendingDescription}</p>
+
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            {trending.map((item) => (
+              <Link
+                key={item.id}
+                href={`/create/video?prompt=${encodeURIComponent(item.prompt)}`}
+                className="group overflow-hidden rounded-xl bg-surface p-2 transition-colors hover:bg-surface-hover"
+              >
+                <TrendingMedia item={item} />
+                <p className="mt-2 truncate px-0.5 text-xs font-medium text-foreground">{item.title}</p>
+                <p className="line-clamp-2 px-0.5 pb-0.5 text-xs leading-relaxed text-muted-foreground">
+                  {item.prompt}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

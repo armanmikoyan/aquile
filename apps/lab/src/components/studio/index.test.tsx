@@ -460,12 +460,18 @@ describe("studio", () => {
     expect(screen.queryByText("Describe a shot and the model generates an original clip.")).not.toBeInTheDocument();
   });
 
-  it("shows an empty generations state", async () => {
+  it("returns from empty generations to the draft without submitting", async () => {
     await renderStudio("video", testModels, []);
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    await userEvent.type(prompt, "City lights");
 
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
 
-    expect(await screen.findByText("Nothing rendered yet")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Nothing rendered yet" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Back to creation" }));
+    await waitFor(() => expect(prompt).toHaveFocus());
+    expect(prompt).toHaveValue("City lights");
+    expect(screen.getByRole("tab", { name: /How it works/ })).toHaveAttribute("aria-selected", "true");
   });
 
   it("keeps my generations open when changing feature tab", async () => {
@@ -551,7 +557,7 @@ describe("static Studio controls", () => {
 
       expect(screen.getByRole("group", { name: title })).toBeInTheDocument();
       expect(screen.getByText("Prompt")).toBeInTheDocument();
-      expect(screen.queryByText("Assets") !== null).toBe(assets);
+      expect(screen.queryByRole("group", { name: "Assets" }) !== null).toBe(assets);
       expect(Boolean(screen.getByRole("textbox").getAttribute("placeholder")?.includes("Type @"))).toBe(references);
       const button = screen.getByText(generate, { selector: "button", exact: false });
       expect(button).toBeDisabled();

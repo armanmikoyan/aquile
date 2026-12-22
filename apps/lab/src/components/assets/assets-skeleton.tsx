@@ -1,11 +1,10 @@
 "use client";
 
 import { Skeleton } from "@/ui/skeleton";
-import { cn } from "cn";
 import { PageShell } from "@/ui/page-shell";
 import { AssetsDropZone } from "./assets-drop-zone";
 import { AssetsHeader } from "./assets-header";
-import { ASSETS_COPY, SOURCE_FILTERS } from "./constants";
+import { AssetsSourceFilter } from "./assets-source-filter";
 
 const SKELETON_GROUPS = 1;
 
@@ -16,29 +15,13 @@ const SKELETON_GROUPS = 1;
  */
 export function AssetsSkeleton() {
   return (
-    <PageShell>
+    <PageShell className="px-4">
       <AssetsHeader />
       <AssetsDropZone />
 
       <div aria-hidden="true" data-assets-skeleton>
         <div className="flex flex-wrap items-center gap-2 py-2 sm:mt-4">
-          <span className="text-xs text-muted-foreground">{ASSETS_COPY.sourceLabel}</span>
-
-          <div className="flex items-center gap-3">
-            {SOURCE_FILTERS.map((option, index) => (
-              <span
-                key={option.value}
-                className={cn(
-                  "relative flex h-11 md:h-7 items-center gap-1 text-xs font-medium",
-                  index === 0 ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {option.label}
-                <Skeleton className="h-2.5 w-2 rounded-sm" />
-                {index === 0 ? <span className="absolute inset-x-0 -bottom-1 h-px bg-foreground/40" /> : null}
-              </span>
-            ))}
-          </div>
+          <AssetsSourceFilter source="all" loading />
         </div>
 
         <div className="mt-3 flex flex-col gap-7">

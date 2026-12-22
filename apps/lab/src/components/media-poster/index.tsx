@@ -9,9 +9,8 @@ import { POSTER_FIRST_FRAME, TILE_SIZES } from "./constants";
 import type { MediaPosterProps } from "./types";
 
 /**
- * Full-resolution originals outrun the image optimizer's upstream fetch
- * budget, so the browser pulls account media straight from storage. Signed
- * URLs expire, so the stable `/api/media` URL is kept as a retry fallback.
+ * Keep private originals direct. Public gallery stills can use responsive
+ * thumbnails, with a retry against storage if the optimizer times out.
  */
 function isDirectOriginal(src: string | undefined): boolean {
   return src !== undefined && (src.startsWith("/api/media/") || /\.png(?:[?#]|$)/i.test(src));
@@ -45,6 +44,8 @@ export function MediaPoster({
   const videoSrc = usingFallback ? item.fallbackSrc : item.src;
   const loaded = remembered || loadedKey === key;
   const failed = failedKey === key;
+  const publicStill = item.kind === "image" && !item.fallbackSrc && imageSrc?.includes("/site/images/");
+  const [directKey, setDirectKey] = useState<string | null>(null);
   const markLoaded = useCallback(() => {
     setLoadedKey(key);
     markMediaLoaded(assetId);
@@ -113,9 +114,12 @@ export function MediaPoster({
             priority={priority}
             fetchPriority={fetchPriority}
             sizes={sizes}
-            unoptimized={item.fallbackSrc !== undefined || isDirectOriginal(imageSrc)}
+            unoptimized={publicStill ? directKey === key : item.fallbackSrc !== undefined || isDirectOriginal(imageSrc)}
             onLoad={markLoaded}
-            onError={markFailed}
+            onError={() => {
+              if (publicStill && directKey !== key) setDirectKey(key);
+              else markFailed();
+            }}
             className={cn("object-cover", className)}
           />
         </span>

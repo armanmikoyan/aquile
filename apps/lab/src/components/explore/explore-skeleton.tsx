@@ -10,11 +10,11 @@ import { ExploreHeader } from "./explore-header";
  */
 export function ExploreSkeleton() {
   return (
-    <PageShell>
+    <PageShell className="px-4">
       <ExploreHeader />
 
       <div aria-hidden="true">
-        <div className="sticky top-12 z-20 -mx-3 sm:-mx-5 px-3 py-2 sm:px-5 sm:py-3">
+        <div className="sticky top-12 z-20 -mx-4 sm:-mx-5 px-4 py-2 sm:px-5 sm:py-3">
           <div className="flex items-center justify-between gap-2">
             <Skeleton className="h-11 w-40 sm:w-52 rounded-lg border border-transparent lg:h-8" />
             <Skeleton className="h-11 min-w-0 rounded-lg border border-transparent flex-1 sm:w-47.5 sm:flex-none lg:h-8" />

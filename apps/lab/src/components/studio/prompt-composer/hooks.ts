@@ -20,6 +20,7 @@ import {
 } from "@/lib/generations/draft";
 import { useSelectedModel } from "@/components/studio/hooks/use-selected-model";
 import { useLoginDraft } from "@/components/studio/hooks/use-login-draft";
+import { previewTabAtom } from "@/components/studio/state";
 import { taskForAttachment } from "@/components/studio/utils";
 import { useSharedState } from "@/hooks/use-shared-state";
 import { COMPOSER_COPY } from "./constants";
@@ -61,7 +62,7 @@ export function useTypingCycle(
     return () => clearTimeout(timeout);
   }, [text, isDeleting, wordIndex, words, typeSpeed, deleteSpeed, pauseDuration, enabled, paused]);
 
-  return enabled ? text : (words[0] ?? "");
+  return text;
 }
 
 /**
@@ -124,6 +125,7 @@ export function usePromptComposer(models: readonly ModelOption[]) {
   const { signIn, user, loading: sessionLoading } = useLoginDraft("home", models);
   const setInputs = useSetAtom(inputsAtom);
   const setTask = useSetAtom(taskAtom);
+  const setPreviewTab = useSetAtom(previewTabAtom);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const attachingRef = useRef(false);
   const [mode, setMode] = useSharedState(modeAtom);
@@ -266,6 +268,7 @@ export function usePromptComposer(models: readonly ModelOption[]) {
     if (task) params.set("task", task);
     if (selectedModel) params.set("model", selectedModel.slug);
     setTask(task ?? null);
+    setPreviewTab("guide");
     setInputs([]);
     window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
     router.push(`/create/${mode}${params.size ? `?${params}` : ""}`);

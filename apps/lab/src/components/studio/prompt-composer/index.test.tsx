@@ -61,10 +61,10 @@ describe("home prompt composer", () => {
     expect(await screen.findByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
   });
 
-  it("accepts a prompt and starts a generation", async () => {
+  it("takes a prompt to Studio for review", async () => {
     renderComposer();
     await userEvent.type(prompt(), "a lighthouse in fog");
-    await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
 
     expect(routerMock.push).toHaveBeenCalledWith("/create/video?model=aquile-motion-2");
   });
@@ -86,7 +86,7 @@ describe("home prompt composer", () => {
     renderComposer();
     await userEvent.click(screen.getByRole("tab", { name: "Image" }));
     await userEvent.type(prompt(), "a soft ceramic form");
-    await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
 
     expect(routerMock.push).toHaveBeenCalledWith("/create/image?model=aquile-image-2");
   });
@@ -96,7 +96,7 @@ describe("home prompt composer", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Audio" }));
     expect(await screen.findByRole("button", { name: "Aquile Voice" })).toBeInTheDocument();
     await userEvent.type(prompt(), "a low synth drone");
-    await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
 
     expect(routerMock.push).toHaveBeenCalledWith("/create/audio?model=aquile-voice");
   });
@@ -109,7 +109,7 @@ describe("home prompt composer", () => {
       target: { files: [new File(["image"], "frame.png", { type: "image/png" })] },
     });
     await screen.findByText("frame.png");
-    await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
+    await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
     expect(routerMock.push).toHaveBeenCalledWith("/create/image?task=image_to_image&model=aquile-image-2");
   });
 

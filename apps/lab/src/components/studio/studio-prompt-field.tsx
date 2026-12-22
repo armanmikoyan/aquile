@@ -234,7 +234,7 @@ export function StudioPromptField({
           <div
             aria-hidden
             className={cn(
-              "pointer-events-none absolute inset-0 z-20 overflow-hidden whitespace-pre-wrap break-words px-3 pt-2.5 text-base md:text-xs leading-relaxed text-foreground",
+              "pointer-events-none absolute inset-0 z-20 overflow-hidden whitespace-pre-wrap break-words px-3 pt-2.5 text-base lg:pointer-fine:text-xs leading-relaxed text-foreground",
               hasReferences ? "pb-10" : "pb-2.5",
             )}
           >
@@ -292,7 +292,7 @@ export function StudioPromptField({
             aria-expanded={open}
             aria-controls={open ? "studio-prompt-references" : undefined}
             className={cn(
-              "relative z-10 min-h-28 lg:min-h-52 resize-none rounded-none border-0 bg-transparent px-3 pt-2.5 leading-relaxed text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
+              "relative z-10 min-h-28 sm:min-h-36 lg:min-h-[clamp(8rem,22dvh,16rem)] scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent px-3 pt-2.5 leading-relaxed text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
               hasReferences ? "pb-10" : "pb-2.5",
             )}
           />
@@ -300,7 +300,7 @@ export function StudioPromptField({
             <button
               type="button"
               onClick={openMentions}
-              className="absolute bottom-2 left-3 z-20 inline-flex h-7 items-center rounded-full bg-foreground/10 px-2.5 tabular-nums text-2xs text-muted-foreground transition-colors hover:bg-foreground/15 hover:text-foreground"
+              className="absolute bottom-2 left-3 z-20 inline-flex h-7 items-center rounded-full bg-foreground/10 px-2.5 tabular-nums text-2xs text-muted-foreground transition-colors hover:bg-foreground/15 hover:text-foreground after:absolute after:-inset-y-2 after:inset-x-0"
             >
               {STUDIO_COPY.controls.referenceAssets}
             </button>

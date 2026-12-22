@@ -23,7 +23,7 @@ export function MobileSidebarPanel({ panelRef, overlayRef, onClose, config, bala
         aria-modal="true"
         aria-label={SIDEBAR_COPY.navigation}
         tabIndex={-1}
-        className="bg-background shadow-overlay absolute inset-y-0 left-0 flex w-4/5 max-w-110 transform-gpu flex-col rounded-r-2xl border-r border-border outline-none will-change-transform"
+        className="bg-background shadow-overlay absolute inset-y-0 left-0 flex w-4/5 max-w-80 transform-gpu flex-col rounded-r-2xl border-r border-border outline-none will-change-transform"
         style={{ height: "100dvh" }}
       >
         <button
@@ -35,7 +35,7 @@ export function MobileSidebarPanel({ panelRef, overlayRef, onClose, config, bala
           <PanelLeftClose className="size-4.5" strokeWidth={1.8} />
         </button>
 
-        <div className="flex min-h-0 flex-1 flex-col px-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5">
           <SidebarBody
             expanded
             showToggle={false}

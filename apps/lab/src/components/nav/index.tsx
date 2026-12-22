@@ -40,7 +40,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
             ref={menuButtonRef}
             onClick={onOpenMenu}
             aria-label={NAV_COPY.openNavigation}
-            className="-ml-1 grid size-11 md:size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:hidden"
+            className="-ml-1 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:hidden"
           >
             <PanelLeft weight="bold" className="size-4.5" strokeWidth={1.8} />
           </button>

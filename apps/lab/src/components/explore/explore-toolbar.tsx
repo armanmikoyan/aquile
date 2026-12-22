@@ -10,7 +10,7 @@ export function ExploreToolbar({ kind, onKindChange, counts, query, onQueryChang
   const options = MEDIA_FILTER_OPTIONS.map((option) => ({ ...option, count: counts[option.value] }));
 
   return (
-    <div className="sticky top-12 z-20 -mx-3 sm:-mx-5 bg-background px-3 py-2 sm:px-5 sm:py-3">
+    <div className="sticky top-12 z-20 -mx-4 sm:-mx-5 bg-background px-4 py-2 sm:px-5 sm:py-3">
       <div className="flex items-center justify-between gap-2">
         <SegmentedTabs
           value={kind}

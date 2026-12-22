@@ -1,4 +1,6 @@
+import type { ModelOption } from "@/lib/catalog/types";
 import type { MediaItem } from "@/lib/media/types";
+import type { SitePayload } from "@/lib/site/types";
 
 export type HomeMediaTileProps = {
   item: MediaItem;
@@ -24,16 +26,7 @@ export type HomePricingProps = {
   pricingPoints?: string[];
 };
 
-export type HomeHeroProps = {
-  wallColumns?: MediaItem[][];
-  loading?: boolean;
-};
-
 export type HomeProps = {
-  loading?: boolean;
-  wallColumns?: MediaItem[][];
-  imageItems?: MediaItem[];
-  videoItems?: MediaItem[];
-  pricingItems?: MediaItem[];
-  pricingPoints?: string[];
+  site: Promise<SitePayload>;
+  initialModels: ModelOption[];
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/tabs";
 import { cn } from "cn";
 import { MovingTabIndicator, useMovingTabIndicator } from "@/motion/moving-tab-indicator";
@@ -9,7 +9,7 @@ import type { Icon as LucideIcon } from "@phosphor-icons/react";
 
 type SegmentedTabsOption<T extends string> = {
   value: T;
-  label: string;
+  label: ReactNode;
   icon?: LucideIcon;
   count?: number;
 };
@@ -71,9 +71,11 @@ export function SegmentedTabs<T extends string>({
               appearance === "studio"
                 ? cn(
                     "relative flex h-9 flex-none items-center gap-1.5 rounded-lg px-3 py-0 text-xs font-medium whitespace-nowrap sm:px-3.5 sm:text-xs",
+                    // Paint the selection until the moving indicator has been measured.
+                    active && !rect && "before:absolute before:-inset-px before:rounded-lg before:bg-brand/10",
                     active
                       ? "text-brand data-active:text-brand data-active:hover:text-brand"
-                      : "text-muted-foreground hover:text-foreground",
+                      : "text-muted-foreground hover:text-foreground [&_svg]:opacity-70",
                   )
                 : "flex-none gap-1.5 rounded-md px-2.5 text-xs font-medium group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-surface-hover data-active:text-foreground lg:px-2.5 lg:text-xs",
               fullWidth && "flex-1",
@@ -83,10 +85,7 @@ export function SegmentedTabs<T extends string>({
               <Icon
                 weight="bold"
                 aria-hidden
-                className={cn(
-                  appearance === "studio" ? "relative z-10 size-3.5 shrink-0" : "size-3",
-                  appearance === "studio" && (active ? "text-brand" : "text-current opacity-70"),
-                )}
+                className={appearance === "studio" ? "relative z-10 size-3.5 shrink-0" : "size-3"}
               />
             ) : null}
             <span className="relative z-10">{option.label}</span>

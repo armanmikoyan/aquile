@@ -56,7 +56,7 @@ export const COMPOSER_COPY = {
     pasteFailed: "Could not read from the clipboard.",
     waitForUpload: "Wait for the reference to finish uploading.",
   },
-  submit: "Start generation",
+  submit: "Continue to Studio",
   modeLabel: "Generation mode",
 };
 

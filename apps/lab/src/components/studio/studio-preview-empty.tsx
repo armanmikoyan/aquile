@@ -51,7 +51,7 @@ export function StudioPreviewEmpty({
   const showIcon = mode === "audio";
 
   return (
-    <div className="relative overflow-hidden lg:min-h-full lg:flex lg:flex-col lg:justify-center rounded-lg bg-surface px-3 py-4 text-center sm:px-9 sm:py-10">
+    <div className="relative overflow-hidden lg:min-h-full lg:flex lg:flex-col lg:justify-center rounded-lg bg-surface px-3 py-4 text-center sm:px-6 sm:py-6">
       {showIcon ? (
         <div className="relative mx-auto grid size-12 place-items-center rounded-lg bg-surface-hover text-foreground/90">
           <Icon weight="bold" className="size-5" strokeWidth={1.6} />
@@ -59,7 +59,7 @@ export function StudioPreviewEmpty({
       ) : null}
       <p className={cn("relative text-base font-medium tracking-[-0.01em]", showIcon && "mt-3")}>{title}</p>
       <p className="relative mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">{guide.body}</p>
-      <div className="relative mx-auto mt-4 sm:mt-6 grid w-full max-w-4xl sm:grid-cols-3 gap-2 sm:gap-3.5">
+      <div className="relative mx-auto mt-4 sm:mt-6 grid w-full max-w-3xl sm:grid-cols-3 gap-2 sm:gap-3">
         {guide.steps.map((step, index) => {
           const clip = GUIDE_CLIPS[step.clip];
 

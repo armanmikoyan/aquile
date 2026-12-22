@@ -3,64 +3,62 @@
 import { cn } from "cn";
 import { useHaptics } from "@/hooks/use-haptics";
 import type { MediaSourceFilter } from "@/lib/media/types";
+import { Skeleton } from "@/ui/skeleton";
 import { ASSETS_COPY, SOURCE_FILTERS } from "./constants";
 
-/** A quiet text rail for the second facet: the kind stays the primary tabs. */
 type SourceOption = { value: MediaSourceFilter; label: string };
 
-export function AssetsSourceFilter({
-  source,
-  counts,
-  onSourceChange,
-  options = SOURCE_FILTERS,
-  showCounts = true,
-  showLabel = true,
-}: {
+type SourceFilterProps = {
   source: MediaSourceFilter;
-  counts: Record<MediaSourceFilter, number>;
-  onSourceChange: (source: MediaSourceFilter) => void;
+  counts?: Record<MediaSourceFilter, number>;
   options?: readonly SourceOption[];
-  showCounts?: boolean;
-  showLabel?: boolean;
-}) {
+} & (
+  | { loading: true; onSourceChange?: never }
+  | { loading?: false; onSourceChange: (source: MediaSourceFilter) => void }
+);
+
+export function AssetsSourceFilter({ source, counts, onSourceChange, loading = false, options }: SourceFilterProps) {
   const { pulse } = useHaptics();
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {showLabel ? <span className="text-xs text-muted-foreground">{ASSETS_COPY.sourceLabel}</span> : null}
-
+    <div className="@container min-w-0 w-full">
       <div
         role="group"
         aria-label={ASSETS_COPY.sourceFilterLabel}
-        className="flex flex-wrap items-center gap-x-3 gap-y-1.5"
+        className={cn(
+          "flex w-fit max-w-full items-center gap-0.5 rounded-xl p-1",
+          options
+            ? "flex-wrap bg-surface @max-sm:w-full @max-sm:[&>button]:basis-1/4"
+            : "bg-surface-inset max-sm:w-full",
+        )}
       >
-        {options.map((option) => {
+        {(options ?? SOURCE_FILTERS).map((option) => {
           const active = option.value === source;
 
           return (
             <button
               key={option.value}
               type="button"
+              disabled={loading}
               aria-pressed={active}
               onClick={() => {
                 if (active) return;
                 pulse(8);
-                onSourceChange(option.value);
+                onSourceChange?.(option.value);
               }}
               className={cn(
-                "relative flex h-11 md:h-7 shrink-0 items-center gap-1 text-xs font-medium transition-colors",
-                active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                "flex h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-label font-medium transition-colors focus-visible:ring-2 focus-visible:ring-foreground lg:h-8 lg:px-3 pointer-coarse:min-h-11",
+                active ? "bg-surface-hover text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {option.label}
-              {showCounts ? (
-                <span
-                  className={cn("tabular-nums text-2xs", active ? "text-foreground/55" : "text-muted-foreground/60")}
-                >
+              {loading ? (
+                <Skeleton className="hidden h-3 w-2 rounded-sm @sm:block" />
+              ) : counts && counts.all > 0 ? (
+                <span className="hidden tabular-nums text-2xs text-muted-foreground @sm:inline">
                   {counts[option.value]}
                 </span>
               ) : null}
-              {active ? <span className="absolute inset-x-0 -bottom-1 h-px bg-foreground" /> : null}
             </button>
           );
         })}

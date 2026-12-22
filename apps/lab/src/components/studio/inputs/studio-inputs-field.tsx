@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ImagesIcon as Images } from "@phosphor-icons/react/ssr";
 import { STUDIO_COPY } from "../constants";
 import type { StudioScopedProps } from "../types";
 import type { InputRole } from "@/lib/catalog/types";
@@ -13,11 +12,7 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
   if (!studio.taskFields.inputs || studio.taskSlots.length === 0) return null;
 
   return (
-    <div className="relative mt-5">
-      <p className="flex items-center gap-1.5 text-label font-medium text-muted-foreground">
-        <Images weight="bold" className="size-3.5" />
-        {STUDIO_COPY.controls.library}
-      </p>
+    <div role="group" aria-label={STUDIO_COPY.controls.library}>
       {studio.taskSlots.map((slot) => (
         <InputSlotRow
           key={slot.role}

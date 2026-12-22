@@ -85,7 +85,7 @@ export function Assets({
   const showSkeletons = loading || (visible.length === 0 && awaitingMore && !retry);
 
   return (
-    <PageShell>
+    <PageShell className="px-4">
       <AssetsHeader picking={picking} />
       <AssetsDropZone onUploaded={addUpload} />
       <AssetsToolbar source={source} counts={counts} onSourceChange={setSource} />

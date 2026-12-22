@@ -35,7 +35,7 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
   if (!selected) return null;
 
   return (
-    <div className="w-full min-w-0 shrink-0 px-3 pt-2 pb-2 sm:pb-3 lg:px-0 lg:pt-0">
+    <div className="w-full min-w-0 shrink-0 px-4 pt-2 pb-3 lg:px-0 lg:pt-0">
       <div role="group" aria-label={STUDIO_LABELS[mode]} className="w-full">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

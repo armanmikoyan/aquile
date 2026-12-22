@@ -24,10 +24,32 @@ test.describe("routes", () => {
     const errors = collectErrors(page);
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
-    await expect(page.getByRole("button", { name: "Start generation" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continue to Studio" })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Describe your generation" })).toBeVisible();
     await expectNoHorizontalOverflow(page);
     expect(errors).toEqual([]);
+  });
+
+  test("home accepts a prompt before JavaScript loads and keeps it through hydration", async ({ page }) => {
+    const scripts = Promise.withResolvers<void>();
+    await page.route("**/_next/static/**/*.js*", async (route) => {
+      await scripts.promise;
+      await route.continue();
+    });
+    const prompt = page.getByRole("textbox", { name: "Describe your generation" });
+    try {
+      await page.goto("/", { waitUntil: "commit" });
+      await expect(prompt).toBeVisible();
+      await prompt.fill("Morning fog");
+      expect(await page.evaluate(() => document.documentElement.dataset.hydrated)).not.toBe("true");
+    } finally {
+      scripts.resolve();
+    }
+    await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
+    await expect(prompt).toBeFocused();
+    await expect(prompt).toHaveValue("Morning fog");
+    await page.getByRole("tab", { name: "Image", exact: true }).click();
+    await expect(prompt).toHaveValue("Morning fog");
   });
 
   test("video studio loads", async ({ page }) => {

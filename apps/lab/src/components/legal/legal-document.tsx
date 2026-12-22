@@ -6,7 +6,7 @@ import type { LegalDocumentViewProps } from "./types";
 
 export function LegalDocumentView({ document }: LegalDocumentViewProps) {
   return (
-    <PageShell>
+    <PageShell className="px-4">
       <PageHeader
         title={document.title}
         description={document.description}

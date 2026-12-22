@@ -17,7 +17,7 @@ import { AssetsSourceFilter } from "@/components/assets/assets-source-filter";
 import { MediaPageRetry } from "@/components/assets/media-page-retry";
 import { uploadAssetFile } from "@/components/assets/upload";
 import { ASSETS_COPY } from "@/components/assets/constants";
-import { countSources, filterAssets } from "@/components/assets/utils";
+import { filterAssets } from "@/components/assets/utils";
 import type { MediaSourceFilter } from "@/lib/media/types";
 import { STUDIO_COPY } from "../constants";
 import { slotLabel, slotSummary } from "../utils";
@@ -83,12 +83,6 @@ export function AssetPickerContent({
   const assetIds = new Set(kindAssets.map((asset) => asset.id));
   const kindAll = [...kindPresets.filter((asset) => !assetIds.has(asset.id)), ...kindAssets];
   const matchingKind = source === "favorites" ? kindFavorites : source === "viral" ? kindPresets : kindAll;
-  const counts = {
-    ...countSources(kindAssets),
-    all: kindAll.length,
-    favorites: kindFavorites.length,
-    viral: kindPresets.length,
-  };
   const needle = query.trim().toLowerCase();
   const options = (source === "viral" ? matchingKind : filterAssets(matchingKind, source, favoriteIds)).filter(
     (asset) =>
@@ -137,6 +131,22 @@ export function AssetPickerContent({
     }
   }
 
+  const emptyUploads = source === "uploaded" && !options.length && !hasMore && !loadingMore && !retry;
+  const uploadTile = (
+    <button
+      type="button"
+      onClick={() => fileInputRef.current?.click()}
+      disabled={uploading}
+      className={cn(
+        "flex aspect-square shrink-0 flex-col items-center justify-center gap-1 rounded-lg bg-surface text-foreground transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-wait disabled:opacity-60",
+        emptyUploads && "size-22",
+      )}
+    >
+      <CloudArrowUp weight="bold" className="size-6 text-brand" />
+      <span className="text-xs">{uploading ? STUDIO_COPY.controls.uploading : STUDIO_COPY.controls.upload}</span>
+    </button>
+  );
+
   return (
     <div role="region" aria-label={slotLabel(task, slot.role)} className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-start justify-between gap-3 bg-surface-inset px-4 py-3.5">
@@ -148,7 +158,7 @@ export function AssetPickerContent({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="grid size-11 md:size-6 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
+          className="grid size-11 lg:size-7 pointer-coarse:size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
         >
           <X weight="bold" className="size-3.5" />
         </button>
@@ -162,14 +172,7 @@ export function AssetPickerContent({
           ariaLabel={STUDIO_COPY.controls.search}
         />
         <div className="mt-2.5">
-          <AssetsSourceFilter
-            source={source}
-            counts={counts}
-            onSourceChange={setSource}
-            options={PICKER_SOURCE_FILTERS}
-            showCounts={false}
-            showLabel={false}
-          />
+          <AssetsSourceFilter source={source} onSourceChange={setSource} options={PICKER_SOURCE_FILTERS} />
         </div>
       </div>
 
@@ -179,27 +182,25 @@ export function AssetPickerContent({
         </p>
       ) : null}
 
-      {options.length > 0 || source === "uploaded" || loadingMore || retry || (hasMore && needle.length === 0) ? (
-        <div className="relative flex min-h-0 flex-1 flex-col">
-          <div
-            className={cn(
-              "grid min-h-0 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto p-4 sm:grid-cols-4",
-              source === "uploaded" && options.length === 0 ? "flex-none" : "flex-1",
-            )}
+      {emptyUploads ? (
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <PickerMessage
+            visual={uploadTile}
+            title={needle ? STUDIO_COPY.controls.noMatches : STUDIO_COPY.controls.noUploadsByKind[slot.kind]}
+            body={needle ? STUDIO_COPY.controls.noMatchesBody : STUDIO_COPY.controls.noUploadsBodyByKind[slot.kind]}
           >
-            {source === "uploaded" ? (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground disabled:cursor-wait disabled:opacity-60"
-              >
-                <CloudArrowUp weight="bold" className="size-5" />
-                <span className="text-xs">
-                  {uploading ? STUDIO_COPY.controls.uploading : STUDIO_COPY.controls.upload}
-                </span>
-              </button>
-            ) : null}
+            <Button asChild variant="quiet" size="sm">
+              <Link href="/explore">
+                <ArrowUpRight weight="bold" className="size-3.5" />
+                {STUDIO_COPY.controls.explore}
+              </Link>
+            </Button>
+          </PickerMessage>
+        </div>
+      ) : options.length > 0 || source === "uploaded" || loadingMore || retry || (hasMore && needle.length === 0) ? (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto p-4 sm:grid-cols-4">
+            {source === "uploaded" ? uploadTile : null}
             {options.map((asset) => {
               const selected = selectedIds.has(asset.id);
 
@@ -234,28 +235,6 @@ export function AssetPickerContent({
             {hasMore && !retry ? <div ref={sentinelRef} className="col-span-full h-6" /> : null}
           </div>
           {retry ? <MediaPageRetry onRetry={retry} /> : null}
-          {source === "uploaded" && options.length === 0 && !hasMore && !loadingMore ? (
-            <div className="pointer-events-none absolute inset-0">
-              <PickerMessage
-                icon={CloudArrowUp}
-                title={
-                  needle.length > 0 ? STUDIO_COPY.controls.noMatches : STUDIO_COPY.controls.noUploadsByKind[slot.kind]
-                }
-                body={
-                  needle.length > 0
-                    ? STUDIO_COPY.controls.noMatchesBody
-                    : STUDIO_COPY.controls.noUploadsBodyByKind[slot.kind]
-                }
-              >
-                <Button asChild size="sm">
-                  <Link href="/explore">
-                    <ArrowUpRight weight="bold" className="size-3.5" />
-                    {STUDIO_COPY.controls.explore}
-                  </Link>
-                </Button>
-              </PickerMessage>
-            </div>
-          ) : null}
         </div>
       ) : (
         <PickerEmpty

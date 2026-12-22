@@ -1,7 +1,7 @@
 "use client";
 
 import { assetKey } from "@/lib/media/utils";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
 import { useMediaLoaded } from "@/components/media-cache";
 import { PlusIcon as Plus, XIcon as X } from "@phosphor-icons/react/ssr";
@@ -31,7 +31,7 @@ function AssetThumb({ asset, onRemove }: { asset: MediaItem; onRemove: () => voi
       <button
         type="button"
         onClick={onRemove}
-        className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-background/55 text-foreground/85 transition-colors hover:bg-background/75 hover:text-foreground"
+        className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-background/55 text-foreground/85 transition-colors hover:bg-background/75 hover:text-foreground after:absolute after:-inset-2.5"
         aria-label={`${STUDIO_COPY.controls.remove} ${asset.title}`}
       >
         <X weight="bold" className="size-3" />
@@ -48,6 +48,7 @@ export function InputSlotRow({
   onClose,
 }: StudioScopedProps & { slot: InputSlot; open: boolean; onOpen: () => void; onClose: () => void }) {
   const task = studio.task;
+  const summaryId = useId();
   const selected = referenceEntries(studio.inputs, [...studio.assets, ...studio.favorites], studio.presets).filter(
     (reference) => reference.input.role === slot.role,
   );
@@ -57,17 +58,19 @@ export function InputSlotRow({
   if (!task) return null;
 
   return (
-    <div key={`${slot.role}-${studio.validation.version}`} className={cn("mt-4 first:mt-3", missing && "field-shake")}>
-      <div className="flex items-start justify-between gap-3">
+    <div key={`${slot.role}-${studio.validation.version}`} className={cn("mt-3 first:mt-0", missing && "field-shake")}>
+      <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-medium text-foreground/90">{slotLabel(task, slot.role)}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{slotSummary(task, slot)}</p>
+          <p id={summaryId} className="mt-0.5 text-label text-muted-foreground">
+            {slotSummary(task, slot)}
+          </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <StudioFieldBadge required={slot.min > 0} missing={missing} />
         </div>
       </div>
-      <div className="relative mt-2 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-wrap gap-2">
         <Popover open={open} onOpenChange={(next) => (next ? onOpen() : onClose())}>
           <PopoverTrigger asChild>
             <button
@@ -75,9 +78,10 @@ export function InputSlotRow({
               data-studio-input-add
               disabled={full}
               aria-label={`${STUDIO_COPY.controls.addReference}: ${slotLabel(task, slot.role)}`}
-              className="flex size-17.5 flex-col items-center justify-center gap-1.5 rounded-lg bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-hover disabled:hover:text-muted-foreground"
+              aria-describedby={summaryId}
+              className="flex size-17.5 flex-col items-center justify-center gap-1 rounded-lg bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Plus weight="bold" className="size-3.5" />
+              <Plus weight="bold" className="size-5 text-brand" />
               <span className="text-xs">{STUDIO_COPY.controls.add}</span>
             </button>
           </PopoverTrigger>
@@ -88,7 +92,7 @@ export function InputSlotRow({
             align="start"
             sideOffset={12}
             collisionPadding={12}
-            className="flex h-[min(35rem,calc(100dvh-2rem))] w-[min(35rem,calc(100vw-2rem))] flex-col overflow-hidden"
+            className="flex h-[min(35rem,calc(100dvh-2rem))] w-[min(35rem,calc(100vw-2rem))] flex-col overflow-hidden lg:max-w-[var(--radix-popover-content-available-width)]"
           >
             <AssetPickerContent studio={studio} slot={slot} onClose={onClose} />
           </PopoverContent>

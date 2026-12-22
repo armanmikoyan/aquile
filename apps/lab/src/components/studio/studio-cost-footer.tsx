@@ -43,7 +43,7 @@ export function StudioCostFooter({
   const atLimit = studio.activeRenderCount >= studio.maxRenders;
 
   return (
-    <div className="sticky bottom-0 z-30 bg-surface px-3 pt-2 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:static lg:p-4">
+    <div className="sticky bottom-[var(--consent-height,0px)] z-10 bg-surface px-4 pt-2 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:static lg:p-4 [@media(max-height:44rem)]:static">
       {showFunds ? (
         <div role="alert" className="mb-2 rounded-lg bg-danger/10 px-2.5 py-2">
           <div className="flex items-center justify-between gap-2">

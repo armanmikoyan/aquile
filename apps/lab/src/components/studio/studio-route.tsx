@@ -1,25 +1,17 @@
 "use client";
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { unwrap } from "jotai/utils";
 import { atom, useAtomValue } from "jotai";
 import { useSessionUser } from "@/components/auth/hooks";
-import { shellChromeAtom } from "@/components/shell/state";
+import { useStudioShell } from "@/components/shell/state";
 import { STUDIO_LABELS } from "./constants";
 import { Studio } from "./index";
 import type { StudioRouteProps } from "./types";
 import { generationToRender } from "./utils";
 
-const subscribe = () => () => {};
-const chromeAtom = unwrap(shellChromeAtom);
 export function StudioRoute({ mode, initialModels, historyPromise }: StudioRouteProps) {
-  const hydrated = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-  const chrome = useAtomValue(chromeAtom);
-  const studio = hydrated ? chrome?.studio : undefined;
+  const { hydrated, studio } = useStudioShell();
   const models = studio?.models ?? initialModels;
   const pageAtom = useMemo(() => unwrap(atom(() => historyPromise)), [historyPromise]);
   const history = useAtomValue(pageAtom);

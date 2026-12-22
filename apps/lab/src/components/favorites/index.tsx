@@ -70,7 +70,7 @@ export function Favorites({
   const showSkeleton = loading || (visible.length === 0 && awaitingMore && !retry);
 
   return (
-    <PageShell>
+    <PageShell className="px-4">
       <FavoritesHeader />
 
       {empty ? (

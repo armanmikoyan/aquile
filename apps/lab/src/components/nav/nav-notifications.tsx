@@ -25,7 +25,7 @@ export function NavNotifications({ notifications: initial = [] }: { notification
         <Button
           variant="ghost"
           size="icon"
-          className="relative size-11 md:size-8 rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+          className="relative size-11 lg:pointer-fine:size-8 rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground"
           aria-label={NOTIFICATIONS_COPY.label}
         >
           <Bell weight="bold" className="size-4.25" />

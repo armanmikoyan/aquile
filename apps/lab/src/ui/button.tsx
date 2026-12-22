@@ -3,9 +3,10 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { Slot } from "radix-ui";
 
-const OUTLINE = "bg-surface text-foreground hover:bg-surface-hover aria-expanded:bg-surface-hover";
-const GHOST =
-  "hover:bg-surface-hover hover:text-foreground aria-expanded:bg-surface-hover aria-expanded:text-foreground";
+// Touch sheets already dim the page. Keep their trigger at its resting colour.
+const EXPANDED = "lg:pointer-fine:aria-expanded:bg-surface-hover lg:pointer-fine:aria-expanded:text-foreground";
+const OUTLINE = `bg-surface text-foreground hover:bg-surface-hover ${EXPANDED}`;
+const GHOST = `hover:bg-surface-hover hover:text-foreground ${EXPANDED}`;
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-lg  text-xs font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,transform] outline-none select-none duration-120 active:duration-80 focus-visible:ring-2 focus-visible:ring-foreground/50 aria-[haspopup=menu]:focus-visible:border-transparent aria-[haspopup=menu]:focus-visible:bg-surface-hover aria-[haspopup=menu]:focus-visible:ring-0 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger/50 aria-invalid:ring-3 aria-invalid:ring-danger/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -17,8 +18,7 @@ const buttonVariants = cva(
         outline: OUTLINE,
         subtle: cn(OUTLINE, "bg-surface text-foreground hover:bg-surface-hover hover:text-foreground"),
         line: cn(OUTLINE, "bg-transparent text-foreground hover:bg-surface-hover"),
-        secondary:
-          "bg-surface-inset text-foreground hover:bg-surface-hover aria-expanded:bg-surface-hover aria-expanded:text-foreground",
+        secondary: `bg-surface-inset text-foreground hover:bg-surface-hover ${EXPANDED}`,
         ghost: GHOST,
         quiet: cn(GHOST, "text-foreground/70 hover:bg-surface-hover hover:text-foreground"),
         destructive:

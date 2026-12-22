@@ -15,11 +15,11 @@ export function StudioControls({ studio }: StudioScopedProps) {
   const { taskFields } = studio;
   const showAspect = taskFields.aspect && studio.aspectOptions.length > 0;
   const showResolution = taskFields.resolution && studio.resolutionOptions.some((option) => option !== "Original");
-  const hasShape = showAspect || showResolution;
-  const pairedShape = showAspect && showResolution;
+  const showDuration = taskFields.duration && studio.durationOptions.length > 0;
+  const settingsCount = Number(showAspect) + Number(showResolution) + Number(showDuration);
 
   return (
-    <div className="flex w-full shrink-0 flex-col lg:mt-2 lg:mb-3 lg:ml-3 lg:w-90 lg:min-h-0">
+    <div className="flex w-full shrink-0 flex-col lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-2 lg:mb-4 lg:ml-4 lg:w-96 lg:min-h-0 xl:w-104">
       <StudioTaskSelect
         mode={studio.mode}
         task={studio.task}
@@ -27,19 +27,21 @@ export function StudioControls({ studio }: StudioScopedProps) {
         onTaskChange={studio.setTask}
       />
       <aside className="flex min-h-0 flex-1 flex-col bg-surface lg:overflow-hidden lg:rounded-lg">
-        <div className="min-h-0 flex-1 overflow-y-auto p-3 lg:p-4 [&>div:first-child]:mt-0 max-lg:[&>div+div]:mt-3">
-          <StudioInputsField studio={studio} />
+        <div className="relative isolate min-h-0 flex-1 space-y-3 p-4 lg:space-y-4 lg:overflow-y-auto [&>div]:mt-0">
           <StudioModelField studio={studio} />
-          {hasShape ? (
-            <div className={cn("mt-5 grid gap-3 [&>div]:mt-0", pairedShape && "grid-cols-2")}>
+          {taskFields.prompt ? <StudioPromptField studio={studio} /> : null}
+          <StudioInputsField studio={studio} />
+          {settingsCount > 0 ? (
+            <div
+              className={cn(
+                "grid gap-2 [&>div]:mt-0 [&>div]:min-w-0",
+                settingsCount === 2 && "grid-cols-2",
+                settingsCount === 3 && "grid-cols-3 max-sm:[&>div>p>svg]:hidden max-sm:[&_button]:px-2",
+              )}
+            >
               {showAspect ? <StudioAspectField studio={studio} /> : null}
               {showResolution ? <StudioResolutionField studio={studio} /> : null}
-            </div>
-          ) : null}
-          {taskFields.duration && studio.durationOptions.length > 0 ? <StudioDurationField studio={studio} /> : null}
-          {taskFields.prompt ? (
-            <div className="mt-5">
-              <StudioPromptField studio={studio} />
+              {showDuration ? <StudioDurationField studio={studio} /> : null}
             </div>
           ) : null}
         </div>

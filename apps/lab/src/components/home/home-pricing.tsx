@@ -14,7 +14,7 @@ export function HomePricing({ loading, items = [], pricingPoints = PRICING_POINT
 
   return (
     <section>
-      <div className="w-full px-3 pt-7 sm:px-5 sm:pt-16">
+      <div className="w-full px-4 pt-7 sm:px-5 sm:pt-16">
         <SectionHeader
           title={
             <>

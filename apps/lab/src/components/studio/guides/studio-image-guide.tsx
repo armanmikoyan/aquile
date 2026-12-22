@@ -15,7 +15,7 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task, se
   return (
     <section
       ref={stage}
-      className="@container mx-auto max-w-5xl lg:min-h-full lg:flex lg:flex-col lg:justify-center rounded-lg bg-surface px-3 py-4 sm:py-8 sm:px-6"
+      className="@container mx-auto lg:min-h-full lg:flex lg:flex-col lg:justify-center rounded-lg bg-surface px-3 py-4 sm:py-6 sm:px-6"
     >
       <div className="relative mb-3 sm:mb-6 text-center">
         <h2 className="text-lg">{title}</h2>
@@ -31,7 +31,7 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task, se
           </button>
         )}
       </div>
-      <ol className="grid gap-4 @2xl:grid-cols-3 @2xl:gap-4">
+      <ol className="mx-auto grid w-full max-w-3xl gap-4 @2xl:grid-cols-3">
         {guide.steps.map(({ art, title: heading, detail }, index) => {
           const Demo = {
             references: ReferencesDemo,
@@ -43,7 +43,7 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task, se
             result: ResultDemo,
           }[art];
           return (
-            <li key={art} className="mx-auto w-full max-w-sm">
+            <li key={art} className="mx-auto min-w-0 w-full max-w-sm">
               <div className="relative isolate grid aspect-4/3 min-h-52 place-items-center overflow-hidden rounded-xl bg-background">
                 <Demo settings={settings} guide={guide} frame={frame} />
               </div>
