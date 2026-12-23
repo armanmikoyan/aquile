@@ -65,3 +65,10 @@ export const MODE_OPTIONS: { value: GenerationMode; label: string }[] = [
   { value: "video", label: COMPOSER_COPY.modeLabels.video },
   { value: "audio", label: COMPOSER_COPY.modeLabels.audio },
 ];
+
+export const MOBILE_VIDEO_IDEAS = [
+  "A slow dolly through a neon-lit Tokyo alley in the rain.",
+  "A fashion shoot on a salt flat at golden hour.",
+  "An astronaut drifting through a violet nebula.",
+  "Liquid chrome folds into a face under studio lights.",
+] as const;

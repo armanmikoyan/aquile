@@ -69,6 +69,7 @@ type MediaControlsProps = {
   duration: number;
   durationLabel: string;
   showVolume?: boolean;
+  compact?: boolean;
   onTogglePlay: () => void;
   onToggleMute: () => void;
   onVolumeChange: (volume: number) => void;
@@ -84,6 +85,7 @@ export function MediaControls({
   duration,
   durationLabel,
   showVolume = true,
+  compact = false,
   onTogglePlay,
   onToggleMute,
   onVolumeChange,
@@ -91,8 +93,13 @@ export function MediaControls({
   onFullscreen,
 }: MediaControlsProps) {
   return (
-    <div className="rounded-xl bg-surface-inset px-3 py-1.5 text-foreground shadow-[0_1rem_3rem_-1rem_rgba(0,0,0,0.7)] backdrop-blur-2xl">
-      <div className="flex items-center gap-2">
+    <div
+      className={cn(
+        "bg-surface-inset text-foreground shadow-[0_1rem_3rem_-1rem_rgba(0,0,0,0.7)] backdrop-blur-2xl",
+        compact ? "mx-auto max-w-lg rounded-lg px-1.5 py-0 [&_svg]:size-4 [&_button]:size-9" : "rounded-xl px-3 py-1.5",
+      )}
+    >
+      <div className={cn("flex items-center", compact ? "gap-1" : "gap-2")}>
         <button
           type="button"
           onClick={onTogglePlay}
@@ -122,7 +129,7 @@ export function MediaControls({
               max={1}
               label="Volume"
               onChange={onVolumeChange}
-              className="w-14 sm:w-20"
+              className={compact ? "h-8 w-10 sm:w-14" : "w-14 sm:w-20"}
             />
           </div>
         ) : null}
@@ -131,7 +138,13 @@ export function MediaControls({
           {formatClock(currentTime)}
         </span>
 
-        <FlatRange value={currentTime} max={duration} label="Seek" onChange={onSeek} className="min-w-0 flex-1" />
+        <FlatRange
+          value={currentTime}
+          max={duration}
+          label="Seek"
+          onChange={onSeek}
+          className={cn("min-w-0 flex-1", compact && "h-8")}
+        />
 
         <span className="shrink-0 tabular-nums text-2xs text-foreground/55">
           {duration > 0 ? formatClock(duration) : durationLabel}

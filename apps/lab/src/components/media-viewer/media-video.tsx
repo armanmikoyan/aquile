@@ -121,8 +121,9 @@ export function MediaVideo({ item, autoPlay = true, showVolume = true, durationL
       </div>
 
       {failed ? null : (
-        <div className="mt-auto shrink-0 px-3 pb-2 sm:px-5 sm:pb-3">
+        <div className="mt-auto shrink-0 px-5 pb-2 sm:pb-3">
           <MediaControls
+            compact
             playing={playing}
             muted={muted}
             volume={volume}
