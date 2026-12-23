@@ -103,7 +103,7 @@ pages. The engine remains authoritative for user data and billing.
 ## Brand
 
 The product is **Aquile.ai**. The horizontal lockup (`aquile-logo.svg`),
-the nav mark (`aquile-mark.svg`) and the app icons (`favicon.ico`,
+the nav mark (`aquile-mark.svg`) and the app icons (`favicon.svg`, `favicon.ico`,
 `icon-192.png`, `apple-icon.png`) are in `apps/lab/public/brand`, declared
 through `metadata.icons` in `apps/lab/src/app/layout.tsx`; `/favicon.ico` is
 rewritten there. The share image is `apps/lab/public/images/social.png`.
