@@ -42,7 +42,7 @@ function MediaViewer({ item, favorite, onClose }: MediaViewerProps) {
 
           <aside
             data-expanded={expanded}
-            className="group/details relative isolate flex shrink-0 max-lg:h-[calc(9.5rem_+_env(safe-area-inset-bottom))] max-lg:min-h-[calc(9.5rem_+_env(safe-area-inset-bottom))] lg:min-h-0 flex-col overflow-hidden rounded-t-2xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-overlay max-lg:data-[expanded=true]:mx-2 transition-[height,margin-inline] duration-200 ease-out data-[dragging]:transition-none max-lg:data-[expanded=true]:h-[58dvh] max-lg:max-h-[58dvh] motion-reduce:transition-none lg:rounded-2xl lg:pb-0"
+            className="group/details relative isolate flex shrink-0 max-lg:h-[calc(6.75rem_+_env(safe-area-inset-bottom))] max-lg:min-h-[calc(6.75rem_+_env(safe-area-inset-bottom))] lg:min-h-0 flex-col overflow-hidden rounded-t-2xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-overlay transition-[height] duration-200 ease-out data-[dragging]:transition-none max-lg:data-[expanded=true]:h-[72dvh] max-lg:max-h-[72dvh] motion-reduce:transition-none lg:rounded-2xl lg:pb-0"
           >
             <SheetHandle
               className="h-8"
