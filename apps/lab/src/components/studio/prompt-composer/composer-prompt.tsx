@@ -16,7 +16,7 @@ export function ComposerPrompt({ composer: { prompt, setPrompt, submit, mode } }
   }, [setPrompt]);
 
   return (
-    <div className="relative">
+    <div className="relative min-w-0 flex-1">
       <Textarea
         ref={field}
         placeholder=" "
@@ -28,7 +28,7 @@ export function ComposerPrompt({ composer: { prompt, setPrompt, submit, mode } }
             submit();
           }
         }}
-        className="peer min-h-11 h-11 max-lg:focus:h-20 lg:h-19.5 [@media(height<23rem)]:h-11 [@media(height<23rem)]:min-h-11 resize-none overflow-y-auto border-0 bg-transparent hover:bg-transparent focus:bg-transparent caret-brand px-3 py-2 text-sm lg:text-xs leading-relaxed shadow-none field-sizing-fixed placeholder:text-muted-foreground/80 focus-visible:ring-0"
+        className="peer min-h-11 h-11 @lg:max-lg:focus:h-20 @lg:lg:h-19.5 [@media(height<23rem)]:h-11 [@media(height<23rem)]:min-h-11 resize-none overflow-y-auto border-0 bg-transparent hover:bg-transparent focus:bg-transparent caret-brand px-3 py-2 text-sm lg:text-xs leading-relaxed shadow-none field-sizing-fixed placeholder:text-muted-foreground/80 focus-visible:ring-0"
         aria-label={COMPOSER_COPY.promptLabel}
       />
       {prompt.length === 0 ? <ComposerTypingHint mode={mode} /> : null}

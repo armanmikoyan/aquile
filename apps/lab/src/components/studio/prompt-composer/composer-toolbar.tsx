@@ -10,21 +10,16 @@ import type { ComposerProps } from "./types";
 
 export function ComposerToolbar({ composer }: ComposerProps) {
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-1 px-0.5 pb-0.5 @lg:flex @lg:flex-wrap @lg:gap-1">
-      {/* DOM order is the desktop order; mobile order puts the model first. */}
-      <div className="order-2 justify-self-end flex min-w-0 items-center gap-1 @lg:order-none @lg:contents">
+    <div className="contents @lg:flex @lg:flex-wrap @lg:items-center @lg:gap-1 @lg:px-0.5 @lg:pb-0.5">
+      <div className="hidden @lg:contents">
         <ComposerAttachMenu composer={composer} />
+        <span className="h-3.5 w-px shrink-0 bg-surface-hover" />
       </div>
-
-      <span className="hidden h-3.5 w-px shrink-0 bg-surface-hover @lg:block" />
-
-      <div className="order-1 flex w-full min-w-0 items-center gap-1 @lg:order-none @lg:contents">
+      <div className="order-first @lg:contents">
         <ComposerModelMenu composer={composer} />
       </div>
-
-      <span className="hidden @lg:block order-3 h-3.5 w-px shrink-0 bg-surface-hover @lg:order-none" />
-
-      <div className="order-4 flex min-w-0 items-center gap-0 overflow-x-auto no-scrollbar @max-xl:[&_button]:px-1.5 @lg:order-none @lg:contents">
+      <div className="hidden @lg:contents @max-xl:[&_button]:px-1.5">
+        <span className="h-3.5 w-px shrink-0 bg-surface-hover" />
         {composer.mode === "audio" ? null : (
           <>
             <ComposerAspectMenu composer={composer} />
@@ -42,9 +37,7 @@ export function ComposerToolbar({ composer }: ComposerProps) {
         )}
       </div>
 
-      <div className="order-5 ml-auto flex items-center gap-1 @lg:order-none @lg:contents">
-        <ComposerSubmit />
-      </div>
+      <ComposerSubmit />
     </div>
   );
 }
