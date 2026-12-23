@@ -14,9 +14,9 @@ function HomeWall({ site }: Pick<HomeProps, "site">) {
 
 function WallSkeleton() {
   return (
-    <div aria-hidden className="flex gap-2 px-4">
+    <div aria-hidden className="flex gap-gallery px-gallery sm:gap-2 sm:px-4">
       {WALL_COLUMN_VISIBILITY.map((visibility, index) => (
-        <div key={index} className={`flex min-w-0 flex-1 flex-col gap-2 ${visibility}`}>
+        <div key={index} className={`flex min-w-0 flex-1 flex-col gap-gallery sm:gap-2 ${visibility}`}>
           {[0, 1, 2].map((tile) => (
             <div key={tile} className={WALL_TILE_CLASS}>
               <MediaSkeleton />
@@ -36,7 +36,7 @@ export function HomeHero({ site, initialModels }: HomeProps) {
           <HomeWall site={site} />
         </Suspense>
       </div>
-      <div className="relative z-10 px-2 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom),var(--consent-height,0px))] sm:px-4 md:pb-[max(1.25rem,env(safe-area-inset-bottom),var(--consent-height,0px))] @min-[60rem]/hero:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <div className="relative z-10 px-1 pt-1 pb-[max(.5rem,env(safe-area-inset-bottom))] sm:px-4 md:pb-[max(1.25rem,env(safe-area-inset-bottom))] @min-[60rem]/hero:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <HomeComposer initialModels={initialModels} />
       </div>
     </section>

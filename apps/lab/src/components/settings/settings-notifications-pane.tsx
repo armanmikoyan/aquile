@@ -20,7 +20,7 @@ export function SettingsNotificationsPane({ notifications: initial = [] }: { not
       <PaneHeader title={SETTINGS_COPY.notifications.title} description={SETTINGS_COPY.notifications.description} />
       <div className="p-3 sm:p-5">
         {notifications.length === 0 ? (
-          <p className="text-xs text-muted-foreground">{SETTINGS_COPY.notifications.empty}</p>
+          <p className="py-6 text-center text-xs text-muted-foreground">{SETTINGS_COPY.notifications.empty}</p>
         ) : (
           <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
             {notifications.map((notification) => (

@@ -74,7 +74,7 @@ describe("video wall", () => {
     mockViewport(390);
     const { container } = render(<VideoWall columns={testWallColumns} />);
 
-    expect(container.querySelector(".wall-column")?.parentElement).toHaveClass("gap-2");
+    expect(container.querySelector(".wall-column")?.parentElement).toHaveClass("gap-gallery", "px-gallery", "sm:gap-2");
   });
 
   it("mirrors the slow and fast speeds from the edges", () => {

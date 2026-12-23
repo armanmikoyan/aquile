@@ -1,4 +1,5 @@
 "use client";
+import { SheetHandle } from "@/ui/sheet-handle";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -321,6 +322,12 @@ export function StudioPromptField({
               }}
               className="bg-surface-raised shadow-floating z-50 flex flex-col overflow-hidden rounded-lg"
             >
+              <SheetHandle
+                onClick={() => {
+                  setMention(null);
+                  setMenuRect(null);
+                }}
+              />
               <div className="flex items-center justify-between px-2.5 py-2">
                 <span className="text-label font-medium text-muted-foreground">Attached references</span>
                 <span className="tabular-nums text-2xs text-muted-foreground">{options.length}</span>

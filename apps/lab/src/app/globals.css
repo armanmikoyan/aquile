@@ -10,6 +10,7 @@
 }
 
 @theme static {
+  --spacing-gallery: 0.12rem;
   --color-background: #0b0d10;
   --color-surface: #12151a;
   --color-surface-inset: #191d24;
@@ -53,7 +54,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist);
+  --font-sans: var(--font-outfit);
   --font-heading: var(--font-outfit);
   --shadow-floating: 0 12px 32px #0005, 0 2px 6px #0002;
   --shadow-overlay: 0 24px 64px #0007, 0 8px 24px #0003;
@@ -85,7 +86,7 @@
   h5,
   h6,
   [role="heading"] {
-    @apply font-heading font-bold;
+    @apply font-heading font-semibold;
   }
 
   label:has(+ :is(input, textarea):focus),
@@ -94,7 +95,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-medium;
+    @apply bg-background text-foreground font-normal;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -271,8 +272,7 @@
 .wall-column-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding-bottom: 0.5rem;
+  @apply gap-gallery pb-gallery sm:gap-2 sm:pb-2;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -349,10 +349,12 @@
     max-width: none;
     max-height: 85dvh !important;
     border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
-    background-color: var(--color-surface-inset);
+    background-color: var(--color-surface-raised);
     box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-background) 68%, transparent);
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     overscroll-behavior: contain;
+    /* Desktop duration utilities otherwise tween every drag position. */
+    transition: none;
     animation: sheet-enter 180ms ease-out;
   }
   [data-reference-picker] {
@@ -369,7 +371,7 @@
   }
   [data-slot="dropdown-menu-content"] {
     padding-inline: 0.625rem;
-    padding-top: 0.625rem;
+    padding-top: 0;
   }
 }
 
@@ -407,6 +409,7 @@
     width: 100%;
     border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
+    transition: none;
     animation: sheet-enter 180ms ease-out;
     max-height: 90dvh;
     overflow-y: auto;
@@ -419,7 +422,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: none !important;
     aspect-ratio: auto !important;
-    gap: 0.5rem;
+    gap: var(--spacing-gallery);
   }
   .explore-board > * {
     grid-area: auto;

@@ -54,7 +54,7 @@ export function HomeMediaTile({
       ref={observeTile}
       href={`/create/${item.kind}`}
       style={tileAspect ? { aspectRatio: tileAspect } : undefined}
-      className={cn("group relative block w-full overflow-hidden rounded-xl", className)}
+      className={cn("group relative block w-full overflow-hidden rounded-sm sm:rounded-xl", className)}
     >
       <MediaPoster
         item={item}

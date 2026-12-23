@@ -10,7 +10,7 @@ export function HomeImages({ loading, items = [] }: HomeSectionProps) {
 
   return (
     <section>
-      <div className="w-full px-4 pt-7 sm:px-5 sm:pt-16">
+      <div className="w-full px-3 pt-6 sm:px-5 sm:pt-16">
         <SectionHeader
           title={
             <>
@@ -21,12 +21,12 @@ export function HomeImages({ loading, items = [] }: HomeSectionProps) {
           }
           size="display"
           description={HOME_COPY.images.description}
-          className="mb-6"
+          className="mb-4 sm:mb-6"
         />
 
         <div className="relative">
-          <div className="overflow-hidden lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
-            <div className="grid grid-cols-2 auto-rows-[12rem] gap-2 md:auto-rows-[16rem] lg:h-full lg:auto-rows-auto lg:grid-cols-12 lg:grid-rows-10">
+          <div className="-mx-[calc(.75rem-var(--spacing-gallery))] overflow-hidden sm:mx-0 lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
+            <div className="grid grid-cols-2 auto-rows-[12rem] gap-gallery sm:gap-2 md:auto-rows-[16rem] lg:h-full lg:auto-rows-auto lg:grid-cols-12 lg:grid-rows-10">
               {cells.map((item, index) =>
                 item ? (
                   <HomeMediaTile
@@ -37,7 +37,10 @@ export function HomeImages({ loading, items = [] }: HomeSectionProps) {
                     className={`h-full ${IMAGE_GRID_CELLS[index]}`}
                   />
                 ) : (
-                  <div key={index} className={`relative h-full overflow-hidden rounded-xl ${IMAGE_GRID_CELLS[index]}`}>
+                  <div
+                    key={index}
+                    className={`relative h-full overflow-hidden rounded-sm sm:rounded-xl ${IMAGE_GRID_CELLS[index]}`}
+                  >
                     <MediaSkeleton />
                   </div>
                 ),

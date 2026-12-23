@@ -11,7 +11,7 @@ export function Explore({
   favoriteIds?: string[] | Promise<string[]>;
 }) {
   return (
-    <PageShell className="px-4">
+    <PageShell className="flex min-h-[inherit] flex-col">
       <ExploreHeader />
       <ExploreGallery items={items} favoriteIds={favoriteIds} />
     </PageShell>

@@ -31,6 +31,8 @@ source of truth for colour, type and radius. Never invent a one-off style.
 - Fonts are Geist (`font-sans`) and Outfit (`font-heading`) only.
 - Studio reference slots use the same clickable tile for optional and required
   inputs. Keep the whole tile interactive, including when no media is attached.
+- Mobile sheets must share the Assets viewer's drag handling. Allow a pull
+  from the sheet body, not just the handle, and let scrollable content scroll first.
 - Give each loading tile or text bar its own `skeleton-pulse` class. Keep the surrounding layout stable.
 - No decorative gradients or borders. Functional media scrims may fade to
   transparent, and separators are allowed where surface tone and spacing are

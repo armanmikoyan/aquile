@@ -10,7 +10,7 @@ export function HomeVideos({ loading, items = [] }: HomeSectionProps) {
 
   return (
     <section>
-      <div className="w-full px-4 pt-7 sm:px-5 sm:pt-16">
+      <div className="w-full px-3 pt-6 sm:px-5 sm:pt-16">
         <SectionHeader
           title={
             <>
@@ -21,12 +21,12 @@ export function HomeVideos({ loading, items = [] }: HomeSectionProps) {
           }
           size="display"
           description={HOME_COPY.videos.description}
-          className="mb-6"
+          className="mb-4 sm:mb-6"
         />
 
         <div className="relative">
-          <div className="overflow-hidden lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
-            <div className="grid grid-cols-2 auto-rows-[10rem] gap-2 md:grid-cols-3 md:auto-rows-[12rem] lg:h-full lg:auto-rows-auto lg:grid-cols-12 lg:grid-rows-12">
+          <div className="-mx-[calc(.75rem-var(--spacing-gallery))] overflow-hidden sm:mx-0 lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
+            <div className="grid grid-cols-2 auto-rows-[10rem] gap-gallery sm:gap-2 md:grid-cols-3 md:auto-rows-[12rem] lg:h-full lg:auto-rows-auto lg:grid-cols-12 lg:grid-rows-12">
               {cells.map((item, index) =>
                 item ? (
                   <HomeMediaTile
@@ -45,7 +45,7 @@ export function HomeVideos({ loading, items = [] }: HomeSectionProps) {
                 ) : (
                   <div
                     key={index}
-                    className={`relative h-full overflow-hidden rounded-xl ${index === VIDEO_GRID_CELLS.length - 1 ? "col-span-2 md:col-span-1" : ""} ${VIDEO_GRID_CELLS[index]}`}
+                    className={`relative h-full overflow-hidden rounded-sm sm:rounded-xl ${index === VIDEO_GRID_CELLS.length - 1 ? "col-span-2 md:col-span-1" : ""} ${VIDEO_GRID_CELLS[index]}`}
                   >
                     <MediaSkeleton />
                   </div>

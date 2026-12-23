@@ -5,7 +5,7 @@ import { FavoritesHeader } from "./favorites-header";
 /** The header is static, so only the saved frames wait behind placeholders. */
 export function FavoritesSkeleton() {
   return (
-    <PageShell className="px-4">
+    <PageShell>
       <FavoritesHeader />
       <MediaGridSkeleton className="mt-3 sm:mt-5" />
     </PageShell>

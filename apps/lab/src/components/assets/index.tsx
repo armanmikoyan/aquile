@@ -85,12 +85,12 @@ export function Assets({
   const showSkeletons = loading || (visible.length === 0 && awaitingMore && !retry);
 
   return (
-    <PageShell className="px-4">
+    <PageShell className="flex flex-1 flex-col">
       <AssetsHeader picking={picking} />
       <AssetsDropZone onUploaded={addUpload} />
       <AssetsToolbar source={source} counts={counts} onSourceChange={setSource} />
 
-      {empty ? <GenerateEmptyState kind="assets" trending={trending} className="mt-3" /> : null}
+      {empty ? <GenerateEmptyState kind="assets" trending={trending} className="mt-3 flex flex-1 flex-col" /> : null}
 
       {filterEmpty ? (
         <EmptyState
@@ -102,7 +102,7 @@ export function Assets({
               {ASSETS_COPY.showAll}
             </Button>
           }
-          className="mt-3"
+          className="mt-3 flex-1"
         />
       ) : null}
 

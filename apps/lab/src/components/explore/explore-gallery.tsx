@@ -9,7 +9,7 @@ export function ExploreGallery({ items = [], favoriteIds = [] }: ExploreGalleryI
   const gallery = useExploreGallery(items);
 
   return (
-    <div>
+    <div className="flex flex-1 flex-col">
       <ExploreToolbar
         kind={gallery.kind}
         onKindChange={gallery.setKind}

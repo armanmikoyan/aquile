@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { SheetHandle } from "@/ui/sheet-handle";
 import { Dialog, DialogContent } from "@/ui/dialog";
 import { MediaBackdrop } from "./media-backdrop";
 import { MediaInfo } from "./media-info";
@@ -15,6 +16,7 @@ export function useMediaViewer(): MediaViewerContextValue {
 
 function MediaViewer({ item, favorite, onClose }: MediaViewerProps) {
   const [liked, setLiked] = useState(favorite);
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <Dialog
@@ -26,16 +28,27 @@ function MediaViewer({ item, favorite, onClose }: MediaViewerProps) {
       <DialogContent
         data-fullscreen
         showCloseButton={false}
-        className="inset-0 top-0 left-0 flex h-svh max-h-svh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-background p-0 ring-0 sm:max-w-none"
+        className="inset-0 top-0 left-0 flex h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-background p-0 ring-0 sm:max-w-none"
       >
         <MediaBackdrop item={item} />
 
-        <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-2 p-2 sm:gap-3 sm:p-3 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-1 lg:p-4">
-          <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-2xl bg-foreground/2 shadow-[0_2rem_6rem_-3rem_rgba(0,0,0,0.9)]">
+        <div
+          data-sheet-root
+          className="relative z-10 flex min-h-0 flex-1 flex-col lg:gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-1 lg:p-4"
+        >
+          <div className="relative isolate min-h-0 flex-1 overflow-hidden lg:rounded-2xl lg:shadow-overlay">
             <MediaStage item={item} />
           </div>
 
-          <aside className="relative isolate flex h-[42svh] min-h-0 shrink-0 flex-col overflow-hidden rounded-2xl bg-surface shadow-[0_2rem_6rem_-3rem_rgba(0,0,0,0.9)] lg:h-auto">
+          <aside
+            data-expanded={expanded}
+            className="group/details relative isolate flex shrink-0 max-lg:h-[max(22dvh,11.125rem_+_env(safe-area-inset-bottom))] max-lg:min-h-[max(22dvh,11.125rem_+_env(safe-area-inset-bottom))] lg:min-h-0 flex-col overflow-hidden rounded-t-2xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-overlay transition-[height] duration-200 ease-out data-[dragging]:transition-none max-lg:data-[expanded=true]:h-[70dvh] max-lg:max-h-[70dvh] motion-reduce:transition-none lg:rounded-2xl lg:pb-0"
+          >
+            <SheetHandle
+              aria-label={expanded ? "Collapse asset details" : "Expand asset details"}
+              expanded={expanded}
+              onExpandedChange={setExpanded}
+            />
             <MediaInfo item={item} favorite={liked} onFavoriteChange={setLiked} onClose={onClose} />
           </aside>
         </div>

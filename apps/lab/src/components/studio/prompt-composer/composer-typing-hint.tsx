@@ -19,7 +19,7 @@ export function ComposerTypingHint({ mode }: { mode: GenerationMode }) {
     <span
       ref={ref}
       aria-hidden
-      className="pointer-events-none absolute inset-x-3 top-2 line-clamp-2 peer-focus:hidden peer-not-placeholder-shown:hidden [@media(height<23rem)]:line-clamp-1 text-base lg:text-xs leading-relaxed text-muted-foreground/80"
+      className="pointer-events-none absolute inset-x-3 top-2 line-clamp-1 lg:line-clamp-2 peer-focus:hidden peer-not-placeholder-shown:hidden [@media(height<23rem)]:line-clamp-1 text-base lg:text-xs leading-relaxed text-muted-foreground/80"
     >
       <span className="hidden motion-reduce:inline">{PROMPT_IDEAS[mode][0]}</span>
       <span className="motion-reduce:hidden">

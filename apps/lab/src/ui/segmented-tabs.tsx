@@ -85,7 +85,7 @@ export function SegmentedTabs<T extends string>({
               <Icon
                 weight="bold"
                 aria-hidden
-                className={appearance === "studio" ? "relative z-10 size-3.5 shrink-0" : "size-3"}
+                className={appearance === "studio" ? "relative z-10 size-4.5 lg:size-3.5 shrink-0" : "size-3"}
               />
             ) : null}
             <span className="relative z-10">{option.label}</span>

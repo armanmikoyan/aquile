@@ -27,7 +27,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
       }}
       aria-pressed={selected}
       aria-label={`${PRICING_COPY.topUps.select} ${PRICING_COPY.topUps.currency}${pack.price}`}
-      className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border p-3 text-left transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:outline-none lg:min-w-25 lg:flex-1 lg:basis-0"
+      className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border px-2 py-3 sm:px-3 text-left transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:outline-none lg:min-w-25 lg:flex-1 lg:basis-0"
       style={{
         borderColor: selected ? selectionBorder(pack.accent) : `${pack.accent}3d`,
         backgroundColor: selected ? selectionWash(pack.accent) : undefined,
@@ -69,7 +69,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
         {pack.popular ? (
           <span
             className={cn(
-              "shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-xs leading-none",
+              "shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-2xs sm:text-xs leading-none",
               selected ? "bg-foreground/10 text-foreground" : "bg-foreground/6 text-foreground/70",
             )}
           >
@@ -77,14 +77,14 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
           </span>
         ) : null}
       </div>
-      <div className="relative mt-auto flex items-end justify-between gap-1.5 pt-3">
+      <div className="relative mt-auto flex items-center justify-between gap-1.5 pt-3">
         <span className="text-xs text-muted-foreground">{pack.note}</span>
         {selected ? (
           <Check weight="bold" className="size-3.5 shrink-0" strokeWidth={2.2} style={{ color: pack.accent }} />
         ) : (
           <ArrowRight
             weight="bold"
-            className="size-3 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+            className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
           />
         )}
       </div>

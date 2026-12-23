@@ -18,7 +18,7 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task, se
       className="@container mx-auto lg:min-h-full lg:flex lg:flex-col lg:justify-center rounded-lg bg-surface px-3 py-4 sm:py-6 sm:px-6"
     >
       <div className="relative mb-3 sm:mb-6 text-center">
-        <h2 className="text-lg">{title}</h2>
+        <h2 className="min-h-9 px-10 text-lg">{title}</h2>
         <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{guide.body}</p>
         {!reduced && (
           <button
@@ -44,7 +44,7 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task, se
           }[art];
           return (
             <li key={art} className="mx-auto min-w-0 w-full max-w-sm">
-              <div className="relative isolate grid aspect-4/3 min-h-52 place-items-center overflow-hidden rounded-xl bg-background">
+              <div className="relative isolate grid w-full aspect-4/3 place-items-center overflow-hidden rounded-xl bg-background">
                 <Demo settings={settings} guide={guide} frame={frame} />
               </div>
               <h3 className="mt-2 flex items-center gap-2 text-sm">

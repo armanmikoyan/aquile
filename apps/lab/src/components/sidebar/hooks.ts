@@ -117,7 +117,11 @@ export function useMobileSidebarDrawer(
     if (!open) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector('[data-slot="popover-content"]'))
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector('[data-slot="popover-content"], [data-slot="dropdown-menu-content"]')
+      )
         onOpenChange(false);
     };
 

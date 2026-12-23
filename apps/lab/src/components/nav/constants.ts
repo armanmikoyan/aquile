@@ -83,6 +83,8 @@ export const NOTIFICATIONS_COPY = {
 
 export const NAV_COPY = {
   home: "Wildscape.ai home",
+  brand: "Wildscape.ai",
+  getStarted: "Get started",
   openNavigation: "Open navigation",
   tools: "Studio tools",
 };

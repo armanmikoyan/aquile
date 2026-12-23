@@ -10,7 +10,7 @@ import { HelpSupportCard } from "./help-support-card";
 
 export function Help() {
   return (
-    <PageShell className="px-4">
+    <PageShell>
       <PageHeader
         className="max-[23rem]:flex-col max-[23rem]:items-start"
         title={HELP_COPY.title}

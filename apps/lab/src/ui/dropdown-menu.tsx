@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetHandle } from "./sheet-handle";
 import { useMobile } from "@/hooks/use-mobile";
 import * as React from "react";
 import { cn } from "cn";
@@ -84,11 +85,13 @@ function DropdownMenuTrigger({
 }
 
 function DropdownMenuContent({
+  children,
   className,
   align = "start",
   sideOffset = 4,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  const menu = React.useContext(DropdownMenuStateContext);
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
@@ -100,7 +103,10 @@ function DropdownMenuContent({
           className,
         )}
         {...props}
-      />
+      >
+        <SheetHandle onClick={() => menu?.setOpen(false)} />
+        {children}
+      </DropdownMenuPrimitive.Content>
     </DropdownMenuPrimitive.Portal>
   );
 }

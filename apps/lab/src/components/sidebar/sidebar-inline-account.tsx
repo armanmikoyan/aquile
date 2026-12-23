@@ -13,6 +13,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
 import { SidebarInlinePane } from "./sidebar-inline-pane";
 import type { SidebarInlineAccountProps } from "./types";
 
+const accountRow =
+  "flex h-11 w-full items-center gap-1.75 rounded-lg px-1.5 text-left text-muted-foreground outline-none transition-colors hover:text-foreground";
+const loginRow =
+  "flex h-11 w-full items-center gap-2.5 rounded-lg px-2.25 text-left text-foreground/50 outline-none transition-colors hover:bg-surface-hover hover:text-foreground";
+
 export function SidebarInlineAccount({ onNavigate, balance, accountLinks }: SidebarInlineAccountProps) {
   const [open, setOpen] = useState(false);
 
@@ -21,7 +26,7 @@ export function SidebarInlineAccount({ onNavigate, balance, accountLinks }: Side
   const loginHref = useLoginHref();
   if (loading) {
     return (
-      <div aria-hidden className="flex h-11 w-full items-center gap-2.5 rounded-lg px-2">
+      <div aria-hidden className={accountRow}>
         <AccountAvatar variant="loading" />
         <Skeleton className="h-2 w-20 rounded-full" />
       </div>
@@ -30,14 +35,9 @@ export function SidebarInlineAccount({ onNavigate, balance, accountLinks }: Side
 
   if (!user) {
     return (
-      <Link
-        href={loginHref}
-        onClick={onNavigate}
-        aria-label={ACCOUNT_MENU_COPY.login}
-        className="flex h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left text-muted-foreground outline-none transition-colors hover:bg-surface-hover hover:text-foreground"
-      >
+      <Link href={loginHref} onClick={onNavigate} aria-label={ACCOUNT_MENU_COPY.login} className={loginRow}>
         <AccountAvatar variant="login" />
-        <AccountRowLabel>{ACCOUNT_MENU_COPY.login}</AccountRowLabel>
+        <AccountRowLabel tone="inherit">{ACCOUNT_MENU_COPY.login}</AccountRowLabel>
       </Link>
     );
   }
@@ -58,17 +58,12 @@ export function SidebarInlineAccount({ onNavigate, balance, accountLinks }: Side
         />
       </PopoverContent>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={SIDEBAR_COPY.accountMenu}
-          aria-expanded={open}
-          className="flex h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left text-muted-foreground outline-none transition-colors hover:text-foreground"
-        >
+        <button type="button" aria-label={SIDEBAR_COPY.accountMenu} aria-expanded={open} className={accountRow}>
           <AccountAvatar avatarUrl={user.avatarUrl} balance={balance} />
           <AccountRowLabel>{user.email ?? ACCOUNT_MENU_COPY.account}</AccountRowLabel>
           <ChevronDown
             className={cn(
-              "size-3.5 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
+              "size-5 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
               open && "rotate-180",
             )}
           />

@@ -29,8 +29,8 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
 
   return (
     <section className="relative flex min-h-0 min-w-0 flex-1 flex-col lg:col-start-2 lg:row-start-2">
-      <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto pb-[max(1rem,var(--consent-height,0px))]">
-        <div className={cn("flex-1 px-4 pt-2 sm:pt-3", empty && "flex flex-col")}>
+      <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto pb-4">
+        <div className={cn("flex-1 px-2 pt-2 sm:px-4 sm:pt-3", empty && "flex flex-col")}>
           {visibleTab === "guide" ? (
             <>
               <StudioPreviewEmpty

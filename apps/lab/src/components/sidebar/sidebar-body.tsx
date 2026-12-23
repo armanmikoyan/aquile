@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { cn } from "cn";
+import { NavNotifications } from "@/components/nav/nav-notifications";
 import { SIDEBAR_COPY } from "./constants";
 import { hydrateSidebarLinks, useIsActive } from "./hooks";
 import { SidebarAccountTrigger } from "./sidebar-account-trigger";
@@ -43,6 +44,7 @@ export function SidebarBody({
           isActive={isActive}
           onNavigate={onNavigate}
         />
+        {!showToggle && <NavNotifications sidebar onNavigate={onNavigate} />}
 
         <div
           className={cn(

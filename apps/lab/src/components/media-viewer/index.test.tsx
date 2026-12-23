@@ -6,6 +6,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { testMediaItems } from "@/test/fixtures/media";
 import { fetchMock } from "@/test/mocks/fetch";
 import { setPathname } from "@/test/mocks/navigation";
+import { useMobile } from "@/hooks/use-mobile";
+
+vi.mock("@/hooks/use-mobile", async (original) => ({
+  ...(await original<typeof import("@/hooks/use-mobile")>()),
+  useMobile: vi.fn(() => false),
+}));
 
 const removeAssetMock = vi.hoisted(() => vi.fn());
 const getAssetGenerationMock = vi.hoisted(() => vi.fn());
@@ -34,10 +40,32 @@ function Trigger({ item }: { item: MediaItem }) {
 
 describe("media viewer", () => {
   beforeEach(() => {
+    vi.mocked(useMobile).mockReturnValue(false);
     removeAssetMock.mockReset();
     removeAssetMock.mockResolvedValue({ ok: true });
     getAssetGenerationMock.mockReset();
     getAssetGenerationMock.mockResolvedValue(null);
+  });
+
+  it("drags from the details body and cancels without activating an action", async () => {
+    vi.mocked(useMobile).mockReturnValue(true);
+    render(
+      <MediaViewerProvider>
+        <Trigger item={owned} />
+      </MediaViewerProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+    const title = screen.getByRole("heading", { name: owned.title });
+    const panel = screen.getByRole("complementary");
+    const start = [{ clientX: 50, clientY: 610 }];
+    const move = [{ clientX: 50, clientY: 490 }];
+    fireEvent.touchStart(title, { touches: start, changedTouches: start });
+    fireEvent.touchMove(title, { touches: move, changedTouches: move });
+    expect(panel).toHaveAttribute("data-dragging");
+    expect(panel.style.height).toBe("120px");
+    fireEvent.touchCancel(title);
+    expect(panel.style.height).toBe("");
+    expect(panel).toHaveAttribute("data-expanded", "false");
   });
 
   it("opens a full-screen dialog with the asset, details and actions", async () => {
@@ -51,6 +79,8 @@ describe("media viewer", () => {
     await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Expand asset details" }));
+    expect(screen.getByRole("button", { name: "Collapse asset details" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("heading", { name: owned.title })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute(
       "href",

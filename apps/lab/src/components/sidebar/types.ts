@@ -41,6 +41,7 @@ export type AccountAvatarProps = {
 export type AccountRowLabelProps = {
   children: ReactNode;
   visible?: boolean;
+  tone?: "strong" | "inherit";
 };
 
 export type SidebarProps = Pick<SidebarToggleProps, "expanded" | "onToggle"> & {

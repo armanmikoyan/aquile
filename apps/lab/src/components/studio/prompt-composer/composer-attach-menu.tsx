@@ -51,7 +51,7 @@ export function ComposerAttachMenu({ composer }: ComposerProps) {
                 aria-label={COMPOSER_COPY.attach.ariaLabel}
                 disabled={attaching}
               >
-                <Paperclip weight="bold" className="size-3.75" />
+                <Paperclip weight="bold" className="size-5 lg:size-3.75" />
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>

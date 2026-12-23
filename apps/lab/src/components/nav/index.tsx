@@ -4,6 +4,9 @@ import { useEffect, useMemo } from "react";
 import { Link } from "@/components/link";
 import { SidebarIcon as PanelLeft } from "@phosphor-icons/react/ssr";
 import { BrandMark } from "@/components/brand";
+import { useSessionUser } from "@/components/auth/hooks";
+import { loginHref } from "@/lib/auth/utils";
+import { Button } from "@/ui/button";
 import { cn } from "cn";
 import { NAV_COPY } from "./constants";
 import { hydrateMegaMenus, useMegaMenu } from "./hooks";
@@ -11,6 +14,22 @@ import { MegaMenuPanel } from "./mega-menu-panel";
 import { NavMenuLinks } from "./nav-menu-links";
 import { NavNotifications } from "./nav-notifications";
 import type { TopNavProps } from "./types";
+
+const studioHref = "/create/video";
+
+function GetStarted() {
+  const { user } = useSessionUser();
+  return (
+    <Button
+      asChild
+      className="relative h-9 justify-self-end px-2.5 after:absolute after:-inset-y-1 after:inset-x-0 max-[22rem]:px-2 sm:px-4 lg:hidden"
+    >
+      <Link href={user ? studioHref : loginHref(studioHref, "")}>
+        <span className="text-label max-[22rem]:text-2xs">{NAV_COPY.getStarted}</span>
+      </Link>
+    </Button>
+  );
+}
 
 export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notifications = [] }: TopNavProps) {
   const menus = useMemo(() => hydrateMegaMenus(serialized), [serialized]);
@@ -34,7 +53,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
         className="sticky top-0 z-40 h-12 border-b border-border bg-background"
         onMouseLeave={(event) => menu.leave(event.clientX)}
       >
-        <div className="flex h-full w-full items-center gap-2 pl-3 pr-2 sm:pl-5 lg:pl-8">
+        <div className="grid h-full w-full grid-cols-[auto_1fr_auto] items-center gap-1 px-2 sm:px-4 lg:flex lg:gap-2 lg:pr-2 lg:pl-8">
           <button
             type="button"
             ref={menuButtonRef}
@@ -42,19 +61,23 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
             aria-label={NAV_COPY.openNavigation}
             className="-ml-1 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:hidden"
           >
-            <PanelLeft weight="bold" className="size-4.5" strokeWidth={1.8} />
+            <PanelLeft weight="bold" className="size-5.5 lg:size-4.5" strokeWidth={1.8} />
           </button>
           <Link
             href="/"
             aria-label={NAV_COPY.home}
-            className="-ml-3 shrink-0 rounded-lg py-1 pr-1.5 pl-2.5 outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/30"
+            className="flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-3 lg:h-auto lg:py-1 lg:pr-1.5 lg:pl-2.5"
           >
-            <BrandMark className="size-7 sm:size-8" />
+            <BrandMark className="size-6 sm:size-8" />
+            <span className="font-heading text-base font-semibold tracking-tight sm:text-lg lg:hidden">
+              {NAV_COPY.brand}
+            </span>
           </Link>
 
           <NavMenuLinks menus={menus} menu={menu} />
 
-          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 lg:flex-none">
+          <GetStarted />
+          <div className="ml-auto hidden lg:block">
             <NavNotifications notifications={notifications} />
           </div>
         </div>

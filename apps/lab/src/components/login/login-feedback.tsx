@@ -6,8 +6,8 @@ export function LoginFeedback({ error, step, pending, resending, cooldown, limit
   const showCooldown = pending === null && !resending && cooldown > 0 && (step === "email" || limitedByServer);
 
   return (
-    <div className="mt-4">
-      <div aria-live="polite" className="min-h-5 text-xs leading-relaxed">
+    <div className="mt-6 text-center [@container_login_(height<38rem)]:mt-2">
+      <div aria-live="polite" className="text-xs leading-relaxed not-empty:mb-1 lg:min-h-5">
         {error ? (
           <p role="alert" className="text-danger">
             {error}
@@ -21,7 +21,7 @@ export function LoginFeedback({ error, step, pending, resending, cooldown, limit
         ) : null}
       </div>
 
-      <p className="mt-1 text-left text-xs leading-relaxed text-muted-foreground">
+      <p className="-mx-3 text-balance text-label leading-snug text-muted-foreground sm:mx-0">
         {loginCopy.termsBefore}
         <Link href="/terms" className="underline underline-offset-2">
           {loginCopy.terms}

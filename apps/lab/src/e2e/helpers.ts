@@ -54,12 +54,4 @@ export async function openApp(page: Page, path: string) {
   // after the document. Let the network settle so the first keystroke is not
   // racing a chunk that is still in flight.
   await page.waitForLoadState("networkidle", { timeout: 2_000 }).catch(() => {});
-  await dismissConsent(page);
-}
-
-export async function dismissConsent(page: Page) {
-  const banner = page.getByRole("region", { name: "Cookie consent" });
-  if (!(await banner.isVisible().catch(() => false))) return;
-  await page.getByRole("button", { name: "Essential only" }).click();
-  await expect(banner).toBeHidden();
 }

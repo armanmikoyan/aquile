@@ -70,7 +70,7 @@ export function Favorites({
   const showSkeleton = loading || (visible.length === 0 && awaitingMore && !retry);
 
   return (
-    <PageShell className="px-4">
+    <PageShell className="flex flex-1 flex-col">
       <FavoritesHeader />
 
       {empty ? (
@@ -86,7 +86,7 @@ export function Favorites({
               </Link>
             </Button>
           }
-          className="mt-2 sm:mt-6"
+          className="mt-2 flex-1 sm:mt-6"
         />
       ) : (
         <>

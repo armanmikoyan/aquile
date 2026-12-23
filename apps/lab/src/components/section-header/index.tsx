@@ -7,7 +7,7 @@ export function SectionHeader({ title, description, action, size = "default", cl
       <hgroup className="max-w-170">
         <h2
           className={cn(
-            "font-bold leading-tight tracking-tight",
+            "font-semibold leading-tight tracking-tight",
             size === "display"
               ? "text-3xl text-brand sm:text-4xl lg:text-5xl"
               : "text-[1.0625rem] text-foreground sm:text-[1.1875rem]",

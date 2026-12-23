@@ -4,6 +4,7 @@ import * as React from "react";
 import { cn } from "cn";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
+import { SheetHandle } from "./sheet-handle";
 import { Button } from "@/ui/button";
 import { XIcon } from "@phosphor-icons/react/ssr";
 
@@ -55,6 +56,11 @@ function DialogContent({
         )}
         {...props}
       >
+        {!("data-fullscreen" in props) && (
+          <DialogPrimitive.Close asChild>
+            <SheetHandle className="md:hidden" />
+          </DialogPrimitive.Close>
+        )}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>

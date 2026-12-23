@@ -30,7 +30,7 @@ export function SidebarItem({
         >
           <Icon
             weight={active ? "bold" : "regular"}
-            className={cn("size-4.5 shrink-0", iconClassName)}
+            className={cn("size-5.5 shrink-0 lg:size-4.5", iconClassName)}
             strokeWidth={1.8}
           />
           <span

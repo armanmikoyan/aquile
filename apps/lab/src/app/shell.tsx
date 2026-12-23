@@ -82,8 +82,8 @@ export function AppShell({ children, sidebar, menus, chromePromise, balancePromi
   const openMobileNav = () => setMobileNavOpen(true);
 
   return (
-    <div className={pathname.startsWith("/create/") ? "min-h-screen" : "min-h-screen pb-[var(--consent-height,0px)]"}>
-      <div className="mx-auto flex min-h-screen w-full max-w-480">
+    <>
+      <div className="mx-auto flex min-h-dvh w-full max-w-480">
         <Suspense fallback={<Sidebar config={sidebar} expanded={sidebarExpanded} onToggle={toggleSidebar} />}>
           <ChromeSidebar
             chromePromise={chromePromise}
@@ -117,6 +117,6 @@ export function AppShell({ children, sidebar, menus, chromePromise, balancePromi
           returnFocusRef={menuButtonRef}
         />
       </Suspense>
-    </div>
+    </>
   );
 }

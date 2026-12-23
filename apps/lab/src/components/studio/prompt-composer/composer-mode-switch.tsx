@@ -4,7 +4,7 @@ import type { ComposerModeSwitchProps } from "./types";
 
 export function ComposerModeSwitch({ mode, onSwitch }: ComposerModeSwitchProps) {
   return (
-    <div className="flex items-center px-1.5 pb-1 pt-1">
+    <div className="hidden lg:flex items-center px-1.5 pb-1 pt-1">
       <SegmentedTabs
         value={mode}
         onValueChange={onSwitch}

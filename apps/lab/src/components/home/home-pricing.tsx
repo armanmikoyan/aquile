@@ -14,7 +14,7 @@ export function HomePricing({ loading, items = [], pricingPoints = PRICING_POINT
 
   return (
     <section>
-      <div className="w-full px-4 pt-7 sm:px-5 sm:pt-16">
+      <div className="w-full px-3 pt-6 sm:px-5 sm:pt-16">
         <SectionHeader
           title={
             <>
@@ -38,14 +38,14 @@ export function HomePricing({ loading, items = [], pricingPoints = PRICING_POINT
               </Button>
             </div>
           }
-          className="mb-6"
+          className="mb-4 sm:mb-6"
         />
 
-        <CheckList items={pricingPoints} className="mb-6" />
+        <CheckList items={pricingPoints} className="mb-4 sm:mb-6" />
 
         <div className="relative">
-          <div className="overflow-hidden lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
-            <div className="grid grid-cols-2 auto-rows-[9rem] gap-2 lg:h-full lg:auto-rows-auto lg:grid-cols-8 lg:grid-rows-11">
+          <div className="-mx-[calc(.75rem-var(--spacing-gallery))] overflow-hidden sm:mx-0 lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
+            <div className="grid grid-cols-2 auto-rows-[9rem] gap-gallery sm:gap-2 lg:h-full lg:auto-rows-auto lg:grid-cols-8 lg:grid-rows-11">
               {cells.map((item, index) =>
                 item ? (
                   <HomeMediaTile
@@ -61,7 +61,7 @@ export function HomePricing({ loading, items = [], pricingPoints = PRICING_POINT
                 ) : (
                   <div
                     key={index}
-                    className={`relative h-full overflow-hidden rounded-xl ${PRICING_GRID_CELLS[index]}`}
+                    className={`relative h-full overflow-hidden rounded-sm sm:rounded-xl ${PRICING_GRID_CELLS[index]}`}
                   >
                     <MediaSkeleton />
                   </div>

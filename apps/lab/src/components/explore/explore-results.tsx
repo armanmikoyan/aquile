@@ -32,7 +32,7 @@ export function ExploreResults({
   const sentinelRef = useInfiniteScroll(loadMore, { enabled: hasMore, rearmOn: visible.length });
 
   return (
-    <div className="pt-1">
+    <div className="flex flex-1 flex-col pt-1">
       <div className="sr-only" role="status">
         <p className="text-xs text-muted-foreground">
           {filtered.length} {filtered.length === 1 ? EXPLORE_RESULTS_COPY.frame : EXPLORE_RESULTS_COPY.frames}
@@ -45,7 +45,7 @@ export function ExploreResults({
         // frame out and the arriving one in. Nothing glides between slots, so
         // a cached board is never animated back into place when the route is
         // revealed again.
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-gallery max-sm:-mx-[calc(.75rem-var(--spacing-gallery))] lg:gap-3">
           {pages.map((page, pageIndex) => {
             // A full page spans 12 rows; a short one stops at its last frame,
             // so the footer follows the board with no empty rows between.
@@ -77,7 +77,7 @@ export function ExploreResults({
                           <MediaCard
                             item={item}
                             fill
-                            className="h-full"
+                            className="h-full max-lg:rounded-sm"
                             favorite={liked.has(assetKey(item))}
                             onFavoriteChange={(favorite) => setFavorite(assetKey(item), favorite)}
                           />
@@ -92,6 +92,7 @@ export function ExploreResults({
         </div>
       ) : (
         <EmptyState
+          className="flex-1"
           icon={Search}
           title={EXPLORE_RESULTS_COPY.emptyTitle}
           description={EXPLORE_RESULTS_COPY.emptyDescription}

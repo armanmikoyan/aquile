@@ -30,6 +30,10 @@ export function SidebarAccountTrigger({ expanded, showToggle, balance, accountLi
     "flex w-full shrink-0 items-center self-center overflow-hidden rounded-lg px-1 text-left text-muted-foreground outline-none transition-[max-width,height,color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] hover:text-foreground focus-visible:bg-surface-hover motion-reduce:transition-none",
     expanded ? (showToggle ? "h-9 max-w-45 gap-2.5" : "h-9 max-w-full gap-2.5") : "h-9 max-w-9 gap-2.5",
   );
+  const loginRowClass = cn(
+    "flex w-full shrink-0 items-center self-center overflow-hidden rounded-lg px-2.25 text-left text-foreground/50 outline-none transition-[max-width,height,background-color,color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-surface-hover hover:text-foreground focus-visible:bg-surface-hover motion-reduce:transition-none",
+    expanded ? (showToggle ? "h-9 max-w-45 gap-2.5" : "h-9 max-w-full gap-2.5") : "h-9 max-w-9 gap-2.5",
+  );
 
   if (loading) {
     return (
@@ -45,9 +49,11 @@ export function SidebarAccountTrigger({ expanded, showToggle, balance, accountLi
   if (!user) {
     return (
       <RailTooltip expanded={expanded} label={ACCOUNT_MENU_COPY.login}>
-        <Link href={loginHref} aria-label={ACCOUNT_MENU_COPY.login} className={cn(rowClass, "hover:bg-surface-hover")}>
+        <Link href={loginHref} aria-label={ACCOUNT_MENU_COPY.login} className={loginRowClass}>
           <AccountAvatar variant="login" />
-          <AccountRowLabel visible={expanded}>{ACCOUNT_MENU_COPY.login}</AccountRowLabel>
+          <AccountRowLabel visible={expanded} tone="inherit">
+            {ACCOUNT_MENU_COPY.login}
+          </AccountRowLabel>
         </Link>
       </RailTooltip>
     );

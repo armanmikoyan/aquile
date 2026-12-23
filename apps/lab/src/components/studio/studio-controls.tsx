@@ -27,7 +27,7 @@ export function StudioControls({ studio }: StudioScopedProps) {
         onTaskChange={studio.setTask}
       />
       <aside className="flex min-h-0 flex-1 flex-col bg-surface lg:overflow-hidden lg:rounded-lg">
-        <div className="relative isolate min-h-0 flex-1 space-y-3 p-4 lg:space-y-4 lg:overflow-y-auto [&>div]:mt-0">
+        <div className="relative isolate min-h-0 flex-1 space-y-3 p-3 sm:p-4 lg:space-y-4 lg:overflow-y-auto [&>div]:mt-0">
           <StudioModelField studio={studio} />
           {taskFields.prompt ? <StudioPromptField studio={studio} /> : null}
           <StudioInputsField studio={studio} />

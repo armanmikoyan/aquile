@@ -18,27 +18,29 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
   const swap = reduceMotion ? { duration: 0 } : STEP_SWAP;
 
   return (
-    <main className="min-h-dvh pb-[var(--consent-height,0px)] lg:grid lg:grid-cols-[1.08fr_1fr]">
+    <main className="max-lg:h-dvh max-lg:[container:login/size] lg:grid lg:grid-cols-[1.08fr_1fr]">
       <LoginHero hero={hero} thumbnails={thumbnails} />
 
-      <section className="flex min-h-[calc(100dvh-var(--consent-height,0px))] flex-col">
-        <div className="flex items-center justify-between p-4 lg:hidden">
-          <LogoLockup compact className="w-44 sm:w-56" />
-          <Link href="/" className="text-xs text-muted-foreground">
+      <section className="flex min-h-dvh flex-col">
+        <div className="flex items-center justify-between gap-3 px-4 py-2 lg:hidden [@container_login_(height<38rem)]:py-0">
+          <LogoLockup compact className="h-11 w-44 min-w-0 sm:w-56" />
+          <Link href="/" className="flex h-11 shrink-0 items-center text-xs text-muted-foreground">
             {loginCopy.backToStudio}
           </Link>
         </div>
 
-        <div className="flex flex-1 items-center justify-center px-4 py-4 sm:px-5 sm:py-10">
-          <div className="w-full max-w-md rounded-2xl bg-surface px-4 py-5 sm:px-6 sm:py-9 text-sm lg:text-xs">
-            <h2 className="text-[1.75rem] tracking-[-0.05em]">{loginCopy.title}</h2>
+        <div className="flex flex-1 items-center justify-center px-3 sm:px-5 lg:py-2">
+          <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-7 text-sm sm:px-7 lg:px-8 lg:py-10 lg:text-xs [@container_login_(height<38rem)]:py-2">
+            <h2 className="text-[1.75rem] leading-tight tracking-[-0.05em] sm:text-[2rem] [@container_login_(height<38rem)]:text-[1.625rem] [@container_login_(height<38rem)]:leading-none">
+              {loginCopy.title}
+            </h2>
 
             <LoginOAuthButtons
               pending={login.resending ? "email" : login.pending}
               onSelect={(provider) => void login.continueWith(provider)}
             />
 
-            <div className="grid">
+            <div className="relative grid grid-cols-1 max-lg:[&>form[aria-hidden=true]]:absolute max-lg:[&>form[aria-hidden=true]]:inset-x-0">
               <LoginEmailStep
                 active={login.step === "email"}
                 email={login.email}
@@ -81,7 +83,9 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
           </div>
         </div>
 
-        <div className="p-5 text-center text-xs text-muted-foreground lg:hidden">{loginCopy.footer}</div>
+        <div className="p-3 text-center text-xs text-muted-foreground lg:hidden [@container_login_(height<38rem)]:hidden">
+          {loginCopy.footer}
+        </div>
       </section>
     </main>
   );

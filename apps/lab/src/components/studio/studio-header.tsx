@@ -35,7 +35,7 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
   if (!selected) return null;
 
   return (
-    <div className="w-full min-w-0 shrink-0 px-4 pt-2 pb-3 lg:px-0 lg:pt-0">
+    <div className="w-full min-w-0 shrink-0 px-2 sm:px-4 pt-1 pb-2 sm:pt-2 sm:pb-3 lg:px-0 lg:pt-0">
       <div role="group" aria-label={STUDIO_LABELS[mode]} className="w-full">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -47,10 +47,13 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
             >
               <span className="flex h-9 w-full min-w-0 items-center justify-between rounded-lg px-3 text-left sm:px-3.5">
                 <span className="flex min-w-0 items-center gap-2">
-                  <StudioTaskIcon task={selected.task} className="size-3.5 shrink-0 text-muted-foreground" />
+                  <StudioTaskIcon
+                    task={selected.task}
+                    className="size-4.5 lg:size-3.5 shrink-0 text-muted-foreground"
+                  />
                   <span className="truncate text-xs font-medium sm:text-xs">{selected.label}</span>
                 </span>
-                <CaretUpDown weight="bold" className="size-3.5 shrink-0 text-muted-foreground/80" />
+                <CaretUpDown weight="bold" className="size-4.5 lg:size-3.5 shrink-0 text-muted-foreground/80" />
               </span>
             </Button>
           </DropdownMenuTrigger>

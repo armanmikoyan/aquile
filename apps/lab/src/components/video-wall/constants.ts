@@ -37,4 +37,4 @@ export const WALL_IDLE_FALLBACK_MS = 900;
 export const WALL_REPEAT_DELAY_MS = 4000;
 
 export const WALL_TILE_CLASS =
-  "relative aspect-[3/4] w-full min-h-[max(calc((100svh_-_4rem)/3),10.5rem)] overflow-hidden rounded-xl sm:rounded-2xl lg:aspect-[23/30]";
+  "relative aspect-[3/4] w-full min-h-[max(calc((100svh_-_3rem)/3),10.5rem)] overflow-hidden rounded-sm sm:min-h-[max(calc((100svh_-_4rem)/3),10.5rem)] sm:rounded-2xl lg:aspect-[23/30]";

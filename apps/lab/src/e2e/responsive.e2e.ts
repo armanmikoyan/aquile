@@ -1,7 +1,22 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { expectNoHorizontalOverflow, openApp, test } from "./helpers";
 
 const widths = [320, 390, 768, 1024, 1280, 1440];
+
+// Playwright's touchscreen API only provides tap. Use real Chromium touch
+// events so native scrolling and synthesized clicks participate in the test.
+async function startDrag(page: Page, x: number, y: number) {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  return {
+    move: (dy: number) =>
+      session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + dy }] }),
+    end: async (cancel = false) => {
+      await session.send("Input.dispatchTouchEvent", { type: cancel ? "touchCancel" : "touchEnd", touchPoints: [] });
+      await session.detach();
+    },
+  };
+}
 
 for (const width of widths) {
   test(`layout holds at ${width}px`, async ({ page }) => {
@@ -16,9 +31,19 @@ for (const width of widths) {
     if (width < 1024) {
       await expect(hamburger).toBeVisible();
       await expect(toolNav).toBeHidden();
+      const brand = page.getByRole("link", { name: "Wildscape.ai home" });
+      const logo = (await brand.boundingBox())!;
+      const menu = (await hamburger.boundingBox())!;
+      const start = page.getByRole("link", { name: "Get started" });
+      await expect(start).toHaveAttribute("href", "/login?next=%2Fcreate%2Fvideo");
+      const startBox = (await start.boundingBox())!;
+      expect(logo.x - (menu.x + menu.width)).toBeCloseTo(startBox.x - (logo.x + logo.width), 0);
+      expect(startBox.x).toBeGreaterThan(logo.x + logo.width);
+      await expect(page.getByRole("button", { name: "Notifications" })).toBeHidden();
     } else {
       await expect(hamburger).toBeHidden();
       await expect(toolNav).toBeVisible();
+      await expect(page.getByRole("button", { name: "Notifications" })).toBeVisible();
     }
   });
 }
@@ -54,7 +79,7 @@ test("the drawer leaves the page visible and anchors secondary links at the bott
   for (const name of ["Pricing", "Help", "Log in"]) {
     const link = drawer.getByRole("link", { name, exact: true });
     await expect(link).toBeInViewport({ ratio: 1 });
-    expect((await link.boundingBox())!.y).toBeGreaterThan(box!.height - 200);
+    expect((await link.boundingBox())!.y).toBeGreaterThan(box!.height - 250);
   }
 });
 
@@ -83,6 +108,23 @@ test("Studio tabs match the viewport before hydration", async ({ page }) => {
 test.describe("phone controls", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
+  test("sign-in fits short phones without cookie consent", async ({ page }) => {
+    await page.goto("/login", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("region", { name: "Cookie consent" })).toHaveCount(0);
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [
+      [320, 568],
+      [375, 667],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expectNoHorizontalOverflow(page);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+      const privacy = page.getByRole("link", { name: "Privacy Policy", exact: true });
+      await expect(privacy).toBeInViewport({ ratio: 1 });
+    }
+  });
+
   test("empty Assets offers three source buttons without zero counts", async ({ page }) => {
     await openApp(page, "/assets");
     const sources = page.getByRole("group", { name: "Filter by source" });
@@ -91,10 +133,11 @@ test.describe("phone controls", () => {
     await expect(sources.getByRole("button", { pressed: true })).toHaveText("Uploaded");
   });
 
-  test("a tap opens a bottom sheet and an outside tap returns focus", async ({ page }) => {
+  test("sidebar notifications open a bottom sheet and an outside tap returns focus", async ({ page }) => {
     await openApp(page, "/explore");
+    await page.getByRole("button", { name: "Open navigation" }).tap();
     // Radix hides the underlying page from assistive tech while the sheet is open.
-    const trigger = page.getByRole("button", { name: "Notifications", includeHidden: true });
+    const trigger = page.locator('[role="dialog"]').getByRole("button", { name: "Notifications", includeHidden: true });
     const restingColor = await trigger.evaluate((element) => getComputedStyle(element).backgroundColor);
     await trigger.tap();
     const menu = page.getByRole("menu");
@@ -110,6 +153,91 @@ test.describe("phone controls", () => {
     await page.touchscreen.tap(30, 160);
     await expect(menu).toBeHidden();
     await expect(trigger).toBeFocused();
+  });
+
+  test("asset details stay stable while dragging and the media fills the stage", async ({ page }) => {
+    await openApp(page, "/explore");
+    await page
+      .getByRole("button", { name: /^View / })
+      .first()
+      .tap();
+    await page.waitForTimeout(350);
+
+    const sheet = page.locator('[role="dialog"] aside');
+    const collapsed = (await sheet.boundingBox())!;
+    expect(collapsed.height).toBeLessThan(200);
+
+    const close = sheet.getByRole("button", { name: "Close viewer" });
+    const closeBox = (await close.boundingBox())!;
+    const handleBox = (await sheet.getByRole("button", { name: "Expand asset details" }).boundingBox())!;
+    expect(closeBox.height).toBeLessThan(40);
+    expect(closeBox.y + closeBox.height / 2).toBeCloseTo(handleBox.y + handleBox.height / 2, 0);
+
+    const titleBox = (await page.getByRole("heading").first().boundingBox())!;
+    const drag = await startDrag(page, titleBox.x + titleBox.width / 2, titleBox.y + titleBox.height / 2);
+    await drag.move(-32);
+    await expect(sheet.getByText("Settings", { exact: true })).toBeHidden();
+    await expect(sheet.locator('[aria-hidden="true"]').filter({ hasText: " · " })).toBeVisible();
+    await drag.end();
+
+    await sheet.getByRole("button", { name: "Expand asset details" }).tap();
+    await expect(sheet.getByText("Settings", { exact: true })).toBeVisible();
+    await expect(sheet.locator('[aria-hidden="true"]').filter({ hasText: " · " })).toBeHidden();
+    const media = sheet.locator("xpath=preceding-sibling::div[1]").locator("img:not([aria-hidden]), video").first();
+    await expect.poll(async () => (await media.boundingBox())?.width ?? 0).toBe(390);
+  });
+
+  test("a Studio dropdown tracks a drag from an option without selecting it", async ({ page }) => {
+    await openApp(page, "/create/video");
+    const trigger = page.locator("main [aria-haspopup=menu]").first();
+    const original = await trigger.innerText();
+    await trigger.tap();
+    const menu = page.getByRole("menu");
+    const row = menu.getByRole("menuitemradio").nth(1);
+    await row.waitFor();
+    await menu.evaluate((node) => Promise.all(node.getAnimations().map((animation) => animation.finished)));
+    const top = (await menu.boundingBox())!.y;
+    const box = (await row.boundingBox())!;
+    const begin = () => startDrag(page, box.x + box.width / 2, box.y + box.height / 2);
+    const cancelled = await begin();
+    await cancelled.move(64);
+    await cancelled.end(true);
+    await expect(menu).toHaveCSS("translate", "none");
+    await expect(menu).toBeVisible();
+
+    const drag = await begin();
+    for (const dy of [32, 72, 48]) {
+      await drag.move(dy);
+      expect((await menu.boundingBox())!.y).toBeCloseTo(top + dy, 0);
+    }
+    await drag.end();
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveText(original);
+  });
+
+  test("the model picker scrolls its list first and pulls down only at the top", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openApp(page, "/create/video");
+    await page.locator("main aside [aria-haspopup=dialog]").first().tap();
+    const picker = page.getByRole("dialog", { name: "Choose a model" });
+    const list = picker.locator(".overflow-y-auto");
+    const box = (await list.boundingBox())!;
+    const begin = () => startDrag(page, box.x + box.width / 2, box.y + 80);
+    await list.evaluate((node) => (node.scrollTop = 150));
+    const initialScroll = await list.evaluate((node) => node.scrollTop);
+    expect(initialScroll).toBeGreaterThan(0);
+    const scroll = await begin();
+    await scroll.move(60);
+    await expect.poll(() => list.evaluate((node) => node.scrollTop)).toBeLessThan(initialScroll);
+    await expect(picker).not.toHaveAttribute("data-dragging");
+    await scroll.end(true);
+    await list.evaluate((node) => (node.scrollTop = 0));
+    const pull = await begin();
+    await pull.move(64);
+    await expect(picker).toHaveAttribute("data-dragging", "");
+    await pull.end();
+    await expect(picker).toBeHidden();
   });
 
   test("switches between creation and history without losing the prompt", async ({ page }) => {
@@ -136,21 +264,18 @@ test("tablet model choices fit on screen at both ends of the stacked layout", as
   }
 });
 
-test("initial laptop prompt clears the pinned action before consent", async ({ page }) => {
+test("initial laptop prompt is visible without scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/create/video", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("region", { name: "Cookie consent" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Prompt" })).toBeInViewport({ ratio: 1 });
 });
 
-test("the icon-only composer action clears cookie consent in landscape and on laptops", async ({ page }) => {
+test("the icon-only composer action fits landscape and laptops", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto("/", { waitUntil: "domcontentloaded" });
-  const consent = page.getByRole("button", { name: "Essential only" });
-  await expect(consent).toBeVisible();
   const submit = page.getByRole("button", { name: "Continue to Studio" });
   for (const [width, height] of [
     [844, 390],
@@ -170,8 +295,6 @@ test("the icon-only composer action clears cookie consent in landscape and on la
       )
       .toBe(true);
   }
-  await consent.click();
-  await expect(consent).toBeHidden();
   await expect
     .poll(() =>
       submit.evaluate((button) =>

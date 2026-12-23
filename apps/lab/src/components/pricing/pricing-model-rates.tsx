@@ -46,7 +46,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
         onValueChange={setFilter}
         options={MODEL_FILTERS}
         ariaLabel={PRICING_COPY.rates.filterLabel}
-        scrollable
+        listClassName="max-sm:w-full max-sm:[&_[role=tab]]:flex-auto max-sm:[&_[role=tab]]:px-1 max-sm:[&_[role=tab]]:text-label"
         className="mt-5 w-full"
       />
 
@@ -57,7 +57,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
         </div>
 
         {models.length === 0 ? (
-          <p role="status" className="bg-surface px-5 py-6 text-xs text-muted-foreground">
+          <p role="status" className="bg-surface px-5 py-6 text-center text-xs text-muted-foreground">
             {PRICING_COPY.rates.unavailable}
           </p>
         ) : null}

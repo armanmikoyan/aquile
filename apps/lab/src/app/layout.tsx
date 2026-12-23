@@ -7,7 +7,6 @@ import { AppShell } from "@/app/shell";
 import type { AppShellChrome, AppShellStudio } from "@/components/shell/state";
 import { SOCIAL_SRC } from "@/components/brand/constants";
 import { GoogleOneTap } from "@/components/auth/google-one-tap";
-import { CookieConsent } from "@/components/cookie-consent";
 import { getBalance } from "@/lib/billing/balance";
 import { menuFeaturesFromOfferings, menuModelsFromOfferings } from "@/components/nav/models";
 import type { SerializedMegaMenu } from "@/components/nav/types";
@@ -15,7 +14,7 @@ import { getSite } from "@/lib/site/query";
 import { getCatalog } from "@/lib/catalog/query";
 import { catalogSnapshot } from "@/lib/catalog/snapshot";
 import { resolveMediaItems, resolvePresetItems, studioTakes } from "@/lib/site/utils";
-import { GEIST, OUTFIT } from "@/app/fonts";
+import { OUTFIT } from "@/app/fonts";
 import "./globals.css";
 
 const menus = SITE_ENTRIES.nav?.megaMenus.map((menu) => ({
@@ -99,11 +98,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`dark scroll-smooth motion-reduce:scroll-auto ${GEIST.variable} ${OUTFIT.variable}`}
+      className={`dark scroll-smooth motion-reduce:scroll-auto ${OUTFIT.variable}`}
     >
       <body>
         <Providers>
-          <CookieConsent />
           <AppShell
             menus={menus}
             sidebar={SITE_ENTRIES.sidebar}

@@ -15,7 +15,7 @@ const SKELETON_GROUPS = 1;
  */
 export function AssetsSkeleton() {
   return (
-    <PageShell className="px-4">
+    <PageShell>
       <AssetsHeader />
       <AssetsDropZone />
 

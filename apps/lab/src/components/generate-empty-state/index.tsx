@@ -46,6 +46,7 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
   return (
     <div className={className}>
       <EmptyState
+        className="flex-1"
         illustration={<MediaIllustration />}
         title={copy.title}
         description={copy.description}

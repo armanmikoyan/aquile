@@ -16,7 +16,13 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
 
-export function NavNotifications({ notifications: initial = [] }: { notifications?: Notification[] }) {
+type NavNotificationsProps = {
+  notifications?: Notification[];
+  sidebar?: boolean;
+  onNavigate?: () => void;
+};
+
+export function NavNotifications({ notifications: initial = [], sidebar, onNavigate }: NavNotificationsProps) {
   const { notifications, unread, markRead } = useNotifications(initial);
 
   return (
@@ -24,11 +30,16 @@ export function NavNotifications({ notifications: initial = [] }: { notification
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
-          className="relative size-11 lg:pointer-fine:size-8 rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+          size={sidebar ? "lg" : "icon"}
+          className={
+            sidebar
+              ? "h-11 w-full justify-start gap-2.5 px-2.25 font-semibold text-foreground/50"
+              : "relative size-11 lg:pointer-fine:size-8 rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground"
+          }
           aria-label={NOTIFICATIONS_COPY.label}
         >
-          <Bell weight="bold" className="size-4.25" />
+          <Bell weight={sidebar ? "regular" : "bold"} className="size-5.5 lg:size-4.25" />
+          {sidebar && NOTIFICATIONS_COPY.label}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 p-1">
@@ -42,7 +53,7 @@ export function NavNotifications({ notifications: initial = [] }: { notification
         ) : (
           notifications.map((item) => (
             <DropdownMenuItem key={item.id} asChild onSelect={() => void markRead(item.id)}>
-              <Link href="/assets" className="items-start gap-2.5">
+              <Link href="/assets" onClick={onNavigate} className="items-start gap-2.5">
                 <span
                   className={cn(
                     "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-surface-inset",

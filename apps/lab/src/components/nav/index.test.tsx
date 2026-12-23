@@ -5,12 +5,17 @@ import { describe, expect, it, vi } from "vitest";
 import { testMediaItems } from "@/test/fixtures/media";
 import { testNotifications } from "@/test/fixtures/account";
 import { testOfferings } from "@/test/fixtures/catalog";
+import { useSessionUser } from "@/components/auth/hooks";
 import { TopNav } from ".";
 import { MegaMenuModels } from "./mega-menu-models";
 import { MEGA_MENUS } from "./constants";
 import { menuFeaturesFromOfferings, menuModelsFromOfferings } from "./models";
 import type { SerializedMegaMenu } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
+
+vi.mock("@/components/auth/hooks", () => ({
+  useSessionUser: vi.fn(() => ({ user: null, loading: false })),
+}));
 
 function menusFromOfferings(offerings = testOfferings): SerializedMegaMenu[] {
   return MEGA_MENUS.map((menu) => ({
@@ -354,6 +359,20 @@ describe("top nav", () => {
     const { onOpenMenu } = renderTopNav();
     await userEvent.click(screen.getByRole("button", { name: "Open navigation" }));
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends guests through sign-in before opening Studio", () => {
+    renderTopNav();
+    expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/login?next=%2Fcreate%2Fvideo");
+  });
+
+  it("links signed-in users directly to Studio", () => {
+    vi.mocked(useSessionUser).mockReturnValueOnce({
+      user: { id: "user-1", email: null, avatarUrl: null },
+      loading: false,
+    });
+    renderTopNav();
+    expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/create/video");
   });
 
   it("does not render a balance link in the bar", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetHandle } from "./sheet-handle";
 import { useMobile } from "@/hooks/use-mobile";
 import * as React from "react";
 import { cn } from "cn";
@@ -19,6 +20,7 @@ function PopoverAnchor({ ...props }: React.ComponentProps<typeof PopoverPrimitiv
 }
 
 function PopoverContent({
+  children,
   className,
   align = "center",
   sideOffset = 4,
@@ -35,7 +37,12 @@ function PopoverContent({
           className,
         )}
         {...props}
-      />
+      >
+        <PopoverPrimitive.Close asChild>
+          <SheetHandle />
+        </PopoverPrimitive.Close>
+        {children}
+      </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   );
 }

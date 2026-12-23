@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMobile } from "@/hooks/use-mobile";
 import { useRouter } from "next/navigation";
 import { useSetAtom } from "jotai";
 import { uploadAssetFile } from "@/components/assets/upload";
@@ -128,7 +129,8 @@ export function usePromptComposer(models: readonly ModelOption[]) {
   const setPreviewTab = useSetAtom(previewTabAtom);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const attachingRef = useRef(false);
-  const [mode, setMode] = useSharedState(modeAtom);
+  const [preferredMode, setMode] = useSharedState(modeAtom);
+  const mode = useMobile() ? "video" : preferredMode;
   const [prompt, setPrompt] = useSharedState(promptAtom);
   const [aspect, setAspect] = useSharedState(aspectRatioAtom);
   const [duration, setDuration] = useSharedState(durationAtom);

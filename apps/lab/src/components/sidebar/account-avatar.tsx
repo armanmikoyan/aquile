@@ -13,11 +13,7 @@ export function AccountAvatar({ avatarUrl, variant = "user", balance }: AccountA
   }
 
   if (variant === "login") {
-    return (
-      <span className={cn(AVATAR_PLACEHOLDER_CLASS, "grid place-items-center text-foreground")}>
-        <LogIn className="size-3.5" strokeWidth={1.8} />
-      </span>
-    );
+    return <LogIn className="size-5.5 shrink-0 lg:size-4.5" strokeWidth={1.8} />;
   }
 
   return (
@@ -45,7 +41,7 @@ export function AccountAvatar({ avatarUrl, variant = "user", balance }: AccountA
             className="size-full object-cover"
           />
         ) : (
-          <UserRound className="size-3.5" strokeWidth={2} data-avatar-placeholder />
+          <UserRound className="size-5.5 lg:size-3.5" strokeWidth={2} data-avatar-placeholder />
         )}
       </span>
       {balance !== undefined ? <BalanceRing balance={balance} /> : null}

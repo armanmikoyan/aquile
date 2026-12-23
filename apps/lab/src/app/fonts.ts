@@ -1,9 +1,4 @@
-import { Geist, Outfit } from "next/font/google";
-
-export const GEIST = Geist({
-  variable: "--font-geist",
-  subsets: ["latin"],
-});
+import { Outfit } from "next/font/google";
 
 export const OUTFIT = Outfit({
   variable: "--font-outfit",

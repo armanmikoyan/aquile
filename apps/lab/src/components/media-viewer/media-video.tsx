@@ -75,13 +75,9 @@ export function MediaVideo({ item, autoPlay = true, showVolume = true, durationL
 
   return (
     <div ref={frameRef} className="relative z-10 flex size-full min-h-0 min-w-0 flex-col">
-      <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center p-3 sm:p-5">
+      <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center lg:p-5">
         {ready || failed ? null : (
-          <Skeleton
-            aria-hidden="true"
-            data-media-skeleton
-            className="absolute inset-3 rounded-xl sm:inset-5 sm:rounded-2xl"
-          />
+          <Skeleton aria-hidden="true" data-media-skeleton className="absolute inset-0 lg:inset-5 lg:rounded-2xl" />
         )}
         <video
           key={src}
@@ -116,7 +112,7 @@ export function MediaVideo({ item, autoPlay = true, showVolume = true, durationL
             setFailed(true);
           }}
           className={cn(
-            "size-full max-w-full cursor-pointer object-contain transition-opacity duration-300 motion-reduce:transition-none",
+            "size-full max-w-full cursor-pointer object-contain max-lg:object-cover transition-opacity duration-300 motion-reduce:transition-none",
             ready || failed ? "opacity-100" : "opacity-0",
           )}
         >

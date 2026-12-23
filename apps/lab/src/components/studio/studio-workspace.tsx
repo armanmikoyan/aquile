@@ -17,7 +17,7 @@ function CreationTabLabel() {
   return (
     <>
       <span className="flex items-center gap-1.5 lg:hidden">
-        <PencilSimpleIcon aria-hidden weight="bold" className="size-3.5" />
+        <PencilSimpleIcon aria-hidden weight="bold" className="size-4.5" />
         {STUDIO_COPY.preview.tabs.create}
       </span>
       <span className="hidden items-center gap-1.5 lg:flex">
@@ -46,7 +46,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
       className="flex min-h-[calc(100dvh-3rem)] scroll-mt-12 flex-col lg:grid lg:h-[calc(100dvh-3rem)] lg:min-h-112 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden"
     >
       <h1 className="sr-only">{STUDIO_LABELS[studio.mode]}</h1>
-      <div className="sticky top-12 z-20 bg-background px-4 pt-2 pb-1 lg:static lg:col-start-2 lg:row-start-1 lg:pb-0">
+      <div className="sticky top-12 z-20 bg-background px-2 sm:px-4 pt-2 pb-1 lg:static lg:col-start-2 lg:row-start-1 lg:pb-0">
         <SegmentedTabs
           value={tab}
           onValueChange={setTab}

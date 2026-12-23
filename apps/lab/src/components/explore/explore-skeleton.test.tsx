@@ -14,6 +14,8 @@ describe("explore skeleton", () => {
     expect(board.closest("[aria-hidden='true']")).not.toBeNull();
     expect(tiles).toHaveLength(EXPLORE_BOARD_SLOTS.length);
     expect(board.style.aspectRatio).toBe("12 / 12");
-    expect(tiles.every((tile) => tile.classList.contains("rounded-xl"))).toBe(true);
+    expect(
+      tiles.every((tile) => tile.classList.contains("rounded-sm") && tile.classList.contains("lg:rounded-xl")),
+    ).toBe(true);
   });
 });

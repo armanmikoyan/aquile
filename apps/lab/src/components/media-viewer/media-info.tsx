@@ -141,7 +141,7 @@ function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; 
 export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaInfoProps) {
   const { user, loading: sessionLoading } = useSessionUser();
   const loginHref = useLoginHref();
-  const downloadIcon = <Download weight="bold" className="size-4" />;
+  const downloadIcon = <Download weight="bold" className="size-5" />;
   const markRemoved = useMarkAssetRemoved();
   const { hovered, setHovered } = useReferenceHover();
   const generated = Boolean(item.assetId && item.origin === "generated");
@@ -213,32 +213,32 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-start justify-between gap-3 p-5 pb-4 sm:p-6 sm:pb-4">
+      <div className="flex items-center justify-between gap-3 px-3 pb-2 max-lg:pr-10 lg:items-start lg:p-6 lg:pb-4">
         <div className="min-w-0 space-y-2">
-          <DialogTitle className="line-clamp-2 text-lg leading-snug font-medium text-foreground">
+          <DialogTitle className="line-clamp-1 lg:line-clamp-2 text-lg leading-snug font-medium text-foreground">
             {item.title || MEDIA_VIEWER_COPY.untitled}
           </DialogTitle>
           <DialogDescription className="sr-only">{prompt}</DialogDescription>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1 max-lg:absolute max-lg:top-0.5 max-lg:right-3 max-lg:z-20">
           <Button
             variant="ghost"
             size="icon"
             aria-label={MEDIA_VIEWER_COPY.close}
             onClick={onClose}
-            className="rounded-full border border-transparent bg-surface-inset text-muted-foreground backdrop-blur-xl hover:bg-surface-hover hover:text-foreground"
+            className="max-lg:size-8 rounded-full border border-transparent bg-surface-inset text-muted-foreground backdrop-blur-xl hover:bg-surface-hover hover:text-foreground"
           >
-            <X weight="bold" className="size-4" />
+            <X weight="bold" className="size-4 lg:size-5" />
           </Button>
         </div>
       </div>
 
-      <div className="px-3 pb-3 sm:pb-5 sm:px-6">
+      <div className="px-3 pb-2 lg:px-6 lg:pb-5 max-lg:[&_button]:h-11 max-lg:[&_a]:h-11 max-lg:[&_[data-size=icon]]:w-11">
         {confirming ? (
           <div className="flex flex-col gap-2">
             <div className="flex gap-2">
               <Button variant="destructive" className="flex-1" disabled={removing} onClick={() => void remove()}>
-                <Trash weight="bold" className="size-4" />
+                <Trash weight="bold" className="size-5 lg:size-4" />
                 {removing ? MEDIA_VIEWER_COPY.removing : MEDIA_VIEWER_COPY.confirmRemove}
               </Button>
               <Button variant="subtle" onClick={() => setConfirming(false)} disabled={removing}>
@@ -251,7 +251,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
           <div className="flex gap-2">
             <Button asChild className="flex-1">
               <Link href={rebuildHref(item, prompt)} onClick={onClose}>
-                <RotateCcw weight="bold" className="size-4" />
+                <RotateCcw weight="bold" className="size-5 lg:size-4" />
                 {MEDIA_VIEWER_COPY.recreate}
               </Link>
             </Button>
@@ -260,7 +260,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
               item={item}
               favorite={favorite}
               onChange={onFavoriteChange}
-              className="rounded-lg border-transparent bg-surface-inset hover:bg-surface-hover"
+              className="rounded-lg border-transparent bg-surface-inset hover:bg-surface-hover pointer-coarse:m-0 max-lg:size-11"
             />
             <Button
               asChild={!sessionLoading}
@@ -290,14 +290,22 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
                 onClick={() => setConfirming(true)}
                 className="border-transparent bg-surface-inset hover:bg-surface-hover"
               >
-                <Trash weight="bold" className="size-4" />
+                <Trash weight="bold" className="size-5 lg:size-4" />
               </Button>
             ) : null}
           </div>
         )}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3 sm:pb-5 [scrollbar-width:none] sm:px-6 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
+      <div aria-hidden className="min-h-0 overflow-hidden px-3 group-data-[expanded=true]/details:hidden lg:hidden">
+        <p className="truncate text-label font-medium text-muted-foreground">
+          {generation?.modelName ?? item.model} · {aspectLabel(item.aspect)}
+        </p>
+        <p className="mt-1 line-clamp-1 break-words text-xs leading-relaxed [@media(max-height:48rem)]:hidden">
+          {prompt}
+        </p>
+      </div>
+      <div className="flex max-lg:group-data-[expanded=false]/details:hidden min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-3 sm:pb-5 [scrollbar-width:none] sm:px-6 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
         <div className="shrink-0">
           <p className="mb-1.5 text-2xs font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.settings}</p>
           <div className="space-y-2 rounded-xl bg-surface-inset p-3.5">

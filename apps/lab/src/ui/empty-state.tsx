@@ -34,7 +34,7 @@ export function EmptyState({ icon: Icon, illustration, title, description, actio
   return (
     <div
       className={cn(
-        "flex min-h-72 flex-col items-center justify-center rounded-xl bg-surface px-4 py-10 text-center sm:min-h-88 sm:py-12",
+        "flex flex-col items-center justify-center rounded-xl bg-surface px-4 py-6 text-center sm:min-h-88 sm:py-12",
         className,
       )}
     >

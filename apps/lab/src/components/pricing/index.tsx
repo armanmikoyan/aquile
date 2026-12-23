@@ -32,7 +32,7 @@ export function Pricing({
           <CheckList items={PRICING_POINTS} className="mt-3 sm:mt-5 items-center" />
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 max-[23rem]:flex-col max-[23rem]:items-stretch">
           <Button asChild size="cta">
             <Link href="/create/video">
               {PRICING_COPY.hero.primaryAction}
