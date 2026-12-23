@@ -29,7 +29,7 @@ export function LogoLockup({ className, href = "/", compact = false }: LogoLocku
         height={LOCKUP_HEIGHT}
         unoptimized
         loading="eager"
-        className={cn("h-auto w-auto max-w-full", compact ? "max-h-11" : "max-h-16")}
+        className={cn("h-auto w-auto max-w-full", compact ? "max-h-12" : "max-h-18")}
       />
     </Link>
   );
