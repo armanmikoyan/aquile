@@ -20,7 +20,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
-async function enterEmail(email = "arman@wildscape.ai") {
+async function enterEmail(email = "arman@aquile.ai") {
   await userEvent.type(screen.getByRole("textbox", { name: loginCopy.emailLabel }), email);
   await userEvent.click(screen.getByRole("button", { name: new RegExp(loginCopy.sendCode) }));
 }
@@ -91,12 +91,12 @@ describe("login", () => {
     );
     // The code step moves focus in an effect after its inputs mount.
     await waitFor(() => expect(screen.getByRole("textbox", { name: "Digit 1 of 6" })).toHaveFocus(), { timeout: 2000 });
-    expect(screen.getByRole("status")).toHaveTextContent("arman@wildscape.ai");
+    expect(screen.getByRole("status")).toHaveTextContent("arman@aquile.ai");
   });
 
   it("verifies the code and returns to the requested page", async () => {
     fetchMock.mockResolvedValueOnce(json({ ok: true }, 202));
-    fetchMock.mockResolvedValueOnce(json({ user: { id: "user-1", email: "arman@wildscape.ai" } }));
+    fetchMock.mockResolvedValueOnce(json({ user: { id: "user-1", email: "arman@aquile.ai" } }));
     render(<Login next="/settings/account" />);
 
     await enterEmail();
@@ -110,7 +110,7 @@ describe("login", () => {
 
   it("rejects an off-site return path", async () => {
     fetchMock.mockResolvedValueOnce(json({ ok: true }, 202));
-    fetchMock.mockResolvedValueOnce(json({ user: { id: "user-1", email: "arman@wildscape.ai" } }));
+    fetchMock.mockResolvedValueOnce(json({ user: { id: "user-1", email: "arman@aquile.ai" } }));
     render(<Login next="https://evil.example" />);
 
     await enterEmail();
@@ -161,7 +161,7 @@ describe("login", () => {
     expect(sendCode()).toBeDisabled();
 
     await userEvent.clear(email);
-    await userEvent.type(email, "other@wildscape.ai");
+    await userEvent.type(email, "other@aquile.ai");
 
     expect(sendCode()).toBeEnabled();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -195,7 +195,7 @@ describe("login", () => {
     // The caret lands in the field with the old address selected, so typing
     // replaces it instead of appending to it.
     await waitFor(() => expect(email).toHaveFocus());
-    expect(email).toHaveValue("arman@wildscape.ai");
+    expect(email).toHaveValue("arman@aquile.ai");
   });
 
   it("allows three sends before holding the resend for the wait", async () => {
@@ -206,7 +206,7 @@ describe("login", () => {
     render(<Login />);
 
     fireEvent.change(screen.getByRole("textbox", { name: loginCopy.emailLabel }), {
-      target: { value: "arman@wildscape.ai" },
+      target: { value: "arman@aquile.ai" },
     });
     fireEvent.click(screen.getByRole("button", { name: new RegExp(loginCopy.sendCode) }));
 
@@ -265,7 +265,7 @@ describe("login", () => {
     render(<Login />);
 
     fireEvent.change(screen.getByRole("textbox", { name: loginCopy.emailLabel }), {
-      target: { value: "arman@wildscape.ai" },
+      target: { value: "arman@aquile.ai" },
     });
     fireEvent.click(screen.getByRole("button", { name: new RegExp(loginCopy.sendCode) }));
     act(() => vi.advanceTimersByTime(SENDING_PHASE_MS));
@@ -291,7 +291,7 @@ describe("login", () => {
     render(<Login />);
 
     fireEvent.change(screen.getByRole("textbox", { name: loginCopy.emailLabel }), {
-      target: { value: "arman@wildscape.ai" },
+      target: { value: "arman@aquile.ai" },
     });
     fireEvent.click(screen.getByRole("button", { name: new RegExp(loginCopy.sendCode) }));
     act(() => vi.advanceTimersByTime(SENDING_PHASE_MS));
@@ -390,7 +390,7 @@ describe("login", () => {
     );
     render(<Login />);
 
-    await userEvent.type(screen.getByRole("textbox", { name: loginCopy.emailLabel }), "arman@wildscape.ai");
+    await userEvent.type(screen.getByRole("textbox", { name: loginCopy.emailLabel }), "arman@aquile.ai");
     await userEvent.click(screen.getByRole("button", { name: new RegExp(loginCopy.sendCode) }));
 
     const sending = screen.getByRole("button", { name: loginCopy.sending });
@@ -460,7 +460,7 @@ describe("login", () => {
     expect(screen.getByRole("button", { name: loginCopy.differentEmail })).toBeDisabled();
 
     await act(async () => {
-      resolveFetch(json({ user: { id: "user-1", email: "arman@wildscape.ai" } }));
+      resolveFetch(json({ user: { id: "user-1", email: "arman@aquile.ai" } }));
     });
 
     expect(replacePage).toHaveBeenCalledWith("/");
@@ -469,7 +469,7 @@ describe("login", () => {
 
   it("waits for all six digits before calling the API", async () => {
     fetchMock.mockResolvedValueOnce(json({ ok: true }, 202));
-    fetchMock.mockResolvedValueOnce(json({ user: { id: "user-1", email: "arman@wildscape.ai" } }));
+    fetchMock.mockResolvedValueOnce(json({ user: { id: "user-1", email: "arman@aquile.ai" } }));
     render(<Login />);
 
     await enterEmail();
@@ -499,7 +499,7 @@ describe("login", () => {
     expect(fetchMock).toHaveBeenLastCalledWith(
       "/api/auth/sessions",
       expect.objectContaining({
-        body: JSON.stringify({ email: "arman@wildscape.ai", token: "987654" }),
+        body: JSON.stringify({ email: "arman@aquile.ai", token: "987654" }),
       }),
     );
     expect(replacePage).toHaveBeenCalledWith("/assets?kinds=image");

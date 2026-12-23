@@ -110,7 +110,7 @@ export const PRICING_FAQS = [
   {
     question: "Is there a subscription?",
     answer:
-      "No. Wildscape is pay as you go. Top up when you need to and spend the balance across image and video models at your own pace.",
+      "No. Aquile is pay as you go. Top up when you need to and spend the balance across image and video models at your own pace.",
   },
   {
     question: "Does my balance expire?",

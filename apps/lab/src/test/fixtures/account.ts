@@ -26,6 +26,6 @@ export const testNotifications: Notification[] = [
 
 export const testUser: User = {
   id: "usr_01",
-  email: "arman@wildscape.ai",
+  email: "arman@aquile.ai",
   createdAt: "2026-08-14T09:00:00.000Z",
 };

@@ -16,10 +16,10 @@ export function MediaResync() {
     for (const video of document.querySelectorAll("video")) video.pause();
 
     const frame = requestAnimationFrame(() => {
-      window.dispatchEvent(new Event("wildscape:media-resync"));
+      window.dispatchEvent(new Event("aquile:media-resync"));
     });
     const timer = window.setTimeout(() => {
-      window.dispatchEvent(new Event("wildscape:media-resync"));
+      window.dispatchEvent(new Event("aquile:media-resync"));
     }, RESYNC_DELAY_MS);
 
     return () => {

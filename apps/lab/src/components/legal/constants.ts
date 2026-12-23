@@ -11,14 +11,14 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
     "What the studio collects, why it keeps it and the choices you have over your prompts, frames and account.",
   updated: LEGAL_UPDATED.label,
   updatedIso: LEGAL_UPDATED.iso,
-  contactEmail: "privacy@wildscape.ai",
+  contactEmail: "privacy@aquile.ai",
   sections: [
     {
       id: "overview",
       title: "Overview",
       paragraphs: [
-        "Wildscape.ai turns prompts into images and motion. This policy explains what we collect when you use the site and the studio, why we keep it, and what you can ask us to do with it.",
-        "It covers wildscape.ai and every screen behind it. Where a third party processes data for us, that processor is named in Sharing below.",
+        "Aquile.ai turns prompts into images and motion. This policy explains what we collect when you use the site and the studio, why we keep it, and what you can ask us to do with it.",
+        "It covers aquile.ai and every screen behind it. Where a third party processes data for us, that processor is named in Sharing below.",
       ],
     },
     {
@@ -84,7 +84,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
       title: "Your rights",
       paragraphs: [
         "You can ask for a copy of your data, correct it, export it, delete it, or object to analytics. You can also complain to your local data protection authority.",
-        "Email privacy@wildscape.ai and we will answer within 30 days. We may ask you to confirm you own the account before we act.",
+        "Email privacy@aquile.ai and we will answer within 30 days. We may ask you to confirm you own the account before we act.",
       ],
     },
     {
@@ -112,7 +112,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
       id: "contact",
       title: "Contact",
       paragraphs: [
-        "Wildscape.ai is the controller for the data described here. For privacy questions, email privacy@wildscape.ai. For anything else about your account, support@wildscape.ai is faster.",
+        "Aquile.ai is the controller for the data described here. For privacy questions, email privacy@aquile.ai. For anything else about your account, support@aquile.ai is faster.",
       ],
     },
   ],
@@ -123,14 +123,14 @@ export const TERMS_DOCUMENT: LegalDocument = {
   description: "The agreement behind your account, the balance you spend and the frames you make.",
   updated: LEGAL_UPDATED.label,
   updatedIso: LEGAL_UPDATED.iso,
-  contactEmail: "support@wildscape.ai",
+  contactEmail: "support@aquile.ai",
   sections: [
     {
       id: "agreement",
       title: "The agreement",
       paragraphs: [
-        "These terms cover wildscape.ai, the studio and your account. By using the service you accept them, so read them before you generate.",
-        "If you use Wildscape.ai for a company, you confirm you can accept these terms for it.",
+        "These terms cover aquile.ai, the studio and your account. By using the service you accept them, so read them before you generate.",
+        "If you use Aquile.ai for a company, you confirm you can accept these terms for it.",
       ],
     },
     {
@@ -145,10 +145,10 @@ export const TERMS_DOCUMENT: LegalDocument = {
       id: "billing",
       title: "Balance, prices and charges",
       paragraphs: [
-        "Wildscape.ai is pay as you go. You buy a prepaid balance in US dollars, and each generation is charged from it at the price the studio shows before you generate.",
+        "Aquile.ai is pay as you go. You buy a prepaid balance in US dollars, and each generation is charged from it at the price the studio shows before you generate.",
         "Your balance does not expire. There is no subscription, no seat count and no monthly minimum.",
         "Prices can change, but a change never affects a generation you have already been charged for.",
-        "Payments, tax and invoices are handled by Paddle. Where the law gives you a refund right on unused balance, email billing@wildscape.ai and we will process it.",
+        "Payments, tax and invoices are handled by Paddle. Where the law gives you a refund right on unused balance, email billing@aquile.ai and we will process it.",
       ],
     },
     {
@@ -157,7 +157,7 @@ export const TERMS_DOCUMENT: LegalDocument = {
       paragraphs: [
         "Paddle acts as our merchant of record and handles payment processing, tax and invoices. Applicable sales tax, VAT or GST is calculated by Paddle at checkout based on your billing location and added to the total before you confirm payment.",
         "The top-up amount, processing fee and any tax are shown separately at checkout. Only the top-up amount is added to your balance; the processing fee and tax are not credited to your balance.",
-        "Paddle provides the receipt or invoice for each completed payment. If you need help with a tax document or billing detail, contact support@wildscape.ai.",
+        "Paddle provides the receipt or invoice for each completed payment. If you need help with a tax document or billing detail, contact support@aquile.ai.",
       ],
     },
     {
@@ -226,7 +226,7 @@ export const TERMS_DOCUMENT: LegalDocument = {
       id: "contact",
       title: "Contact",
       paragraphs: [
-        "Questions about these terms, your balance or a generation go to support@wildscape.ai. We answer on business days.",
+        "Questions about these terms, your balance or a generation go to support@aquile.ai. We answer on business days.",
       ],
     },
   ],

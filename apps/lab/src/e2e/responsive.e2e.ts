@@ -31,7 +31,7 @@ for (const width of widths) {
     if (width < 1024) {
       await expect(hamburger).toBeVisible();
       await expect(toolNav).toBeHidden();
-      const brand = page.getByRole("link", { name: "Wildscape.ai home" });
+      const brand = page.getByRole("link", { name: "Aquile.ai home" });
       const logo = (await brand.boundingBox())!;
       const menu = (await hamburger.boundingBox())!;
       const start = page.getByRole("link", { name: "Get started" });
@@ -178,6 +178,9 @@ test.describe("phone controls", () => {
     await drag.move(-32);
     await expect(sheet.getByText("Settings", { exact: true })).toBeHidden();
     await expect(sheet.locator('[aria-hidden="true"]').filter({ hasText: " · " })).toBeVisible();
+    // Complete the drag deliberately instead of as a quick flick, which would
+    // expand the sheet on release.
+    await page.waitForTimeout(120);
     await drag.end();
 
     await sheet.getByRole("button", { name: "Expand asset details" }).tap();

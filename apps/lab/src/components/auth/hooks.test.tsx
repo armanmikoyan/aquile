@@ -29,7 +29,7 @@ function json(body: unknown, status = 200) {
   });
 }
 
-const user = { id: "user-1", email: "arman@wildscape.ai" };
+const user = { id: "user-1", email: "arman@aquile.ai" };
 
 describe("useSessionUser", () => {
   it("loads the current user", async () => {

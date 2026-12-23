@@ -45,7 +45,7 @@ function renderDrawer(open = true) {
 
 const railNavLinks = () => within(screen.getByRole("navigation", { name: "Studio" })).getAllByRole("link");
 
-function mockSession(email = "arman@wildscape.ai", avatarUrl: string | null = null) {
+function mockSession(email = "arman@aquile.ai", avatarUrl: string | null = null) {
   fetchMock.mockResolvedValueOnce(
     new Response(JSON.stringify({ user: { id: "user-1", email, avatarUrl } }), {
       status: 200,
@@ -147,12 +147,12 @@ describe("sidebar profile menu", () => {
   it("keeps the credits, top up and settings inside the profile", async () => {
     mockSession();
     renderSidebar(true);
-    expect(await screen.findByText("arman@wildscape.ai")).toBeInTheDocument();
+    expect(await screen.findByText("arman@aquile.ai")).toBeInTheDocument();
     await userEvent.hover(screen.getByRole("button", { name: "Account menu" }));
 
     const menu = await screen.findByRole("menu");
     expect(within(menu).getByText("Account")).toBeInTheDocument();
-    expect(within(menu).getByText("arman@wildscape.ai")).toBeInTheDocument();
+    expect(within(menu).getByText("arman@aquile.ai")).toBeInTheDocument();
     expect(within(menu).queryByText("Arman Mikoyan")).not.toBeInTheDocument();
     expect(within(menu).getByText("Credits")).toBeInTheDocument();
     const balance = menu.querySelector("[data-credit-balance]");
@@ -191,7 +191,7 @@ describe("sidebar profile menu", () => {
       </TooltipProvider>
     );
     const { rerender } = render(ui(10.54));
-    await screen.findByText("arman@wildscape.ai");
+    await screen.findByText("arman@aquile.ai");
     await userEvent.hover(screen.getByRole("button", { name: "Account menu" }));
 
     const menu = await screen.findByRole("menu");
@@ -217,7 +217,7 @@ describe("sidebar profile menu", () => {
         <Sidebar expanded onToggle={vi.fn()} balance={9_000} />
       </TooltipProvider>,
     );
-    await screen.findByText("arman@wildscape.ai");
+    await screen.findByText("arman@aquile.ai");
     await userEvent.hover(screen.getByRole("button", { name: "Account menu" }));
 
     const menu = await screen.findByRole("menu");
@@ -229,7 +229,7 @@ describe("sidebar profile menu", () => {
   it("updates the account credits immediately when the live balance changes", async () => {
     mockSession();
     renderSidebar(true);
-    await screen.findByText("arman@wildscape.ai");
+    await screen.findByText("arman@aquile.ai");
     await userEvent.hover(screen.getByRole("button", { name: "Account menu" }));
 
     expect(screen.getByRole("menu").querySelector("[data-credit-balance]")).toHaveTextContent("$10.54 left");
@@ -249,7 +249,7 @@ describe("sidebar profile menu", () => {
 
   it("shows the stored avatar instead of the placeholder mark", async () => {
     const face = "https://avatars.githubusercontent.com/u/1?v=4";
-    mockSession("arman@wildscape.ai", face);
+    mockSession("arman@aquile.ai", face);
     renderSidebar(true);
 
     const trigger = await screen.findByRole("button", { name: "Account menu" });
@@ -316,7 +316,7 @@ describe("sidebar profile menu", () => {
     setPathname("/assets");
     mockSession();
     renderSidebar(true);
-    await screen.findByText("arman@wildscape.ai");
+    await screen.findByText("arman@aquile.ai");
     await userEvent.hover(screen.getByRole("button", { name: "Account menu" }));
     await userEvent.click(await screen.findByRole("menuitem", { name: /Sign out/ }));
 

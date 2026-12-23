@@ -27,7 +27,7 @@ describe("media resync", () => {
 
   it("re-notifies players once the new route has laid out", () => {
     const listener = vi.fn();
-    window.addEventListener("wildscape:media-resync", listener);
+    window.addEventListener("aquile:media-resync", listener);
 
     render(<MediaResync />);
     expect(listener).not.toHaveBeenCalled();
@@ -37,6 +37,6 @@ describe("media resync", () => {
     });
     expect(listener).toHaveBeenCalled();
 
-    window.removeEventListener("wildscape:media-resync", listener);
+    window.removeEventListener("aquile:media-resync", listener);
   });
 });

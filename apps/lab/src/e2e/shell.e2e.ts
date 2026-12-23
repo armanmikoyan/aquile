@@ -14,11 +14,11 @@ test.describe("app shell", () => {
     await expect(collapse).toBeVisible();
     await expect(page.getByRole("link", { name: "Favorites" })).toBeVisible();
     // Only the bar carries the mark; the rail has no logo in either state.
-    await expect(page.getByRole("link", { name: "Wildscape.ai home" })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "Aquile.ai home" })).toHaveCount(1);
 
     await collapse.click();
     await expect(expand).toBeVisible();
-    await expect(page.getByRole("link", { name: "Wildscape.ai home" })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "Aquile.ai home" })).toHaveCount(1);
   });
 
   test("animates the rail open instead of snapping", async ({ page }) => {

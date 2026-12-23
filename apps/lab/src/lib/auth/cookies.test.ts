@@ -16,7 +16,7 @@ describe("auth cookie options", () => {
 
   it("marks cookies secure when the public site uses HTTPS", () => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("SITE_URL", "https://wildscape.ai");
+    vi.stubEnv("SITE_URL", "https://aquile.ai");
 
     expect(cookieOptions(60).secure).toBe(true);
   });

@@ -20,7 +20,7 @@ export function nextProgress(value: number): number {
 }
 
 /** A link or `router.push` caller started a navigation. */
-export const NAVIGATION_START_EVENT = "wildscape:navigation-start";
+export const NAVIGATION_START_EVENT = "aquile:navigation-start";
 
 /** A link's navigation finished (committed or was superseded). */
-export const NAVIGATION_SETTLED_EVENT = "wildscape:navigation-settled";
+export const NAVIGATION_SETTLED_EVENT = "aquile:navigation-settled";

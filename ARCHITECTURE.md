@@ -1,6 +1,6 @@
-# Wildscape architecture
+# Aquile architecture
 
-Wildscape lets people create media, pay for generations and keep their work.
+Aquile lets people create media, pay for generations and keep their work.
 Lab owns the web experience. Engine owns user data and business decisions.
 
 ```text

@@ -24,14 +24,14 @@ const menus = SITE_ENTRIES.nav?.megaMenus.map((menu) => ({
   previews: [],
   pending: true,
 }));
-const SITE_URL = process.env.SITE_URL ?? "https://wildscape.ai";
+const SITE_URL = process.env.SITE_URL ?? "https://aquile.ai";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: "Wildscape.ai",
+  applicationName: "Aquile.ai",
   title: {
-    default: "Wildscape.ai — Generative Studio",
-    template: "%s — Wildscape.ai",
+    default: "Aquile.ai — Generative Studio",
+    template: "%s — Aquile.ai",
   },
   description: "Generate cinematic video and images from a prompt. Pay as you go, keep every frame.",
   icons: {
@@ -42,11 +42,11 @@ export const metadata: Metadata = {
     apple: { url: "/brand/apple-icon.png", sizes: "180x180" },
   },
   openGraph: {
-    title: "Wildscape.ai — Generative Studio",
+    title: "Aquile.ai — Generative Studio",
     description: "Generate cinematic video and images from a prompt. Pay as you go, keep every frame.",
-    siteName: "Wildscape.ai",
+    siteName: "Aquile.ai",
     type: "website",
-    images: [{ url: SOCIAL_SRC, width: 1200, height: 630, alt: "Wildscape.ai" }],
+    images: [{ url: SOCIAL_SRC, width: 1200, height: 630, alt: "Aquile.ai" }],
   },
   twitter: {
     card: "summary_large_image",

@@ -82,8 +82,8 @@ export const NOTIFICATIONS_COPY = {
 };
 
 export const NAV_COPY = {
-  home: "Wildscape.ai home",
-  brand: "Wildscape.ai",
+  home: "Aquile.ai home",
+  brand: "Aquile.ai",
   getStarted: "Get started",
   openNavigation: "Open navigation",
   tools: "Studio tools",

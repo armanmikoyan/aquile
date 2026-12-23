@@ -72,7 +72,7 @@ async function signedView(
 function downloadDisposition(asset: MediaAsset): string {
   const extension = mediaType(asset.contentType)?.extension ?? "bin";
 
-  return `attachment; filename="wildscape-${asset.id}.${extension}"`;
+  return `attachment; filename="aquile-${asset.id}.${extension}"`;
 }
 
 /** Sign the reference inputs embedded in a page of assets so the viewer can play them immediately. */

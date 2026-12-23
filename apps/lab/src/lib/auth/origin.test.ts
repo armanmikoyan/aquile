@@ -13,9 +13,9 @@ afterEach(() => {
 
 describe("public origin", () => {
   it("uses the configured site URL without a trailing slash", () => {
-    vi.stubEnv("SITE_URL", "https://wildscape.ai/");
+    vi.stubEnv("SITE_URL", "https://aquile.ai/");
 
-    expect(publicOrigin(request())).toBe("https://wildscape.ai");
+    expect(publicOrigin(request())).toBe("https://aquile.ai");
   });
 
   it("falls back to the request origin when SITE_URL is missing", () => {

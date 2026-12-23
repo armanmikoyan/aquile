@@ -331,7 +331,7 @@ describe("media service", () => {
         bucket: "media",
         key: pending.storageKey,
         expiresIn: 300,
-        responseContentDisposition: `attachment; filename="wildscape-${ASSET_ID}.png"`,
+        responseContentDisposition: `attachment; filename="aquile-${ASSET_ID}.png"`,
       });
       expect(asset.url).toBe(`https://storage.test/${pending.storageKey}?sig=d`);
     });

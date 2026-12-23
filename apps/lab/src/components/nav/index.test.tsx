@@ -70,7 +70,7 @@ describe("top nav", () => {
 
   it("is the brand entry point", () => {
     renderTopNav();
-    expect(screen.getByRole("link", { name: "Wildscape.ai home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Aquile.ai home" })).toHaveAttribute("href", "/");
   });
 
   it("exposes the creative tool menus on desktop", () => {

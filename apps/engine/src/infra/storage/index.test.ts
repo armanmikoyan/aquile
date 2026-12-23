@@ -83,11 +83,11 @@ describe("storage", () => {
           bucket: "media",
           key: "owner/asset.png",
           expiresIn: 300,
-          responseContentDisposition: 'attachment; filename="wildscape-asset.png"',
+          responseContentDisposition: 'attachment; filename="aquile-asset.png"',
         }),
       );
 
-      expect(url.searchParams.get("response-content-disposition")).toBe('attachment; filename="wildscape-asset.png"');
+      expect(url.searchParams.get("response-content-disposition")).toBe('attachment; filename="aquile-asset.png"');
     });
   });
 

@@ -71,11 +71,11 @@ export function useVideoPlayer() {
     const onSync = () => sync();
 
     document.addEventListener("visibilitychange", onSync);
-    window.addEventListener("wildscape:media-resync", onSync);
+    window.addEventListener("aquile:media-resync", onSync);
 
     return () => {
       document.removeEventListener("visibilitychange", onSync);
-      window.removeEventListener("wildscape:media-resync", onSync);
+      window.removeEventListener("aquile:media-resync", onSync);
     };
   }, [sync]);
 

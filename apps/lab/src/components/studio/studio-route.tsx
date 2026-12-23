@@ -43,7 +43,7 @@ export function StudioRoute({ mode, initialModels, historyPromise }: StudioRoute
 
   return (
     <>
-      <title>{`${STUDIO_LABELS[mode]} — Wildscape.ai`}</title>
+      <title>{`${STUDIO_LABELS[mode]} — Aquile.ai`}</title>
       <Studio
         key={`${mode}:${account}`}
         initialMode={mode}

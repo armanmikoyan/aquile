@@ -1,4 +1,4 @@
-export const SUPPORT_EMAIL = "support@wildscape.ai";
+export const SUPPORT_EMAIL = "support@aquile.ai";
 
 export const HELP_GUIDES = [
   {
@@ -56,7 +56,7 @@ export const HELP_QUESTIONS = [
   {
     question: "What if a payment fails or I need a refund?",
     answer:
-      "A failed payment is not credited to your balance. If you were charged but your balance did not update, contact support with your payment receipt and we can trace it. Unused balance refunds are handled under our Terms of Service; email billing@wildscape.ai.",
+      "A failed payment is not credited to your balance. If you were charged but your balance did not update, contact support with your payment receipt and we can trace it. Unused balance refunds are handled under our Terms of Service; email billing@aquile.ai.",
   },
   {
     question: "What sizes can I generate?",

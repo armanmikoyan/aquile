@@ -3,7 +3,7 @@ import type { MediaSearchField } from "@/lib/media/types";
 export const EXPLORE_COPY = {
   title: "Explore",
   description:
-    "Work made with every Wildscape model. Inspect the prompt, model and price, then remix it in your own studio.",
+    "Work made with every Aquile model. Inspect the prompt, model and price, then remix it in your own studio.",
   action: "Open studio",
 };
 

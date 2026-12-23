@@ -57,7 +57,7 @@ describe("navigation progress", () => {
   it("shows while a navigation is running", () => {
     render(<NavigationProgress />);
     act(() => {
-      window.dispatchEvent(new Event("wildscape:navigation-start"));
+      window.dispatchEvent(new Event("aquile:navigation-start"));
     });
     expect(bar()).toHaveClass("opacity-0");
 
@@ -72,7 +72,7 @@ describe("navigation progress", () => {
     const fill = bar().firstElementChild as HTMLElement;
 
     act(() => {
-      window.dispatchEvent(new Event("wildscape:navigation-start"));
+      window.dispatchEvent(new Event("aquile:navigation-start"));
     });
     expect(fill.style.transform).toBe("scaleX(0)");
 
@@ -146,7 +146,7 @@ describe("navigation progress", () => {
   it("never flashes for a navigation that settles immediately", () => {
     const { rerender } = render(<NavigationProgress />);
     act(() => {
-      window.dispatchEvent(new Event("wildscape:navigation-start"));
+      window.dispatchEvent(new Event("aquile:navigation-start"));
       vi.advanceTimersByTime(SHOW_DELAY_MS - 20);
     });
 
@@ -163,7 +163,7 @@ describe("navigation progress", () => {
   it("hides again once the route settles", () => {
     const { rerender } = render(<NavigationProgress />);
     act(() => {
-      window.dispatchEvent(new Event("wildscape:navigation-start"));
+      window.dispatchEvent(new Event("aquile:navigation-start"));
       vi.advanceTimersByTime(SHOW_DELAY_MS);
     });
     expect(bar()).toHaveClass("opacity-100");

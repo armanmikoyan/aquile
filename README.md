@@ -1,4 +1,4 @@
-# Wildscape.ai
+# Aquile.ai
 
 A dark-studio generative media interface. Generate cinematic video and stills
 from a prompt, pay as you go, and keep every frame.
@@ -102,9 +102,10 @@ pages. The engine remains authoritative for user data and billing.
 
 ## Brand
 
-The product is **Wildscape.ai**. The lockup, the nav mark and the app icons
-(`favicon.ico`, `icon-192.png`, `apple-icon.png`) are in
-`apps/lab/public/brand`, declared through `metadata.icons` in
-`apps/lab/src/app/layout.tsx`; `/favicon.ico` is rewritten there. The brand
-colour is cyan (`--color-brand` in `apps/lab/src/app/globals.css`). Use
-`text-brand-foreground` on cyan fills.
+The product is **Aquile.ai**. The horizontal lockup (`aquile-logo.svg`),
+the nav mark (`aquile-mark.svg`) and the app icons (`favicon.ico`,
+`icon-192.png`, `apple-icon.png`) are in `apps/lab/public/brand`, declared
+through `metadata.icons` in `apps/lab/src/app/layout.tsx`; `/favicon.ico` is
+rewritten there. The share image is `apps/lab/public/images/social.png`.
+The brand cyan is `#00ECFF` (`--color-brand` in
+`apps/lab/src/app/globals.css`). Use `text-brand-foreground` on cyan fills.

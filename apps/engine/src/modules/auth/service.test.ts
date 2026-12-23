@@ -25,7 +25,7 @@ vi.mock("@/infra/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn() } }))
 
 import * as service from "./service";
 
-const subject: AuthSubject = { authSubject: "11111111-1111-4111-8111-111111111111", email: "arman@wildscape.ai" };
+const subject: AuthSubject = { authSubject: "11111111-1111-4111-8111-111111111111", email: "arman@aquile.ai" };
 
 describe("auth service", () => {
   beforeEach(() => {

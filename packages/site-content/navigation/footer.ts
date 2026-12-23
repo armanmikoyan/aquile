@@ -24,7 +24,7 @@ export const footer = {
   copy: {
     description: "Images and motion in one studio. No subscription, no seat count, no expiring balance.",
     status: "All systems operational",
-    copyright: "© 2026 Wildscape.ai. All frames reserved.",
+    copyright: "© 2026 Aquile.ai. All frames reserved.",
     terms: "Terms",
     privacy: "Privacy",
     payg: "Pay as you go",
