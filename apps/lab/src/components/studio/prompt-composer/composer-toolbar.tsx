@@ -10,14 +10,12 @@ import type { ComposerProps } from "./types";
 
 export function ComposerToolbar({ composer }: ComposerProps) {
   return (
-    <div className="contents @lg:flex @lg:flex-wrap @lg:items-center @lg:gap-1 @lg:px-0.5 @lg:pb-0.5">
+    <div className="flex flex-wrap items-center gap-1 @lg:px-0.5 @lg:pb-0.5">
       <div className="hidden @lg:contents">
         <ComposerAttachMenu composer={composer} />
         <span className="h-3.5 w-px shrink-0 bg-surface-hover" />
       </div>
-      <div className="order-first @lg:contents">
-        <ComposerModelMenu composer={composer} />
-      </div>
+      <ComposerModelMenu composer={composer} />
       <div className="hidden @lg:contents @max-xl:[&_button]:px-1.5">
         <span className="h-3.5 w-px shrink-0 bg-surface-hover" />
         {composer.mode === "audio" ? null : (

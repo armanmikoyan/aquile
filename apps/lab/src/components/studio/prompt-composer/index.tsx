@@ -23,13 +23,9 @@ export function PromptComposer({ className, models = [] }: PromptComposerProps) 
       )}
     >
       <ComposerModeSwitch mode={composer.mode} onSwitch={composer.switchMode} />
-      <div className="flex flex-wrap items-center @lg:block">
-        <ComposerPrompt composer={composer} />
-        <div className="order-last basis-full empty:hidden">
-          <ComposerAttachmentChip composer={composer} />
-        </div>
-        <ComposerToolbar composer={composer} />
-      </div>
+      <ComposerPrompt composer={composer} />
+      <ComposerAttachmentChip composer={composer} />
+      <ComposerToolbar composer={composer} />
     </form>
   );
 }
