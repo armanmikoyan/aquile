@@ -213,9 +213,9 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between gap-3 px-3 pb-2 max-lg:pr-10 lg:items-start lg:p-6 lg:pb-4">
-        <div className="min-w-0 space-y-2">
-          <DialogTitle className="line-clamp-1 lg:line-clamp-2 text-lg leading-snug font-medium text-foreground">
+      <div className="flex items-center justify-between gap-3 px-3 pb-1 max-lg:pr-10 lg:items-start lg:p-6 lg:pb-4">
+        <div className="min-w-0 lg:space-y-2">
+          <DialogTitle className="line-clamp-1 lg:line-clamp-2 text-lg max-lg:text-base max-lg:leading-5 leading-snug font-medium text-foreground">
             {item.title || MEDIA_VIEWER_COPY.untitled}
           </DialogTitle>
           <DialogDescription className="sr-only">{prompt}</DialogDescription>
@@ -297,18 +297,12 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         )}
       </div>
 
-      <div aria-hidden className="min-h-0 overflow-hidden px-3 group-data-[expanded=true]/details:hidden lg:hidden">
-        <p className="truncate text-label font-medium text-muted-foreground">
-          {generation?.modelName ?? item.model} · {aspectLabel(item.aspect)}
-        </p>
-        <p className="mt-1 line-clamp-1 break-words text-xs leading-relaxed [@media(max-height:48rem)]:hidden">
-          {prompt}
-        </p>
-      </div>
-      <div className="flex max-lg:group-data-[expanded=false]/details:hidden min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-3 sm:pb-5 [scrollbar-width:none] sm:px-6 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
+      <div className="flex max-lg:group-data-[expanded=false]/details:overflow-clip min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-3 sm:pb-5 [scrollbar-width:none] lg:px-6 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
         <div className="shrink-0">
-          <p className="mb-1.5 text-2xs font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.settings}</p>
-          <div className="space-y-2 rounded-xl bg-surface-inset p-3.5">
+          <p className="sr-only lg:not-sr-only lg:mb-1.5 text-2xs font-medium text-muted-foreground">
+            {MEDIA_VIEWER_COPY.settings}
+          </p>
+          <div className="space-y-2 rounded-xl bg-surface-inset p-3.5 max-lg:pt-2.5 max-lg:space-y-3">
             <Detail
               icon={<Cpu weight="bold" className="size-3.5" />}
               label={MEDIA_VIEWER_COPY.model}

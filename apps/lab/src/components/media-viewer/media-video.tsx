@@ -112,7 +112,7 @@ export function MediaVideo({ item, autoPlay = true, showVolume = true, durationL
             setFailed(true);
           }}
           className={cn(
-            "size-full max-w-full cursor-pointer object-contain max-lg:object-cover transition-opacity duration-300 motion-reduce:transition-none",
+            "size-full max-w-full cursor-pointer object-contain transition-opacity duration-300 motion-reduce:transition-none",
             ready || failed ? "opacity-100" : "opacity-0",
           )}
         >

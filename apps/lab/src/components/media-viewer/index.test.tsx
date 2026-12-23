@@ -79,7 +79,9 @@ describe("media viewer", () => {
     await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    const model = screen.getByText(owned.model);
     await userEvent.click(screen.getByRole("button", { name: "Expand asset details" }));
+    expect(screen.getByText(owned.model)).toBe(model);
     expect(screen.getByRole("button", { name: "Collapse asset details" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("heading", { name: owned.title })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute(

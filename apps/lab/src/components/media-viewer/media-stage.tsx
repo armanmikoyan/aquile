@@ -20,7 +20,7 @@ function ImageStage({ item }: MediaStageProps) {
       onError={() => {
         if (item.fallbackSrc && src !== item.fallbackSrc) setSrc(item.fallbackSrc);
       }}
-      className="z-10 object-contain max-lg:object-cover lg:p-8"
+      className="z-10 object-contain lg:p-8"
     />
   );
 }
