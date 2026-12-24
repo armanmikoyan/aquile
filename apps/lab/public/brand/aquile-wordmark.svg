@@ -1,1 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="143 6 403 128" width="403" height="128"><g fill="#fff" transform="translate(143 17)"><g transform="translate(0 0)"><path fill-rule="evenodd" d="M44 34V28H56V80H44V74C34 86 2 84 2 54C2 25 31 20 44 34Z M14 54C14 75 44 75 44 54C44 33 14 33 14 54Z"/></g><g transform="translate(62 0)"><path fill-rule="evenodd" d="M44 34V28H56V101L44 94V74C34 86 2 84 2 54C2 25 31 20 44 34Z M14 54C14 75 44 75 44 54C44 33 14 33 14 54Z"/></g><g transform="translate(126 0)"><path fill-rule="evenodd" d="M2 28H14V57Q14 70 26 70Q41 70 41 54V28H53V80H41V74C30 87 2 84 2 59Z"/></g><g transform="translate(187 0)"><path fill-rule="evenodd" d="M4 28H16V80H4Z M2.5 12A7.5 7.5 0 1 0 17.5 12A7.5 7.5 0 1 0 2.5 12Z"/></g><g transform="translate(213 0)"><path fill-rule="evenodd" d="M4 7H16V80H4Z"/></g><g transform="translate(235 0)"><path fill-rule="evenodd" d="M14 58C16 73 35 75 44 64L53 70C39 90 2 83 2 54C2 18 58 16 55 58Z M14 49H43C41 32 17 32 14 49Z"/></g></g><g fill="#00ECFF" transform="translate(143 17)"><circle cx="302" cy="73" r="7.5"/><g transform="translate(315 0)"><path fill-rule="evenodd" d="M44 34V28H56V80H44V74C34 86 2 84 2 54C2 25 31 20 44 34Z M14 54C14 75 44 75 44 54C44 33 14 33 14 54Z"/></g><g transform="translate(379 0)"><path fill-rule="evenodd" d="M4 28H16V80H4Z M2.5 12A7.5 7.5 0 1 0 17.5 12A7.5 7.5 0 1 0 2.5 12Z"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="143 6 403 128" width="403" height="128"><g fill="#fff" transform="translate(143 17)"><g transform="translate(0 0)"><path fill-rule="evenodd" d="M44 34V28H56V80H44V74C34 86 2 84 2 54C2 25 31 20 44 34Z M14 54C14 75 44 75 44 54C44 33 14 33 14 54Z"/></g><g transform="translate(62 0)"><path fill-rule="evenodd" d="M44 34V28H56V101L44 94V74C34 86 2 84 2 54C2 25 31 20 44 34Z M14 54C14 75 44 75 44 54C44 33 14 33 14 54Z"/></g><g transform="translate(126 0)"><path fill-rule="evenodd" d="M2 28H14V57Q14 70 26 70Q41 70 41 54V28H53V80H41V74C30 87 2 84 2 59Z"/></g><g transform="translate(187 0)"><path fill-rule="evenodd" d="M4 28H16V80H4Z M2.5 12A7.5 7.5 0 1 0 17.5 12A7.5 7.5 0 1 0 2.5 12Z"/></g><g transform="translate(213 0)"><path fill-rule="evenodd" d="M4 7H16V80H4Z"/></g><g transform="translate(235 0)"><path fill-rule="evenodd" d="M14 58C16 73 35 75 44 64L53 70C39 90 2 83 2 54C2 18 58 16 55 58Z M14 49H43C41 32 17 32 14 49Z"/></g></g>
+<defs>
+  <g id="suffix"><circle cx="302" cy="73" r="7.5"/><g transform="translate(315 0)"><path fill-rule="evenodd" d="M44 34V28H56V80H44V74C34 86 2 84 2 54C2 25 31 20 44 34Z M14 54C14 75 44 75 44 54C44 33 14 33 14 54Z"/></g><g transform="translate(379 0)"><path fill-rule="evenodd" d="M4 28H16V80H4Z M2.5 12A7.5 7.5 0 1 0 17.5 12A7.5 7.5 0 1 0 2.5 12Z"/></g></g>
+  <linearGradient id="rim" x1="25%" y1="0%" x2="55%" y2="75%">
+    <stop stop-color="white"/>
+    <stop offset=".32" stop-color="#a9eaff"/>
+    <stop offset=".65" stop-color="#02b3dd"/>
+    <stop offset="1" stop-color="#00ecff"/>
+  </linearGradient>
+  <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="1.7"/>
+  </filter>
+</defs>
+<g transform="translate(143 17)" stroke-linejoin="round">
+  <use href="#suffix" fill="#001824"/>
+  <use href="#suffix" fill="none" stroke="url(#rim)" stroke-width="4" opacity=".42" filter="url(#bloom)"/>
+  <use href="#suffix" fill="none" stroke="url(#rim)" stroke-width="1.8"/>
+</g>
+</svg>

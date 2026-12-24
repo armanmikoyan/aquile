@@ -104,10 +104,10 @@ pages. The engine remains authoritative for user data and billing.
 
 The product is **Aquile.ai**. The horizontal lockup (`aquile-logo.svg`),
 the nav mark (`aquile-mark.svg`) and the app icons (`favicon.svg`, `favicon.ico`,
-`icon-192.png`, `apple-icon.png`) are in `apps/lab/public/brand`, declared
+`icon-192.png`, `icon-512.png`, `apple-icon.png`) are in `apps/lab/public/brand`, declared
 through `metadata.icons` in `apps/lab/src/app/layout.tsx`; `/favicon.ico` is
 rewritten there. The share image is `apps/lab/public/images/social.png`.
 The eagle uses a cyan rim and focused white eyes with a cyan glow. Keep
-`aquile-mark-glow.svg`, `aquile-mark.svg` and `favicon.svg` identical.
+`aquile-mark-glow.svg` and `aquile-mark.svg` identical. The favicon strengthens the rim and eyes at 32px and below. The .ai suffix uses the same dark fill and luminous cyan rim as the eagle.
 The brand cyan is `#00ECFF` (`--color-brand` in
 `apps/lab/src/app/globals.css`). Use `text-brand-foreground` on cyan fills.
