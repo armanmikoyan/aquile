@@ -14,7 +14,7 @@ export function LoginOAuthButtons({ pending, onSelect }: LoginOAuthButtonsProps)
             key={provider}
             type="button"
             variant="outline"
-            className="relative h-12 w-full rounded-lg bg-surface-inset px-3 text-lg font-medium text-foreground hover:bg-surface-hover lg:text-base [@container_login_(height<38rem)]:h-11"
+            className="relative h-12 w-full rounded-lg bg-surface-inset px-3 text-xs font-medium text-foreground hover:bg-surface-hover [@container_login_(height<38rem)]:h-11"
             style={{ borderColor: "var(--color-border)" }}
             onClick={() => onSelect(provider)}
             disabled={pending !== null}

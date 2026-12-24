@@ -30,10 +30,8 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
         </div>
 
         <div className="flex flex-1 items-center justify-center px-3 sm:px-5 lg:py-2">
-          <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-7 text-sm sm:px-7 lg:px-8 lg:py-10 lg:text-xs [@container_login_(height<38rem)]:py-2">
-            <h2 className="text-[1.75rem] leading-tight tracking-[-0.05em] sm:text-[2rem] [@container_login_(height<38rem)]:text-[1.625rem] [@container_login_(height<38rem)]:leading-none">
-              {loginCopy.title}
-            </h2>
+          <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-6 text-xs sm:px-7 lg:px-8 lg:py-8 [@container_login_(height<38rem)]:py-2">
+            <h2 className="page-title lg:text-section">{loginCopy.title}</h2>
 
             <LoginOAuthButtons
               pending={login.resending ? "email" : login.pending}

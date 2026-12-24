@@ -74,15 +74,15 @@ function UsageHistory({ transactions = [], summary = EMPTY_SUMMARY, nextCursor =
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
             <span className="text-xs text-muted-foreground">{BILLING_COPY.usage.today}</span>
-            <p className="mt-2 tabular-nums text-2xl leading-none tracking-[-0.03em]">{formatUSD(summary.today)}</p>
+            <p className="mt-2 amount-value">{formatUSD(summary.today)}</p>
           </div>
           <div>
             <span className="text-xs text-muted-foreground">{BILLING_COPY.usage.month}</span>
-            <p className="mt-2 tabular-nums text-2xl leading-none tracking-[-0.03em]">{formatUSD(summary.month)}</p>
+            <p className="mt-2 amount-value">{formatUSD(summary.month)}</p>
           </div>
           <div>
             <span className="text-xs text-muted-foreground">{BILLING_COPY.usage.allTime}</span>
-            <p className="mt-2 tabular-nums text-2xl leading-none tracking-[-0.03em]">{formatUSD(summary.allTime)}</p>
+            <p className="mt-2 amount-value">{formatUSD(summary.allTime)}</p>
           </div>
         </div>
       </section>

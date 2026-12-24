@@ -22,12 +22,12 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
         <LogoLockup className="w-96" />
 
         <div className="max-w-125">
-          <h1 className="text-[clamp(2.25rem,4vw,3.5rem)] leading-[0.98] tracking-[-0.06em] text-foreground">
+          <h1 className="page-title">
             {loginCopy.heroTitleBefore}
             <br />
             <span className="font-normal">{loginCopy.heroTitleAccent}</span>
           </h1>
-          <p className="mt-4 max-w-90 text-sm leading-relaxed text-foreground/55">{loginCopy.heroDescription}</p>
+          <p className="mt-1.5 max-w-90 text-sm leading-relaxed text-muted-foreground">{loginCopy.heroDescription}</p>
 
           <div className="mt-7 flex items-end gap-2">
             {thumbnails.map((item, index) => (
@@ -41,23 +41,23 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
               >
                 <MediaPoster item={item} alt={item.title} sizes="120px" />
                 <div className="absolute inset-0 bg-background/50" />
-                <span className="absolute bottom-1.5 left-1.5 text-xs text-foreground/70">{item.title}</span>
+                <span className="absolute bottom-1.5 left-1.5 text-xs text-muted-foreground">{item.title}</span>
               </div>
             ))}
             <div className="ml-1 flex flex-col gap-2 pb-1">
-              <span className="flex items-center gap-1.5 text-xs text-foreground/70">
-                <Clapperboard weight="bold" className="size-3 text-foreground/70" />
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Clapperboard weight="bold" className="size-3 text-muted-foreground" />
                 {loginCopy.motion}
               </span>
-              <span className="flex items-center gap-1.5 text-xs text-foreground/70">
-                <ImageIcon weight="bold" className="size-3 text-foreground/70" />
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <ImageIcon weight="bold" className="size-3 text-muted-foreground" />
                 {loginCopy.image}
               </span>
             </div>
           </div>
         </div>
 
-        <p className="text-xs text-foreground/60">{loginCopy.copyright}</p>
+        <p className="text-xs text-muted-foreground">{loginCopy.copyright}</p>
       </div>
     </section>
   );

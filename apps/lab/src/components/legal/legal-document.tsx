@@ -25,7 +25,7 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
               id={section.id}
               className="scroll-mt-20 border-b border-border py-6 first:pt-0 last:border-b-0 last:pb-0"
             >
-              <h2 className="text-base tracking-[-0.035em]">{section.title}</h2>
+              <h2 className="section-title">{section.title}</h2>
               <div className="mt-3 flex flex-col gap-3">
                 {section.paragraphs.map((paragraph) => (
                   <p key={paragraph} className="text-sm leading-relaxed text-muted-foreground">

@@ -18,18 +18,18 @@ export function Pricing({
   paddleEnvironment,
 }: PricingModelsProps & { topUpPacks?: TopUpPack[] }) {
   return (
-    <PageShell className="py-4 sm:py-10">
-      <section className="flex flex-col justify-between gap-4 pb-4 sm:gap-8 sm:pb-8 lg:flex-row lg:items-end">
+    <PageShell>
+      <section className="flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-end">
         <div className="max-w-192">
-          <h1 className="text-balance text-3xl leading-[1.02] tracking-[-0.045em] text-brand sm:text-[2.375rem]">
+          <h1 className="page-title text-balance">
             {PRICING_COPY.hero.titleBefore}
             {PRICING_COPY.hero.titleAccent}
             {PRICING_COPY.hero.titleAfter}
           </h1>
-          <p className="mt-2 sm:mt-4 max-w-144 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 max-w-xl text-xs sm:text-sm leading-relaxed text-muted-foreground">
             {PRICING_COPY.hero.description}
           </p>
-          <CheckList items={PRICING_POINTS} className="mt-3 sm:mt-5 items-center" />
+          <CheckList items={PRICING_POINTS} className="mt-3 items-center" />
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2 max-[23rem]:flex-col max-[23rem]:items-stretch">
@@ -45,7 +45,7 @@ export function Pricing({
         </div>
       </section>
 
-      <section id="top-ups" className="mt-4 sm:mt-12 scroll-mt-20">
+      <section id="top-ups" className="@container/packs mt-6 sm:mt-8 lg:mt-12 scroll-mt-20">
         <PricingTopUps
           packs={topUpPacks}
           models={models}
@@ -54,11 +54,11 @@ export function Pricing({
         />
       </section>
 
-      <div id="model-rates" className="mt-6 sm:mt-14 scroll-mt-20">
+      <div id="model-rates" className="mt-6 sm:mt-8 lg:mt-12 scroll-mt-20">
         <PricingModelRates models={models} />
       </div>
 
-      <section className="mt-6 sm:mt-14 sm:pt-10">
+      <section className="mt-6 sm:mt-8 lg:mt-12">
         <SectionHeader title={PRICING_COPY.faq.title} description={PRICING_COPY.faq.description} />
         <PricingFaq />
       </section>

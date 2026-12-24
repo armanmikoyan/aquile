@@ -59,6 +59,17 @@ afterEach(() => {
 });
 
 describe("sidebar rail", () => {
+  it.each([true, false])(
+    "keeps the selected pricing icon neutral and the marker centered (expanded %s)",
+    (expanded) => {
+      setPathname("/pricing");
+      renderSidebar(expanded);
+      const link = screen.getByRole("link", { name: "Pricing", current: "page" });
+      expect(link.querySelector("svg")?.className.baseVal).not.toContain("text-brand");
+      expect(link.parentElement?.querySelector("span.bg-brand")).toHaveClass("inset-y-0.75");
+    },
+  );
+
   it("lists the primary destinations", () => {
     renderSidebar(false);
     const hrefs = railNavLinks().map((link) => link.getAttribute("href"));

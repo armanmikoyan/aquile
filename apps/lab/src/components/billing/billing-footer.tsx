@@ -15,7 +15,7 @@ export function BillingFooter() {
         </Link>
         <Link
           href="/terms#tax"
-          className="flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground"
+          className="flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
         >
           {BILLING_COPY.footer.tax}
           <ArrowRight weight="bold" className="size-2.5" />

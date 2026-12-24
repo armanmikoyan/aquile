@@ -7,7 +7,7 @@ export function LegalContentsContact({ contactEmail }: LegalContentsContactProps
       <p>{LEGAL_COPY.contactNote}</p>
       <a
         href={`mailto:${contactEmail}`}
-        className="mt-1 block text-foreground/70 transition-colors hover:text-foreground"
+        className="mt-1 block text-muted-foreground transition-colors hover:text-foreground"
       >
         {contactEmail}
       </a>

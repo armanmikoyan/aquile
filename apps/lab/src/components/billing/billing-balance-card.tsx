@@ -51,14 +51,14 @@ export function BillingBalanceCard({
             <Coins weight="bold" className="size-3" />
             {BILLING_COPY.balance.label}
           </span>
-          <p className="mt-2 tabular-nums text-2xl leading-none tracking-[-0.03em]">{formatUSD(balance)}</p>
+          <p className="mt-2 amount-value">{formatUSD(balance)}</p>
           <p className="mt-2 text-xs text-muted-foreground">
             {BILLING_COPY.balance.currency}. {BILLING_COPY.balance.note}
           </p>
         </div>
         <div>
           <span className="text-xs text-muted-foreground">{BILLING_COPY.balance.reservedLabel}</span>
-          <p className="mt-2 tabular-nums text-2xl leading-none tracking-[-0.02em]">{formatUSD(reserved)}</p>
+          <p className="mt-2 amount-value">{formatUSD(reserved)}</p>
           <p className="mt-2 text-xs text-muted-foreground">{BILLING_COPY.balance.reservedNote}</p>
         </div>
       </div>

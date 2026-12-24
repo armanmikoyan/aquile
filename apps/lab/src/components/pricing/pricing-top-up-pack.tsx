@@ -27,7 +27,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
       }}
       aria-pressed={selected}
       aria-label={`${PRICING_COPY.topUps.select} ${PRICING_COPY.topUps.currency}${pack.price}`}
-      className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border px-2 py-3 sm:px-3 text-left transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:outline-none lg:min-w-25 lg:flex-1 lg:basis-0"
+      className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border px-2 py-3 sm:px-3 text-left transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:outline-none"
       style={{
         borderColor: selected ? selectionBorder(pack.accent) : `${pack.accent}3d`,
         backgroundColor: selected ? selectionWash(pack.accent) : undefined,
@@ -52,12 +52,9 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
           backgroundImage: `linear-gradient(160deg, ${pack.accent}33 0%, transparent 62%)`,
         }}
       />
-      <div className="relative flex items-start justify-between gap-1.5">
+      <div className="relative flex flex-wrap items-start justify-between gap-1.5">
         <span
-          className={cn(
-            "text-lg leading-none tracking-[-0.03em] tabular-nums",
-            selected ? "text-foreground" : "bg-clip-text text-transparent",
-          )}
+          className={cn("amount-value", selected ? "text-foreground" : "bg-clip-text text-transparent")}
           style={
             selected
               ? undefined
@@ -69,8 +66,8 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
         {pack.popular ? (
           <span
             className={cn(
-              "shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-2xs sm:text-xs leading-none",
-              selected ? "bg-foreground/10 text-foreground" : "bg-foreground/6 text-foreground/70",
+              "shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-2xs leading-none",
+              selected ? "bg-foreground/10 text-foreground" : "bg-foreground/6 text-muted-foreground",
             )}
           >
             {PRICING_COPY.topUps.popular}

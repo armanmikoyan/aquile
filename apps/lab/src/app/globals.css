@@ -127,6 +127,20 @@
   }
 }
 
+@layer components {
+  .page-title {
+    @apply text-page leading-tight tracking-tight text-foreground;
+  }
+
+  .section-title {
+    @apply text-section leading-tight tracking-tight text-foreground;
+  }
+
+  .amount-value {
+    @apply text-section leading-tight tracking-tight tabular-nums;
+  }
+}
+
 @layer utilities {
   .no-scrollbar {
     -ms-overflow-style: none;

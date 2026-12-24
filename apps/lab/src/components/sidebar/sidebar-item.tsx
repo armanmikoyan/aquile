@@ -31,7 +31,7 @@ export function SidebarItem({
         >
           <Icon
             weight={active ? "bold" : "regular"}
-            className={cn("size-5 shrink-0 lg:size-4.5", iconClassName, active && "text-brand")}
+            className={cn("size-5 shrink-0 lg:size-4.5", !active && iconClassName)}
             strokeWidth={1.8}
           />
           <span
@@ -45,10 +45,7 @@ export function SidebarItem({
         </Link>
       </RailTooltip>
       {active ? (
-        <span
-          aria-hidden="true"
-          className="absolute -left-2.5 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-brand"
-        />
+        <span aria-hidden="true" className="absolute inset-y-0.75 -left-2.5 w-0.5 rounded-full bg-brand" />
       ) : null}
     </div>
   );

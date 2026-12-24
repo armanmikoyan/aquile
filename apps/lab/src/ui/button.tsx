@@ -20,7 +20,7 @@ const buttonVariants = cva(
         line: cn(OUTLINE, "bg-transparent text-foreground hover:bg-surface-hover"),
         secondary: `bg-surface-inset text-foreground hover:bg-surface-hover ${EXPANDED}`,
         ghost: GHOST,
-        quiet: cn(GHOST, "text-foreground/70 hover:bg-surface-hover hover:text-foreground"),
+        quiet: cn(GHOST, "text-muted-foreground hover:bg-surface-hover hover:text-foreground"),
         destructive:
           "bg-danger/20 text-danger hover:bg-danger/30 focus-visible:border-danger/40 focus-visible:ring-danger/40",
         link: "text-foreground underline-offset-4 hover:underline",
@@ -30,7 +30,7 @@ const buttonVariants = cva(
         xs: "h-6 gap-1 px-2 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1 px-2.5 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        cta: "h-10 gap-1.5 px-3 text-xs font-medium lg:px-4 lg:text-sm",
+        cta: "h-10 gap-1.5 px-3 text-xs font-medium lg:px-4",
         "cta-sm": "h-9 gap-1.5 px-3 text-xs font-medium",
         "cta-xs": "h-8 gap-1.5 px-3 text-xs font-medium",
         icon: "size-8",

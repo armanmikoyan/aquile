@@ -15,7 +15,7 @@ export function PricingTopUpPacks({ packs, amount, onSelect }: PricingTopUpPacks
   );
 
   return (
-    <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:flex-nowrap">
+    <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 @6xl/packs:grid-cols-6">
       {packs.map((pack, index) => (
         <PricingTopUpPack
           key={pack.id}

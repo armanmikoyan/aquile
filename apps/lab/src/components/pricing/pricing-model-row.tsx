@@ -20,7 +20,7 @@ export function PricingModelRow({ row: { kind, model } }: PricingModelRowProps) 
           </span>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">{model.summary}</p>
-        <p className="mt-2 tabular-nums text-xs text-muted-foreground/80">
+        <p className="mt-2 tabular-nums text-xs text-muted-foreground">
           {model.capabilities.resolutions.join(" / ")}
           {isVideo
             ? `, ${formatDurationRange(model.capabilities.durationsSeconds)}, ${
