@@ -107,7 +107,7 @@ the nav mark (`aquile-mark.svg`) and the app icons (`favicon.svg`, `favicon.ico`
 `icon-192.png`, `apple-icon.png`) are in `apps/lab/public/brand`, declared
 through `metadata.icons` in `apps/lab/src/app/layout.tsx`; `/favicon.ico` is
 rewritten there. The share image is `apps/lab/public/images/social.png`.
-The standard eagle is solid cyan with transparent eye cutouts. The optional
-illuminated version is `apps/lab/public/brand/aquile-mark-glow.svg`.
+The eagle uses a cyan rim and focused white eyes with a cyan glow. Keep
+`aquile-mark-glow.svg`, `aquile-mark.svg` and `favicon.svg` identical.
 The brand cyan is `#00ECFF` (`--color-brand` in
 `apps/lab/src/app/globals.css`). Use `text-brand-foreground` on cyan fills.

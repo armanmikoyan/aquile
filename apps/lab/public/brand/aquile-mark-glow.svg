@@ -14,6 +14,7 @@
     </linearGradient>
     <filter id="soft"><feGaussianBlur stdDeviation="36"/></filter>
     <filter id="edge"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="halo" x="-60%" y="-220%" width="220%" height="540%"><feGaussianBlur stdDeviation="36"/></filter>
   </defs>
   <use href="#eagle" fill="#001824"/>
   <g clip-path="url(#outline)" fill="none" stroke="url(#light)">
@@ -22,5 +23,6 @@
     <use href="#eagle" stroke-width="15"/>
   </g>
   <path fill="url(#crest)" d="M932 137Q905 224 837 256Q797 277 715 283Q876 239 932 137"/>
-  <path fill="none" stroke="white" stroke-width="36" stroke-linecap="round" d="M424 555Q488 480 555 555M700 555Q765 480 830 555"/>
+  <path filter="url(#halo)" opacity="1" fill="#00ecff" d="M406 483Q510 488 569 568Q441 607 406 483Z M848 483Q744 488 685 568Q813 607 848 483Z"/>
+  <path fill="white" d="M406 483Q510 488 569 568Q441 607 406 483Z M848 483Q744 488 685 568Q813 607 848 483Z"/>
 </svg>
