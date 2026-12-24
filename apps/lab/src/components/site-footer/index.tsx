@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { LogoLockup } from "@/components/brand";
+import { FooterLogo } from "@/components/brand";
 import type { SiteFooterEntry } from "@/lib/site/types";
 import { FOOTER_COPY, FOOTER_GROUPS } from "./constants";
 
@@ -12,7 +12,7 @@ export function SiteFooter({ footer }: { footer?: SiteFooterEntry | null }) {
       <div className="flex w-full flex-col gap-5 sm:gap-10">
         <div className="flex flex-col justify-between gap-8 md:flex-row">
           <div>
-            <LogoLockup compact className="w-68" />
+            <FooterLogo />
             <p className="mt-3 max-w-70 text-xs leading-relaxed text-muted-foreground">{copy.description}</p>
             <div className="mt-4 text-xs text-muted-foreground">{copy.status}</div>
           </div>

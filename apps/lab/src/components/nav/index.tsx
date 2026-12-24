@@ -3,7 +3,7 @@
 import { useEffect, useMemo } from "react";
 import { Link } from "@/components/link";
 import { SidebarIcon as PanelLeft } from "@phosphor-icons/react/ssr";
-import { BrandMark } from "@/components/brand";
+import { BrandMark, BrandWordmark } from "@/components/brand";
 import { useSessionUser } from "@/components/auth/hooks";
 import { loginHref } from "@/lib/auth/utils";
 import { Button } from "@/ui/button";
@@ -66,9 +66,10 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
           <Link
             href="/"
             aria-label={NAV_COPY.home}
-            className="flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-3 lg:h-auto lg:py-1 lg:pr-1.5 lg:pl-2.5"
+            className="flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-3 lg:h-auto lg:p-1"
           >
-            <BrandMark className="h-auto w-28 sm:w-32 lg:size-10" />
+            <BrandMark className="size-7 sm:size-8 lg:size-10" />
+            <BrandWordmark className="h-auto w-26 sm:w-30 lg:hidden" />
           </Link>
 
           <NavMenuLinks menus={menus} menu={menu} />
