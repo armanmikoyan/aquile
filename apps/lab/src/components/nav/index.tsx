@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { Link } from "@/components/link";
-import { SidebarIcon as PanelLeft } from "@phosphor-icons/react/ssr";
+import { SidebarSimpleIcon } from "@phosphor-icons/react/ssr";
 import { BrandMark, BrandWordmark } from "@/components/brand";
 import { useSessionUser } from "@/components/auth/hooks";
 import { loginHref } from "@/lib/auth/utils";
@@ -53,7 +53,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
         className="sticky top-0 z-40 h-12 border-b border-border bg-background"
         onMouseLeave={(event) => menu.leave(event.clientX)}
       >
-        <div className="grid h-full w-full grid-cols-[minmax(auto,1fr)_auto_minmax(auto,1fr)] items-center gap-1 px-2 sm:px-4 lg:flex lg:gap-2 lg:pr-2 lg:pl-8">
+        <div className="grid h-full w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-2 sm:px-4 lg:flex lg:gap-2 lg:pr-2 lg:pl-8">
           <button
             type="button"
             ref={menuButtonRef}
@@ -61,7 +61,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
             aria-label={NAV_COPY.openNavigation}
             className="-ml-1 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:hidden"
           >
-            <PanelLeft weight="bold" className="size-5 lg:size-4.5" strokeWidth={1.8} />
+            <SidebarSimpleIcon weight="light" className="size-5" />
           </button>
           <Link
             href="/"

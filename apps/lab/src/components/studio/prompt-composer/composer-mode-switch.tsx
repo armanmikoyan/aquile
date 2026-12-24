@@ -1,4 +1,6 @@
-import { CaretDownIcon } from "@phosphor-icons/react/ssr";
+import { useState } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
+import { CaretDownIcon, CheckIcon, FilmSlateIcon, ImageIcon, WaveformIcon } from "@phosphor-icons/react/ssr";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { COMPOSER_COPY, MODE_OPTIONS } from "./constants";
 import type { ComposerModeSwitchProps } from "./types";
@@ -18,26 +20,53 @@ export function ComposerModeSwitch({ mode, onSwitch }: ComposerModeSwitchProps) 
   );
 }
 
+const modeIcons = { video: FilmSlateIcon, image: ImageIcon, audio: WaveformIcon };
+
 export function ComposerModeMenu({ mode, onSwitch }: ComposerModeSwitchProps) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="relative flex h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-label font-medium hover:bg-surface-hover focus-within:ring-2 focus-within:ring-foreground/40 lg:hidden">
-      <span aria-hidden>{COMPOSER_COPY.modeLabels[mode]}</span>
-      <CaretDownIcon aria-hidden weight="bold" className="size-3 text-muted-foreground" />
-      <select
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={`${COMPOSER_COPY.modeLabel}, ${COMPOSER_COPY.modeLabels[mode]}`}
+          className="flex h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-label font-medium hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/40 lg:hidden"
+        >
+          {COMPOSER_COPY.modeLabels[mode]}
+          <CaretDownIcon aria-hidden weight="bold" className="size-3 text-muted-foreground" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
         aria-label={COMPOSER_COPY.modeLabel}
-        className="absolute inset-0 size-full cursor-pointer text-base opacity-0"
-        value={mode}
-        onChange={(event) => {
-          const next = MODE_OPTIONS.find((option) => option.value === event.target.value);
-          if (next && next.value !== mode) onSwitch(next.value);
+        side="top"
+        className="p-0"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.target as HTMLElement).focus({ preventScroll: true });
         }}
       >
-        {MODE_OPTIONS.map(({ value, label }) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-    </div>
+        <div className="px-2">
+          {MODE_OPTIONS.map(({ value, label }) => {
+            const Icon = modeIcons[value];
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={value === mode}
+                className="flex h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium hover:bg-surface-hover aria-pressed:bg-surface-inset"
+                onClick={() => {
+                  setOpen(false);
+                  if (value !== mode) onSwitch(value);
+                }}
+              >
+                <Icon aria-hidden className="size-5 text-muted-foreground" />
+                {label}
+                {value === mode && <CheckIcon aria-hidden weight="bold" className="ml-auto size-4 text-brand" />}
+              </button>
+            );
+          })}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

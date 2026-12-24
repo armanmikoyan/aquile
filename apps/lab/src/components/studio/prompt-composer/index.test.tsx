@@ -58,7 +58,8 @@ describe("home prompt composer", () => {
   it("switches modes from the compact menu without losing the prompt", async () => {
     renderComposer();
     await userEvent.type(prompt(), "Moonrise");
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Generation mode" }), "image");
+    await userEvent.click(screen.getByRole("button", { name: "Generation mode, Video" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Image" }));
     expect(prompt()).toHaveValue("Moonrise");
     expect(await screen.findByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
   });

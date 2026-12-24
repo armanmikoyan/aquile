@@ -6,6 +6,7 @@ import { cn } from "cn";
 import type { ModelOption } from "@/lib/catalog/types";
 import { HOME_COPY, TOP_MODEL_SLUGS } from "./constants";
 import type { HomePromoProps } from "./types";
+import { HomeModelCarousel } from "./home-model-carousel";
 
 function topModels(models: readonly ModelOption[]) {
   const picks = TOP_MODEL_SLUGS.flatMap((slug) => models.find((model) => model.slug === slug) ?? []);
@@ -28,7 +29,7 @@ function ModelCard({ model }: { model: ModelOption }) {
   return (
     <Link
       href={`/create/${mode}?model=${model.slug}`}
-      className="group flex min-h-33 min-w-[68%] snap-start flex-col rounded-xl bg-surface p-3 transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:outline-none sm:min-w-64 lg:min-w-0"
+      className="group flex min-h-33 min-w-0 basis-full shrink-0 snap-start snap-always flex-col rounded-xl bg-surface p-3 transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:outline-none max-lg:focus-visible:ring-inset"
     >
       <div className="flex items-start justify-between gap-2">
         <ModelMark
@@ -81,14 +82,11 @@ export function HomePromo({ models }: HomePromoProps) {
           />
         </Link>
 
-        <div
-          aria-label="Top models"
-          className="-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-1 no-scrollbar sm:mx-0 sm:px-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0"
-        >
+        <HomeModelCarousel names={featured.map((model) => model.displayName)}>
           {featured.map((model) => (
             <ModelCard key={model.id} model={model} />
           ))}
-        </div>
+        </HomeModelCarousel>
       </div>
     </section>
   );

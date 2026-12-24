@@ -15,13 +15,8 @@ export function SidebarNewGeneration({ expanded, showToggle, onNavigate }: Sideb
         onClick={onNavigate}
         aria-label={SIDEBAR_COPY.newGeneration}
         className={cn(
-          "group relative mb-4 flex h-8 w-full shrink-0 items-center gap-2 self-start overflow-hidden rounded-lg bg-brand px-2 text-xs font-semibold text-brand-foreground transition-[max-width,opacity,transform,background-color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-brand-hover active:scale-97 motion-reduce:transition-none",
-          showToggle ? "self-center" : "h-11 mb-3 gap-2.5 px-2.25",
-          expanded
-            ? showToggle
-              ? "max-w-full"
-              : "max-w-[calc(100%-2.75rem)]"
-            : "max-w-9 justify-center gap-0 [&_span]:hidden",
+          "group relative mb-4 flex h-8 w-full shrink-0 items-center self-start overflow-hidden rounded-lg bg-brand text-xs font-semibold text-brand-foreground transition-[transform,background-color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-brand-hover active:scale-97 motion-reduce:transition-none",
+          showToggle ? "mt-2 mb-6 gap-1.5 px-2.5" : "mb-3 h-11 max-w-[calc(100%-2.75rem)] gap-2.5 px-2.25",
         )}
         style={{ boxShadow: CTA_BEVEL }}
       >
