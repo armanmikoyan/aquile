@@ -26,11 +26,11 @@ export function SidebarItem({
           className={cn(
             "group relative flex h-11 lg:h-9 w-full shrink-0 items-center gap-2.5 self-center overflow-hidden rounded-lg px-2.25 text-muted-foreground transition-[max-width,height,background-color,color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] hover:text-foreground motion-reduce:transition-none",
             expanded ? (rail ? "max-w-45" : "max-w-full") : "max-w-9",
-            active && "bg-surface-inset text-foreground",
+            active && "bg-surface-inset text-brand hover:text-brand",
           )}
         >
           <Icon
-            weight={active ? "bold" : "regular"}
+            weight="regular"
             className={cn("size-5 shrink-0 lg:size-4.5", !active && iconClassName)}
             strokeWidth={1.8}
           />
@@ -45,7 +45,7 @@ export function SidebarItem({
         </Link>
       </RailTooltip>
       {active ? (
-        <span aria-hidden="true" className="absolute inset-y-0.75 -left-2.5 w-0.5 rounded-full bg-brand" />
+        <span aria-hidden="true" className="absolute inset-y-marker -left-2.5 w-0.5 rounded-full bg-brand" />
       ) : null}
     </div>
   );

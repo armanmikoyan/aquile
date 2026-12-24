@@ -66,7 +66,7 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
                 data-active={selected || undefined}
                 className={cn(
                   "relative flex h-8 items-center rounded-lg px-2.5 text-xs leading-[1.125rem] font-medium transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-foreground motion-reduce:transition-none",
-                  selected || open ? "text-foreground" : "text-muted-foreground",
+                  selected ? "text-brand hover:text-brand" : open ? "text-foreground" : "text-muted-foreground",
                 )}
               >
                 {item.label}
