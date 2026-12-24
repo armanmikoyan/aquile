@@ -4,6 +4,7 @@ export const FOOTER_GROUPS = [
     links: [
       { label: "Video studio", href: "/create/video" },
       { label: "Image studio", href: "/create/image" },
+      { label: "Audio studio", href: "/create/audio" },
       { label: "Explore", href: "/explore" },
       { label: "Assets", href: "/assets" },
     ],
@@ -18,6 +19,12 @@ export const FOOTER_GROUPS = [
     ],
   },
 ];
+
+export const FOOTER_MODEL_GROUPS = [
+  { mode: "video", title: "Video models" },
+  { mode: "image", title: "Image models" },
+  { mode: "audio", title: "Audio models" },
+] as const;
 
 export const FOOTER_COPY = {
   description: "Images and motion in one studio. No subscription, no seat count, no expiring balance.",

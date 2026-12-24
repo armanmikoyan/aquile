@@ -7,4 +7,4 @@ export const EMPTY_SITE: SitePayload = { entries: {}, assets: {}, urlsExpireAt: 
  * payload for hours, so the version keeps a stale copy from outliving a deploy
  * that removed or renamed a section.
  */
-export const SITE_CACHE_VERSION = 24;
+export const SITE_CACHE_VERSION = 25;

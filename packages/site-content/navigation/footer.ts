@@ -7,6 +7,7 @@ export const footer = {
       links: [
         { label: "Video studio", href: "/create/video" },
         { label: "Image studio", href: "/create/image" },
+        { label: "Audio studio", href: "/create/audio" },
         { label: "Explore", href: "/explore" },
         { label: "Assets", href: "/assets" },
       ],
