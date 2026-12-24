@@ -6,16 +6,19 @@ import type { BrandMarkProps, LogoLockupProps } from "./types";
 
 export function BrandMark({ className }: BrandMarkProps) {
   return (
-    <Image
-      src={MARK_SRC}
-      alt=""
-      aria-hidden="true"
-      width={MARK_SIZE}
-      height={MARK_SIZE}
-      unoptimized
-      loading="eager"
-      className={cn("shrink-0 object-contain", className)}
-    />
+    <picture>
+      <source media="(width < 64rem)" srcSet={LOCKUP_SRC} width={LOCKUP_WIDTH} height={LOCKUP_HEIGHT} />
+      <Image
+        src={MARK_SRC}
+        alt=""
+        aria-hidden="true"
+        width={MARK_SIZE}
+        height={MARK_SIZE}
+        unoptimized
+        loading="eager"
+        className={cn("shrink-0 object-contain", className)}
+      />
+    </picture>
   );
 }
 
