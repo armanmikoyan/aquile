@@ -69,7 +69,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
             className="flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-3 lg:h-auto lg:py-1 lg:pr-1.5 lg:pl-2.5"
           >
             <BrandMark className="size-8 sm:size-10" />
-            <span className="font-heading text-base font-semibold tracking-tight sm:text-lg lg:hidden">
+            <span className="font-heading text-base font-semibold tracking-tight text-brand sm:text-lg lg:hidden">
               {NAV_COPY.brand}
             </span>
           </Link>
