@@ -33,14 +33,7 @@ export function DetailedPicker({
   const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const groups = useMemo(() => groupModelsByVendor(models, MODEL_PICKER_COPY.other), [models]);
-  const [category, setCategory] = useState(() => {
-    const selected = models.find((model) => model.id === value);
-    const selectedGroup = selected
-      ? groups.find((group) => group.models.some((model) => model.id === selected.id))
-      : undefined;
-
-    return selectedGroup?.key ?? FEATURED;
-  });
+  const [category, setCategory] = useState(FEATURED);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [lastHoveredId, setLastHoveredId] = useState<string | null>(null);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

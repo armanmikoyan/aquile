@@ -1,3 +1,4 @@
+import { FEATURED_MODEL_SLUGS } from "@/lib/catalog/constants";
 import type { GenerationMode, GenerationTask, ModelOption } from "@/lib/catalog/types";
 
 export type AspectRatioOption = {
@@ -79,9 +80,15 @@ export function groupModelsByVendor(models: readonly ModelOption[], otherLabel =
   return [...groups.values()];
 }
 
-/** The most capable models first: native audio, then breadth of resolutions, lengths and ratios. */
+/** Curated picks first, then the most capable models: native audio and breadth of capabilities. */
 export function featuredModels(models: readonly ModelOption[], limit = 3) {
-  return models.toSorted((a, b) => capabilityScore(b) - capabilityScore(a)).slice(0, limit);
+  const curated = FEATURED_MODEL_SLUGS.flatMap((slug) => models.find((model) => model.slug === slug) ?? []);
+  const curatedIds = new Set(curated.map((model) => model.id));
+  const ranked = models
+    .filter((model) => !curatedIds.has(model.id))
+    .toSorted((a, b) => capabilityScore(b) - capabilityScore(a));
+
+  return [...curated, ...ranked].slice(0, limit);
 }
 
 function capabilityScore(model: ModelOption) {

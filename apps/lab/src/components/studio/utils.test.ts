@@ -242,6 +242,33 @@ describe("featuredModels", () => {
     expect(featuredModels([plain, rich])).toEqual([rich, plain]);
     expect(featuredModels([plain, rich], 1)).toEqual([rich]);
   });
+
+  it("leads with curated catalog models ahead of capability ranking", () => {
+    const muse = model({
+      id: "muse",
+      slug: "muse-video-2",
+      capabilities: {
+        ...model().capabilities,
+        audio: false,
+        resolutions: ["720p"],
+        durationsSeconds: [4],
+        aspectRatios: ["16:9"],
+      },
+    });
+    const rich = model({
+      id: "rich",
+      slug: "other-rich",
+      capabilities: {
+        ...model().capabilities,
+        audio: true,
+        resolutions: ["720p", "1080p", "4K"],
+        durationsSeconds: [4, 6, 8],
+        aspectRatios: ["16:9", "9:16", "1:1", "4:3"],
+      },
+    });
+
+    expect(featuredModels([rich, muse])).toEqual([muse, rich]);
+  });
 });
 
 describe("filterModels", () => {

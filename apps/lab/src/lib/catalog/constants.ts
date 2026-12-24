@@ -1,5 +1,31 @@
+/**
+ * Curated priority order for pickers and the home promo. Slugs missing from
+ * the current catalog are skipped, then capability rank fills the rest.
+ */
+export const FEATURED_MODEL_SLUGS = [
+  "seedance-2-6",
+  "muse-video-2",
+  "happywan-prime",
+  "kling-4-5-preview",
+  "nano-banana-3",
+  "kling-image-4-0",
+  "seedance-2-5",
+  "kling-4-0",
+  "veo-3-1-fast",
+  "nano-banana-pro",
+  "nano-banana-2",
+  "flux-3-image",
+  "recraft-v4-1",
+] as const;
+
 /** Promotional labels for the model picker, keyed by catalog slug. */
 export const MODEL_BADGES: Readonly<Record<string, string>> = {
+  "seedance-2-6": "Top",
+  "seedance-2-6-flash": "Hot",
+  "muse-video-2": "New",
+  "happywan-prime": "New",
+  "kling-4-5-preview": "New",
+  "happyhorse-1-1": "New",
   "seedance-2-5": "Top",
   "bytedance-seedance-2-5": "Top",
   "seedance-2-5-flash": "Hot",

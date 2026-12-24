@@ -29,18 +29,18 @@ function renderWithTooltip(ui: ReactElement) {
 }
 
 describe("model picker", () => {
-  it("opens on the selected model's vendor", async () => {
+  it("opens on the featured models rather than the selected model's vendor", async () => {
     renderPicker();
 
     const dialog = await openPicker();
     const nav = within(dialog).getByRole("navigation", { name: "Model groups" });
 
-    expect(within(nav).getByRole("button", { name: /Aquile/ })).toHaveAttribute("aria-pressed", "true");
+    expect(within(nav).getByRole("button", { name: /Featured/ })).toHaveAttribute("aria-pressed", "true");
     expect(within(dialog).getByRole("button", { name: /Aquile Motion 2/ })).toBeInTheDocument();
     expect(within(dialog).getAllByText("Native audio").length).toBeGreaterThan(0);
   });
 
-  it("opens on the selected model's group when it has no vendor", async () => {
+  it("groups models without a vendor under Other", async () => {
     const orphan = { ...videoModels[0], id: "orphan", slug: "orphan", displayName: "Orphan Model", vendor: null };
     render(
       <ModelPicker variant="detailed" models={[videoModels[0], orphan]} value={orphan.id} onChange={vi.fn()}>
@@ -50,6 +50,7 @@ describe("model picker", () => {
 
     const dialog = await openPicker();
     const nav = within(dialog).getByRole("navigation", { name: "Model groups" });
+    await userEvent.click(within(nav).getByRole("button", { name: /Other/ }));
 
     expect(within(nav).getByRole("button", { name: /Other/ })).toHaveAttribute("aria-pressed", "true");
     expect(within(dialog).getByRole("button", { name: /Orphan Model/ })).toBeInTheDocument();

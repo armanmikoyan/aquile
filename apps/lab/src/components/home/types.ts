@@ -6,13 +6,8 @@ export type HomeMediaTileProps = {
   item: MediaItem;
   className?: string;
   sizes?: string;
-  showCost?: boolean;
-  /** Stream the lighter wall encode, which the hero has cached. */
-  compact?: boolean;
   /** Force one ratio so every tile in a section keeps the rows aligned. `null` lets the grid row set the height. */
   ratio?: string | null;
-  /** Show the medium label over the tile. */
-  showBadges?: boolean;
 };
 
 export type HomeSectionProps = {
@@ -20,10 +15,8 @@ export type HomeSectionProps = {
   items?: MediaItem[];
 };
 
-export type HomePricingProps = {
-  loading?: boolean;
-  items?: MediaItem[];
-  pricingPoints?: string[];
+export type HomePromoProps = {
+  models: readonly ModelOption[];
 };
 
 export type HomeProps = {

@@ -103,8 +103,6 @@ export interface SiteHomeEntry {
   wallColumns: SiteMediaSeed[][];
   imageItems: SiteMediaSeed[];
   videoItems: SiteMediaSeed[];
-  pricingItems: SiteMediaSeed[];
-  pricingPoints: string[];
 }
 
 export interface SiteExploreEntry {

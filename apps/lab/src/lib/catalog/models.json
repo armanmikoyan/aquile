@@ -1,6 +1,79 @@
 [
   {
     "model": {
+      "id": "ca3546fc-7a87-40ed-8030-b521f6119500",
+      "slug": "seedance-2-6",
+      "name": "Seedance 2.6",
+      "summary": "ByteDance's latest video with native audio, references and 4K.",
+      "vendor": {
+        "id": "bytedance",
+        "name": "ByteDance",
+        "logoUrl": "https://assets.runware.ai/a370f11f-f8f3-4af2-b0dc-755bac69f620.png"
+      },
+      "capabilities": {
+        "modes": ["video"],
+        "inputs": ["image", "video"],
+        "resolutions": ["720p", "1080p", "4k"],
+        "durationsSeconds": [
+          4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+        ],
+        "aspectRatios": ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+        "audio": true,
+        "tasks": ["text_to_video", "image_to_video", "video_to_video", "first_last_frame", "reference_image"],
+        "inputSlots": [
+          {
+            "max": 1,
+            "min": 1,
+            "kind": "image",
+            "role": "first_frame"
+          },
+          {
+            "max": 1,
+            "min": 0,
+            "kind": "image",
+            "role": "last_frame"
+          },
+          {
+            "max": 30,
+            "min": 1,
+            "kind": "image",
+            "role": "reference_image"
+          },
+          {
+            "max": 1,
+            "min": 1,
+            "kind": "video",
+            "role": "source_video"
+          }
+        ],
+        "aspectRatiosByResolution": {
+          "720p": ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+          "1080p": ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+          "4k": ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"]
+        }
+      }
+    },
+    "price": {
+      "unit": "per_second",
+      "unitPriceMicros": 380000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4k": 4.16,
+          "1080p": 2.5
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "example": {
+        "units": 6,
+        "totalMicros": 2280000
+      },
+      "currency": "USD"
+    }
+  },
+  {
+    "model": {
       "id": "c0637939-f29f-49f1-a666-5b8bc006a7be",
       "slug": "seedance-2-5",
       "name": "Seedance 2.5",
@@ -70,6 +143,122 @@
       "example": {
         "units": 6,
         "totalMicros": 932940
+      },
+      "currency": "USD"
+    }
+  },
+  {
+    "model": {
+      "id": "e84b09c2-4e68-4a37-8156-f82924c81509",
+      "slug": "muse-video-2",
+      "name": "Muse Video 2",
+      "summary": "Meta video with long 30-second takes and reference control.",
+      "vendor": {
+        "id": "meta",
+        "name": "Meta",
+        "logoUrl": "https://assets.runware.ai/880d16a7-e6d2-4b8b-9fc5-d8bb1c3ef57d.png"
+      },
+      "capabilities": {
+        "modes": ["video"],
+        "inputs": ["image", "video"],
+        "resolutions": ["720p"],
+        "durationsSeconds": [
+          4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+        ],
+        "aspectRatios": ["16:9", "9:16", "4:3", "3:4", "1:1", "21:9"],
+        "audio": false,
+        "tasks": ["text_to_video", "video_to_video", "reference_image"],
+        "inputSlots": [
+          {
+            "max": 20,
+            "min": 1,
+            "kind": "image",
+            "role": "reference_image"
+          },
+          {
+            "max": 1,
+            "min": 1,
+            "kind": "video",
+            "role": "source_video"
+          }
+        ],
+        "aspectRatiosByResolution": {
+          "720p": ["16:9", "9:16", "4:3", "3:4", "1:1", "21:9"]
+        }
+      }
+    },
+    "price": {
+      "unit": "per_second",
+      "unitPriceMicros": 110000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "example": {
+        "units": 6,
+        "totalMicros": 660000
+      },
+      "currency": "USD"
+    }
+  },
+  {
+    "model": {
+      "id": "9f82a938-1e85-4731-9602-f0980e97d092",
+      "slug": "kling-4-5-preview",
+      "name": "Kling 4.5 Preview",
+      "summary": "Early access to Kling's next generation of cinematic motion.",
+      "vendor": {
+        "id": "klingai",
+        "name": "Kling AI",
+        "logoUrl": "https://assets.runware.ai/f15ad256-9875-47bc-a5bf-0f4d3c45875e.png"
+      },
+      "capabilities": {
+        "modes": ["video"],
+        "inputs": ["image"],
+        "resolutions": ["480p", "1080p"],
+        "durationsSeconds": [
+          3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+          32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45
+        ],
+        "aspectRatios": ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+        "audio": false,
+        "tasks": ["text_to_video", "image_to_video", "first_last_frame"],
+        "inputSlots": [
+          {
+            "max": 1,
+            "min": 1,
+            "kind": "image",
+            "role": "first_frame"
+          },
+          {
+            "max": 1,
+            "min": 0,
+            "kind": "image",
+            "role": "last_frame"
+          }
+        ],
+        "aspectRatiosByResolution": {
+          "480p": ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+          "1080p": ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]
+        }
+      }
+    },
+    "price": {
+      "unit": "per_second",
+      "unitPriceMicros": 85000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "1080p": 3.65
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "example": {
+        "units": 6,
+        "totalMicros": 510000
       },
       "currency": "USD"
     }
@@ -484,6 +673,82 @@
       "example": {
         "units": 6,
         "totalMicros": 720000
+      },
+      "currency": "USD"
+    }
+  },
+  {
+    "model": {
+      "id": "097bf73a-0cdd-4eb2-ba44-4f5e5736d3ad",
+      "slug": "happywan-prime",
+      "name": "HappyWan Prime",
+      "summary": "Alibaba's flagship video with expressive motion up to 4K.",
+      "vendor": {
+        "id": "alibaba",
+        "name": "Alibaba",
+        "logoUrl": "https://assets.runware.ai/cd72ed4c-ef94-4962-a44b-cbe38b3bf6ea.png"
+      },
+      "capabilities": {
+        "modes": ["video"],
+        "inputs": ["image", "video"],
+        "resolutions": ["480p", "720p", "1080p", "4k"],
+        "durationsSeconds": [
+          2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+          31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45
+        ],
+        "aspectRatios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "17:9"],
+        "audio": false,
+        "tasks": ["text_to_video", "image_to_video", "video_to_video", "first_last_frame", "reference_image"],
+        "inputSlots": [
+          {
+            "max": 1,
+            "min": 1,
+            "kind": "image",
+            "role": "first_frame"
+          },
+          {
+            "max": 1,
+            "min": 0,
+            "kind": "image",
+            "role": "last_frame"
+          },
+          {
+            "max": 50,
+            "min": 1,
+            "kind": "image",
+            "role": "reference_image"
+          },
+          {
+            "max": 1,
+            "min": 1,
+            "kind": "video",
+            "role": "source_video"
+          }
+        ],
+        "aspectRatiosByResolution": {
+          "480p": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+          "720p": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+          "1080p": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+          "4k": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "17:9"]
+        }
+      }
+    },
+    "price": {
+      "unit": "per_second",
+      "unitPriceMicros": 85000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4k": 8.7,
+          "720p": 2.06,
+          "1080p": 4.12
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "example": {
+        "units": 6,
+        "totalMicros": 510000
       },
       "currency": "USD"
     }
@@ -1319,6 +1584,63 @@
   },
   {
     "model": {
+      "id": "465388ff-fef4-4827-aa22-b6c2edd7aac0",
+      "slug": "happyhorse-1-1",
+      "name": "HappyHorse 1.1",
+      "summary": "Alibaba video for expressive characters and fast motion.",
+      "vendor": {
+        "id": "alibaba",
+        "name": "Alibaba",
+        "logoUrl": "https://assets.runware.ai/cd72ed4c-ef94-4962-a44b-cbe38b3bf6ea.png"
+      },
+      "capabilities": {
+        "modes": ["video"],
+        "inputs": ["image"],
+        "resolutions": ["720p", "1080p"],
+        "durationsSeconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+        "aspectRatios": ["16:9", "9:16", "1:1", "4:3", "3:4"],
+        "audio": false,
+        "tasks": ["text_to_video", "image_to_video", "reference_image"],
+        "inputSlots": [
+          {
+            "max": 1,
+            "min": 1,
+            "kind": "image",
+            "role": "first_frame"
+          },
+          {
+            "max": 9,
+            "min": 1,
+            "kind": "image",
+            "role": "reference_image"
+          }
+        ],
+        "aspectRatiosByResolution": {
+          "720p": ["16:9", "9:16", "1:1", "4:3", "3:4"],
+          "1080p": ["16:9", "9:16", "1:1", "4:3", "3:4"]
+        }
+      }
+    },
+    "price": {
+      "unit": "per_second",
+      "unitPriceMicros": 180000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "1080p": 1.3
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "example": {
+        "units": 6,
+        "totalMicros": 1080000
+      },
+      "currency": "USD"
+    }
+  },
+  {
+    "model": {
       "id": "9672224a-0849-47dc-940c-1f61269ad644",
       "slug": "vidu-q3",
       "name": "Vidu Q3",
@@ -1749,6 +2071,77 @@
       "example": {
         "units": 6,
         "totalMicros": 540000
+      },
+      "currency": "USD"
+    }
+  },
+  {
+    "model": {
+      "id": "53747494-ca2c-4678-8923-2be3465ed577",
+      "slug": "seedance-2-6-flash",
+      "name": "Seedance 2.6 Flash",
+      "summary": "Fast Seedance 2.6 video at lower cost.",
+      "vendor": {
+        "id": "bytedance",
+        "name": "ByteDance",
+        "logoUrl": "https://assets.runware.ai/a370f11f-f8f3-4af2-b0dc-755bac69f620.png"
+      },
+      "capabilities": {
+        "modes": ["video"],
+        "inputs": ["image", "video"],
+        "resolutions": ["720p", "1080p"],
+        "durationsSeconds": [
+          4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
+        ],
+        "aspectRatios": ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+        "audio": true,
+        "tasks": ["text_to_video", "image_to_video", "video_to_video", "first_last_frame", "reference_image"],
+        "inputSlots": [
+          {
+            "max": 1,
+            "min": 1,
+            "kind": "image",
+            "role": "first_frame"
+          },
+          {
+            "max": 1,
+            "min": 0,
+            "kind": "image",
+            "role": "last_frame"
+          },
+          {
+            "max": 10,
+            "min": 1,
+            "kind": "image",
+            "role": "reference_image"
+          },
+          {
+            "max": 1,
+            "min": 1,
+            "kind": "video",
+            "role": "source_video"
+          }
+        ],
+        "aspectRatiosByResolution": {
+          "720p": ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+          "1080p": ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"]
+        }
+      }
+    },
+    "price": {
+      "unit": "per_second",
+      "unitPriceMicros": 155000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "1080p": 2
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "example": {
+        "units": 6,
+        "totalMicros": 930000
       },
       "currency": "USD"
     }
