@@ -14,7 +14,7 @@ import { getSite } from "@/lib/site/query";
 import { getCatalog } from "@/lib/catalog/query";
 import { catalogSnapshot } from "@/lib/catalog/snapshot";
 import { resolveMediaItems, resolvePresetItems, studioTakes } from "@/lib/site/utils";
-import { OUTFIT } from "@/app/fonts";
+import { INTER, OUTFIT } from "@/app/fonts";
 import "./globals.css";
 
 const menus = SITE_ENTRIES.nav?.megaMenus.map((menu) => ({
@@ -101,7 +101,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`dark scroll-smooth motion-reduce:scroll-auto ${OUTFIT.variable}`}
+      className={`dark scroll-smooth motion-reduce:scroll-auto ${INTER.variable} ${OUTFIT.variable}`}
     >
       <body>
         <Providers>

@@ -16,12 +16,12 @@ export function SidebarToggle({ expanded, onToggle }: SidebarToggleProps) {
           onClick={onToggle}
           aria-label={label}
           aria-expanded={expanded}
-          className="absolute top-[2.96875rem] right-[0.5px] z-10 grid size-7 translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border bg-background text-foreground/80 outline-none transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/30"
+          className="my-1.5 grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/30"
         >
           {expanded ? (
-            <PanelLeftClose className="size-3.5" strokeWidth={1.9} />
+            <PanelLeftClose className="size-4.5" strokeWidth={1.9} />
           ) : (
-            <PanelLeftOpen className="size-3.5" strokeWidth={1.9} />
+            <PanelLeftOpen className="size-4.5" strokeWidth={1.9} />
           )}
         </button>
       </TooltipTrigger>

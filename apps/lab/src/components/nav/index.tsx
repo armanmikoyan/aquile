@@ -53,7 +53,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
         className="sticky top-0 z-40 h-12 border-b border-border bg-background"
         onMouseLeave={(event) => menu.leave(event.clientX)}
       >
-        <div className="grid h-full w-full grid-cols-[auto_1fr_auto] items-center gap-1 px-2 sm:px-4 lg:flex lg:gap-2 lg:pr-2 lg:pl-8">
+        <div className="grid h-full w-full grid-cols-[minmax(auto,1fr)_auto_minmax(auto,1fr)] items-center gap-1 px-2 sm:px-4 lg:flex lg:gap-2 lg:pr-2 lg:pl-8">
           <button
             type="button"
             ref={menuButtonRef}
@@ -75,7 +75,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
                 className="absolute inset-0 size-full opacity-0 group-hover/home:opacity-100 group-focus-visible/home:opacity-100 motion-safe:transition-opacity motion-safe:duration-150"
               />
             </span>
-            <BrandWordmark className="h-auto w-26 sm:w-30 lg:hidden" />
+            <BrandWordmark className="h-auto w-26 max-[22rem]:w-22 sm:w-30 lg:hidden" />
           </Link>
 
           <NavMenuLinks menus={menus} menu={menu} />

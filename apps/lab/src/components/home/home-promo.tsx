@@ -60,7 +60,7 @@ export function HomePromo({ models }: HomePromoProps) {
   const featured = topModels(models);
 
   return (
-    <section aria-labelledby="home-promo-title" className="px-3 pt-3 sm:px-5 sm:pt-5">
+    <section aria-labelledby="home-promo-title" className="px-page pt-3 sm:pt-5">
       <h2 id="home-promo-title" className="sr-only">
         {promo.title}
       </h2>

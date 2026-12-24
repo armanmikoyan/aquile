@@ -10,7 +10,7 @@ export function HomeImages({ loading, items = [] }: HomeSectionProps) {
 
   return (
     <section>
-      <div className="w-full px-3 pt-6 sm:px-5 sm:pt-16">
+      <div className="w-full px-page pt-6 sm:pt-8 lg:pt-12">
         <SectionHeader
           title={
             <>

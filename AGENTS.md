@@ -28,7 +28,7 @@ source of truth for colour, type and radius. Never invent a one-off style.
   and menus share `bg-surface-raised`. Floating menus add `shadow-floating`.
   Use `bg-surface-hover` for interaction states. Keep text fields outline-free
   and show focus through the field background and caret.
-- Fonts are Geist (`font-sans`) and Outfit (`font-heading`) only.
+- Fonts are Inter (`font-sans`) and Outfit (`font-heading`) only.
 - Studio reference slots use the same clickable tile for optional and required
   inputs. Keep the whole tile interactive, including when no media is attached.
 - Mobile sheets must share the Assets viewer's drag handling. Allow a pull

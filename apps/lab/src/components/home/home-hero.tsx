@@ -36,7 +36,7 @@ export function HomeHero({ site, initialModels }: HomeProps) {
           <HomeWall site={site} />
         </Suspense>
       </div>
-      <div className="relative z-10 px-1 pt-1 pb-[max(.5rem,env(safe-area-inset-bottom))] sm:px-4 md:pb-[max(1.25rem,env(safe-area-inset-bottom))] @min-[60rem]/hero:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+      <div className="relative z-10 px-page pt-1 pb-[max(var(--spacing-page),env(safe-area-inset-bottom))]">
         <HomeComposer initialModels={initialModels} />
       </div>
     </section>

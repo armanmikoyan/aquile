@@ -51,8 +51,8 @@ export const HOME_COPY = {
     title: "Limited time offer: 30% off all models",
     action: "Claim 30% off all models",
     bannerSrc: "/brand/discount-banner.avif",
-    bannerWidth: 1344,
-    bannerHeight: 756,
+    bannerWidth: 1672,
+    bannerHeight: 941,
   },
 };
 

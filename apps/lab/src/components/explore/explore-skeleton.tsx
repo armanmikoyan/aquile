@@ -14,7 +14,7 @@ export function ExploreSkeleton() {
       <ExploreHeader />
 
       <div aria-hidden="true">
-        <div className="sticky top-12 z-20 -mx-3 sm:-mx-5 px-3 py-2 sm:px-5 sm:py-3">
+        <div className="sticky top-12 z-20 -mx-page px-page py-2 sm:py-3">
           <div className="flex items-center justify-between gap-2">
             <Skeleton className="h-12 w-30 md:w-44 rounded-lg border border-transparent lg:h-8" />
             <Skeleton className="h-11 min-w-0 rounded-lg border border-transparent flex-1 md:flex-none md:w-47.5 lg:h-8" />

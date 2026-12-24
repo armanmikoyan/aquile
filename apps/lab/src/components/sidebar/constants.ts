@@ -59,6 +59,7 @@ export const ACCOUNT_MENU_COPY = {
 export const SIDEBAR_COPY = {
   newGeneration: "New generation",
   studio: "Studio",
+  library: "Library",
   navigation: "Navigation",
   closeNavigation: "Close navigation",
   accountMenu: "Account menu",

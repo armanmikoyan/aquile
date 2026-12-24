@@ -55,6 +55,14 @@ describe("home prompt composer", () => {
     expect(screen.queryByText("Estimated")).not.toBeInTheDocument();
   });
 
+  it("switches modes from the compact menu without losing the prompt", async () => {
+    renderComposer();
+    await userEvent.type(prompt(), "Moonrise");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Generation mode" }), "image");
+    expect(prompt()).toHaveValue("Moonrise");
+    expect(await screen.findByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
+  });
+
   it("switches to the first image model", async () => {
     renderComposer();
     await userEvent.click(screen.getByRole("tab", { name: "Image" }));

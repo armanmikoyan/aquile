@@ -17,9 +17,9 @@ export function Sidebar({ expanded, onToggle, config, balance }: SidebarProps) {
           expanded ? "w-46" : "w-14.25",
         )}
       >
+        <SidebarToggle expanded={expanded} onToggle={onToggle} />
         <SidebarBody expanded={expanded} config={config} balance={liveBalance} />
       </aside>
-      <SidebarToggle expanded={expanded} onToggle={onToggle} />
     </div>
   );
 }

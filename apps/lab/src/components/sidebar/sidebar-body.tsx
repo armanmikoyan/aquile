@@ -21,6 +21,8 @@ export function SidebarBody({
 }: SidebarBodyProps) {
   const isActive = useIsActive();
   const { primaryLinks, secondaryLinks, accountLinks } = useMemo(() => hydrateSidebarLinks(config), [config]);
+  const creation = primaryLinks.filter((link) => link.href.startsWith("/create/"));
+  const library = primaryLinks.filter((link) => !link.href.startsWith("/create/"));
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col items-center">
@@ -28,12 +30,23 @@ export function SidebarBody({
 
       <nav aria-label={SIDEBAR_COPY.studio} className="flex w-full shrink-0 flex-col gap-1.5">
         <SidebarLinks
-          links={primaryLinks}
+          links={creation}
           expanded={expanded}
           rail={showToggle}
           isActive={isActive}
           onNavigate={onNavigate}
         />
+        {library.length > 0 && (
+          <div role="group" aria-label={SIDEBAR_COPY.library} className="mt-2">
+            <SidebarLinks
+              links={library}
+              expanded={expanded}
+              rail={showToggle}
+              isActive={isActive}
+              onNavigate={onNavigate}
+            />
+          </div>
+        )}
       </nav>
 
       <div className="mt-auto flex w-full shrink-0 flex-col gap-1.5 pt-4">
