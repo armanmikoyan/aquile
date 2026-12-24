@@ -9,7 +9,7 @@ export function SectionHeader({ title, description, action, size = "default", cl
           className={cn(
             "font-semibold leading-tight tracking-tight",
             size === "display"
-              ? "text-3xl text-brand sm:text-4xl lg:text-5xl"
+              ? "text-2xl text-brand sm:text-4xl lg:text-5xl"
               : "text-[1.0625rem] text-foreground sm:text-[1.1875rem]",
           )}
         >
@@ -19,7 +19,7 @@ export function SectionHeader({ title, description, action, size = "default", cl
           <p
             className={cn(
               "mt-2 text-muted-foreground",
-              size === "display" ? "text-base sm:text-lg" : "max-w-140 text-sm lg:text-xs",
+              size === "display" ? "text-xs sm:text-lg" : "max-w-140 text-xs sm:text-sm lg:text-xs",
               "leading-relaxed",
             )}
           >

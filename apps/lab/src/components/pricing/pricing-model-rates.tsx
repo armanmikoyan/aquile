@@ -13,13 +13,12 @@ import { MODEL_FILTERS, PRICING_COPY } from "./constants";
 import { usePricingModels } from "./hooks";
 import { PricingModelRow } from "./pricing-model-row";
 import type { ModelFilter, PricingModelsProps } from "./types";
-import { interleaveRows, rowsFor } from "./utils";
 
 export function PricingModelRates({ models = [] }: PricingModelsProps) {
-  const [filter, setFilter] = useState<ModelFilter>("all");
+  const [filter, setFilter] = useState<ModelFilter>("video");
   const reduceMotion = useReducedMotion();
   const { videoModels, imageModels } = usePricingModels(models);
-  const visible = rowsFor(interleaveRows(videoModels, imageModels), filter);
+  const visible = (filter === "video" ? videoModels : imageModels).map((model) => ({ kind: filter, model }));
 
   return (
     <section aria-label="Model rates">
@@ -33,8 +32,8 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
         description={PRICING_COPY.rates.description}
         action={
           <Button asChild variant="quiet" className="hidden sm:flex">
-            <Link href="/create/video">
-              {PRICING_COPY.rates.action}
+            <Link href={`/create/${filter}`}>
+              {PRICING_COPY.rates.action[filter]}
               <ArrowUpRight weight="bold" className="size-3.5" />
             </Link>
           </Button>
@@ -47,16 +46,16 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
         options={MODEL_FILTERS}
         ariaLabel={PRICING_COPY.rates.filterLabel}
         listClassName="max-sm:w-full max-sm:[&_[role=tab]]:flex-auto max-sm:[&_[role=tab]]:px-1 max-sm:[&_[role=tab]]:text-label"
-        className="mt-5 w-full"
+        className="mt-3 w-full sm:mt-5"
       />
 
-      <div className="mt-4 overflow-hidden rounded-2xl bg-surface">
+      <div className="mt-2 sm:mt-4 overflow-hidden rounded-2xl bg-surface">
         <div className="hidden grid-cols-[1fr_14rem] bg-surface px-5 py-3 tabular-nums text-xs uppercase tracking-[0.1em] text-muted-foreground md:grid">
           <span>Model</span>
           <span className="text-right">Rate</span>
         </div>
 
-        {models.length === 0 ? (
+        {visible.length === 0 ? (
           <p role="status" className="bg-surface px-5 py-6 text-center text-xs text-muted-foreground">
             {PRICING_COPY.rates.unavailable}
           </p>

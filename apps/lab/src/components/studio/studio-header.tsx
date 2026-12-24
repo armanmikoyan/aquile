@@ -57,7 +57,7 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
               </span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="p-1 text-sm">
+          <DropdownMenuContent align="start" className="p-1 text-xs">
             <DropdownMenuRadioGroup
               value={selected.task}
               onValueChange={(value) => onTaskChange?.(value as GenerationTask)}
@@ -67,7 +67,7 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
                   key={tab.task}
                   value={tab.task}
                   disabled={!tab.enabled}
-                  className="group/task gap-2 rounded-lg px-2.5 py-2.5 text-sm"
+                  className="group/task gap-2 rounded-lg px-2.5 py-2.5 text-xs"
                 >
                   <StudioTaskIcon task={tab.task} className="size-4 shrink-0 text-muted-foreground" />
                   <span className="truncate font-medium text-foreground">{tab.label}</span>

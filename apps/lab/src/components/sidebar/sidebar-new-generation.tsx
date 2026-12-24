@@ -21,7 +21,7 @@ export function SidebarNewGeneration({ expanded, showToggle, onNavigate }: Sideb
         )}
         style={{ boxShadow: CTA_BEVEL }}
       >
-        <Plus weight="bold" className="size-5.5 shrink-0 lg:size-4" />
+        <Plus weight="bold" className="size-5 shrink-0 lg:size-4" />
         <span
           className={cn(
             "truncate transition-opacity duration-200 motion-reduce:transition-none",

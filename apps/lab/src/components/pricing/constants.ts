@@ -80,9 +80,8 @@ export const PRICING_COPY = {
     unavailable: "Model rates are unavailable right now. Try again in a moment.",
     from: "From",
     volume: "Volume",
-    action: "Open video studio",
+    action: { video: "Open video studio", image: "Open image studio" },
     filterLabel: "Model type",
-    all: "All models",
     video: "Video models",
     image: "Image models",
     videoLabel: "Video",
@@ -128,7 +127,6 @@ export const PRICING_FAQS = [
 ];
 
 export const MODEL_FILTERS: { value: ModelFilter; label: string }[] = [
-  { value: "all", label: PRICING_COPY.rates.all },
   { value: "video", label: PRICING_COPY.rates.video },
   { value: "image", label: PRICING_COPY.rates.image },
 ];

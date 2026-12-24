@@ -38,7 +38,7 @@ export function NavNotifications({ notifications: initial = [], sidebar, onNavig
           }
           aria-label={NOTIFICATIONS_COPY.label}
         >
-          <Bell weight={sidebar ? "regular" : "bold"} className="size-5.5 lg:size-4.25" />
+          <Bell weight={sidebar ? "regular" : "bold"} className="size-5 lg:size-4.25" />
           {sidebar && NOTIFICATIONS_COPY.label}
         </Button>
       </DropdownMenuTrigger>

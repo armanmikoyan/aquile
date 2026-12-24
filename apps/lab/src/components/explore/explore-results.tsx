@@ -36,7 +36,7 @@ export function ExploreResults({
       <div className="sr-only" role="status">
         <p className="text-xs text-muted-foreground">
           {filtered.length} {filtered.length === 1 ? EXPLORE_RESULTS_COPY.frame : EXPLORE_RESULTS_COPY.frames}
-          {kind !== "all" ? ` (${kind})` : ""}
+          {` (${kind})`}
         </p>
       </div>
 
@@ -101,7 +101,7 @@ export function ExploreResults({
               variant="outline"
               className="h-9 border-transparent lg:h-8"
               onClick={() => {
-                setKind("all");
+                setKind("video");
                 setQuery("");
               }}
             >

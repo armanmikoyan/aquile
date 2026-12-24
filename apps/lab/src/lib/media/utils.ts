@@ -1,6 +1,6 @@
 import { cssAspectFor } from "@/lib/site/utils";
 import { MEDIA_CARD_COPY, MEDIA_DATE_LOCALE, UPLOAD_CATEGORY } from "./constants";
-import type { EngineAsset, MediaFilter, MediaItem, MediaSearchField } from "./types";
+import type { EngineAsset, MediaItem, MediaSearchField } from "./types";
 
 /** A placement may have its own ID even when it shares the underlying asset. */
 export function assetKey(item: Pick<MediaItem, "id" | "assetId">): string {
@@ -67,30 +67,12 @@ export function appendUniqueMedia(current: MediaItem[], next: readonly MediaItem
   return added.length === 0 ? current : [...current, ...added];
 }
 
-export function mixMediaByKind(items: readonly MediaItem[]): MediaItem[] {
-  const videos = items.filter((item) => item.kind === "video");
-  const images = items.filter((item) => item.kind === "image");
-  const mixed: MediaItem[] = [];
-
-  for (let index = 0; index < Math.max(videos.length, images.length); index++) {
-    if (videos[index]) mixed.push(videos[index]);
-    if (images[index]) mixed.push(images[index]);
-  }
-
-  return mixed;
-}
-
 export function filterMedia(
   items: readonly MediaItem[],
-  filter: MediaFilter,
   query = "",
   fields: readonly MediaSearchField[] = [],
 ): MediaItem[] {
   const normalized = query.trim().toLowerCase();
 
-  return items.filter(
-    (item) =>
-      (filter === "all" || item.kind === filter) &&
-      (!normalized || fields.some((field) => item[field].toLowerCase().includes(normalized))),
-  );
+  return items.filter((item) => !normalized || fields.some((field) => item[field].toLowerCase().includes(normalized)));
 }

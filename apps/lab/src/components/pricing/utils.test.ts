@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { toModelOption } from "@/lib/catalog/utils";
 import { testOfferings as offerings } from "@/test/fixtures/catalog";
 import { formatUSD, formatUSDRate } from "@/lib/billing/money";
-import { interleaveRows, modelCapacity, rowsFor } from "./utils";
+import { modelCapacity } from "./utils";
 
-const [motion, seedance, image2, imagePro] = offerings.map(toModelOption);
+const [motion, , image2] = offerings.map(toModelOption);
 
 describe("modelCapacity", () => {
   it("counts whole example outputs the amount buys", () => {
@@ -15,31 +15,6 @@ describe("modelCapacity", () => {
 
   it("buys nothing without a model", () => {
     expect(modelCapacity(undefined, 50)).toBe(0);
-  });
-});
-
-describe("interleaveRows", () => {
-  it("alternates video and image rows, then lists the rest", () => {
-    const rows = interleaveRows([motion, seedance], [image2, imagePro]);
-
-    expect(rows.map((row) => `${row.kind}:${row.model.slug}`)).toEqual([
-      "video:aquile-motion-2",
-      "image:aquile-image-2",
-      "video:seedance",
-      "image:aquile-image-pro",
-    ]);
-    expect(interleaveRows([motion, seedance], [image2]).map((row) => row.model.slug)).toEqual([
-      "aquile-motion-2",
-      "aquile-image-2",
-      "seedance",
-    ]);
-  });
-
-  it("filters rows by kind", () => {
-    const rows = interleaveRows([motion], [image2]);
-
-    expect(rowsFor(rows, "image").map((row) => row.kind)).toEqual(["image"]);
-    expect(rowsFor(rows, "all")).toHaveLength(2);
   });
 });
 

@@ -21,12 +21,12 @@ export function Pricing({
     <PageShell className="py-4 sm:py-10">
       <section className="flex flex-col justify-between gap-4 pb-4 sm:gap-8 sm:pb-8 lg:flex-row lg:items-end">
         <div className="max-w-192">
-          <h1 className="text-balance text-[2rem] leading-[1.02] tracking-[-0.045em] text-brand sm:text-[2.375rem]">
+          <h1 className="text-balance text-3xl leading-[1.02] tracking-[-0.045em] text-brand sm:text-[2.375rem]">
             {PRICING_COPY.hero.titleBefore}
             {PRICING_COPY.hero.titleAccent}
             {PRICING_COPY.hero.titleAfter}
           </h1>
-          <p className="mt-2 sm:mt-4 max-w-144 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 sm:mt-4 max-w-144 text-xs sm:text-sm leading-relaxed text-muted-foreground">
             {PRICING_COPY.hero.description}
           </p>
           <CheckList items={PRICING_POINTS} className="mt-3 sm:mt-5 items-center" />

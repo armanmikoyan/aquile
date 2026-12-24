@@ -44,19 +44,34 @@ const frames = () => screen.getAllByRole("article");
 const counter = () => screen.getByText(/\d+ frames?/);
 
 describe("explore gallery", () => {
-  it("renders one board page with the whole catalogue counted", () => {
+  it("renders one board page with the video count", () => {
     render(<ExploreGallery items={catalogue} />);
 
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
-    expect(counter()).toHaveTextContent(`${catalogue.length} frames`);
+    expect(counter()).toHaveTextContent(`${catalogue.filter((item) => item.kind === "video").length} frames`);
   });
 
   it("filters by kind", async () => {
     render(<ExploreGallery items={catalogue} />);
-    await userEvent.click(screen.getByRole("tab", { name: /^Video/ }));
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
+    expect(screen.getByRole("tab", { name: /^Video/ })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(screen.getByRole("tab", { name: /^Image/ }));
 
-    expect(counter()).toHaveTextContent(/\(video\)/);
+    expect(counter()).toHaveTextContent(/\(image\)/);
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
+  });
+
+  it("keeps the search when switching kinds and resets to video", async () => {
+    render(<ExploreGallery items={catalogue} />);
+    const search = screen.getByPlaceholderText("Search");
+    await userEvent.type(search, "Aquile Image");
+    await userEvent.click(screen.getByRole("tab", { name: /^Image/ }));
+    expect(search).toHaveValue("Aquile Image");
+    expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
+    await userEvent.type(search, "missing");
+    await userEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(search).toHaveValue("");
+    expect(screen.getByRole("tab", { name: /^Video/ })).toHaveAttribute("aria-selected", "true");
   });
 
   it("searches titles, prompts and models", async () => {
@@ -109,6 +124,8 @@ describe("explore gallery", () => {
     globalThis.IntersectionObserver = InViewObserver as never;
     render(<ExploreGallery items={catalogue} />);
 
-    await waitFor(() => expect(frames()).toHaveLength(catalogue.length), { timeout: 3000 });
+    await waitFor(() => expect(frames()).toHaveLength(catalogue.filter((item) => item.kind === "video").length), {
+      timeout: 3000,
+    });
   });
 });

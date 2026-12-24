@@ -8,7 +8,7 @@ export type PaddleEnvironment = "sandbox" | "production";
 
 export type GenerationKind = MediaKind;
 
-export type ModelFilter = "all" | GenerationKind;
+export type ModelFilter = Extract<GenerationKind, "video" | "image">;
 
 export type PricingModelSet = {
   videoModels: ModelOption[];

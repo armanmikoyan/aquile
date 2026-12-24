@@ -61,14 +61,14 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
             aria-label={NAV_COPY.openNavigation}
             className="-ml-1 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:hidden"
           >
-            <PanelLeft weight="bold" className="size-5.5 lg:size-4.5" strokeWidth={1.8} />
+            <PanelLeft weight="bold" className="size-5 lg:size-4.5" strokeWidth={1.8} />
           </button>
           <Link
             href="/"
             aria-label={NAV_COPY.home}
-            className="group/home flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-3 lg:h-auto lg:p-1"
+            className="group/home flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-3 lg:size-11 lg:justify-center"
           >
-            <span className="relative size-7 shrink-0 sm:size-8 lg:size-10">
+            <span className="relative size-7 shrink-0 sm:size-8">
               <BrandMark className="size-full" />
               <BrandMark
                 playful

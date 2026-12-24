@@ -11,7 +11,7 @@ export function ExploreHeader() {
       title={EXPLORE_COPY.title}
       description={EXPLORE_COPY.description}
       action={
-        <Button asChild size="cta">
+        <Button asChild variant="subtle" size="cta-sm">
           <Link href="/create/video">
             {EXPLORE_COPY.action}
             <ArrowUpRight weight="bold" className="size-3.5" />
