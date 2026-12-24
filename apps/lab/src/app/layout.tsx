@@ -29,6 +29,7 @@ const SITE_URL = process.env.SITE_URL ?? "https://aquile.ai";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: "Aquile.ai",
+  manifest: "/manifest.webmanifest",
   title: {
     default: "Aquile.ai — Generative Studio",
     template: "%s — Aquile.ai",

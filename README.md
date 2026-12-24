@@ -108,6 +108,8 @@ the nav mark (`aquile-mark.svg`) and the app icons (`favicon.svg`, `favicon.ico`
 through `metadata.icons` in `apps/lab/src/app/layout.tsx`; `/favicon.ico` is
 rewritten there. The share image is `apps/lab/public/images/social.png`.
 The eagle uses a cyan rim and focused white eyes with a cyan glow. Keep
-`aquile-mark-glow.svg` and `aquile-mark.svg` identical. The favicon strengthens the rim and eyes at 32px and below. The .ai suffix uses the same dark fill and luminous cyan rim as the eagle.
+`aquile-mark-glow.svg` and `aquile-mark.svg` identical. The favicon strengthens the rim and eyes at 32px and below. The entire wordmark is solid white.
 The brand cyan is `#00ECFF` (`--color-brand` in
 `apps/lab/src/app/globals.css`). Use `text-brand-foreground` on cyan fills.
+
+The web manifest uses a separate opaque maskable icon with padding for launcher crops. At 16px, the SVG and ICO favicons use a simplified eagle with larger eyes.

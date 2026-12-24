@@ -2,7 +2,11 @@
   <style>
     @media (max-width: 32px) {
       use[stroke-width="15"] { stroke-width: 42; }
-      path[fill="white"] { stroke: white; stroke-linejoin: round; stroke-width: 24; }
+      #full path[fill="white"] { stroke: white; stroke-linejoin: round; stroke-width: 24; }
+    }
+    @media (max-width: 16px) {
+      #full { display: none; }
+      #tiny { display: inline; }
     }
   </style>
   <defs>
@@ -22,6 +26,7 @@
     <filter id="edge"><feGaussianBlur stdDeviation="10"/></filter>
     <filter id="halo" x="-60%" y="-220%" width="220%" height="540%"><feGaussianBlur stdDeviation="36"/></filter>
   </defs>
+  <g id="full">
   <use href="#eagle" fill="#001824"/>
   <g clip-path="url(#outline)" fill="none" stroke="url(#light)">
     <use href="#eagle" stroke-width="78" opacity=".6" filter="url(#soft)"/>
@@ -31,4 +36,9 @@
   <path fill="url(#crest)" d="M932 137Q905 224 837 256Q797 277 715 283Q876 239 932 137"/>
   <path filter="url(#halo)" opacity="1" fill="#00ecff" d="M406 483Q510 488 569 568Q441 607 406 483Z M848 483Q744 488 685 568Q813 607 848 483Z"/>
   <path fill="white" d="M406 483Q510 488 569 568Q441 607 406 483Z M848 483Q744 488 685 568Q813 607 848 483Z"/>
+  </g>
+  <g id="tiny" display="none" transform="translate(140 119) scale(60.625)">
+    <path fill="#001824" stroke="url(#light)" stroke-linejoin="round" stroke-width=".9" d="M12.8.65Q10.8 1.5 8 1.5Q2.8 1.9 1.3 8L3 7.6L.7 11L3.3 10.3L2 12.2Q5.8 12.9 8 15.45Q10.2 12.9 14 12.2L12.7 10.3L15.3 11L13 7.6L14.7 8Q14 4.6 11 2.6Z"/>
+    <path fill="white" d="M4 6Q6 6 7 8Q4.3 8.3 4 6M12 6Q10 6 9 8Q11.7 8.3 12 6"/>
+  </g>
 </svg>
