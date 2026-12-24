@@ -36,15 +36,15 @@ export const HOME_COPY = {
   images: {
     titleBefore: "",
     titleAccent: "Image",
-    titleAfter: " generation",
-    description: "Generate images from a prompt and keep every result in your library.",
+    titleAfter: " Studio",
+    description: "Describe a scene and explore different styles, lighting, and compositions.",
     action: "Open gallery",
   },
   videos: {
     titleBefore: "",
     titleAccent: "Video",
-    titleAfter: " generation",
-    description: "Turn a prompt into motion across every ratio, without rebuilding the shot.",
+    titleAfter: " Studio",
+    description: "Start with a prompt or an image and direct how the scene moves.",
     action: "Explore more",
   },
   promo: {
