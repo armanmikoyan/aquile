@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
+import { ArrowDownIcon as ArrowDown, ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
 import { SectionHeader } from "@/components/section-header";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
@@ -33,14 +33,17 @@ export function Pricing({
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2 max-[23rem]:flex-col max-[23rem]:items-stretch">
-          <Button asChild size="cta">
+          <Button asChild variant="line" size="cta">
             <Link href="/create/video">
               {PRICING_COPY.hero.primaryAction}
               <ArrowRight weight="bold" className="size-3.5" />
             </Link>
           </Button>
           <Button asChild variant="line" size="cta">
-            <a href="#model-rates">{PRICING_COPY.hero.secondaryAction}</a>
+            <a href="#model-rates">
+              {PRICING_COPY.hero.secondaryAction}
+              <ArrowDown weight="bold" className="size-3.5" />
+            </a>
           </Button>
         </div>
       </section>

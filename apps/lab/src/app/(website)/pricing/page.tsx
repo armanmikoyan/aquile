@@ -3,6 +3,7 @@ import { Pricing } from "@/components/pricing";
 import { SITE_ENTRIES } from "@aquile/site-content";
 import { getPaddleConfig } from "@/lib/billing/paddle";
 import { getCatalog } from "@/lib/catalog/query";
+import { studioModels } from "@/lib/catalog/snapshot";
 
 export const instant = true;
 
@@ -18,7 +19,7 @@ async function PricingContent() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<Pricing topUpPacks={SITE_ENTRIES.pricing?.topUpPacks} />}>
+    <Suspense fallback={<Pricing topUpPacks={SITE_ENTRIES.pricing?.topUpPacks} models={studioModels} />}>
       <PricingContent />
     </Suspense>
   );

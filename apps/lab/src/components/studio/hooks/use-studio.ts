@@ -68,7 +68,7 @@ export function useStudio({
   const [, setModel] = useSharedState(selectedModelAtom);
   const [aspect, setAspect] = useSharedState(aspectRatioAtom);
   const [duration, setDuration] = useSharedState(durationAtom);
-  const [resolution, setResolution] = useSharedState(resolutionAtom);
+  const [resolution, setResolutionAtom] = useSharedState(resolutionAtom);
   const [audio, setAudio] = useSharedState(audioAtom);
   const caps = selectedModel.capabilities;
   const safeResolution = caps.resolutions.includes(resolution) ? resolution : (caps.resolutions[0] ?? "Original");
@@ -126,9 +126,14 @@ export function useStudio({
       const nextModel = fallback && !supportsModelTask(selectedModel, next) ? fallback : selectedModel;
 
       if (nextModel !== selectedModel) setModel(nextModel.id);
-      syncStudioQuery(next, nextModel.slug);
+      const syncResolution = new URLSearchParams(window.location.search).has("resolution")
+        ? nextModel.capabilities.resolutions.includes(resolution)
+          ? resolution
+          : (nextModel.capabilities.resolutions[0] ?? null)
+        : undefined;
+      syncStudioQuery(next, nextModel.slug, syncResolution);
     },
-    [activeModels, selectedModel, setActiveRenderId, setConsent, setInputs, setModel, setTaskValue],
+    [activeModels, resolution, selectedModel, setActiveRenderId, setConsent, setInputs, setModel, setTaskValue],
   );
 
   const resolvedTask = useMemo(() => {
@@ -139,13 +144,27 @@ export function useStudio({
     return taskTabs.find((tab) => supportsModelTask(selectedModel, tab.task))?.task ?? null;
   }, [selectedModel, task, taskTabs]);
 
+  const setResolution = useCallback(
+    (nextResolution: string) => {
+      setResolutionAtom(nextResolution);
+      syncStudioQuery(resolvedTask, selectedModel.slug, nextResolution);
+    },
+    [resolvedTask, selectedModel.slug, setResolutionAtom],
+  );
+
   const changeModel = useCallback(
     (id: string) => {
       setModel(id);
       const model = activeModels.find((item) => item.id === id);
-      if (model) syncStudioQuery(resolvedTask, model.slug);
+      if (!model) return;
+      const syncResolution = new URLSearchParams(window.location.search).has("resolution")
+        ? model.capabilities.resolutions.includes(resolution)
+          ? resolution
+          : (model.capabilities.resolutions[0] ?? null)
+        : undefined;
+      syncStudioQuery(resolvedTask, model.slug, syncResolution);
     },
-    [activeModels, resolvedTask, setModel],
+    [activeModels, resolvedTask, resolution, setModel],
   );
 
   const { inputs, addInput, removeInput, taskSlots } = useStudioInputs(selectedModel, resolvedTask, presets, media);
@@ -211,7 +230,7 @@ export function useStudio({
       setActiveRenderId("");
       setPreviewTab("guide");
       const model = activeModels.find((item) => item.id === render.modelId) ?? selectedModel;
-      syncStudioQuery(render.settings.task, model.slug);
+      syncStudioQuery(render.settings.task, model.slug, render.settings.resolution);
     },
     [
       activeModels,

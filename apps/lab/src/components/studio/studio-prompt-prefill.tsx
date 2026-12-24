@@ -2,7 +2,7 @@
 
 import { Suspense, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { promptAtom, selectedModelAtom, taskAtom } from "@/lib/generations/draft";
+import { promptAtom, resolutionAtom, selectedModelAtom, taskAtom } from "@/lib/generations/draft";
 import { syncStudioQuery } from "@/components/studio/studio-query";
 import { useSharedState } from "@/hooks/use-shared-state";
 import { STUDIO_TASKS } from "./constants";
@@ -10,19 +10,22 @@ import { supportsModelTask } from "@/lib/catalog/options";
 import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
 
 /**
- * Prefills the composer from `?task=`, `?prompt=` and `?model=`. Menu links
- * carry both a task and optionally a model, and the assets empty state hands
- * over a ready-made prompt. The search param is runtime data, so the reader
- * sits behind its own boundary and never blocks the static shell.
+ * Prefills the composer from `?task=`, `?prompt=`, `?model=` and `?resolution=`.
+ * Menu links carry a task and optionally a model, pricing links add the rate's
+ * resolution, and the assets empty state hands over a ready-made prompt. The
+ * search param is runtime data, so the reader sits behind its own boundary and
+ * never blocks the static shell.
  */
 function PromptPrefill({ models, mode }: { models: readonly ModelOption[]; mode: GenerationMode }) {
   const searchParams = useSearchParams();
   const prompt = searchParams.get("prompt");
   const modelSlug = searchParams.get("model");
   const taskSlug = searchParams.get("task");
+  const resolution = searchParams.get("resolution");
   const [, setPrompt] = useSharedState(promptAtom);
   const [, setModel] = useSharedState(selectedModelAtom);
   const [, setTask] = useSharedState(taskAtom);
+  const [, setResolution] = useSharedState(resolutionAtom);
 
   useLayoutEffect(() => {
     if (prompt) setPrompt(prompt);
@@ -51,10 +54,12 @@ function PromptPrefill({ models, mode }: { models: readonly ModelOption[]; mode:
 
     if (!model) return;
 
+    const requestedResolution = resolution && model.capabilities.resolutions.includes(resolution) ? resolution : null;
+    if (requestedResolution) setResolution(requestedResolution);
     setModel(model.id);
     setTask(task);
-    syncStudioQuery(task, model.slug);
-  }, [mode, modelSlug, models, setModel, setTask, taskSlug]);
+    syncStudioQuery(task, model.slug, requestedResolution);
+  }, [mode, modelSlug, models, resolution, setModel, setResolution, setTask, taskSlug]);
 
   return null;
 }

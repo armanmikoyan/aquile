@@ -17,13 +17,7 @@ import {
 } from "./constants";
 import type { ModelOption } from "@/lib/catalog/types";
 import { modelsForMode } from "@/lib/catalog/options";
-import type {
-  GenerationKind,
-  PricingModelSet,
-  PricingTopUpEstimateProps,
-  SegmentedSliderProps,
-  TickLayout,
-} from "./types";
+import type { PricingModelSet, PricingTopUpEstimateProps, SegmentedSliderProps, TickLayout } from "./types";
 import { clamp, easeOut, modelCapacity } from "./utils";
 
 export function useSegmentedSlider({
@@ -233,30 +227,30 @@ export function useSegmentedSlider({
 
 export function usePricingModels(models: readonly ModelOption[]): PricingModelSet {
   return useMemo(
-    () => ({ videoModels: modelsForMode(models, "video"), imageModels: modelsForMode(models, "image") }),
+    () => ({
+      videoModels: modelsForMode(models, "video"),
+      imageModels: modelsForMode(models, "image"),
+      audioModels: modelsForMode(models, "audio"),
+    }),
     [models],
   );
 }
 
 export function useTopUpEstimate({ videoModels, imageModels, amount }: PricingTopUpEstimateProps) {
-  const [mode, setMode] = useState<GenerationKind>("video");
-  const [videoSlug, setVideoSlug] = useState("");
-  const [imageSlug, setImageSlug] = useState("");
+  const [selectedSlug, setSelectedSlug] = useState("");
+  const models = useMemo(() => {
+    const seen = new Set<string>();
+    return [...videoModels, ...imageModels].filter((model) => {
+      if (seen.has(model.id)) return false;
+      seen.add(model.id);
+      return true;
+    });
+  }, [videoModels, imageModels]);
 
-  const models = mode === "video" ? videoModels : imageModels;
-  const activeSlug = mode === "video" ? videoSlug : imageSlug;
-  const selectedModel = models.find((model) => model.slug === activeSlug) ?? models[0];
-  const rate = selectedModel?.unitPrice ?? 0;
+  const selectedModel = models.find((model) => model.slug === selectedSlug) ?? models[0];
+  const mode = selectedModel && !selectedModel.capabilities.modes.includes("video") ? "image" : "video";
   const capacity = modelCapacity(selectedModel, amount);
   const unit = mode === "video" ? PRICING_COPY.topUps.videos : PRICING_COPY.topUps.images;
 
-  const setSelectedSlug = (slug: string) => {
-    if (mode === "video") {
-      setVideoSlug(slug);
-    } else {
-      setImageSlug(slug);
-    }
-  };
-
-  return { mode, setMode, models, selectedModel, rate, capacity, unit, setSelectedSlug };
+  return { mode, models, selectedModel, capacity, unit, setSelectedSlug };
 }

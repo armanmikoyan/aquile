@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { modelsForMode } from "@/lib/catalog/options";
@@ -112,17 +112,20 @@ describe("custom top-up", () => {
     expect(vibrate).toHaveBeenCalledWith(8);
   });
 
-  it("shows the selected model's rate and asset estimate in the box", async () => {
+  it("shows the selected model's asset estimate in the box", async () => {
     renderCard();
 
-    expect(screen.getByText("$0.085")).toBeInTheDocument();
-    expect(screen.getByText(/\/ second/)).toBeInTheDocument();
     expect(screen.getByText("videos")).toBeInTheDocument();
+    expect(screen.queryByText(/\/ second/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("tab", { name: "Image" }));
+    await userEvent.click(screen.getByRole("button", { name: "Model" }));
+    const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
+    expect(within(dialog).getByRole("button", { name: /Seedance/ })).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: /Aquile Image 2/ }));
 
-    expect(screen.getByText("$0.07")).toBeInTheDocument();
-    expect(screen.getByText("/ image")).toBeInTheDocument();
+    expect(screen.queryByText("$0.07")).not.toBeInTheDocument();
+    expect(screen.queryByText("/ image")).not.toBeInTheDocument();
     expect(screen.getByText("images")).toBeInTheDocument();
   });
 

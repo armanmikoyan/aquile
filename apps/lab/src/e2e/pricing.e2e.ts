@@ -10,23 +10,24 @@ test.describe("pricing", () => {
   test("lists every video model at a per-second rate", async ({ page }) => {
     await expect(
       page.getByRole("heading", {
-        name: /Every second at the model's price/i,
+        name: /Pay for what you create/i,
       }),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Aquile Motion 2" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Seedance" })).toBeVisible();
-    await expect(page.getByText("$0.51 per 6-second clip")).toBeVisible();
-    await expect(page.getByText("$0.54 per 6-second clip")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Aquile Motion 2" }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Seedance" }).first()).toBeVisible();
+    await expect(page.getByText("$0.085", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("$0.09", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("/ second").first()).toBeVisible();
   });
 
   test("filters the rate list to image models", async ({ page }) => {
     await page.getByRole("button", { name: "Image models" }).click();
 
     await expect(page.getByRole("button", { name: "Image models" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("heading", { name: "Aquile Image 2" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Aquile Image 2" }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Aquile Motion 2" })).toHaveCount(0);
     await expect(page.getByText("$0.07", { exact: true })).toBeVisible();
-    await expect(page.getByText("Volume 10+ $0.06, 50+ $0.05")).toBeVisible();
+    await expect(page.getByText("/ image").first()).toBeVisible();
   });
 
   test("scrolls to the rates without running the route loader", async ({ page }) => {

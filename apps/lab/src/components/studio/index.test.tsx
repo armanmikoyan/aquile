@@ -293,6 +293,33 @@ describe("studio", () => {
     await waitFor(() => expect(window.location.search).toBe("?task=text_to_video&model=seedance"));
   });
 
+  it("applies the requested model and resolution from a pricing link", async () => {
+    setSearchParams("model=aquile-motion-2&resolution=720p");
+    window.history.replaceState(null, "", "/create/video?model=aquile-motion-2&resolution=720p");
+    await renderStudio("video");
+
+    await waitFor(() =>
+      expect(window.location.search).toBe("?task=text_to_video&model=aquile-motion-2&resolution=720p"),
+    );
+    expect(screen.getByRole("button", { name: "720p" })).toBeInTheDocument();
+  });
+
+  it("updates the resolution query param when the resolution changes", async () => {
+    setSearchParams("model=aquile-motion-2&resolution=720p");
+    window.history.replaceState(null, "", "/create/video?model=aquile-motion-2&resolution=720p");
+    await renderStudio("video");
+
+    await waitFor(() =>
+      expect(window.location.search).toBe("?task=text_to_video&model=aquile-motion-2&resolution=720p"),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "720p" }));
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "1080p" }));
+
+    await waitFor(() =>
+      expect(window.location.search).toBe("?task=text_to_video&model=aquile-motion-2&resolution=1080p"),
+    );
+  });
+
   it("selects the task an audio model supports from a model-only link", async () => {
     setSearchParams("model=aquile-score");
     await renderStudio("audio");

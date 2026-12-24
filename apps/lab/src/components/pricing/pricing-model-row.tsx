@@ -1,60 +1,50 @@
 "use client";
 
-import { ModelMark } from "@/components/model/model-mark";
-import { formatDurationRange } from "@/components/studio/utils";
-import { formatUSD, formatUSDRate } from "@/lib/billing/money";
+import { Link } from "@/components/link";
+import { ModelLogo } from "@/components/model/model-logo";
+import { formatUSDRate } from "@/lib/billing/money";
+import { cn } from "cn";
 import { PRICING_COPY } from "./constants";
+import { modelStudioHref } from "./utils";
 import type { PricingModelRowProps } from "./types";
 
-export function PricingModelRow({ row: { kind, model } }: PricingModelRowProps) {
-  const isVideo = kind === "video";
+const UNIT_LABELS: Record<"per_second" | "per_image" | "per_render", string> = {
+  per_second: PRICING_COPY.rates.perSecond,
+  per_image: PRICING_COPY.rates.perImage,
+  per_render: PRICING_COPY.rates.perRender,
+};
 
+export function PricingModelRow({
+  row: { kind, model, resolution, rawResolution, unitPrice },
+  isLast,
+}: PricingModelRowProps) {
   return (
-    <>
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <ModelMark vendor={model.vendor} size="sm" />
-          <h3 className="text-sm tracking-[-0.015em]">{model.displayName}</h3>
-          <span className="rounded-md bg-surface-inset px-1.5 py-0.5 tabular-nums text-xs uppercase tracking-[0.08em] text-muted-foreground">
-            {isVideo ? PRICING_COPY.rates.videoLabel : PRICING_COPY.rates.imageLabel}
-          </span>
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">{model.summary}</p>
-        <p className="mt-2 tabular-nums text-xs text-muted-foreground">
-          {model.capabilities.resolutions.join(" / ")}
-          {isVideo
-            ? `, ${formatDurationRange(model.capabilities.durationsSeconds)}, ${
-                model.capabilities.audio ? PRICING_COPY.rates.audio : PRICING_COPY.rates.silent
-              }`
-            : ", image"}
-        </p>
+    <Link
+      href={modelStudioHref(kind, model, rawResolution)}
+      className="group relative grid grid-cols-[minmax(0,1fr)_12rem] items-center bg-surface outline-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_20rem]"
+    >
+      <div className="flex min-w-0 items-center gap-2.5 px-3 py-2.5 sm:px-4">
+        <ModelLogo vendor={model.vendor} className="size-4.5" />
+        <h3 className="truncate text-sm font-medium tracking-[-0.01em] underline-offset-4 group-hover:underline group-focus-visible:underline">
+          {model.displayName}
+          {resolution ? (
+            <span className="font-normal text-muted-foreground">
+              {" · "}
+              {resolution}
+            </span>
+          ) : null}
+        </h3>
       </div>
 
-      <div className="md:text-right">
-        <p className="flex items-baseline gap-1.5 text-sm font-medium tracking-[-0.02em] tabular-nums md:justify-end">
-          {model.priceVaries ? (
-            <span className="text-xs font-normal tracking-normal text-muted-foreground">{PRICING_COPY.rates.from}</span>
-          ) : null}
-          <span className="tabular-nums font-normal">{formatUSDRate(model.unitPrice)}</span>
-          <span className="text-xs font-normal tracking-normal text-muted-foreground">
-            {isVideo ? PRICING_COPY.rates.perSecond : PRICING_COPY.rates.perImage}
-          </span>
-        </p>
-        {isVideo ? (
-          <p className="mt-1 text-xs text-muted-foreground">
-            <span className="tabular-nums font-normal">{formatUSD(model.example.total)}</span>{" "}
-            {PRICING_COPY.rates.clipBefore}
-            {model.example.units}
-            {PRICING_COPY.rates.clipAfter}
-          </p>
-        ) : null}
-        {model.tiers.length > 0 ? (
-          <p className="mt-1 text-xs text-muted-foreground">
-            {PRICING_COPY.rates.volume}{" "}
-            {model.tiers.map((tier) => `${tier.minQuantity}+ ${formatUSDRate(tier.unitPrice)}`).join(", ")}
-          </p>
-        ) : null}
+      <div
+        className={cn(
+          "flex h-full items-center justify-end gap-1.5 border-x border-border bg-surface-inset/70 px-3 py-2.5 text-right whitespace-nowrap text-foreground sm:px-4",
+          isLast && "rounded-b-2xl",
+        )}
+      >
+        <span className="tabular-nums text-sm font-semibold">{formatUSDRate(unitPrice)}</span>
+        <span className="text-xs font-normal text-muted-foreground">{UNIT_LABELS[model.unit]}</span>
       </div>
-    </>
+    </Link>
   );
 }

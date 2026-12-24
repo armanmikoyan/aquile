@@ -79,7 +79,12 @@ export function useLoginDraft(destination: GenerationMode | "home", models: read
         ),
       );
     }
-    syncStudioQuery(task, model.slug);
+    const syncResolution = new URLSearchParams(window.location.search).has("resolution")
+      ? caps.resolutions.includes(saved.resolution)
+        ? saved.resolution
+        : null
+      : undefined;
+    syncStudioQuery(task, model.slug, syncResolution);
   }, [destination, loading, models, owner, store]);
 
   const signIn = useCallback(() => {

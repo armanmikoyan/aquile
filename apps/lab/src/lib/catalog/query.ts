@@ -3,6 +3,7 @@ import { cache } from "react";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineRequest } from "@/lib/engine";
 import { cacheLife, io } from "next/cache";
+import { catalogSnapshot } from "@/lib/catalog/snapshot";
 import type { OfferingsResponse } from "@/lib/catalog/types";
 import { toModelOption } from "@/lib/catalog/utils";
 
@@ -19,7 +20,8 @@ async function readOfferings() {
 
 export const getCatalog = cache(async () => {
   await io();
-  const offerings = await readOfferings();
+  const liveOfferings = await readOfferings();
+  const offerings = liveOfferings.length > 0 ? liveOfferings : catalogSnapshot;
 
   return { offerings, models: offerings.map(toModelOption) };
 });

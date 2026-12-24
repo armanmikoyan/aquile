@@ -1,4 +1,4 @@
-import type { GenerationKind, ModelFilter, TopUpPack } from "./types";
+import type { ModelFilter, RateSort, TopUpPack } from "./types";
 
 export const DEFAULT_TOP_UP_PACKS: TopUpPack[] = [
   { id: "five", price: 5, note: "A few shots", accent: "#66fcfc" },
@@ -13,18 +13,16 @@ export const PRICING_POINTS = ["No monthly fee", "Balance never expires", "Comme
 
 export const PRICING_COPY = {
   hero: {
-    titleBefore: "Every ",
-    titleAccent: "second",
-    titleAfter: " at the model's price",
-    description:
-      "Video is billed by the second in US dollars. Choose a model, check its rate, and know what a 5, 6 or 12 second shot costs before you generate.",
+    titleBefore: "Pay for ",
+    titleAccent: "what you create",
+    titleAfter: "",
+    description: "Pay as you go for video and images. See each model's rate before you start.",
     primaryAction: "Open video studio",
     secondaryAction: "See model rates",
   },
   topUps: {
     title: "Top-ups",
-    description:
-      "Add any amount from $5. One-time payment, no recurring charge. The full top-up goes to your balance; a processing fee and applicable tax are added at checkout.",
+    description: "The full amount goes to your balance.",
     secure: "Secure checkout",
     select: "Select",
     popular: "Most popular",
@@ -34,21 +32,15 @@ export const PRICING_COPY = {
     topUp: "Top up $",
     videos: "videos",
     images: "images",
-    capacityNote: "Capacity uses each model's starting price and rounds down to whole units.",
     custom: {
       name: "Custom top-up",
-      description: "Drag the bar, use a preset, or step the amount.",
       calculatorTitle: "Top-up calculator",
-      calculatorDescription: "Approximately how many videos or images your balance covers.",
       estimateLabel: "You get",
-      modeLabel: "Mode",
       modelLabel: "Model",
       min: 5,
       max: 10000,
       step: 1,
       minMax: "From $5 to $10,000",
-      video: "Video",
-      image: "Image",
       topUp: "Top up",
       opening: "Opening checkout…",
       unavailable: "Checkout is unavailable right now. Please try again later.",
@@ -75,24 +67,26 @@ export const PRICING_COPY = {
   rates: {
     titleBefore: "Model ",
     titleAccent: "rates",
-    description:
-      "Dollar prices for every model in the studio. Video is priced per second and images per image; higher resolutions and audio cost more.",
+    description: "Per-second video and audio rates and per-image prices for every model.",
     unavailable: "Model rates are unavailable right now. Try again in a moment.",
     from: "From",
     volume: "Volume",
-    action: { video: "Open video studio", image: "Open image studio" },
+    action: { video: "Open video studio", image: "Open image studio", audio: "Open audio studio" },
+    loadMore: "Load more models",
     filterLabel: "Model type",
+    sortLabel: "Sort models",
+    sort: "Sort",
     video: "Video models",
     image: "Image models",
+    audio: "Audio models",
     videoLabel: "Video",
     imageLabel: "Image",
     perSecond: "/ second",
     perImage: "/ image",
+    perRender: "/ render",
     clipBefore: "per ",
     clipAfter: "-second clip",
     each: "each",
-    audio: "Native audio",
-    silent: "Silent",
   },
   faq: {
     title: "Common questions",
@@ -129,12 +123,17 @@ export const PRICING_FAQS = [
 export const MODEL_FILTERS: { value: ModelFilter; label: string }[] = [
   { value: "video", label: PRICING_COPY.rates.video },
   { value: "image", label: PRICING_COPY.rates.image },
+  { value: "audio", label: PRICING_COPY.rates.audio },
 ];
 
-export const TOP_UP_MODES: { value: GenerationKind; label: string }[] = [
-  { value: "video", label: PRICING_COPY.topUps.custom.video },
-  { value: "image", label: PRICING_COPY.topUps.custom.image },
+export const RATE_SORTS: { value: RateSort; label: string }[] = [
+  { value: "featured", label: "Featured" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+  { value: "vendor", label: "Vendor" },
 ];
+
+export const RATE_PAGE_SIZE = 15;
 
 export const TOP_UP_CONFIRM_RETRY_DELAYS_MS = [250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 8000];
 

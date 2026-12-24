@@ -8,12 +8,17 @@ export type PaddleEnvironment = "sandbox" | "production";
 
 export type GenerationKind = MediaKind;
 
-export type ModelFilter = Extract<GenerationKind, "video" | "image">;
+export type ModelFilter = Extract<GenerationKind, "video" | "image" | "audio">;
+
+export type RateSort = "featured" | "price-asc" | "price-desc" | "vendor";
 
 export type PricingModelSet = {
   videoModels: ModelOption[];
   imageModels: ModelOption[];
+  audioModels: ModelOption[];
 };
+
+export type PricingTopUpModelSet = Pick<PricingModelSet, "videoModels" | "imageModels">;
 
 export type PricingModelsProps = {
   models?: ModelOption[];
@@ -26,7 +31,7 @@ export type AmountControlProps = {
   onAmountChange: (amount: number) => void;
 };
 
-export type PricingCustomTopUpProps = PricingModelSet &
+export type PricingCustomTopUpProps = PricingTopUpModelSet &
   AmountControlProps & {
     paddleClientToken?: string;
     paddleEnvironment?: PaddleEnvironment;
@@ -34,7 +39,7 @@ export type PricingCustomTopUpProps = PricingModelSet &
 
 export type PricingTopUpAmountProps = AmountControlProps;
 
-export type PricingTopUpEstimateProps = PricingModelSet & {
+export type PricingTopUpEstimateProps = PricingTopUpModelSet & {
   amount: number;
   paddleClientToken?: string;
   paddleEnvironment?: PaddleEnvironment;
@@ -83,6 +88,13 @@ export type PricingTopUpPackProps = {
   onSelect: () => void;
 };
 
+export type ModelRateRow = ModelRow & {
+  resolution: string | null;
+  rawResolution: string | null;
+  unitPrice: number;
+};
+
 export type PricingModelRowProps = {
-  row: ModelRow;
+  row: ModelRateRow;
+  isLast?: boolean;
 };

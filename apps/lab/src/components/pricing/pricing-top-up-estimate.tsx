@@ -2,19 +2,16 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRightIcon as ArrowRight, CaretDownIcon as CaretDown } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon as CaretDown, ShieldCheckIcon as ShieldCheck } from "@phosphor-icons/react/ssr";
 import { RollingNumber } from "@/motion/rolling-number";
 import { Button } from "@/ui/button";
-import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { createTopUpCheckout } from "./actions";
-import { PRICING_COPY, TOP_UP_MODES } from "./constants";
+import { PRICING_COPY } from "./constants";
 import { useTopUpEstimate } from "./hooks";
 import { PaddleTopUpDialog } from "./paddle-top-up-dialog";
 import type { PricingTopUpEstimateProps } from "./types";
-import { formatUSDRate } from "@/lib/billing/money";
 import { ModelLogo } from "@/components/model/model-logo";
 import { ModelPicker } from "@/components/model/model-picker";
-import { formatDuration } from "@/components/studio/utils";
 
 export function PricingTopUpEstimate({
   videoModels,
@@ -27,7 +24,7 @@ export function PricingTopUpEstimate({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<{ transactionId: string; amount: number; feeCents: number } | null>(null);
-  const { mode, setMode, models, selectedModel, rate, capacity, unit, setSelectedSlug } = useTopUpEstimate({
+  const { models, selectedModel, capacity, unit, setSelectedSlug } = useTopUpEstimate({
     videoModels,
     imageModels,
     amount,
@@ -65,25 +62,18 @@ export function PricingTopUpEstimate({
   };
 
   return (
-    <div className="flex flex-col gap-4 border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-      <div>
-        <p className="text-sm font-medium">{PRICING_COPY.topUps.custom.calculatorTitle}</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          {PRICING_COPY.topUps.custom.calculatorDescription}
+    <div className="flex flex-col gap-3 border-t border-border pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+      <p className="text-xs font-medium">{PRICING_COPY.topUps.custom.calculatorTitle}</p>
+
+      <div className="flex items-center gap-2">
+        <p className="flex shrink-0 items-baseline gap-1 whitespace-nowrap text-xs text-muted-foreground">
+          {PRICING_COPY.topUps.custom.estimateLabel}
+          <span className="text-sm font-medium leading-none tracking-[-0.02em] tabular-nums text-foreground">
+            <RollingNumber value={capacity} />
+          </span>
+          <span className="text-xs font-normal text-muted-foreground">{unit}</span>
         </p>
-      </div>
-
-      <div className="rounded-lg bg-surface p-3">
-        <SegmentedTabs
-          value={mode}
-          onValueChange={setMode}
-          options={TOP_UP_MODES}
-          ariaLabel={PRICING_COPY.topUps.custom.modeLabel}
-          fullWidth
-          className="w-full gap-0"
-        />
-
-        <label htmlFor="custom-top-up-model" className="mt-3 block text-xs text-muted-foreground">
+        <label htmlFor="custom-top-up-model" className="sr-only">
           {PRICING_COPY.topUps.custom.modelLabel}
         </label>
         <ModelPicker
@@ -99,7 +89,7 @@ export function PricingTopUpEstimate({
           <button
             type="button"
             id="custom-top-up-model"
-            className="mt-1.5 flex h-9 w-full items-center justify-between gap-1.5 rounded-lg bg-surface-inset py-2 pl-2.5 pr-2 text-xs text-foreground outline-none transition-colors hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-foreground/50 aria-expanded:bg-surface-hover"
+            className="flex h-8 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-lg bg-surface-inset py-1.5 pl-2.5 pr-2 text-xs text-foreground outline-none transition-colors hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-foreground/50 aria-expanded:bg-surface-hover"
           >
             <span className="flex min-w-0 items-center gap-2">
               <ModelLogo vendor={selectedModel?.vendor ?? null} />
@@ -108,35 +98,24 @@ export function PricingTopUpEstimate({
             <CaretDown weight="bold" className="size-4 shrink-0 text-muted-foreground" />
           </button>
         </ModelPicker>
-
-        <div className="mt-3 border-t border-border pt-3">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-xs text-muted-foreground">{PRICING_COPY.topUps.custom.estimateLabel}</p>
-            <p className="text-sm font-medium leading-none tracking-[-0.02em] tabular-nums">
-              <RollingNumber value={capacity} />
-              <span className="ml-1 text-xs font-normal tracking-normal text-muted-foreground">{unit}</span>
-            </p>
-          </div>
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            <span className="tabular-nums">{formatUSDRate(rate)}</span>{" "}
-            {mode === "video"
-              ? `${PRICING_COPY.rates.perSecond}, ${formatDuration(selectedModel?.example.units ?? 0)} ${PRICING_COPY.rates.each}`
-              : PRICING_COPY.rates.perImage}
-          </p>
-        </div>
       </div>
 
-      <Button type="button" size="cta" onClick={topUp} disabled={pending} className="w-full">
-        {pending ? (
-          PRICING_COPY.topUps.custom.opening
-        ) : (
-          <>
-            {PRICING_COPY.topUps.custom.topUp}{" "}
-            <RollingNumber value={amount} useGrouping prefix={PRICING_COPY.topUps.currency} />
-            <ArrowRight weight="bold" className="size-3.5" />
-          </>
-        )}
-      </Button>
+      <div className="flex flex-col gap-1.5 border-t border-border pt-3">
+        <Button type="button" size="cta" onClick={topUp} disabled={pending} className="h-11 w-full">
+          {pending ? (
+            PRICING_COPY.topUps.custom.opening
+          ) : (
+            <>
+              {PRICING_COPY.topUps.custom.topUp}{" "}
+              <RollingNumber value={amount} useGrouping prefix={PRICING_COPY.topUps.currency} />
+            </>
+          )}
+        </Button>
+        <p className="flex items-center justify-center gap-1.5 text-2xs text-muted-foreground">
+          <ShieldCheck weight="bold" className="size-3.5" />
+          {PRICING_COPY.topUps.secure}
+        </p>
+      </div>
       {error ? (
         <p role="alert" className="text-xs text-danger">
           {error}

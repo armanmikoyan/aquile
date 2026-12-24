@@ -2,13 +2,16 @@
 
 import type { GenerationTask } from "@/lib/catalog/types";
 
-export function syncStudioQuery(task: GenerationTask | null, modelSlug: string | null) {
+export function syncStudioQuery(task: GenerationTask | null, modelSlug: string | null, resolution?: string | null) {
   const params = new URLSearchParams();
   if (task) params.set("task", task);
   if (modelSlug) params.set("model", modelSlug);
+  if (resolution) params.set("resolution", resolution);
 
   for (const [key, value] of new URLSearchParams(window.location.search)) {
-    if (key !== "task" && key !== "model") params.append(key, value);
+    if (key === "task" || key === "model") continue;
+    if (key === "resolution" && resolution !== undefined) continue;
+    params.append(key, value);
   }
 
   const query = params.toString();

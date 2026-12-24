@@ -14,7 +14,7 @@ export function PricingCustomTopUp({
   paddleEnvironment,
 }: PricingCustomTopUpProps) {
   return (
-    <article className="mt-3 grid gap-6 rounded-xl border border-border bg-surface p-3 sm:p-5 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_17rem] lg:items-center">
+    <article className="mt-3 grid gap-4 rounded-xl border border-border bg-surface p-3 sm:p-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_27rem] lg:items-center lg:gap-5">
       <PricingTopUpSummary />
       <PricingTopUpAmount amount={amount} onAmountChange={onAmountChange} />
       <PricingTopUpEstimate

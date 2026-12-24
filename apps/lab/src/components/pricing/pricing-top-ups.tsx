@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldCheckIcon as ShieldCheck } from "@phosphor-icons/react/ssr";
 import { SectionHeader } from "@/components/section-header";
 import { DEFAULT_TOP_UP_PACKS, PRICING_COPY } from "./constants";
 import { usePricingModels } from "./hooks";
@@ -22,16 +21,7 @@ export function PricingTopUps({
 
   return (
     <>
-      <SectionHeader
-        title={PRICING_COPY.topUps.title}
-        description={PRICING_COPY.topUps.description}
-        action={
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck weight="bold" className="size-3.5" />
-            {PRICING_COPY.topUps.secure}
-          </span>
-        }
-      />
+      <SectionHeader title={PRICING_COPY.topUps.title} description={PRICING_COPY.topUps.description} />
 
       <PricingTopUpPacks packs={effectivePacks} amount={amount} onSelect={setAmount} />
 
@@ -47,8 +37,6 @@ export function PricingTopUps({
         paddleClientToken={paddleClientToken}
         paddleEnvironment={paddleEnvironment}
       />
-
-      <p className="mt-3 text-xs text-muted-foreground">{PRICING_COPY.topUps.capacityNote}</p>
     </>
   );
 }
