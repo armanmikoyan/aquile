@@ -1,13 +1,22 @@
 import Image from "next/image";
 import { Link } from "@/components/link";
 import { cn } from "cn";
-import { BRAND_COPY, LOCKUP_HEIGHT, LOCKUP_SRC, LOCKUP_WIDTH, MARK_SIZE, MARK_SRC, WORDMARK_SRC } from "./constants";
+import {
+  BRAND_COPY,
+  LOCKUP_HEIGHT,
+  LOCKUP_SRC,
+  LOCKUP_WIDTH,
+  MARK_SIZE,
+  MARK_SRC,
+  PLAYFUL_EYES_SRC,
+  WORDMARK_SRC,
+} from "./constants";
 import type { BrandMarkProps, LogoLockupProps } from "./types";
 
-export function BrandMark({ className }: BrandMarkProps) {
+export function BrandMark({ className, playful = false }: BrandMarkProps) {
   return (
     <Image
-      src={MARK_SRC}
+      src={playful ? PLAYFUL_EYES_SRC : MARK_SRC}
       alt=""
       aria-hidden="true"
       width={MARK_SIZE}

@@ -11,3 +11,5 @@ export const SOCIAL_SRC = "/images/social.png";
 export const BRAND_COPY = {
   home: "Aquile.ai home",
 };
+
+export const PLAYFUL_EYES_SRC = "/brand/aquile-playful-eyes.svg";

@@ -1,4 +1,5 @@
 export type BrandMarkProps = {
+  playful?: boolean;
   className?: string;
 };
 
