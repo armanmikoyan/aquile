@@ -1085,7 +1085,7 @@ describe("studio generation submit", () => {
     vi.mocked(useMobile).mockReturnValue(true);
     renderStudio();
     await userEvent.click(screen.getByRole("button", { name: "Studio settings" }));
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    expect(screen.queryByText("Task")).not.toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
@@ -1137,7 +1137,7 @@ describe("studio generation submit", () => {
     vi.mocked(useMobile).mockReturnValue(true);
     renderStudio();
     await userEvent.click(screen.getByRole("button", { name: "Studio settings" }));
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    expect(screen.queryByText("Task")).not.toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     await userEvent.click(screen.getByRole("button", { name: "Done" }));

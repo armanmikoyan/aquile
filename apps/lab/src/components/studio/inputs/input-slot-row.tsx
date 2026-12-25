@@ -58,14 +58,7 @@ export function InputSlotRow({
   if (!task) return null;
 
   return (
-    <div
-      key={`${slot.role}-${studio.validation.version}`}
-      className={cn(
-        "mt-3 first:mt-0",
-        !selected.length && "max-lg:flex max-lg:items-center max-lg:gap-2",
-        missing && "field-shake",
-      )}
-    >
+    <div key={`${slot.role}-${studio.validation.version}`} className={cn("mt-3 first:mt-0", missing && "field-shake")}>
       <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-medium text-foreground/90">{slotLabel(task, slot.role)}</p>
@@ -77,7 +70,7 @@ export function InputSlotRow({
           <StudioFieldBadge required={slot.min > 0} missing={missing} />
         </div>
       </div>
-      <div className={cn("mt-2 flex flex-wrap gap-2", !selected.length && "max-lg:mt-0")}>
+      <div className="mt-2 flex flex-wrap gap-2">
         <Popover open={open} onOpenChange={(next) => (next ? onOpen() : onClose())}>
           <PopoverTrigger asChild>
             <button
@@ -86,10 +79,10 @@ export function InputSlotRow({
               disabled={full}
               aria-label={`${STUDIO_COPY.controls.addReference}: ${slotLabel(task, slot.role)}`}
               aria-describedby={summaryId}
-              className="flex size-17.5 max-lg:size-11 flex-col items-center justify-center gap-1 rounded-lg bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex size-17.5 flex-col items-center justify-center gap-1 rounded-lg bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus weight="bold" className="size-5 text-brand" />
-              <span className="text-xs max-lg:sr-only">{STUDIO_COPY.controls.add}</span>
+              <span className="text-xs">{STUDIO_COPY.controls.add}</span>
             </button>
           </PopoverTrigger>
           <PopoverContent
