@@ -1,7 +1,7 @@
 "use client";
 
 import { useAtom } from "jotai";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ClockCounterClockwiseIcon, CaretDownIcon, CheckIcon, QuestionMarkIcon } from "@phosphor-icons/react/ssr";
 import { useMobile } from "@/hooks/use-mobile";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
@@ -22,6 +22,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
   const studio = useStudio(props);
   const compact = useMobile();
   const [tab, setTab] = useAtom(previewTabAtom);
+  const [expanded, setExpanded] = useState<typeof studio.mode | null>(null);
   const workspace = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,12 +34,96 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
   return (
     <div
       ref={workspace}
+      data-studio-workspace
       className="flex h-[calc(100dvh-3rem)] min-h-112 scroll-mt-12 flex-col lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden"
     >
       <h1 className="sr-only">{STUDIO_LABELS[studio.mode]}</h1>
-      <div className="flex items-center gap-1.5 sticky top-12 z-20 bg-background px-2 sm:px-4 pt-2 pb-1 lg:static lg:col-start-2 lg:row-start-1 lg:pb-0">
+      <div className="flex max-lg:flex-col lg:items-center gap-1.5 sticky top-12 z-20 bg-background px-2 sm:px-4 pt-2 pb-1 lg:static lg:col-start-2 lg:row-start-1 lg:pb-0">
+        {compact && (
+          <DropdownMenu onOpenChange={() => setExpanded(null)}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="secondary"
+                className="h-auto min-h-11 w-full justify-start gap-2 px-3 py-2 text-label!"
+                aria-label={`Switch studio: ${STUDIO_LABELS[studio.mode]}, ${studio.taskLabel ?? ""}`}
+              >
+                {studio.task && <StudioTaskIcon task={studio.task} className="size-4 text-brand" />}
+                <span className="text-muted-foreground">{STUDIO_LABELS[studio.mode]}</span>
+                {studio.taskLabel && (
+                  <>
+                    <span aria-hidden className="text-muted-foreground">
+                      /
+                    </span>
+                    <span className="whitespace-normal text-left">{studio.taskLabel}</span>
+                  </>
+                )}
+                <CaretDownIcon className="ml-auto text-muted-foreground" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent aria-label="Switch studio" className="py-2">
+              {(["image", "video", "audio"] as const).map((mode) => {
+                const tasks = availableTaskTabs(mode, modelsForMode(props.catalog, mode));
+                const open = expanded === mode;
+                return (
+                  <div key={mode}>
+                    <DropdownMenuItem
+                      aria-expanded={open}
+                      disabled={!tasks.length}
+                      onSelect={(event) => {
+                        event.preventDefault();
+                        setExpanded(open ? null : mode);
+                      }}
+                      className="flex min-h-12 items-center gap-2 px-3 font-medium"
+                    >
+                      {STUDIO_LABELS[mode]}
+                      {mode === studio.mode && <CheckIcon aria-hidden className="text-brand" />}
+                      <CaretDownIcon aria-hidden className={open ? "ml-auto rotate-180" : "ml-auto"} />
+                    </DropdownMenuItem>
+                    {open && (
+                      <div className="mb-2 space-y-1">
+                        {tasks.map(({ task, label }) => {
+                          const active = mode === studio.mode && task === studio.task;
+                          const content = (
+                            <>
+                              <StudioTaskIcon task={task} className="size-4 shrink-0" />
+                              {label}
+                            </>
+                          );
+                          const style =
+                            "flex items-center gap-2 rounded-lg bg-surface-inset px-2 py-2 text-label aria-current:bg-brand/10 aria-current:text-brand";
+                          return mode === studio.mode ? (
+                            <DropdownMenuItem
+                              key={task}
+                              className={style}
+                              aria-current={active ? "true" : undefined}
+                              onSelect={() => {
+                                if (!active) studio.setTask(task);
+                                setTab("guide");
+                              }}
+                            >
+                              {content}
+                            </DropdownMenuItem>
+                          ) : (
+                            <DropdownMenuItem key={task} asChild>
+                              <Link
+                                className={style}
+                                href={`/create/${mode}?task=${task}`}
+                                onClick={() => setTab("guide")}
+                              >
+                                {content}
+                              </Link>
+                            </DropdownMenuItem>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
         <SegmentedTabs
-          className="max-lg:flex-1"
           value={tab}
           onValueChange={setTab}
           ariaLabel={STUDIO_COPY.preview.title}
@@ -52,81 +137,11 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
             },
             {
               value: "generations",
-              label: compact ? "My gen" : STUDIO_COPY.preview.tabs.generations,
+              label: STUDIO_COPY.preview.tabs.generations,
               icon: ClockCounterClockwiseIcon,
             },
           ]}
         />
-        {compact && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="secondary"
-                className="h-9 min-h-9! max-lg:text-2xs! px-2 max-sm:gap-1 max-sm:px-1.5 capitalize"
-                aria-label={`Switch studio: ${studio.mode}`}
-              >
-                {studio.mode}
-                <CaretDownIcon />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent aria-label="Switch studio">
-              {(["image", "video", "audio"] as const).map((mode) => {
-                const tasks = availableTaskTabs(mode, modelsForMode(props.catalog, mode));
-                return (
-                  <div key={mode} className="mb-3 last:mb-0">
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={`/create/${mode}`}
-                        onClick={() => setTab("guide")}
-                        className="flex items-center justify-between font-medium"
-                        aria-current={mode === studio.mode ? "page" : undefined}
-                      >
-                        {STUDIO_LABELS[mode]}
-                        {mode === studio.mode && <CheckIcon className="text-brand" />}
-                      </Link>
-                    </DropdownMenuItem>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {tasks.map(({ task, label }) => {
-                        const active = mode === studio.mode && task === studio.task;
-                        const content = (
-                          <>
-                            <StudioTaskIcon task={task} className="size-4 shrink-0" />
-                            {label}
-                          </>
-                        );
-                        const style =
-                          "flex items-center gap-2 rounded-lg bg-surface-inset px-2 py-2 text-label aria-current:bg-brand/10 aria-current:text-brand";
-                        return mode === studio.mode ? (
-                          <DropdownMenuItem
-                            key={task}
-                            className={style}
-                            aria-current={active ? "true" : undefined}
-                            onSelect={() => {
-                              if (!active) studio.setTask(task);
-                              setTab("guide");
-                            }}
-                          >
-                            {content}
-                          </DropdownMenuItem>
-                        ) : (
-                          <DropdownMenuItem key={task} asChild>
-                            <Link
-                              className={style}
-                              href={`/create/${mode}?task=${task}`}
-                              onClick={() => setTab("guide")}
-                            >
-                              {content}
-                            </Link>
-                          </DropdownMenuItem>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
       </div>
       <StudioPreview studio={studio} />
       {(!compact || tab === "guide") && <StudioControls studio={studio} compact={compact} />}
