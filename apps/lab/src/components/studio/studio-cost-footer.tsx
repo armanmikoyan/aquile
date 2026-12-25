@@ -8,6 +8,7 @@ import type { StudioScopedProps } from "./types";
 
 export function StudioCostFooter({
   studio,
+  children,
 }: StudioScopedProps<
   | "activeRenderCount"
   | "catalogPending"
@@ -23,7 +24,7 @@ export function StudioCostFooter({
   | "taskFields"
   | "taskSlots"
   | "validation"
->) {
+> & { children?: React.ReactNode }) {
   const requirements: boolean[] = [];
 
   if (studio.taskFields.prompt && studio.inputs.length === 0) {
@@ -73,22 +74,25 @@ export function StudioCostFooter({
           {STUDIO_COPY.controls.requiredFields} {done}/{requirements.length}
         </p>
       ) : null}
-      <Button
-        type="button"
-        size="cta"
-        onClick={() => void studio.submit()}
-        disabled={
-          studio.catalogPending || studio.cost.total === null || studio.submission.status === "submitting" || atLimit
-        }
-        className="w-full whitespace-nowrap"
-      >
-        {studio.submission.status === "submitting"
-          ? STUDIO_COPY.controls.queuing
-          : STUDIO_COPY.controls.generate[studio.mode]}
-        <span className="inline-flex min-w-9 shrink-0 justify-center">
-          <StudioCost cost={studio.cost} />
-        </span>
-      </Button>
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          size="cta"
+          onClick={() => void studio.submit()}
+          disabled={
+            studio.catalogPending || studio.cost.total === null || studio.submission.status === "submitting" || atLimit
+          }
+          className="min-w-0 flex-1 max-lg:h-11 whitespace-nowrap"
+        >
+          {studio.submission.status === "submitting"
+            ? STUDIO_COPY.controls.queuing
+            : STUDIO_COPY.controls.generate[studio.mode]}
+          <span className="inline-flex min-w-9 shrink-0 justify-center">
+            <StudioCost cost={studio.cost} />
+          </span>
+        </Button>
+        {children}
+      </div>
     </div>
   );
 }

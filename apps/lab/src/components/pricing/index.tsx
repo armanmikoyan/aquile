@@ -32,8 +32,8 @@ export function Pricing({
           <CheckList items={PRICING_POINTS} className="mt-3 items-center gap-x-4 gap-y-2" />
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2 max-[23rem]:flex-col max-[23rem]:items-stretch">
-          <StudioLink label={PRICING_COPY.hero.primaryAction} />
+        <div className="grid shrink-0 gap-2 min-[23rem]:w-fit min-[23rem]:grid-cols-2">
+          <StudioLink variant="secondary" label={PRICING_COPY.hero.primaryAction} />
           <Button asChild variant="secondary" size="cta-sm">
             <a href="#model-rates">
               {PRICING_COPY.hero.secondaryAction}

@@ -339,7 +339,7 @@ export function StudioPromptField({
             aria-expanded={open}
             aria-controls={open ? "studio-prompt-references" : undefined}
             className={cn(
-              "relative z-10 min-h-28 sm:min-h-36 lg:min-h-[clamp(8rem,22dvh,16rem)] scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent px-3 pt-2.5 leading-relaxed text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
+              "relative z-10 min-h-24 sm:min-h-28 lg:min-h-[clamp(8rem,22dvh,16rem)] scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent px-3 pt-2.5 leading-relaxed text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
               hasReferences ? "pb-10" : "pb-2.5",
             )}
           />

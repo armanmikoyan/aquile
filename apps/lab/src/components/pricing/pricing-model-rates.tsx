@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { StudioLink } from "@/components/page-header/studio-link";
 import {
   ArrowsDownUpIcon as ArrowsDownUp,
   CaretDownIcon as CaretDown,
@@ -53,7 +52,6 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
           </>
         }
         description={PRICING_COPY.rates.description}
-        action={<StudioLink kind={filter} label={PRICING_COPY.rates.action[filter]} className="hidden sm:flex" />}
       />
 
       <div className="mt-3 flex flex-col gap-2 sm:mt-5 sm:flex-row sm:items-center sm:justify-between">

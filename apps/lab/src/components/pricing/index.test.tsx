@@ -14,6 +14,9 @@ describe("pricing", () => {
         name: /Pay for what you create/i,
       }),
     ).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Open .*studio/i })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Open video studio" })).toHaveAttribute("href", "/create/video");
+    expect(screen.getByRole("link", { name: "See model rates" })).toHaveAttribute("href", "#model-rates");
     expect(screen.getAllByText(/\/ second/).length).toBeGreaterThan(0);
     expect(screen.queryByRole("tab", { name: "All models" })).toBeNull();
     expect(screen.getByRole("tab", { name: "Video models" })).toHaveAttribute("aria-selected", "true");
@@ -25,7 +28,7 @@ describe("pricing", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Image models" }));
 
     const rates = within(screen.getByRole("region", { name: "Model rates" }));
-    expect(rates.getByRole("link", { name: "Open image studio" })).toHaveAttribute("href", "/create/image");
+    expect(rates.queryByRole("link", { name: /Open .*studio/i })).not.toBeInTheDocument();
     expect(rates.queryByText("Aquile Motion 2")).not.toBeInTheDocument();
     expect(rates.getAllByText("/ image").length).toBeGreaterThan(0);
   });
@@ -44,7 +47,7 @@ describe("pricing", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Audio models" }));
 
     const rates = within(screen.getByRole("region", { name: "Model rates" }));
-    expect(rates.getByRole("link", { name: "Open audio studio" })).toHaveAttribute("href", "/create/audio");
+    expect(rates.queryByRole("link", { name: /Open .*studio/i })).not.toBeInTheDocument();
     expect(rates.getByRole("heading", { name: "Aquile Voice" })).toBeInTheDocument();
     expect(rates.getByRole("heading", { name: "Render Voice" })).toBeInTheDocument();
     expect(rates.getByText("/ render")).toBeInTheDocument();

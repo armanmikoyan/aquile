@@ -67,7 +67,7 @@ export function ModelRow({
         <span className="flex items-center gap-1.5">
           <span
             className={cn(
-              "truncate text-xs",
+              detailed ? "truncate text-xs" : "min-w-0 wrap-anywhere text-xs",
               selected
                 ? "font-semibold text-foreground"
                 : cn("font-medium text-muted-foreground", !unavailable && "group-hover/model:text-foreground"),
