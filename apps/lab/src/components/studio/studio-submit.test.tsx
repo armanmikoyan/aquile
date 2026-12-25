@@ -80,6 +80,11 @@ async function selectTask(label: string) {
   await userEvent.click(await screen.findByRole("menuitemradio", { name: label }));
 }
 
+async function chooseSource(label: string) {
+  await userEvent.click(screen.getByRole("button", { name: /^Filter by source/ }));
+  await userEvent.click(await screen.findByRole("menuitemradio", { name: new RegExp(`^${label}`) }));
+}
+
 const generation: EngineGenerationView = {
   id: "99999999-9999-4999-8999-999999999999",
   status: "queued",
@@ -620,11 +625,11 @@ describe("studio generation submit", () => {
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
-    await userEvent.click(screen.getByRole("button", { name: /^Generated/ }));
+    await chooseSource("Generated");
     expect(screen.getByRole("button", { name: "Image Frame 02" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Image Frame 08" })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: /^All/ }));
+    await chooseSource("All");
     await userEvent.type(screen.getByRole("searchbox", { name: "Search assets" }), "frame 10");
     expect(screen.getByRole("button", { name: "Image Frame 10" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Image Frame 02" })).not.toBeInTheDocument();
@@ -645,10 +650,10 @@ describe("studio generation submit", () => {
     fireEvent.load(tile.querySelector("img")!);
     await waitFor(() => expect(tile.querySelector("[data-media-skeleton]")).toBeNull());
 
-    await userEvent.click(screen.getByRole("button", { name: /^Uploaded/ }));
+    await chooseSource("Uploaded");
     expect(screen.queryByRole("button", { name: "Image Frame 02" })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: /^Generated/ }));
+    await chooseSource("Generated");
     expect(screen.getByRole("button", { name: "Image Frame 02" }).querySelector("[data-media-skeleton]")).toBeNull();
   });
 
@@ -693,7 +698,7 @@ describe("studio generation submit", () => {
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Favorites" }));
+    await chooseSource("Favorites");
 
     expect(screen.getByRole("button", { name: "Image Frame 02" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Image Frame 04" })).not.toBeInTheDocument();
@@ -736,7 +741,7 @@ describe("studio generation submit", () => {
     renderStudio("video", [], testModels, undefined, [], [preset]);
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
-    await userEvent.click(screen.getByRole("button", { name: "Viral" }));
+    await chooseSource("Viral");
 
     const choose = screen.getByRole("button", { name: "Viral Preset" });
     await userEvent.click(choose);
@@ -765,7 +770,7 @@ describe("studio generation submit", () => {
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Favorites" }));
+    await chooseSource("Favorites");
 
     expect(screen.getByText("No favorites yet")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Upload" })).not.toBeInTheDocument();
@@ -785,7 +790,7 @@ describe("studio generation submit", () => {
     renderStudio("video", [], testModels);
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
-    await userEvent.click(screen.getByRole("button", { name: "Uploaded" }));
+    await chooseSource("Uploaded");
 
     expect(screen.getByRole("button", { name: "Upload" })).toBeInTheDocument();
     expect(screen.getByText("No image uploads yet")).toBeInTheDocument();
@@ -811,7 +816,7 @@ describe("studio generation submit", () => {
     await selectTask("Create Video");
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
 
-    await userEvent.click(screen.getByRole("button", { name: /^Generated/ }));
+    await chooseSource("Generated");
     expect(screen.getByText("No assets match this filter.")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Show all assets" }));
@@ -1160,9 +1165,9 @@ describe("studio generation submit", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load more items.");
     expect(screen.getByRole("button", { name: "Motion Clip 01" })).toBeInTheDocument();
     expect(document.querySelector("[data-picker-skeleton]")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Viral" }));
+    await chooseSource("Viral");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "All" }));
+    await chooseSource("All");
     expect(loadMediaPageMock).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "Motion Clip 11" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -1194,12 +1199,12 @@ describe("studio generation submit", () => {
     await selectTask("Edit Video");
     await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
 
-    await userEvent.click(screen.getByRole("button", { name: "Favorites" }));
+    await chooseSource("Favorites");
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load more items.");
     expect(document.querySelector("[data-picker-skeleton]")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "All" }));
+    await chooseSource("All");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Favorites" }));
+    await chooseSource("Favorites");
     expect(loadFavoritePageMock).toHaveBeenCalledTimes(1);
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("button", { name: "Motion Clip 11" })).toBeInTheDocument();

@@ -165,13 +165,14 @@ export function AssetPickerContent({
       </div>
 
       <div className="bg-surface-inset px-4 py-3">
-        <SearchInput
-          value={query}
-          onValueChange={setQuery}
-          placeholder={STUDIO_COPY.controls.search}
-          ariaLabel={STUDIO_COPY.controls.search}
-        />
-        <div className="mt-2.5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <SearchInput
+            value={query}
+            onValueChange={setQuery}
+            placeholder={STUDIO_COPY.controls.search}
+            ariaLabel={STUDIO_COPY.controls.search}
+            className="min-w-0 flex-1"
+          />
           <AssetsSourceFilter source={source} onSourceChange={setSource} options={PICKER_SOURCE_FILTERS} />
         </div>
       </div>

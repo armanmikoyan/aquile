@@ -135,6 +135,19 @@ describe("model picker", () => {
     expect(within(details).getByText("Seedance")).toBeInTheDocument();
   });
 
+  it("separates model metadata with dots", async () => {
+    renderPicker();
+
+    const dialog = await openPicker();
+    const details = within(dialog).getByRole("complementary", { name: "Model details" });
+    const row = within(dialog).getByRole("button", { name: /Aquile Motion 2/ });
+
+    expect(within(details).getByText("720p · 1080p")).toBeInTheDocument();
+    expect(within(details).getByText("16:9 · 9:16 · 1:1 · 4:3 · 3:4 · 21:9")).toBeInTheDocument();
+    expect(within(details).getByText("Image · Video")).toBeInTheDocument();
+    expect(within(row).getAllByText("·")).toHaveLength(3);
+  });
+
   it("explains when a search matches nothing", async () => {
     renderPicker();
 

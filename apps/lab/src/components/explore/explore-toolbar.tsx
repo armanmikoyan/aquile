@@ -11,14 +11,14 @@ export function ExploreToolbar({ kind, onKindChange, counts, query, onQueryChang
 
   return (
     <div className="sticky top-12 z-20 -mx-page bg-background px-page py-2 sm:py-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <SegmentedTabs
           value={kind}
           onValueChange={onKindChange}
           options={options}
           ariaLabel={EXPLORE_TOOLBAR_COPY.filterLabel}
-          className="shrink-0 max-md:[&_.tab-count]:hidden"
-          listClassName="max-md:[&_[role=tab]]:px-2 max-md:[&_[role=tab]]:text-label"
+          className="w-full sm:w-auto"
+          listClassName="max-sm:h-10 max-sm:w-full max-sm:[&_[role=tab]]:h-full max-sm:[&_[role=tab]]:flex-1 max-sm:[&_[role=tab]]:justify-center max-sm:[&_[role=tab]]:px-3 max-sm:[&_[role=tab]]:text-label max-md:[&_.tab-count]:hidden"
         />
 
         <SearchInput
@@ -26,7 +26,7 @@ export function ExploreToolbar({ kind, onKindChange, counts, query, onQueryChang
           onValueChange={onQueryChange}
           placeholder={EXPLORE_TOOLBAR_COPY.searchPlaceholder}
           ariaLabel={EXPLORE_TOOLBAR_COPY.searchLabel}
-          className="flex-1 md:flex-none md:w-47.5"
+          className="w-full sm:flex-1 md:flex-none md:w-47.5"
         />
       </div>
     </div>

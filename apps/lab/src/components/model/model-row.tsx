@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { CheckIcon as Check } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import type { ModelOption } from "@/lib/catalog/types";
@@ -86,26 +87,7 @@ export function ModelRow({
         {detailed ? (
           <span className="flex flex-col gap-0.5 xl:hidden">
             <span className="mt-0.5 leading-relaxed text-muted-foreground">{model.summary}</span>
-            <span className="mt-1 flex flex-wrap gap-1">
-              {model.capabilities.resolutions.slice(0, 3).map((resolution) => (
-                <span
-                  key={resolution}
-                  className="rounded-sm border border-border px-1 py-px text-2xs text-muted-foreground"
-                >
-                  {resolution}
-                </span>
-              ))}
-              {model.capabilities.modes.includes("video") && model.capabilities.durationsSeconds.length > 0 ? (
-                <span className="rounded-sm border border-border px-1 py-px text-2xs text-muted-foreground">
-                  {formatDurationRange(model.capabilities.durationsSeconds)}
-                </span>
-              ) : null}
-              {model.capabilities.audio ? (
-                <span className="rounded-sm border border-border px-1 py-px text-2xs text-muted-foreground">
-                  {MODEL_PICKER_COPY.nativeAudio}
-                </span>
-              ) : null}
-            </span>
+            <ModelRowMeta model={model} />
           </span>
         ) : null}
       </span>
@@ -126,6 +108,30 @@ export function ModelRow({
         {unavailableTooltip}
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+function ModelRowMeta({ model }: { model: ModelOption }) {
+  const caps = model.capabilities;
+  const items = [
+    ...caps.resolutions.slice(0, 3),
+    ...(caps.modes.includes("video") && caps.durationsSeconds.length > 0
+      ? [formatDurationRange(caps.durationsSeconds)]
+      : []),
+    ...(caps.audio ? [MODEL_PICKER_COPY.nativeAudio] : []),
+  ];
+
+  if (items.length === 0) return null;
+
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-2xs text-muted-foreground">
+      {items.map((item, index) => (
+        <Fragment key={`${item}-${index}`}>
+          {index > 0 ? <span aria-hidden="true">·</span> : null}
+          <span>{item}</span>
+        </Fragment>
+      ))}
+    </span>
   );
 }
 

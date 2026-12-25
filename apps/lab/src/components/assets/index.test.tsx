@@ -27,6 +27,11 @@ import { routerMock, setSearchParams } from "@/test/mocks/navigation";
 const assetItems = testMediaItems.slice(0, 6);
 const visibleTiles = () => screen.getAllByRole("img");
 
+async function chooseSource(label: string) {
+  await userEvent.click(screen.getByRole("button", { name: /^Filter by source/ }));
+  await userEvent.click(await screen.findByRole("menuitemradio", { name: new RegExp(`^${label}`) }));
+}
+
 const OriginalObserver = globalThis.IntersectionObserver;
 
 class InViewObserver {
@@ -91,10 +96,10 @@ describe("assets", () => {
     expect(visibleTiles()).toHaveLength(assetItems.length);
     expect(loadMediaPageMock).toHaveBeenCalledTimes(1);
 
-    await userEvent.click(screen.getByRole("button", { name: /^Uploaded/ }));
+    await chooseSource("Uploaded");
     expect(container.querySelector("[data-assets-loading]")).toBeNull();
     expect(screen.queryByText("No assets in this filter")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /^All/ }));
+    await chooseSource("All");
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByRole("img", { name: older.title })).toBeInTheDocument();
@@ -113,7 +118,7 @@ describe("assets", () => {
     }));
 
     render(<Assets assets={origins} />);
-    await userEvent.click(screen.getByRole("button", { name: /^Generated/ }));
+    await chooseSource("Generated");
 
     expect(visibleTiles()).toHaveLength(origins.filter((asset) => asset.origin === "generated").length);
   });
@@ -144,10 +149,10 @@ describe("assets", () => {
     const card = screen.getByRole("img", { name: asset.title }).closest(".group")!;
     expect(within(card as HTMLElement).getByRole("img", { name: label })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: /^Uploaded/ }));
+    await chooseSource("Uploaded");
     expect(screen.queryByRole("img", { name: asset.title })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: /^Generated/ }));
+    await chooseSource("Generated");
     const restored = screen.getByRole("img", { name: asset.title }).closest(".group")!;
     expect(within(restored as HTMLElement).getByRole("img", { name: label })).toBeInTheDocument();
   });
@@ -307,7 +312,7 @@ describe("assets", () => {
   it("offers a way back when a filter hides every asset", async () => {
     render(<Assets assets={assetItems.map((asset) => ({ ...asset, origin: "generated" as const }))} />);
 
-    await userEvent.click(screen.getByRole("button", { name: /^Uploaded/ }));
+    await chooseSource("Uploaded");
 
     expect(screen.getByText("No assets in this filter")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Show all assets" }));

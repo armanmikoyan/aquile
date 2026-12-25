@@ -64,20 +64,20 @@ export function ModelDetails({ model }: { model: ModelOption }) {
             <Spec
               icon={<PricingIcon weight="bold" className="size-3.5 text-current" />}
               label={MODEL_PICKER_COPY.resolutions}
-              value={resolutions.join(" ")}
+              value={resolutions.join(" · ")}
             />
           ) : null}
           {aspectRatios.length > 0 ? (
             <Spec
               icon={<Crop weight="bold" className="size-3.5" />}
               label={MODEL_PICKER_COPY.aspectRatios}
-              value={aspectRatios.join(" ")}
+              value={aspectRatios.join(" · ")}
             />
           ) : null}
           <Spec
             icon={<UploadSimple weight="bold" className="size-3.5" />}
             label={MODEL_PICKER_COPY.inputs}
-            value={caps.inputs.map((input) => inputLabel(input)).join(" ") || "—"}
+            value={caps.inputs.map((input) => inputLabel(input)).join(" · ") || "—"}
           />
         </dl>
       </div>

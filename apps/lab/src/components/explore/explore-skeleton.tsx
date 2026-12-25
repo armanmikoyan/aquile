@@ -15,9 +15,9 @@ export function ExploreSkeleton() {
 
       <div aria-hidden="true">
         <div className="sticky top-12 z-20 -mx-page px-page py-2 sm:py-3">
-          <div className="flex items-center justify-between gap-2">
-            <Skeleton className="h-9 w-30 md:w-44 rounded-lg border border-transparent lg:h-8" />
-            <Skeleton className="h-9 min-w-0 rounded-lg border border-transparent flex-1 md:flex-none md:w-47.5 lg:h-8" />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <Skeleton className="h-10 w-full rounded-lg border border-transparent sm:h-9 sm:w-44 lg:h-8" />
+            <Skeleton className="h-9 w-full min-w-0 rounded-lg border border-transparent sm:flex-1 md:flex-none md:w-47.5 lg:h-8" />
           </div>
         </div>
 
