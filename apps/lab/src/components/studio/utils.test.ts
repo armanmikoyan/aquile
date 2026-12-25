@@ -404,6 +404,10 @@ describe("formatting", () => {
 });
 
 describe("quoteTotalFor", () => {
+  it("estimates trimmed speech using the model billing unit", () => {
+    expect(quoteTotalFor(model({ unit: "per_byte", unitPrice: 0.000023 }), "MP3", 0, false, " a🎵 ")).toBe(0.000115);
+    expect(quoteTotalFor(model({ unit: "per_character", unitPrice: 0.00015 }), "MP3", 0, false, " a🎵 ")).toBe(0.0003);
+  });
   it("applies resolution, audio, duration and discounts like the engine", () => {
     expect(quoteTotalFor(model(), "720p", 5, false)).toBeCloseTo(0.425, 6);
     expect(

@@ -102,6 +102,19 @@ describe("favorites", () => {
     expect(loadFavoritePageMock).toHaveBeenCalledWith("cursor-1");
   });
 
+  it("keeps the original card through overlapping pages and stops cyclic cursors", async () => {
+    const first = testMediaItems[0]!;
+    loadFavoritePageMock
+      .mockResolvedValueOnce({ ok: true, items: [{ ...first, id: "placement", assetId: first.id }], nextCursor: "b" })
+      .mockResolvedValueOnce({ ok: true, items: [testMediaItems[1]], nextCursor: "a" });
+    globalThis.IntersectionObserver = InViewObserver as never;
+    render(<Favorites items={[first]} initialCursor="a" />);
+    const original = screen.getByRole("article");
+    await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(2));
+    expect(screen.getAllByRole("article")[0]).toBe(original);
+    expect(loadFavoritePageMock.mock.calls).toEqual([["a"], ["b"]]);
+  });
+
   it("offers a retry instead of a skeleton or an empty state after network failures", async () => {
     loadFavoritePageMock
       .mockRejectedValueOnce(new Error("Offline"))

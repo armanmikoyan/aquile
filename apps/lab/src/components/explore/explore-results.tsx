@@ -23,7 +23,7 @@ import { chunkPages } from "./utils";
 import type { ExploreGalleryProps } from "./types";
 
 export function ExploreResults({
-  gallery: { filtered, visible, hasMore, loadMore, kind, setKind, setQuery },
+  gallery: { filtered, visible, hasMore, loadMore, defaultKind, kind, setKind, setQuery },
   favoriteIds = [],
 }: ExploreGalleryProps) {
   const reduceMotion = useReducedMotion();
@@ -101,7 +101,7 @@ export function ExploreResults({
               variant="outline"
               className="h-9 border-transparent lg:h-8"
               onClick={() => {
-                setKind("video");
+                setKind(defaultKind);
                 setQuery("");
               }}
             >

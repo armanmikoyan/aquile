@@ -8,6 +8,7 @@ export type QuoteKind = (typeof QUOTE_KINDS)[number];
 export type Currency = typeof CURRENCY;
 
 export interface ModelPrice {
+  unit?: PriceUnit;
   id: string;
   modelId: string;
   unitPriceMicros: number;
@@ -43,6 +44,8 @@ export interface PricingRate {
 }
 
 export interface QuoteRequest {
+  textUnits?: number;
+  prompt?: string | null;
   kind: QuoteKind;
   modelId: string;
   settings: GenerationSettingsInput;

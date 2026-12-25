@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { Button } from "@/ui/button";
 import { ASSETS_COPY } from "./constants";
 import type { MediaPageRetryProps } from "./types";
@@ -11,6 +12,18 @@ export function MediaPageRetry({ onRetry }: MediaPageRetryProps) {
       <Button variant="subtle" size="cta-xs" onClick={onRetry}>
         {ASSETS_COPY.retry}
       </Button>
+    </div>
+  );
+}
+
+export function MediaPageSentinel({ loading, sentinelRef }: { loading: boolean; sentinelRef: Ref<HTMLDivElement> }) {
+  return (
+    <div ref={sentinelRef} aria-busy={loading} className="grid h-8 place-items-center">
+      {loading ? (
+        <span role="status" className="text-xs text-muted-foreground">
+          Loading more…
+        </span>
+      ) : null}
     </div>
   );
 }

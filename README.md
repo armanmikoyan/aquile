@@ -29,10 +29,21 @@ Supabase project. Supabase lives only in the engine: the browser never sees its
 URL or key. Generations are processed by the worker, so keep `dev:worker`
 running alongside the API or jobs stay queued.
 
-When the public models or rates change, run `npm run catalog:snapshot` against
-the running Engine (default `http://localhost:4000`, override with `ENGINE_URL`).
-Commit the updated `apps/lab/src/lib/catalog/models.json` and rebuild Lab.
-The snapshot supplies menus, Studio controls and initial cost estimates. Studio refreshes rates and availability from Engine before enabling generation.
+Engine owns the reviewed catalog in `apps/engine/src/modules/catalog/models.json`
+and the private USD rate card in `apps/engine/src/shared/pricing.json`. Keep
+provider rates in their original units. For a matching unit, select the
+zero-based `baseRateIndex` and apply the model, category, then default markup
+multiplier (first defined wins). A fixed selling price in integer USD micros
+replaces that calculation, including for incompatible units. Existing
+resolution, audio, quantity and discount rules apply afterwards. Bump the
+edited file's UTC updatedAt. Review provider changes logged by catalog sync.
+The sync does not publish new settings or change customer prices.
+
+Run `npm run catalog:snapshot` offline and commit the generated public Lab
+models.json with the Engine files. `npm run catalog:check` checks parity in CI.
+Ship Lab, Engine and workers together. Lab reads prices and settings locally. Studio checks active slugs on mount, on tab return and every minute while visible. Engine rechecks availability before a new payment hold. Keep a stable slug, provider key
+and public UUID, and provision matching database rows before release.
+Historical jobs retain their accepted quotes.
 
 ### Database
 
@@ -55,9 +66,10 @@ one that has already been applied.
 2. Apply all pending migrations, including the December 4 compatibility file
    for fresh databases. Run `npm run catalog:sync` with the new Engine. The public catalog
    needs no key. Set `RUNWARE_API_KEY` for real generation. Verify the expected models in `/api/v1/offerings` before
-   reopening submissions. Runware models stay unavailable until synced. Review
-   durationless audio rates: each render now costs one catalog unit, even if
-   the supplier bills by text length.
+   reopening submissions. Runware models stay unavailable until synced. Audio pricing follows the configured unit. Speech quotes use textUnits
+   (Unicode code points or UTF-8 bytes). Generation recalculates this from
+   the trimmed text. Fixed music outputs cost one render each, and timed
+   audio costs the selected number of seconds.
 3. Start the new API, worker and Lab. Check that Supabase redirects preserve
    `/api/auth/callback?attempt=…`. Set Lab's `PADDLE_CLIENT_TOKEN` and
    `PADDLE_ENVIRONMENT` to match the Engine. Paddle's default payment link is

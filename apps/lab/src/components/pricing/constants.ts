@@ -16,7 +16,7 @@ export const PRICING_COPY = {
     titleBefore: "Pay for ",
     titleAccent: "what you create",
     titleAfter: "",
-    description: "Pay as you go for video and images. See each model's rate before you start.",
+    description: "Pay as you go for video, images and audio. See each model's rate before you start.",
     primaryAction: "Open video studio",
     secondaryAction: "See model rates",
   },
@@ -67,7 +67,7 @@ export const PRICING_COPY = {
   rates: {
     titleBefore: "Model ",
     titleAccent: "rates",
-    description: "Per-second video and audio rates and per-image prices for every model.",
+    description: "Audio is priced by second, output, character or UTF-8 byte. One render means one generated output.",
     unavailable: "Model rates are unavailable right now. Try again in a moment.",
     from: "From",
     volume: "Volume",

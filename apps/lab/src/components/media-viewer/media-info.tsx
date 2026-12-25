@@ -128,12 +128,12 @@ function rebuildHref(item: MediaInfoProps["item"], prompt: string) {
 
 function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 text-xs">
-      <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
+    <div className="flex items-baseline justify-between gap-3 py-2 text-xs">
+      <dt className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
         {icon}
         {label}
-      </span>
-      <span className="truncate text-right text-foreground/80">{value}</span>
+      </dt>
+      <dd className="min-w-0 wrap-anywhere text-right font-medium tabular-nums text-foreground">{value || "—"}</dd>
     </div>
   );
 }
@@ -195,7 +195,10 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
     setRemoving(true);
     setError(null);
 
-    const result = await removeAsset(item.assetId);
+    const result = await removeAsset(item.assetId).catch(() => ({
+      ok: false,
+      message: MEDIA_VIEWER_COPY.removeFailed,
+    }));
 
     if (!result.ok) {
       setRemoving(false);
@@ -203,7 +206,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
       return;
     }
 
-    markRemoved(item.id);
+    markRemoved(assetKey(item));
     onClose();
   }
 
@@ -297,42 +300,40 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         )}
       </div>
 
-      <div className="flex max-lg:group-data-[expanded=false]/details:overflow-clip min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-3 sm:pb-5 [scrollbar-width:none] lg:px-6 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
+      <div className="flex max-lg:group-data-[expanded=false]/details:overflow-clip min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-3 sm:pb-5 [scrollbar-width:none] lg:px-6 [&::-webkit-scrollbar]:hidden">
         <div className="shrink-0">
           <p className="sr-only lg:not-sr-only lg:mb-1.5 text-2xs font-medium text-muted-foreground">
             {MEDIA_VIEWER_COPY.settings}
           </p>
-          <div className="space-y-2 rounded-xl bg-surface-inset p-3.5 max-lg:pt-2.5 max-lg:space-y-3">
+          <dl className="divide-y divide-border rounded-xl bg-surface-inset px-3 py-1">
             <Detail
-              icon={<Cpu weight="bold" className="size-3.5" />}
+              icon={<Cpu className="size-3.5" />}
               label={MEDIA_VIEWER_COPY.model}
               value={generation?.modelName ?? item.model}
             />
-            <Detail
-              icon={<Crop weight="bold" className="size-3.5" />}
-              label={MEDIA_VIEWER_COPY.aspect}
-              value={aspectLabel(item.aspect)}
-            />
-            {item.duration ? (
+            {item.kind !== "audio" && (
               <Detail
-                icon={<Clock weight="bold" className="size-3.5" />}
-                label={MEDIA_VIEWER_COPY.duration}
-                value={item.duration}
+                icon={<Crop className="size-3.5" />}
+                label={MEDIA_VIEWER_COPY.aspect}
+                value={aspectLabel(item.aspect)}
               />
+            )}
+            {item.duration ? (
+              <Detail icon={<Clock className="size-3.5" />} label={MEDIA_VIEWER_COPY.duration} value={item.duration} />
             ) : null}
             {showCost ? (
               <Detail
-                icon={<Coins weight="bold" className="size-3.5" />}
+                icon={<Coins className="size-3.5" />}
                 label={MEDIA_VIEWER_COPY.cost}
                 value={item.cost > 0 ? formatUSD(item.cost) : MEDIA_VIEWER_COPY.free}
               />
             ) : null}
             <Detail
-              icon={<CalendarBlank weight="bold" className="size-3.5" />}
+              icon={<CalendarBlank className="size-3.5" />}
               label={MEDIA_VIEWER_COPY.added}
               value={item.createdAt}
             />
-          </div>
+          </dl>
         </div>
 
         {references.length > 0 ? (

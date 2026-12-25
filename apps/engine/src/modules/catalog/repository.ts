@@ -1,3 +1,4 @@
+import { byId, byProviderKey, bySlug, pinnedModels } from "./manifest";
 import { query } from "@/infra/database";
 import type { CatalogModelWithCost, ModelRow, UpsertProviderModelInput } from "./types";
 import { mapModelRow } from "./utils";
@@ -29,15 +30,28 @@ const columns = `
   updated_at
 `;
 
-export async function listActive(): Promise<CatalogModelWithCost[]> {
-  const rows = await query<ModelRow>(
-    `select ${columns}
-     from generation_models
-     where active and provider_available
-     order by sort_order asc, name asc`,
-  );
+// Database UUIDs are generated separately in every installation. Resolve them
+// and the two live switches without reading mutable model settings or prices.
+type Binding = Pick<ModelRow, "id" | "slug" | "provider" | "provider_model_key" | "active" | "provider_available">;
+const bindingColumns = "id, slug, provider, provider_model_key, active, provider_available";
+function bind(row: Binding): CatalogModelWithCost | null {
+  const model = byProviderKey.get(row.provider_model_key);
+  if (!model || model.provider !== row.provider) return null;
+  return { ...model, id: row.id, active: row.active && row.provider_available };
+}
 
-  return rows.map(mapModelRow);
+export async function listActive(): Promise<CatalogModelWithCost[]> {
+  const rows = await query<Binding>(
+    `select ${bindingColumns} from generation_models where active and provider_available`,
+  );
+  const bindings = new Map(
+    rows.filter((row) => row.provider === "runware").map((row) => [row.provider_model_key, row]),
+  );
+  return pinnedModels.flatMap((model) => {
+    const row = bindings.get(model.providerModelKey);
+    const bound = row && bind(row);
+    return bound?.active ? [bound] : [];
+  });
 }
 
 export async function listAll(): Promise<CatalogModelWithCost[]> {
@@ -51,15 +65,26 @@ export async function listAll(): Promise<CatalogModelWithCost[]> {
 }
 
 export async function findById(id: string): Promise<CatalogModelWithCost | null> {
-  const rows = await query<ModelRow>(`select ${columns} from generation_models where id = $1`, [id]);
-
-  return rows[0] ? mapModelRow(rows[0]) : null;
+  const pinned = byId.get(id);
+  if (pinned) return findBySlug(pinned.slug);
+  const [row] = await query<Binding>(`select ${bindingColumns} from generation_models where id = $1`, [id]);
+  if (!row) return null;
+  const model = bind(row);
+  if (model) return model;
+  // A retired model can finish its previously accepted jobs, never a new quote.
+  const [retired] = await query<ModelRow>(`select ${columns} from generation_models where id = $1`, [id]);
+  return retired ? { ...mapModelRow(retired), active: false } : null;
 }
 
 export async function findBySlug(slug: string): Promise<CatalogModelWithCost | null> {
-  const rows = await query<ModelRow>(`select ${columns} from generation_models where slug = $1`, [slug]);
-
-  return rows[0] ? mapModelRow(rows[0]) : null;
+  // Local slugs can predate the public name. The provider/key pair is unique.
+  const pinned = bySlug.get(slug);
+  if (!pinned) return null;
+  const [row] = await query<Binding>(
+    `select ${bindingColumns} from generation_models where provider = $1 and provider_model_key = $2`,
+    [pinned.provider, pinned.providerModelKey],
+  );
+  return row ? bind(row) : null;
 }
 
 export async function setActive(id: string, active: boolean): Promise<CatalogModelWithCost | null> {

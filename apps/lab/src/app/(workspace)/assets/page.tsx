@@ -18,7 +18,7 @@ export default async function Page() {
 
   const explore = await getSite("explore");
   const trending = resolveMediaItems(explore.entries.explore?.items, explore.assets)
-    .filter((item) => item.kind === "video")
+    .filter((item) => item.kind === "video" && item.prompt.trim())
     .slice(0, TRENDING_VIDEOS);
 
   return <Assets assets={assets} trending={trending} initialCursor={nextCursor} />;

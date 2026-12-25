@@ -34,14 +34,16 @@ export function EmptyState({ icon: Icon, illustration, title, description, actio
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl bg-surface px-4 py-6 text-center sm:min-h-88 sm:py-12",
+        "flex flex-col items-center justify-center rounded-xl bg-surface px-4 py-6 text-center sm:min-h-64 sm:py-8",
         className,
       )}
     >
       {Icon ? <Icon aria-hidden weight="duotone" className="size-12 text-brand" /> : illustration}
-      <h2 className="mt-5 text-balance text-2xl tracking-tight sm:text-3xl">{title}</h2>
-      <p className="mt-2 max-w-md text-balance text-base leading-relaxed text-muted-foreground">{description}</p>
-      {action ? <div className="mt-6 max-w-full">{action}</div> : null}
+      <h2 className="mt-3 text-balance text-lg font-medium tracking-tight sm:text-xl">{title}</h2>
+      <p className="mt-1.5 max-w-md text-balance text-xs sm:text-sm leading-relaxed text-muted-foreground">
+        {description}
+      </p>
+      {action ? <div className="mt-4 max-w-full">{action}</div> : null}
     </div>
   );
 }

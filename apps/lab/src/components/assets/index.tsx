@@ -1,6 +1,6 @@
 "use client";
 
-import { Skeleton } from "@/ui/skeleton";
+import { AssetsWallSkeleton } from "./assets-skeleton";
 import { SquaresFourIcon as LayoutGrid } from "@phosphor-icons/react/ssr";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSetAtom } from "jotai";
@@ -18,12 +18,10 @@ import { AssetsDropZone } from "./assets-drop-zone";
 import { AssetsGrid } from "./assets-grid";
 import { AssetsHeader } from "./assets-header";
 import { AssetsToolbar } from "./assets-toolbar";
-import { MediaPageRetry } from "./media-page-retry";
+import { MediaPageRetry, MediaPageSentinel } from "./media-page-retry";
 import { ASSETS_COPY } from "./constants";
 import { countSources, filterAssets, groupAssetsByDay } from "./utils";
 import type { MediaItem, MediaSourceFilter } from "@/lib/media/types";
-
-const LOADING_TILES = 6;
 
 export function Assets({
   assets = [],
@@ -82,7 +80,7 @@ export function Assets({
   const awaitingMore = Boolean(cursor) || loading;
   const empty = candidates.length === 0 && !awaitingMore;
   const filterEmpty = !empty && visible.length === 0 && !awaitingMore;
-  const showSkeletons = loading || (visible.length === 0 && awaitingMore && !retry);
+  const showSkeletons = visible.length === 0 && awaitingMore && !retry;
 
   return (
     <PageShell className="flex flex-1 flex-col">
@@ -116,21 +114,15 @@ export function Assets({
       ) : null}
 
       {showSkeletons ? (
-        <div
-          aria-hidden="true"
-          data-assets-loading
-          className="mt-2 columns-2 gap-2.5 sm:columns-3 lg:columns-4 xl:columns-6"
-        >
-          {Array.from({ length: LOADING_TILES }, (_, index) => (
-            <Skeleton
-              key={index}
-              className="mb-2.5 aspect-square break-inside-avoid rounded-lg border border-transparent"
-            />
-          ))}
+        <div aria-hidden data-assets-loading>
+          <AssetsWallSkeleton />
         </div>
       ) : null}
-
-      {retry ? <MediaPageRetry onRetry={retry} /> : cursor ? <div ref={sentinelRef} className="h-8" /> : null}
+      {retry ? (
+        <MediaPageRetry onRetry={retry} />
+      ) : cursor ? (
+        <MediaPageSentinel loading={loading} sentinelRef={sentinelRef} />
+      ) : null}
     </PageShell>
   );
 }

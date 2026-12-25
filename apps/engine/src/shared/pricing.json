@@ -1,0 +1,1670 @@
+{
+  "updatedAt": "2026-12-25T08:29:00Z",
+  "defaultMarkup": 1.5,
+  "categories": {},
+  "models": {
+    "seedance-2-6": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.25483,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 720p"
+        },
+        {
+          "amount": 0.62726,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 1080p"
+        },
+        {
+          "amount": 1.0193,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 4K"
+        },
+        {
+          "amount": 0.30492,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 720p"
+        },
+        {
+          "amount": 0.75468,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 1080p"
+        },
+        {
+          "amount": 1.25453,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 4K"
+        }
+      ],
+      "fixedPriceMicros": 380000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4k": 4.16,
+          "1080p": 2.5
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "seedance-2-5": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.10366,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 480p"
+        },
+        {
+          "amount": 0.23305,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 720p"
+        },
+        {
+          "amount": 0.57336,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 1080p"
+        },
+        {
+          "amount": 0.92129,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 4K"
+        },
+        {
+          "amount": 0.124,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 480p"
+        },
+        {
+          "amount": 0.27878,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 720p"
+        },
+        {
+          "amount": 0.68607,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 1080p"
+        },
+        {
+          "amount": 1.13692,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 4K"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4k": 8.89,
+          "720p": 2.25,
+          "1080p": 5.92
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "muse-video-2": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.08,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.08,
+          "unit": "durationSecond",
+          "label": "720p, per second of input video, added to the output"
+        }
+      ],
+      "fixedPriceMicros": 110000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "kling-4-5-preview": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.066,
+          "unit": "durationSecond",
+          "label": "480p"
+        },
+        {
+          "amount": 0.246,
+          "unit": "durationSecond",
+          "label": "1080p"
+        }
+      ],
+      "fixedPriceMicros": 85000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "1080p": 3.65
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "kling-4-0": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.157,
+          "unit": "durationSecond",
+          "label": "720p · No video input"
+        },
+        {
+          "amount": 0.235,
+          "unit": "durationSecond",
+          "label": "1080p · No video input"
+        },
+        {
+          "amount": 0.549,
+          "unit": "durationSecond",
+          "label": "4K · No video input"
+        },
+        {
+          "amount": 0.188,
+          "unit": "durationSecond",
+          "label": "720p · Video input"
+        },
+        {
+          "amount": 0.282,
+          "unit": "durationSecond",
+          "label": "1080p · Video input"
+        },
+        {
+          "amount": 0.658,
+          "unit": "durationSecond",
+          "label": "4K · Video input"
+        },
+        {
+          "amount": 0.282,
+          "unit": "durationSecond",
+          "label": "HDR · 1080p · No video input"
+        },
+        {
+          "amount": 0.627,
+          "unit": "durationSecond",
+          "label": "HDR · 4K · No video input"
+        },
+        {
+          "amount": 0.329,
+          "unit": "durationSecond",
+          "label": "HDR · 1080p · Video input"
+        },
+        {
+          "amount": 0.736,
+          "unit": "durationSecond",
+          "label": "HDR · 4K · Video input"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4k": 3.5,
+          "1080p": 1.5
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "veo-3-1-fast": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.08,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.1,
+          "unit": "durationSecond",
+          "label": "720p · with audio"
+        },
+        {
+          "amount": 0.1,
+          "unit": "durationSecond",
+          "label": "1080p"
+        },
+        {
+          "amount": 0.12,
+          "unit": "durationSecond",
+          "label": "1080p · with audio"
+        },
+        {
+          "amount": 0.25,
+          "unit": "durationSecond",
+          "label": "4K"
+        },
+        {
+          "amount": 0.3,
+          "unit": "durationSecond",
+          "label": "4K · with audio"
+        },
+        {
+          "amount": 0.15,
+          "unit": "durationSecond",
+          "label": "Extend"
+        }
+      ],
+      "fixedPriceMicros": 150000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4K": 2
+        },
+        "audioMultiplier": 2,
+        "discountPercent": 0
+      }
+    },
+    "kling-3-0-pro": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.112,
+          "unit": "durationSecond",
+          "label": "1080p · no audio"
+        },
+        {
+          "amount": 0.168,
+          "unit": "durationSecond",
+          "label": "1080p · audio"
+        },
+        {
+          "amount": 0.168,
+          "unit": "durationSecond",
+          "label": "1080p · motion control"
+        }
+      ],
+      "fixedPriceMicros": 235500,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4k": 3.5,
+          "1080p": 1.5
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "wan-3-0": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.05,
+          "unit": "durationSecond",
+          "label": "480p"
+        },
+        {
+          "amount": 0.1,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.2,
+          "unit": "durationSecond",
+          "label": "1080p"
+        },
+        {
+          "amount": 0.05,
+          "unit": "durationSecond",
+          "label": "480p, per second of reference video, added to the output"
+        },
+        {
+          "amount": 0.1,
+          "unit": "durationSecond",
+          "label": "720p, per second of reference video, added to the output"
+        },
+        {
+          "amount": 0.2,
+          "unit": "durationSecond",
+          "label": "1080p, per second of reference video, added to the output"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "720p": 2,
+          "1080p": 4
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "veo-3-1": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.2,
+          "unit": "durationSecond",
+          "label": "720p / 1080p · without audio"
+        },
+        {
+          "amount": 0.4,
+          "unit": "durationSecond",
+          "label": "720p / 1080p · with audio"
+        },
+        {
+          "amount": 0.4,
+          "unit": "durationSecond",
+          "label": "4K · without audio"
+        },
+        {
+          "amount": 0.6,
+          "unit": "durationSecond",
+          "label": "4K · with audio"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4K": 2
+        },
+        "audioMultiplier": 2,
+        "discountPercent": 0
+      }
+    },
+    "minimax-h3": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.08,
+          "unit": "durationSecond",
+          "label": "768p"
+        },
+        {
+          "amount": 0.13,
+          "unit": "durationSecond",
+          "label": "2K"
+        },
+        {
+          "amount": 0.04,
+          "unit": "inputImage",
+          "label": "each image beyond the first five"
+        },
+        {
+          "amount": 0.13,
+          "unit": "durationSecond",
+          "label": "uploaded video"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "2K": 1.63,
+          "1440p": 1.63
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "happywan-prime": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.068,
+          "unit": "durationSecond",
+          "label": "480p"
+        },
+        {
+          "amount": 0.14,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.28,
+          "unit": "durationSecond",
+          "label": "1080p"
+        },
+        {
+          "amount": 0.51,
+          "unit": "durationSecond",
+          "label": "4K"
+        },
+        {
+          "amount": 0.59,
+          "unit": "durationSecond",
+          "label": "4K HDR"
+        },
+        {
+          "amount": 0.0408,
+          "unit": "durationSecond",
+          "label": "480p, per second of input video, added to the output"
+        },
+        {
+          "amount": 0.084,
+          "unit": "durationSecond",
+          "label": "720p, per second of input video, added to the output"
+        },
+        {
+          "amount": 0.168,
+          "unit": "durationSecond",
+          "label": "1080p, per second of input video, added to the output"
+        },
+        {
+          "amount": 0.31,
+          "unit": "durationSecond",
+          "label": "4K, per second of input video, added to the output"
+        }
+      ],
+      "fixedPriceMicros": 85000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4k": 8.7,
+          "720p": 2.06,
+          "1080p": 4.12
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "happywan": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.05,
+          "unit": "durationSecond",
+          "label": "480p"
+        },
+        {
+          "amount": 0.1,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.2,
+          "unit": "durationSecond",
+          "label": "1080p"
+        },
+        {
+          "amount": 0.05,
+          "unit": "durationSecond",
+          "label": "480p, per second of input video, added to the output"
+        },
+        {
+          "amount": 0.1,
+          "unit": "durationSecond",
+          "label": "720p, per second of input video, added to the output"
+        },
+        {
+          "amount": 0.2,
+          "unit": "durationSecond",
+          "label": "1080p, per second of input video, added to the output"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "720p": 2,
+          "1080p": 4
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "nano-banana-pro": {
+      "unit": "per_image",
+      "providerRates": [
+        {
+          "amount": 0.138,
+          "unit": "output",
+          "label": "1K"
+        },
+        {
+          "amount": 0.138,
+          "unit": "output",
+          "label": "2K"
+        },
+        {
+          "amount": 0.244,
+          "unit": "output",
+          "label": "4K"
+        },
+        {
+          "amount": 0.0011,
+          "unit": "inputImage"
+        },
+        {
+          "amount": 0.014,
+          "unit": "use",
+          "label": "Search query"
+        }
+      ],
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "2K": 1,
+          "4K": 1.306280193236715
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "baseRateIndex": 0
+    },
+    "grok-video-1-5": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.08,
+          "unit": "durationSecond",
+          "label": "480p"
+        },
+        {
+          "amount": 0.14,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.25,
+          "unit": "durationSecond",
+          "label": "1080p"
+        },
+        {
+          "amount": 0.01,
+          "unit": "inputImage"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "720p": 1.75,
+          "1080p": 3.13
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "nano-banana-2": {
+      "unit": "per_image",
+      "providerRates": [
+        {
+          "amount": 0.04657,
+          "unit": "output",
+          "label": "0.5K"
+        },
+        {
+          "amount": 0.06895,
+          "unit": "output",
+          "label": "1K"
+        },
+        {
+          "amount": 0.10255,
+          "unit": "output",
+          "label": "2K"
+        },
+        {
+          "amount": 0.15295,
+          "unit": "output",
+          "label": "4K"
+        },
+        {
+          "amount": 0.00028,
+          "unit": "inputImage"
+        },
+        {
+          "amount": 0.014,
+          "unit": "use",
+          "label": "Search query"
+        }
+      ],
+      "fixedPriceMicros": 60000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "2K": 2.56375,
+          "4K": 3.38,
+          "1K": 1.72375
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "ltx-2-5-fast": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.09,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.13,
+          "unit": "durationSecond",
+          "label": "1080p"
+        },
+        {
+          "amount": 0.19,
+          "unit": "durationSecond",
+          "label": "2K"
+        },
+        {
+          "amount": 0.3,
+          "unit": "durationSecond",
+          "label": "4K"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "2K": 2.11,
+          "4K": 3.33,
+          "1080p": 1.44
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "nano-banana-3": {
+      "unit": "per_image",
+      "providerRates": [
+        {
+          "amount": 0.0336,
+          "unit": "output",
+          "label": "1K"
+        },
+        {
+          "amount": 0.0504,
+          "unit": "output",
+          "label": "2K"
+        },
+        {
+          "amount": 0.1134,
+          "unit": "output",
+          "label": "4K"
+        },
+        {
+          "amount": 0.3402,
+          "unit": "output",
+          "label": "8K"
+        },
+        {
+          "amount": 0.00168,
+          "unit": "inputImage"
+        },
+        {
+          "amount": 1.5e-6,
+          "unit": "inputToken"
+        },
+        {
+          "amount": 7.5e-6,
+          "unit": "outputToken",
+          "label": "Text output"
+        },
+        {
+          "amount": 3e-5,
+          "unit": "outputToken",
+          "label": "Image output"
+        },
+        {
+          "amount": 0.014,
+          "unit": "use",
+          "label": "Search query"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "2K": 1.5,
+          "4K": 3.38,
+          "8K": 10.13
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "kling-image-4-0": {
+      "unit": "per_image",
+      "providerRates": [
+        {
+          "amount": 0.063,
+          "unit": "output",
+          "label": "Image · 2K"
+        },
+        {
+          "amount": 0.094,
+          "unit": "output",
+          "label": "Image · 4K"
+        },
+        {
+          "amount": 0.157,
+          "unit": "output",
+          "label": "Image · 8K"
+        },
+        {
+          "amount": 0.549,
+          "unit": "output",
+          "label": "Webpage · 1K"
+        },
+        {
+          "amount": 0.596,
+          "unit": "output",
+          "label": "Webpage · 2K"
+        },
+        {
+          "amount": 0.235,
+          "unit": "output",
+          "label": "E-commerce · Short · 1K"
+        },
+        {
+          "amount": 0.282,
+          "unit": "output",
+          "label": "E-commerce · Short · 2K"
+        },
+        {
+          "amount": 0.47,
+          "unit": "output",
+          "label": "E-commerce · Medium · 1K"
+        },
+        {
+          "amount": 0.549,
+          "unit": "output",
+          "label": "E-commerce · Medium · 2K"
+        },
+        {
+          "amount": 0.784,
+          "unit": "output",
+          "label": "E-commerce · Long · 1K"
+        },
+        {
+          "amount": 0.862,
+          "unit": "output",
+          "label": "E-commerce · Long · 2K"
+        },
+        {
+          "amount": 0.003,
+          "unit": "inputImage"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4K": 1.49,
+          "8K": 2.49
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "nano-banana-2-1": {
+      "unit": "per_image",
+      "providerRates": [
+        {
+          "amount": 0.0336,
+          "unit": "output",
+          "label": "1K"
+        },
+        {
+          "amount": 0.0504,
+          "unit": "output",
+          "label": "2K"
+        },
+        {
+          "amount": 0.1134,
+          "unit": "output",
+          "label": "4K"
+        },
+        {
+          "amount": 0.00168,
+          "unit": "inputImage"
+        },
+        {
+          "amount": 1.5e-6,
+          "unit": "inputToken"
+        },
+        {
+          "amount": 7.5e-6,
+          "unit": "outputToken",
+          "label": "Text output"
+        },
+        {
+          "amount": 3e-5,
+          "unit": "outputToken",
+          "label": "Image output"
+        },
+        {
+          "amount": 0.014,
+          "unit": "use",
+          "label": "Search query"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "2K": 1.5,
+          "4K": 2.25
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "recraft-v4-1": {
+      "unit": "per_image",
+      "providerRates": [
+        {
+          "amount": 0.035,
+          "unit": "output"
+        }
+      ],
+      "baseRateIndex": 0,
+      "markup": 1,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "grok-imagine-image-2-0": {
+      "unit": "per_image",
+      "providerRates": [
+        {
+          "amount": 0.04,
+          "unit": "output",
+          "label": "quality low · 1K"
+        },
+        {
+          "amount": 0.06,
+          "unit": "output",
+          "label": "quality medium · 1K"
+        },
+        {
+          "amount": 0.06,
+          "unit": "output",
+          "label": "quality low · 2K"
+        },
+        {
+          "amount": 0.08,
+          "unit": "output",
+          "label": "quality medium · 2K"
+        },
+        {
+          "amount": 0.01,
+          "unit": "inputImage"
+        }
+      ],
+      "baseRateIndex": 0,
+      "markup": 1,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "2K": 3,
+          "1K": 2.25
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "seedance-2-0": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.07393,
+          "unit": "durationSecond",
+          "label": "480p"
+        },
+        {
+          "amount": 0.15899,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.40674,
+          "unit": "durationSecond",
+          "label": "1080p"
+        },
+        {
+          "amount": 0.82328,
+          "unit": "durationSecond",
+          "label": "4K"
+        },
+        {
+          "amount": 0.21942,
+          "unit": "durationSecond",
+          "label": "720p · video to video"
+        },
+        {
+          "amount": 0.53663,
+          "unit": "durationSecond",
+          "label": "1080p · video to video"
+        },
+        {
+          "amount": 1.15911,
+          "unit": "durationSecond",
+          "label": "4K · video to video"
+        }
+      ],
+      "baseRateIndex": 0,
+      "markup": 1,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "720p": 3.225821723251725,
+          "1080p": 8.252536182875694,
+          "4k": 16.703909103205735
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "kling-4-0-flash": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.094,
+          "unit": "durationSecond",
+          "label": "720p · No video input"
+        },
+        {
+          "amount": 0.126,
+          "unit": "durationSecond",
+          "label": "720p · Video input"
+        }
+      ],
+      "baseRateIndex": 1,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "wan-3-0-prime": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.068,
+          "unit": "durationSecond",
+          "label": "480p"
+        },
+        {
+          "amount": 0.14,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.28,
+          "unit": "durationSecond",
+          "label": "1080p"
+        },
+        {
+          "amount": 0.068,
+          "unit": "durationSecond",
+          "label": "480p, per second of reference video, added to the output"
+        },
+        {
+          "amount": 0.14,
+          "unit": "durationSecond",
+          "label": "720p, per second of reference video, added to the output"
+        },
+        {
+          "amount": 0.28,
+          "unit": "durationSecond",
+          "label": "1080p, per second of reference video, added to the output"
+        }
+      ],
+      "baseRateIndex": 0,
+      "markup": 1,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "720p": 2.06,
+          "1080p": 4.12
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "happyhorse-1-1": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.14,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.18,
+          "unit": "durationSecond",
+          "label": "1080p"
+        }
+      ],
+      "fixedPriceMicros": 180000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "1080p": 1.3
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "vidu-q3": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.02925,
+          "unit": "durationSecond",
+          "label": "540p"
+        },
+        {
+          "amount": 0.0325,
+          "unit": "durationSecond",
+          "label": "360p"
+        },
+        {
+          "amount": 0.065,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.078,
+          "unit": "durationSecond",
+          "label": "1080p"
+        }
+      ],
+      "baseRateIndex": 0,
+      "markup": 1,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "720p": 3.333333333333333,
+          "1080p": 2.67,
+          "360p": 1.6666666666666665
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "pixverse-v6": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.022,
+          "unit": "durationSecond",
+          "label": "360p without audio"
+        },
+        {
+          "amount": 0.031,
+          "unit": "durationSecond",
+          "label": "360p with audio"
+        },
+        {
+          "amount": 0.031,
+          "unit": "durationSecond",
+          "label": "540p without audio"
+        },
+        {
+          "amount": 0.04,
+          "unit": "durationSecond",
+          "label": "540p with audio"
+        },
+        {
+          "amount": 0.04,
+          "unit": "durationSecond",
+          "label": "720p without audio"
+        },
+        {
+          "amount": 0.053,
+          "unit": "durationSecond",
+          "label": "720p with audio"
+        },
+        {
+          "amount": 0.08,
+          "unit": "durationSecond",
+          "label": "1080p without audio"
+        },
+        {
+          "amount": 0.102,
+          "unit": "durationSecond",
+          "label": "1080p with audio"
+        }
+      ],
+      "baseRateIndex": 0,
+      "markup": 1,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "540p": 1.41,
+          "720p": 1.82,
+          "1080p": 3.64
+        },
+        "audioMultiplier": 2.12,
+        "discountPercent": 0
+      }
+    },
+    "minimax-speech-2-8": {
+      "unit": "per_character",
+      "providerRates": [
+        {
+          "amount": 0.0001,
+          "unit": "character",
+          "label": "HD"
+        },
+        {
+          "amount": 6e-5,
+          "unit": "character",
+          "label": "Turbo"
+        }
+      ],
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "baseRateIndex": 0
+    },
+    "minimax-music-2-6": {
+      "unit": "per_render",
+      "providerRates": [
+        {
+          "amount": 0.15,
+          "unit": "output"
+        }
+      ],
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "baseRateIndex": 0
+    },
+    "lyria-3-pro": {
+      "unit": "per_render",
+      "providerRates": [
+        {
+          "amount": 0.08,
+          "unit": "output"
+        }
+      ],
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "baseRateIndex": 0
+    },
+    "fish-audio-s2-1-pro": {
+      "unit": "per_byte",
+      "providerRates": [
+        {
+          "amount": 1.5e-5,
+          "unit": "utf8Byte"
+        }
+      ],
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "baseRateIndex": 0
+    },
+    "mirelo-sfx-1-5": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.01,
+          "unit": "durationSecond"
+        }
+      ],
+      "fixedPriceMicros": 20000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "ace-step-v1-5-turbo": {
+      "unit": "per_second",
+      "providerRates": [],
+      "fixedPriceMicros": 75,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "wan-2-7": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.1,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.15,
+          "unit": "durationSecond",
+          "label": "1080p"
+        },
+        {
+          "amount": 0.1,
+          "unit": "durationSecond",
+          "label": "720p, per second of reference video, up to 5 s"
+        },
+        {
+          "amount": 0.15,
+          "unit": "durationSecond",
+          "label": "1080p, per second of reference video, up to 5 s"
+        }
+      ],
+      "fixedPriceMicros": 90000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "720p": 2,
+          "1080p": 4
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "seedance-2-6-flash": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.10237,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 720p"
+        },
+        {
+          "amount": 0.20582,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 1080p"
+        },
+        {
+          "amount": 0.12197,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 720p"
+        },
+        {
+          "amount": 0.24503,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 1080p"
+        }
+      ],
+      "fixedPriceMicros": 155000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "1080p": 2
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "seedance-2-5-flash": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.06781,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 480p"
+        },
+        {
+          "amount": 0.15246,
+          "unit": "durationSecond",
+          "label": "Text/Image to Video · 720p"
+        },
+        {
+          "amount": 0.08331,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 480p"
+        },
+        {
+          "amount": 0.18731,
+          "unit": "durationSecond",
+          "label": "Video-to-Video · 720p"
+        }
+      ],
+      "fixedPriceMicros": 110000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "720p": 2.25,
+          "1080p": 5.92
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "runway-gen-4-5": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.12,
+          "unit": "durationSecond"
+        }
+      ],
+      "fixedPriceMicros": 200000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "1080p": 1.5
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "luma-ray-3-2": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.012,
+          "unit": "durationSecond",
+          "label": "Text/image to video · 360p"
+        },
+        {
+          "amount": 0.03,
+          "unit": "durationSecond",
+          "label": "Text/image to video · 540p"
+        },
+        {
+          "amount": 0.06,
+          "unit": "durationSecond",
+          "label": "Text/image to video · 720p"
+        },
+        {
+          "amount": 0.24,
+          "unit": "durationSecond",
+          "label": "Text/image to video · 1080p"
+        },
+        {
+          "amount": 0.12,
+          "unit": "durationSecond",
+          "label": "HDR · 720p"
+        },
+        {
+          "amount": 0.48,
+          "unit": "durationSecond",
+          "label": "HDR · 1080p"
+        },
+        {
+          "amount": 0.18,
+          "unit": "durationSecond",
+          "label": "HDR+EXR · 720p"
+        },
+        {
+          "amount": 0.72,
+          "unit": "durationSecond",
+          "label": "HDR+EXR · 1080p"
+        },
+        {
+          "amount": 0.108,
+          "unit": "durationSecond",
+          "label": "Video edit · 360p"
+        },
+        {
+          "amount": 0.144,
+          "unit": "durationSecond",
+          "label": "Video edit · 540p"
+        },
+        {
+          "amount": 0.216,
+          "unit": "durationSecond",
+          "label": "Video edit · 720p"
+        },
+        {
+          "amount": 0.432,
+          "unit": "durationSecond",
+          "label": "Video edit · 1080p"
+        },
+        {
+          "amount": 0.15,
+          "unit": "output",
+          "label": "Extend · 540p"
+        },
+        {
+          "amount": 0.3,
+          "unit": "output",
+          "label": "Extend · 720p"
+        },
+        {
+          "amount": 1.2,
+          "unit": "output",
+          "label": "Extend · 1080p"
+        },
+        {
+          "amount": 0.03,
+          "unit": "durationSecond",
+          "label": "Reframe · 320p"
+        },
+        {
+          "amount": 0.06,
+          "unit": "durationSecond",
+          "label": "Reframe · 540p"
+        },
+        {
+          "amount": 0.12,
+          "unit": "durationSecond",
+          "label": "Reframe · 720p"
+        },
+        {
+          "amount": 0.36,
+          "unit": "durationSecond",
+          "label": "Reframe · 1080p"
+        },
+        {
+          "amount": 0.432,
+          "unit": "durationSecond",
+          "label": "Video edit HDR · 720p"
+        },
+        {
+          "amount": 0.648,
+          "unit": "durationSecond",
+          "label": "Video edit HDR+EXR · 720p"
+        },
+        {
+          "amount": 0.864,
+          "unit": "durationSecond",
+          "label": "Video edit HDR · 1080p"
+        },
+        {
+          "amount": 1.296,
+          "unit": "durationSecond",
+          "label": "Video edit HDR+EXR · 1080p"
+        }
+      ],
+      "fixedPriceMicros": 150000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4k": 3,
+          "1080p": 4.32,
+          "720p": 2.16
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "pixverse-v6-max": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.027,
+          "unit": "durationSecond",
+          "label": "360p · No audio"
+        },
+        {
+          "amount": 0.04,
+          "unit": "durationSecond",
+          "label": "360p · Audio"
+        },
+        {
+          "amount": 0.04,
+          "unit": "durationSecond",
+          "label": "540p · No audio"
+        },
+        {
+          "amount": 0.049,
+          "unit": "durationSecond",
+          "label": "540p · Audio"
+        },
+        {
+          "amount": 0.049,
+          "unit": "durationSecond",
+          "label": "720p · No audio"
+        },
+        {
+          "amount": 0.067,
+          "unit": "durationSecond",
+          "label": "720p · Audio"
+        },
+        {
+          "amount": 0.098,
+          "unit": "durationSecond",
+          "label": "1080p · No audio"
+        },
+        {
+          "amount": 0.124,
+          "unit": "durationSecond",
+          "label": "1080p · Audio"
+        }
+      ],
+      "fixedPriceMicros": 40000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "720p": 1.82,
+          "1080p": 3.64,
+          "540p": 1.8375
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "ltx-2-5-pro": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.12,
+          "unit": "durationSecond",
+          "label": "720p"
+        },
+        {
+          "amount": 0.17,
+          "unit": "durationSecond",
+          "label": "1080p"
+        }
+      ],
+      "baseRateIndex": 0,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "2K": 2.11,
+          "4K": 3.33,
+          "1080p": 1.44
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "flux-3-image": {
+      "unit": "per_image",
+      "providerRates": [
+        {
+          "amount": 0.041,
+          "unit": "output",
+          "label": "0.75K"
+        },
+        {
+          "amount": 0.048,
+          "unit": "output",
+          "label": "1K"
+        },
+        {
+          "amount": 0.1,
+          "unit": "output",
+          "label": "2K"
+        },
+        {
+          "amount": 0.607,
+          "unit": "output",
+          "label": "4K"
+        }
+      ],
+      "fixedPriceMicros": 50000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "2K": 2,
+          "4K": 18.21
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "krea-3": {
+      "unit": "per_image",
+      "providerRates": [
+        {
+          "amount": 0.025,
+          "unit": "outputMegapixel",
+          "label": "Output"
+        },
+        {
+          "amount": 0.025,
+          "unit": "outputMegapixel",
+          "label": "Each reference image"
+        }
+      ],
+      "fixedPriceMicros": 45000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "2K": 3.52,
+          "4K": 14.08
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "kling-image-o3": {
+      "unit": "per_image",
+      "providerRates": [
+        {
+          "amount": 0.028,
+          "unit": "output",
+          "label": "1K & 2K"
+        },
+        {
+          "amount": 0.056,
+          "unit": "output",
+          "label": "4K"
+        }
+      ],
+      "fixedPriceMicros": 90000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {
+          "4K": 1.49,
+          "8K": 2.49
+        },
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    }
+  }
+}

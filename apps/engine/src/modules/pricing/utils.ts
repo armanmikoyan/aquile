@@ -1,6 +1,7 @@
 import type { CatalogModel, GenerationMode, GenerationSettingsInput } from "@/modules/catalog";
 import type { ParseResult } from "@/shared/types";
 import {
+  badRequest,
   isNonEmptyText,
   isOneOf,
   isPositiveNumber,
@@ -112,7 +113,7 @@ export function rateExample(unit: PriceUnit, price: ModelPrice): RateExample {
   };
 }
 
-function sellingUnit(mode: GenerationMode, model: CatalogModel): PriceUnit {
+export function sellingUnit(mode: GenerationMode, model: CatalogModel): PriceUnit {
   return mode === "audio" && !model.capabilities.durationsSeconds.length ? "per_render" : PRICE_UNITS[mode];
 }
 
@@ -125,7 +126,7 @@ export function buildRates(models: readonly CatalogModel[], prices: readonly Mod
 
     if (!price || !mode) return [];
 
-    const unit = sellingUnit(mode, model);
+    const unit = price.unit ?? sellingUnit(mode, model);
 
     return [
       {
@@ -143,8 +144,19 @@ export function buildRates(models: readonly CatalogModel[], prices: readonly Mod
 
 export function buildQuote(request: QuoteRequest, model: CatalogModel, price: ModelPrice, quotedAt: Date): Quote {
   const { settings, quantity } = request;
-  const unit = sellingUnit(settings.mode, model);
-  const units = unit === PRICE_UNITS.video ? (settings.durationSeconds ?? 0) : 1;
+  const unit = price.unit ?? sellingUnit(settings.mode, model);
+  let units = unit === PRICE_UNITS.video ? (settings.durationSeconds ?? 0) : 1;
+  if (unit === "per_character" || unit === "per_byte") {
+    const text = request.prompt;
+    units =
+      text == null
+        ? (request.textUnits ?? 0)
+        : unit === "per_character"
+          ? Array.from(text).length
+          : Buffer.byteLength(text, "utf8");
+    if (!Number.isSafeInteger(units) || units < 1 || units > 1_000_000)
+      throw badRequest("Speech requires a positive textUnits count in the model's billing unit.");
+  }
   const unitPriceMicros = tierUnitPrice(price, quantity);
   const { subtotalMicros, discountMicros } = priceTotals(
     unitPriceMicros,
@@ -211,6 +223,8 @@ export function parseQuoteQuery(query: Record<string, unknown>): ParseResult<Quo
     return parseFailure("Audio must be true or false.");
   }
 
+  const textUnits = query.textUnits === undefined ? undefined : parseInteger(query.textUnits);
+  if (textUnits === null) return parseFailure("Invalid textUnits.");
   const count = quantity === undefined ? 1 : parseInteger(quantity);
 
   if (count === null) {
@@ -221,6 +235,7 @@ export function parseQuoteQuery(query: Record<string, unknown>): ParseResult<Quo
     ok: true,
     value: {
       kind,
+      ...(textUnits === undefined ? {} : { textUnits }),
       modelId: modelId.trim(),
       settings: { mode, resolution, aspectRatio, durationSeconds: seconds, audio: withAudio, task },
       quantity: count,

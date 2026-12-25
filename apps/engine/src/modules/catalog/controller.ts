@@ -27,3 +27,9 @@ export async function getModel(request: Request, response: Response) {
 
   response.status(200).json({ model });
 }
+
+/** Only runtime availability crosses the wire. Definitions ship with Lab. */
+export async function availability(_request: Request, response: Response) {
+  const models = await service.listActiveModels();
+  response.set("Cache-Control", "no-store").json({ slugs: models.map((model) => model.slug) });
+}

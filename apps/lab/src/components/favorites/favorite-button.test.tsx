@@ -132,4 +132,13 @@ describe("favorite button", () => {
     await waitFor(() => expect(onChange).toHaveBeenNthCalledWith(2, false));
     expect(screen.getByRole("button", { name: "Add to favorites" })).toHaveAttribute("aria-pressed", "false");
   });
+  it("uses the late server state and rolls back an offline unlike", async () => {
+    const onChange = vi.fn();
+    setFavoriteMock.mockRejectedValueOnce(new Error("offline"));
+    const { rerender } = render(<FavoriteButton assetId={ASSET} favorite={false} onChange={onChange} />);
+    rerender(<FavoriteButton assetId={ASSET} favorite onChange={onChange} />);
+    await userEvent.click(screen.getByRole("button", { name: "Remove from favorites" }));
+    expect(setFavoriteMock).toHaveBeenCalledWith(ASSET, false);
+    await waitFor(() => expect(onChange.mock.calls).toEqual([[false], [true]]));
+  });
 });

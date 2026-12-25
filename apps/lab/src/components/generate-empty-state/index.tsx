@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { ArrowUpRightIcon as ArrowUpRight, FilmSlateIcon as Clapperboard, ImageIcon } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
@@ -18,24 +17,16 @@ type GenerateEmptyStateProps = {
 };
 
 function TrendingMedia({ item }: { item: MediaItem }) {
-  const [loaded, setLoaded] = useState(false);
-
   return (
-    <div className="relative aspect-[16/10] overflow-hidden rounded-lg">
+    <div className="absolute inset-0">
       <MediaPoster
         item={item}
-        alt={item.title}
-        sizes="(min-width: 1024px) 320px, (min-width: 640px) 33vw, 100vw"
-        className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
-        onLoad={() => setLoaded(true)}
-        onError={() => setLoaded(true)}
+        alt=""
+        sizes="(min-width: 1024px) 340px, (min-width: 640px) 33vw, 100vw"
+        className="motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
       />
-      {loaded ? (
-        <>
-          <div className="absolute inset-0 bg-background/40 opacity-70" />
-          <MediaKindBadge kind={item.kind} className="absolute right-1.5 top-1.5" />
-        </>
-      ) : null}
+      <div className="absolute inset-0 bg-linear-to-t from-background via-background/65 to-transparent" />
+      <MediaKindBadge kind={item.kind} className="absolute right-3 top-3" />
     </div>
   );
 }
@@ -85,18 +76,25 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
           </div>
           <p className="text-xs text-muted-foreground">{GENERATE_EMPTY_ACTIONS.trendingDescription}</p>
 
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {trending.map((item) => (
               <Link
                 key={item.id}
-                href={`/create/video?prompt=${encodeURIComponent(item.prompt)}`}
-                className="group overflow-hidden rounded-xl bg-surface p-2 transition-colors hover:bg-surface-hover"
+                href={`/create/${item.kind}?prompt=${encodeURIComponent(item.prompt)}`}
+                className="group relative flex min-h-36 flex-col justify-end overflow-hidden rounded-xl bg-surface-raised p-4 focus-visible:ring-2 focus-visible:ring-foreground sm:min-h-52"
               >
                 <TrendingMedia item={item} />
-                <p className="mt-2 truncate px-0.5 text-xs font-medium text-foreground">{item.title}</p>
-                <p className="line-clamp-2 px-0.5 pb-0.5 text-xs leading-relaxed text-muted-foreground">
-                  {item.prompt}
-                </p>
+                <div className="relative flex items-end gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="wrap-anywhere text-sm font-semibold text-foreground">{item.title}</p>
+                    <p className="mt-1 line-clamp-2 wrap-anywhere text-xs leading-relaxed text-foreground/80">
+                      {item.prompt}
+                    </p>
+                  </div>
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-background/70 text-foreground group-hover:bg-brand group-hover:text-brand-foreground">
+                    <ArrowUpRight aria-hidden className="size-4" weight="bold" />
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
