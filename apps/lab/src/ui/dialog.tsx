@@ -69,7 +69,7 @@ function DialogContent({
               className={cn("absolute top-2 right-2 z-20", !("data-fullscreen" in props) && "max-md:hidden")}
               size="icon-sm"
             >
-              <XIcon weight="bold" />
+              <XIcon weight="regular" className="size-4" />
               <span className="sr-only">Close</span>
             </Button>
           </DialogPrimitive.Close>

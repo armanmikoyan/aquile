@@ -46,7 +46,7 @@ export function SheetHandle({
       onClick={onExpandedChange ? () => onExpandedChange(!expanded) : props.onClick}
     >
       <span className="h-1 w-14 rounded-full bg-muted-foreground/60" />
-      {showClose && <XIcon aria-hidden className="absolute right-3 size-4 text-muted-foreground" />}
+      {showClose && <XIcon weight="regular" aria-hidden className="absolute right-4 size-4 text-muted-foreground" />}
     </button>
   );
 }
