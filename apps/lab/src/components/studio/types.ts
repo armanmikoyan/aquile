@@ -153,6 +153,7 @@ export type GuideFrameProps = {
   guide: (typeof IMAGE_TASK_GUIDES)[StudioImageGuideProps["task"]];
 };
 export type StudioRouteProps = {
+  initialSelection?: ReturnType<typeof import("./studio-selection").resolveStudioSelection>;
   mode: GenerationMode;
   initialModels: ModelOption[];
   historyPromise: Promise<{

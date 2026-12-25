@@ -63,17 +63,11 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
           <PopoverContent aria-label="Switch studio" className="px-3">
             {(["image", "video", "audio"] as const).map((mode) => {
               const tasks = availableTaskTabs(mode, modelsForMode(props.catalog, mode));
+              if (!tasks.length) return null;
               return (
-                <Popover key={mode}>
-                  <PopoverTrigger asChild>
-                    <Button variant="ghost" disabled={!tasks.length} className="w-full justify-start gap-2">
-                      {STUDIO_LABELS[mode]}
-                      {mode === studio.mode && <CheckIcon aria-hidden className="text-brand" />}
-                      <CaretDownIcon aria-hidden className="ml-auto" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent aria-label={STUDIO_LABELS[mode]} className="px-3">
-                    <h2 className="px-2.5 pb-2 text-label font-medium text-muted-foreground">{STUDIO_LABELS[mode]}</h2>
+                <section key={mode} className="mb-4 last:mb-0">
+                  <h2 className="px-2 pb-1.5 text-label font-medium text-muted-foreground">{STUDIO_LABELS[mode]}</h2>
+                  <div className="grid gap-1 sm:grid-cols-2">
                     {tasks.map(({ task, label }) => {
                       const active = mode === studio.mode && task === studio.task;
                       const select = () => {
@@ -105,8 +99,8 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
                         </Button>
                       );
                     })}
-                  </PopoverContent>
-                </Popover>
+                  </div>
+                </section>
               );
             })}
           </PopoverContent>

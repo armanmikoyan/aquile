@@ -1,7 +1,15 @@
 "use client";
 import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { unwrap } from "jotai/utils";
+import {
+  audioAtom,
+  durationAtom,
+  selectedModelAtom,
+  taskAtom,
+  resolutionAtom,
+  promptAtom,
+} from "@/lib/generations/draft";
+import { useHydrateAtoms, unwrap } from "jotai/utils";
 import { atom, useAtomValue } from "jotai";
 import { useSessionUser } from "@/components/auth/hooks";
 import { useStudioShell } from "@/components/shell/state";
@@ -10,7 +18,20 @@ import { Studio } from "./index";
 import type { StudioRouteProps } from "./types";
 import { generationToRender } from "./utils";
 
-export function StudioRoute({ mode, initialModels, historyPromise }: StudioRouteProps) {
+// Only seed a fresh document. In-app navigation must retain unsaved draft edits.
+function InitialDraft({ initialSelection }: { initialSelection: NonNullable<StudioRouteProps["initialSelection"]> }) {
+  useHydrateAtoms([
+    [selectedModelAtom, initialSelection.modelId],
+    [taskAtom, initialSelection.task],
+    [durationAtom, initialSelection.duration],
+    [audioAtom, initialSelection.audio],
+    [resolutionAtom, initialSelection.resolution ?? "1080p"],
+    [promptAtom, initialSelection.prompt],
+  ]);
+  return null;
+}
+
+export function StudioRoute({ mode, initialModels, initialSelection, historyPromise }: StudioRouteProps) {
   const { hydrated, studio } = useStudioShell();
   const models = studio?.models ?? initialModels;
   const pageAtom = useMemo(() => unwrap(atom(() => historyPromise)), [historyPromise]);
@@ -44,6 +65,7 @@ export function StudioRoute({ mode, initialModels, historyPromise }: StudioRoute
   return (
     <>
       <title>{`${STUDIO_LABELS[mode]} — Aquile.ai`}</title>
+      {!hydrated && initialSelection && <InitialDraft initialSelection={initialSelection} />}
       <Studio
         key={`${mode}:${account}`}
         initialMode={mode}

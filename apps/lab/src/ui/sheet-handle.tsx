@@ -1,15 +1,23 @@
 "use client";
 
 import { useLayoutEffect, useRef, type ComponentProps } from "react";
+import { XIcon } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { useMobile } from "@/hooks/use-mobile";
 
 type SheetHandleProps = ComponentProps<"button"> & {
+  showClose?: boolean;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
 };
 
-export function SheetHandle({ className, expanded, onExpandedChange, ...props }: SheetHandleProps) {
+export function SheetHandle({
+  className,
+  expanded,
+  onExpandedChange,
+  showClose = !onExpandedChange,
+  ...props
+}: SheetHandleProps) {
   const mobile = useMobile();
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -26,17 +34,19 @@ export function SheetHandle({ className, expanded, onExpandedChange, ...props }:
   return (
     <button
       type="button"
+      data-sheet-handle=""
       aria-label="Dismiss sheet"
       aria-expanded={expanded}
       className={cn(
-        "sticky top-0 z-10 flex h-9 w-full shrink-0 touch-none select-none items-center justify-center bg-inherit lg:hidden",
+        "sticky top-0 z-10 flex h-11 w-full shrink-0 touch-none select-none items-center justify-center bg-inherit lg:hidden",
         className,
       )}
       {...props}
       ref={ref}
       onClick={onExpandedChange ? () => onExpandedChange(!expanded) : props.onClick}
     >
-      <span className="h-1 w-11 rounded-full bg-muted-foreground/60" />
+      <span className="h-1 w-14 rounded-full bg-muted-foreground/60" />
+      {showClose && <XIcon aria-hidden className="absolute right-3 size-4 text-muted-foreground" />}
     </button>
   );
 }

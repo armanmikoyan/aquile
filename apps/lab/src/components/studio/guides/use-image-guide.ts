@@ -1,11 +1,21 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const preference = "(prefers-reduced-motion: reduce)";
+function subscribe(change: () => void) {
+  const media = window.matchMedia?.(preference);
+  media?.addEventListener?.("change", change);
+  return () => media?.removeEventListener?.("change", change);
+}
 
 export function useImageGuide(duration: number) {
   const stage = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia?.(preference)?.matches ?? false,
+    () => false,
+  );
   const [paused, setPaused] = useState(false);
   const [tick, setTick] = useState(0);
 

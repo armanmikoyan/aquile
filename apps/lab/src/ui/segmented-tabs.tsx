@@ -56,7 +56,7 @@ export function SegmentedTabs<T extends string>({
         listClassName,
       )}
     >
-      {appearance === "studio" ? <MovingTabIndicator rect={rect} /> : null}
+      {appearance === "studio" ? <MovingTabIndicator rect={rect} className="max-lg:inset-y-0.5" /> : null}
       {options.map((option) => {
         const Icon = option.icon;
         const active = option.value === value;

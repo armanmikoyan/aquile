@@ -86,8 +86,10 @@ async function selectTask(label: string) {
 }
 
 async function chooseSource(label: string) {
-  await userEvent.click(screen.getByRole("button", { name: /^Filter by source/ }));
-  await userEvent.click(await screen.findByRole("menuitemradio", { name: new RegExp(`^${label}`) }));
+  const filters = screen.getByRole("group", { name: "Filter by source" });
+  const filter = within(filters).getByRole("button", { name: label });
+  await userEvent.click(filter);
+  expect(filter).toHaveAttribute("aria-pressed", "true");
 }
 
 const generation: EngineGenerationView = {

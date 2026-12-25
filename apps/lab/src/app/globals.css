@@ -372,6 +372,7 @@
     border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
     background-color: var(--color-surface-raised);
     box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-background) 68%, transparent);
+    padding-top: 0;
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     overscroll-behavior: contain;
     /* Desktop duration utilities otherwise tween every drag position. */
@@ -439,6 +440,7 @@
     translate: none;
     width: 100%;
     border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+    padding-top: 0;
     padding-bottom: env(safe-area-inset-bottom);
     transition: none;
     animation: sheet-enter 180ms ease-out;

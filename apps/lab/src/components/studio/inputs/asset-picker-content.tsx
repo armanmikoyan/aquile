@@ -13,7 +13,7 @@ import { SearchInput } from "@/ui/search-input";
 import { useSessionUser } from "@/components/auth/hooks";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { cn } from "cn";
-import { AssetsSourceFilter } from "@/components/assets/assets-source-filter";
+
 import { MediaPageRetry } from "@/components/assets/media-page-retry";
 import { uploadAssetFile } from "@/components/assets/upload";
 import { ASSETS_COPY } from "@/components/assets/constants";
@@ -149,7 +149,7 @@ export function AssetPickerContent({
 
   return (
     <div role="region" aria-label={slotLabel(task, slot.role)} className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-start justify-between gap-3 bg-surface-inset px-4 py-3.5">
+      <div className="flex items-start justify-between gap-3 px-4 pb-3 lg:pt-4">
         <div>
           <p className="text-sm font-medium">{slotLabel(task, slot.role)}</p>
           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{slotSummary(task, slot)}</p>
@@ -158,22 +158,36 @@ export function AssetPickerContent({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="grid size-11 lg:size-7 pointer-coarse:size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
+          className="hidden lg:grid size-11 lg:size-7 pointer-coarse:size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
         >
           <X weight="bold" className="size-3.5" />
         </button>
       </div>
 
-      <div className="bg-surface-inset px-4 py-3">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="px-4">
+        <div className="flex flex-col gap-2">
           <SearchInput
             value={query}
             onValueChange={setQuery}
             placeholder={STUDIO_COPY.controls.search}
             ariaLabel={STUDIO_COPY.controls.search}
-            className="min-w-0 flex-1"
+            className="w-full"
+            inputClassName="bg-surface hover:bg-surface-hover"
           />
-          <AssetsSourceFilter source={source} onSourceChange={setSource} options={PICKER_SOURCE_FILTERS} />
+          <div role="group" aria-label={ASSETS_COPY.sourceFilterLabel} className="flex flex-wrap gap-1">
+            {PICKER_SOURCE_FILTERS.map(({ value, label }) => (
+              <Button
+                type="button"
+                key={value}
+                variant="quiet"
+                aria-pressed={source === value}
+                onClick={() => setSource(value)}
+                className="flex-auto px-2 text-label max-[24rem]:px-0.5! max-[24rem]:text-[12px]! aria-pressed:bg-brand/10 aria-pressed:text-brand"
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -200,7 +214,10 @@ export function AssetPickerContent({
         </div>
       ) : options.length > 0 || source === "uploaded" || loadingMore || retry || (hasMore && needle.length === 0) ? (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto p-4 sm:grid-cols-4">
+          <div
+            key={source}
+            className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto p-4 sm:grid-cols-4"
+          >
             {source === "uploaded" ? uploadTile : null}
             {options.map((asset) => {
               const selected = selectedIds.has(asset.id);
@@ -263,11 +280,11 @@ export function AssetPickerContent({
         }}
       />
 
-      <div className="flex shrink-0 items-center justify-between gap-3 bg-surface-inset px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-2 lg:pb-3">
         <span className="text-xs text-muted-foreground">
           {selectedIds.size} {STUDIO_COPY.controls.selected}
         </span>
-        <Button size="sm" className="h-7 px-3 text-xs" onClick={onClose}>
+        <Button size="sm" className="h-9 px-5 text-xs" onClick={onClose}>
           {STUDIO_COPY.controls.done}
         </Button>
       </div>
