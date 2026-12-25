@@ -396,18 +396,12 @@
   }
 }
 
-/* Center Studio menus on tablets. Keep the panel free to translate during a swipe. */
-@media (48rem <= width < 64rem) {
+@media (width < 64rem) {
   body:has([data-studio-workspace]) {
     [data-radix-popper-content-wrapper]:has(> :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"])),
     [data-reference-picker] {
-      inset: 0 !important;
-      height: fit-content;
-      margin: auto;
-    }
-
-    :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-reference-picker]) {
-      border-radius: var(--radius-3xl);
+      width: 100% !important;
+      max-width: none;
     }
   }
 }
