@@ -36,6 +36,7 @@ export function Studio({
       <StudioPromptPrefill models={activeModels} mode={initialMode} />
       <StudioWorkspace
         key={initialMode}
+        catalog={models}
         initialMode={initialMode}
         models={activeModels}
         selectedModel={selectedModel}

@@ -4,8 +4,6 @@ import { SlidersHorizontalIcon } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
-import { StudioDurationSlider } from "./studio-duration-slider";
-import { STUDIO_COPY } from "./constants";
 import { StudioAspectField } from "./studio-aspect-field";
 import { StudioCostFooter } from "./studio-cost-footer";
 import { StudioDurationField } from "./studio-duration-field";
@@ -32,8 +30,9 @@ export function StudioControls({ studio, compact }: StudioScopedProps & { compac
       <div
         className={cn(
           "grid gap-2 [&>div]:mt-0 [&>div]:min-w-0",
-          settingsCount === 2 && "grid-cols-2",
-          settingsCount === 3 && "grid-cols-3 max-sm:[&>div>p>svg]:hidden max-sm:[&_button]:px-2",
+          compact && "mt-4 gap-3",
+          settingsCount === 2 && "sm:grid-cols-2",
+          settingsCount === 3 && "sm:grid-cols-3",
         )}
       >
         {showAspect ? <StudioAspectField studio={studio} /> : null}
@@ -65,91 +64,12 @@ export function StudioControls({ studio, compact }: StudioScopedProps & { compac
                 <div className="mt-4 empty:hidden">
                   <StudioInputsField studio={studio} />
                 </div>
-                {studio.taskTabs.length > 0 && (
-                  <Choices label="Task">
-                    {studio.taskTabs.map((tab) => (
-                      <Choice
-                        key={tab.task}
-                        selected={studio.task === tab.task}
-                        disabled={!tab.enabled}
-                        onClick={() => studio.setTask(tab.task)}
-                      >
-                        {tab.label}
-                      </Choice>
-                    ))}
-                  </Choices>
-                )}
-                {showAspect && (
-                  <Choices label={STUDIO_COPY.controls.aspectRatio}>
-                    {studio.aspectOptions.map(({ value }) => (
-                      <Choice key={value} selected={studio.aspect === value} onClick={() => studio.setAspect(value)}>
-                        {value}
-                      </Choice>
-                    ))}
-                  </Choices>
-                )}
-                {showResolution && (
-                  <Choices label={studio.resolutionLabel}>
-                    {studio.resolutionOptions.map((value) => (
-                      <Choice
-                        key={value}
-                        selected={studio.resolution === value}
-                        onClick={() => studio.setResolution(value)}
-                      >
-                        {value}
-                      </Choice>
-                    ))}
-                  </Choices>
-                )}
-                {showDuration && (
-                  <fieldset className="mt-4">
-                    <legend className="text-label text-muted-foreground">{STUDIO_COPY.controls.duration}</legend>
-                    <StudioDurationSlider
-                      options={studio.durationOptions}
-                      value={studio.duration}
-                      onValueChange={studio.setDuration}
-                      label={STUDIO_COPY.controls.duration}
-                    />
-                  </fieldset>
-                )}
+                {settings}
               </PopoverContent>
             </Popover>
           )}
         </StudioCostFooter>
       </aside>
     </div>
-  );
-}
-
-function Choices({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="mt-4">
-      <legend className="mb-2 text-label text-muted-foreground">{label}</legend>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </fieldset>
-  );
-}
-function Choice({
-  selected,
-  disabled,
-  onClick,
-  children,
-}: {
-  selected: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="secondary"
-      aria-pressed={selected}
-      disabled={disabled}
-      onClick={onClick}
-      className="min-h-11 flex-auto aria-pressed:bg-brand/10 aria-pressed:text-brand"
-    >
-      {children}
-    </Button>
   );
 }
