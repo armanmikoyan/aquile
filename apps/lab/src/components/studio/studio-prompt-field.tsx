@@ -274,13 +274,13 @@ export function StudioPromptField({
 
   return (
     <div key={`prompt-${studio.validation.version}`} className={cn(invalid && "field-shake")}>
-      <div className="flex items-center justify-between gap-2">
+      <div className="max-lg:sr-only flex items-center justify-between gap-2">
         <label htmlFor="studio-prompt" className="text-label font-medium text-muted-foreground">
           {STUDIO_COPY.controls.prompt}
         </label>
         <StudioFieldBadge required={studio.inputs.length === 0} missing={invalid} />
       </div>
-      <div className="mt-2 overflow-hidden rounded-lg bg-surface-inset has-[textarea:focus]:bg-surface-hover transition-colors">
+      <div className="lg:mt-2 overflow-hidden rounded-lg bg-surface-inset has-[textarea:focus]:bg-surface-hover transition-colors">
         <div className="relative">
           <div
             aria-hidden
