@@ -1084,10 +1084,12 @@ describe("studio generation submit", () => {
   it("keeps the keyboard closed when opening @ references on mobile", async () => {
     vi.mocked(useMobile).mockReturnValue(true);
     renderStudio();
-    await selectTask("Create Video");
+    await userEvent.click(screen.getByRole("button", { name: "Studio settings" }));
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await userEvent.keyboard("{Escape}");
 
     const prompt = screen.getByRole("textbox", { name: "Prompt" });
     await userEvent.click(screen.getByRole("button", { name: "@assets" }));
@@ -1134,10 +1136,12 @@ describe("studio generation submit", () => {
   it("closes @ references when clicking outside the picker", async () => {
     vi.mocked(useMobile).mockReturnValue(true);
     renderStudio();
-    await selectTask("Create Video");
+    await userEvent.click(screen.getByRole("button", { name: "Studio settings" }));
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await userEvent.keyboard("{Escape}");
 
     const trigger = screen.getByRole("button", { name: "@assets" });
     await userEvent.click(trigger);
@@ -1149,13 +1153,13 @@ describe("studio generation submit", () => {
     await userEvent.click(trigger);
     expect(screen.getByRole("listbox", { name: "Attached references" })).toBeInTheDocument();
 
-    const modelTrigger = screen.getByRole("button", { name: "Aquile Motion 2" });
-    await userEvent.click(modelTrigger);
+    const settingsTrigger = screen.getByRole("button", { name: "Studio settings" });
+    await userEvent.click(settingsTrigger);
     expect(screen.queryByRole("listbox", { name: "Attached references" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("dialog", { name: "Choose a model" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Studio settings" })).not.toBeInTheDocument();
 
-    await userEvent.click(modelTrigger);
-    expect(await screen.findByRole("dialog", { name: "Choose a model" })).toBeInTheDocument();
+    await userEvent.click(settingsTrigger);
+    expect(await screen.findByRole("dialog", { name: "Studio settings" })).toBeInTheDocument();
   });
 
   it("routes a short balance to top-ups", async () => {
