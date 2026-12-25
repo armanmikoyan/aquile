@@ -6,17 +6,17 @@ import {
   LOCKUP_HEIGHT,
   LOCKUP_SRC,
   LOCKUP_WIDTH,
+  MARK_DARK_EYES_SRC,
   MARK_SIZE,
   MARK_SRC,
-  PLAYFUL_EYES_SRC,
   WORDMARK_SRC,
 } from "./constants";
 import type { BrandMarkProps, LogoLockupProps } from "./types";
 
-export function BrandMark({ className, playful = false }: BrandMarkProps) {
+export function BrandMark({ darkEyes = false, className }: BrandMarkProps) {
   return (
     <Image
-      src={playful ? PLAYFUL_EYES_SRC : MARK_SRC}
+      src={darkEyes ? MARK_DARK_EYES_SRC : MARK_SRC}
       alt=""
       aria-hidden="true"
       width={MARK_SIZE}
@@ -51,7 +51,7 @@ export function BrandWordmark({ className }: BrandMarkProps) {
 export function FooterLogo() {
   return (
     <Link href="/" aria-label={BRAND_COPY.home} className="inline-flex items-center gap-1.5">
-      <BrandMark className="size-9" />
+      <BrandMark className="size-10" />
       <BrandWordmark className="h-11 w-auto" />
     </Link>
   );
