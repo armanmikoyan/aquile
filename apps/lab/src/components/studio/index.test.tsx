@@ -3,7 +3,7 @@ import "@/test/mocks/session";
 import { Provider, createStore } from "jotai";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testMediaItems } from "@/test/fixtures/media";
 import { testModels } from "@/test/fixtures/catalog";
 import { Studio } from ".";
@@ -66,6 +66,14 @@ function imageTaskModels(): ModelOption[] {
   return [textOnly, base];
 }
 
+function mockAvailability(slugs: string[] | null) {
+  const previous = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation(async (input, init) => {
+    if (String(input) !== "/api/models/availability") return previous(input, init);
+    return slugs ? Response.json({ slugs }) : new Promise<Response>(() => {});
+  });
+}
+beforeEach(() => mockAvailability([...testModels, ...studioModels].map((m) => m.slug)));
 afterEach(() => {
   setSearchParams("");
   window.history.replaceState(null, "", "/");
@@ -73,6 +81,12 @@ afterEach(() => {
 });
 
 describe("studio", () => {
+  it("blocks generation when the selected model has gone offline", async () => {
+    mockAvailability([]);
+    await renderStudio();
+    expect(await screen.findByText(/temporarily unavailable/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: GENERATE_LABEL.video })).toBeDisabled();
+  });
   it("opens in video mode", async () => {
     await renderStudio("video");
     expect(screen.getByRole("group", { name: "Video Studio" })).toBeInTheDocument();
@@ -566,6 +580,7 @@ describe("static Studio controls", () => {
   ])(
     "renders usable $path options before the live catalog and history resolve",
     ({ path, title, generate, assets, references, duration, format }) => {
+      mockAvailability(null);
       setPathname(path);
       const store = createStore();
       store.set(shellChromeAtom, new Promise(() => {}));

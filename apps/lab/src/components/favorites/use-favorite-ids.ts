@@ -1,9 +1,11 @@
 "use client";
 
+import { useFavoriteOverrides } from "./optimistic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 /** Explore can paint its public gallery before the user's hearts arrive. */
 export function useFavoriteIds(initial: readonly string[] | Promise<string[]>) {
+  const overrides = useFavoriteOverrides();
   const [resolved, setResolved] = useState<readonly string[]>([]);
   const [changes, setChanges] = useState(() => new Map<string, boolean>());
 
@@ -26,8 +28,12 @@ export function useFavoriteIds(initial: readonly string[] | Promise<string[]>) {
       if (favorite) ids.add(id);
       else ids.delete(id);
     }
+    for (const [id, override] of overrides) {
+      if (override.liked) ids.add(id);
+      else ids.delete(id);
+    }
     return ids;
-  }, [initial, resolved, changes]);
+  }, [initial, resolved, changes, overrides]);
 
   // A delayed server response must never undo a click made during loading.
   const setFavorite = useCallback((assetId: string, favorite: boolean) => {

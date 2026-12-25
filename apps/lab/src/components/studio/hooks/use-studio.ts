@@ -1,5 +1,6 @@
 "use client";
 
+import { useModelAvailability } from "./use-model-availability";
 import { prepareSubmission, submissionRetry } from "../submission";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSetAtom, useStore } from "jotai";
@@ -254,12 +255,14 @@ export function useStudio({
     (item) => item.status === "submitting" || item.status === "queued" || item.status === "running",
   ).length;
 
-  const cost = useGenerationCost(selectedModel);
+  const { checking, unavailable } = useModelAvailability(selectedModel.slug);
+  const blocked = catalogPending || checking || unavailable;
+  const cost = useGenerationCost(selectedModel, prompt, safeResolution);
 
   const submit = useCallback(async () => {
     if (submission.status === "submitting" || activeRenderCount >= MAX_ACTIVE_RENDERS) return;
 
-    if (sessionLoading || catalogPending || cost.total === null) return;
+    if (sessionLoading || blocked || cost.total === null) return;
 
     if (!signedInUser) {
       signIn();
@@ -392,7 +395,7 @@ export function useStudio({
     store,
     refreshBalance,
     signIn,
-    catalogPending,
+    blocked,
     sessionLoading,
     setPrompt,
     setInputs,
@@ -457,7 +460,8 @@ export function useStudio({
     activeRenderCount,
     maxRenders: MAX_ACTIVE_RENDERS,
     historyPage,
-    catalogPending,
+    catalogPending: blocked,
+    unavailable,
     historyPending,
     activeModels,
     selectedModel,

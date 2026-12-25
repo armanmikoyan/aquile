@@ -1,12 +1,12 @@
 "use client";
 
 import { CompassIcon as Compass, HeartIcon as Heart } from "@phosphor-icons/react/ssr";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { PresenceList } from "@/motion/presence-list";
-import { MediaPageRetry } from "@/components/assets/media-page-retry";
+import { MediaPageRetry, MediaPageSentinel } from "@/components/assets/media-page-retry";
 import { Link } from "@/components/link";
 import { MediaCard } from "@/components/media-card";
-import { assetKey } from "@/lib/media/utils";
+import { appendUniqueMedia, assetKey } from "@/lib/media/utils";
 import { MediaGridSkeleton } from "@/components/media-grid-skeleton";
 import { useMediaGrid } from "@/lib/media/use-media-pages";
 import type { MediaItem } from "@/lib/media/types";
@@ -25,26 +25,12 @@ export function Favorites({
   items?: MediaItem[];
   initialCursor?: string | null;
 }) {
-  const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
   const [exiting, setExiting] = useState(false);
   const { items: all, cursor, loading, retry, sentinelRef } = useMediaGrid("favorites", items, initialCursor);
-  const setFavorite = useCallback((assetId: string, favorite: boolean) => {
-    if (!favorite) setExiting(true);
-
-    setRemoved((current) => {
-      const next = new Set(current);
-
-      if (favorite) next.delete(assetId);
-      else next.add(assetId);
-
-      return next;
-    });
-  }, []);
-
   const overrides = useFavoriteOverrides();
   const removedAssets = useRemovedAssetIds();
   const optimistic = useMemo(() => {
-    const known = new Set(all.map(assetKey));
+    const known = new Set(items.map(assetKey));
     const extras: MediaItem[] = [];
 
     for (const [key, override] of overrides) {
@@ -52,22 +38,22 @@ export function Favorites({
     }
 
     return extras.toReversed();
-  }, [all, overrides]);
+  }, [items, overrides]);
 
   const visible = useMemo(
     () =>
-      [...optimistic, ...all].filter((item) => {
+      appendUniqueMedia(optimistic, all).filter((item) => {
         const key = assetKey(item);
 
-        if (removed.has(key) || removedAssets.has(key)) return false;
+        if (removedAssets.has(key)) return false;
 
         return overrides.get(key)?.liked ?? true;
       }),
-    [optimistic, all, overrides, removed, removedAssets],
+    [optimistic, all, overrides, removedAssets],
   );
   const awaitingMore = Boolean(cursor) || loading;
   const empty = visible.length === 0 && !awaitingMore && !exiting;
-  const showSkeleton = loading || (visible.length === 0 && awaitingMore && !retry);
+  const showSkeleton = visible.length === 0 && awaitingMore && !retry;
 
   return (
     <PageShell className="flex flex-1 flex-col">
@@ -90,25 +76,21 @@ export function Favorites({
         />
       ) : (
         <>
-          <div className="mt-3 sm:mt-5 columns-2 gap-3 lg:columns-3 xl:columns-4">
-            <PresenceList
-              items={visible}
-              itemClassName="relative mb-3 break-inside-avoid"
-              onExitComplete={() => setExiting(false)}
-            >
-              {(item) => (
-                <MediaCard
-                  item={item}
-                  aspect={item.aspect}
-                  favorite
-                  onFavoriteChange={(favorite) => setFavorite(assetKey(item), favorite)}
-                />
-              )}
+          <div
+            aria-busy={loading}
+            className="relative mt-3 sm:mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4"
+          >
+            <PresenceList items={visible} itemClassName="relative" onExitComplete={() => setExiting(false)}>
+              {(item) => <MediaCard item={item} favorite onFavoriteChange={(favorite) => setExiting(!favorite)} />}
             </PresenceList>
           </div>
 
-          {showSkeleton ? <MediaGridSkeleton className="mt-3" tiles={4} /> : null}
-          {retry ? <MediaPageRetry onRetry={retry} /> : cursor ? <div ref={sentinelRef} className="h-8" /> : null}
+          {showSkeleton ? <MediaGridSkeleton /> : null}
+          {retry ? (
+            <MediaPageRetry onRetry={retry} />
+          ) : cursor ? (
+            <MediaPageSentinel loading={loading} sentinelRef={sentinelRef} />
+          ) : null}
         </>
       )}
     </PageShell>

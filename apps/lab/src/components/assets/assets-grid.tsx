@@ -4,6 +4,7 @@ import { assetKey } from "@/lib/media/utils";
 import { useSyncExternalStore } from "react";
 import { PresenceList } from "@/motion/presence-list";
 import { aspectRatioNumber, balanceColumns } from "@/lib/site/utils";
+import { AssetsWallSkeleton } from "./assets-skeleton";
 import { AssetTile } from "./asset-tile";
 import type { AssetsGridProps } from "./types";
 
@@ -34,11 +35,14 @@ function subscribeToColumnCount(onChange: () => void) {
 }
 
 function useColumnCount() {
-  return useSyncExternalStore(subscribeToColumnCount, readColumnCount, () => NARROW_COLUMNS);
+  return useSyncExternalStore(subscribeToColumnCount, readColumnCount, () => null);
 }
 
 export function AssetsGrid({ groups, favoriteIds, onFavoriteChange, onSelect }: AssetsGridProps) {
   const columnCount = useColumnCount();
+  // Keep the responsive placeholder until hydration knows the viewport.
+  // Rendering two real columns on desktop would move every tile on mount.
+  if (columnCount === null) return <AssetsWallSkeleton />;
 
   return (
     <div className="mt-3 flex flex-col gap-7">

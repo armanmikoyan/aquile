@@ -4,6 +4,8 @@ export const PRICE_UNIT_SUFFIX: Record<PriceUnit, string> = {
   per_second: "/s",
   per_image: "/image",
   per_render: "/render",
+  per_character: "/character",
+  per_byte: "/UTF-8 byte",
 };
 
 export const DURATION_SPOKEN_UNIT = "seconds";

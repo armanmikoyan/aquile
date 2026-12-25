@@ -151,9 +151,22 @@ export function formatRate(model: ModelOption) {
 }
 
 /** The same quote the engine builds, computed from the catalog price for instant UI. */
-export function quoteTotalFor(model: ModelOption, resolution: string, durationSeconds: number, audio: boolean): number {
+export function quoteTotalFor(
+  model: ModelOption,
+  resolution: string,
+  durationSeconds: number,
+  audio: boolean,
+  prompt = "",
+): number {
   const durationlessAudio = model.capabilities.modes.includes("audio") && !model.capabilities.durationsSeconds.length;
-  const units = model.unit === "per_second" && !durationlessAudio ? Math.max(0, durationSeconds) : 1;
+  const units =
+    model.unit === "per_character"
+      ? Array.from(prompt.trim()).length
+      : model.unit === "per_byte"
+        ? new TextEncoder().encode(prompt.trim()).length
+        : model.unit === "per_second" && !durationlessAudio
+          ? Math.max(0, durationSeconds)
+          : 1;
   const multiplier = (model.resolutionMultipliers[resolution] ?? 1) * (audio ? model.audioMultiplier : 1);
   const unitPriceMicros = Math.round(model.unitPrice * MICROS_PER_USD);
   const subtotalMicros = Math.round(unitPriceMicros * multiplier * units);

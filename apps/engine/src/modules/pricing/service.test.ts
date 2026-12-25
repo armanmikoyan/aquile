@@ -3,8 +3,8 @@ import type { CatalogModel } from "@/modules/catalog";
 import type { ModelPrice, QuoteRequest } from "./types";
 
 const repositoryMock = vi.hoisted(() => ({
-  listActiveByModelIds: vi.fn(),
-  findActiveByModelId: vi.fn(),
+  listActivePrices: vi.fn(),
+  findActivePrice: vi.fn(),
 }));
 
 const catalogMock = vi.hoisted(() => ({
@@ -60,11 +60,11 @@ describe("pricing service", () => {
   });
 
   it("lists rates for the given models that have a price", async () => {
-    repositoryMock.listActiveByModelIds.mockResolvedValue([price]);
+    repositoryMock.listActivePrices.mockReturnValue([price]);
 
     const rates = await service.listRates([model]);
 
-    expect(repositoryMock.listActiveByModelIds).toHaveBeenCalledWith([model.id]);
+    expect(repositoryMock.listActivePrices).toHaveBeenCalledWith([model]);
     expect(rates).toHaveLength(1);
     expect(rates[0]).toMatchObject({ modelId: model.id, unitPriceMicros: 85_000 });
     expect(rates[0]).not.toHaveProperty("providerCostMicros");
@@ -72,12 +72,12 @@ describe("pricing service", () => {
 
   it("quotes validated settings against the model's active price", async () => {
     catalogMock.validateGenerationSettings.mockResolvedValue({ ...model, providerCostMicros: 55_000 });
-    repositoryMock.findActiveByModelId.mockResolvedValue(price);
+    repositoryMock.findActivePrice.mockReturnValue(price);
 
     const quote = await service.calculateQuote(request);
 
     expect(catalogMock.validateGenerationSettings).toHaveBeenCalledWith(model.slug, request.settings, undefined);
-    expect(repositoryMock.findActiveByModelId).toHaveBeenCalledWith(model.id);
+    expect(repositoryMock.findActivePrice).toHaveBeenCalledWith(expect.objectContaining({ id: model.id }));
     expect(quote).toMatchObject({ modelId: model.id, totalMicros: 510_000, currency: "USD" });
     expect(quote).not.toHaveProperty("providerCostMicros");
   });
@@ -90,7 +90,7 @@ describe("pricing service", () => {
 
   it("throws 404 when the model has no active price", async () => {
     catalogMock.validateGenerationSettings.mockResolvedValue(model);
-    repositoryMock.findActiveByModelId.mockResolvedValue(null);
+    repositoryMock.findActivePrice.mockReturnValue(null);
 
     await expect(service.calculateQuote(request)).rejects.toMatchObject({ status: 404 });
   });

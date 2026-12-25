@@ -1,5 +1,5 @@
 /** Durationless audio is priced once per accepted output, not per second. */
-export type PriceUnit = "per_second" | "per_image" | "per_render";
+export type PriceUnit = "per_second" | "per_image" | "per_render" | "per_character" | "per_byte";
 
 /** From `minQuantity` outputs upward, each output is sold at `unitPriceMicros`. */
 export interface VolumeTier {

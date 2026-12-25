@@ -54,13 +54,13 @@ export function toMediaItem(asset: EngineAsset): MediaItem | null {
   };
 }
 
-/** Append a newer page, keeping the first copy of each id and the current array when nothing is new. */
+/** Append a newer page, keeping the first copy of each asset and the current array when nothing is new. */
 export function appendUniqueMedia(current: MediaItem[], next: readonly MediaItem[]): MediaItem[] {
   if (!next.length) return current;
-  const seen = new Set(current.map((item) => item.id));
+  const seen = new Set(current.map(assetKey));
   const added = next.filter((item) => {
-    if (seen.has(item.id)) return false;
-    seen.add(item.id);
+    if (seen.has(assetKey(item))) return false;
+    seen.add(assetKey(item));
     return true;
   });
 

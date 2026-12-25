@@ -36,7 +36,7 @@ export function FavoriteButton({ assetId, item, favorite, className, onChange }:
     try {
       while (true) {
         const target = desiredRef.current;
-        const result = await setFavorite(assetId, target);
+        const result = await setFavorite(assetId, target).catch(() => ({ ok: false }));
 
         if (!result.ok) {
           if (desiredRef.current !== target) continue;
@@ -74,7 +74,8 @@ export function FavoriteButton({ assetId, item, favorite, className, onChange }:
           return;
         }
 
-        const next = !desiredRef.current;
+        if (!inFlightRef.current) confirmedRef.current = liked;
+        const next = inFlightRef.current ? !desiredRef.current : !liked;
         desiredRef.current = next;
         setOverride(assetId, { liked: next, item });
         onChange(next);

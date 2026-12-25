@@ -1,5 +1,5 @@
-import { Link } from "@/components/link";
-import { ArrowDownIcon as ArrowDown, ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
+import { StudioLink } from "@/components/page-header/studio-link";
+import { ArrowDownIcon as ArrowDown } from "@phosphor-icons/react/ssr";
 import { SectionHeader } from "@/components/section-header";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
@@ -29,17 +29,12 @@ export function Pricing({
           <p className="mt-1.5 max-w-xl text-xs sm:text-sm leading-relaxed text-muted-foreground">
             {PRICING_COPY.hero.description}
           </p>
-          <CheckList items={PRICING_POINTS} className="mt-3 items-center" />
+          <CheckList items={PRICING_POINTS} className="mt-3 items-center gap-x-4 gap-y-2" />
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2 max-[23rem]:flex-col max-[23rem]:items-stretch">
-          <Button asChild variant="line" size="cta">
-            <Link href="/create/video">
-              {PRICING_COPY.hero.primaryAction}
-              <ArrowRight weight="bold" className="size-3.5" />
-            </Link>
-          </Button>
-          <Button asChild variant="line" size="cta">
+          <StudioLink label={PRICING_COPY.hero.primaryAction} />
+          <Button asChild variant="secondary" size="cta-sm">
             <a href="#model-rates">
               {PRICING_COPY.hero.secondaryAction}
               <ArrowDown weight="bold" className="size-3.5" />

@@ -134,6 +134,7 @@ export async function createGeneration(
     {
       kind: request.kind,
       modelId: request.modelId,
+      ...(request.settings.mode === "audio" ? { prompt: request.prompt } : {}),
       settings: { ...request.settings, inputs: kinds },
       quantity: 1,
     },

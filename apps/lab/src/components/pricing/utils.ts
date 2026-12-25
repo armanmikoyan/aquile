@@ -84,7 +84,7 @@ function rateRowsForModel(model: ModelOption, kind: ModelRateRow["kind"]): Model
     model,
     resolution: displayResolution(resolution),
     rawResolution: resolution,
-    unitPrice: Math.round(model.unitPrice * resolutionMultiplier(model, resolution) * 10000) / 10000,
+    unitPrice: Math.round(model.unitPrice * resolutionMultiplier(model, resolution) * 1_000_000) / 1_000_000,
   }));
 }
 

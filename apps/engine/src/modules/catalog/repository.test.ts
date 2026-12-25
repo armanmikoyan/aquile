@@ -58,3 +58,16 @@ describe("catalog availability", () => {
     expect(query.mock.lastCall![0]).toContain("where active and provider_available");
   });
 });
+
+it("maps a public UUID to the local row without trusting stored settings or enabling disabled jobs", async () => {
+  const { findById } = await import("./repository");
+  const { bySlug } = await import("./manifest");
+  const pinned = bySlug.get(disabled.slug)!;
+  query.mockResolvedValueOnce([{ ...disabled, slug: "legacy-name" }]);
+  const bound = await findById(pinned.id);
+  expect(bound).toMatchObject({ id: disabled.id, active: false, capabilities: pinned.capabilities });
+  expect(query.mock.lastCall![0]).not.toContain("supported_modes");
+  expect(query.mock.lastCall![1]).toEqual([pinned.provider, pinned.providerModelKey]);
+  query.mockResolvedValueOnce([{ ...disabled, provider_model_key: "wrong" }]);
+  expect(await findById(pinned.id)).toBeNull();
+});

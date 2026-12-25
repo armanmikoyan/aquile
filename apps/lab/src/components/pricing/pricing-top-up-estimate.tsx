@@ -62,10 +62,10 @@ export function PricingTopUpEstimate({
   };
 
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+    <div className="flex flex-col gap-3 border-t border-border pt-4 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
       <p className="text-xs font-medium">{PRICING_COPY.topUps.custom.calculatorTitle}</p>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <p className="flex shrink-0 items-baseline gap-1 whitespace-nowrap text-xs text-muted-foreground">
           {PRICING_COPY.topUps.custom.estimateLabel}
           <span className="text-sm font-medium leading-none tracking-[-0.02em] tabular-nums text-foreground">
@@ -89,11 +89,11 @@ export function PricingTopUpEstimate({
           <button
             type="button"
             id="custom-top-up-model"
-            className="flex h-8 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-lg bg-surface-inset py-1.5 pl-2.5 pr-2 text-xs text-foreground outline-none transition-colors hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-foreground/50 aria-expanded:bg-surface-hover"
+            className="flex min-h-9 min-w-0 grow basis-48 items-center justify-between gap-1.5 rounded-lg bg-surface-inset py-1.5 pl-2.5 pr-2 text-xs text-foreground outline-none transition-colors hover:bg-surface-hover focus-visible:ring-3 focus-visible:ring-foreground/50 aria-expanded:bg-surface-hover"
           >
             <span className="flex min-w-0 items-center gap-2">
               <ModelLogo vendor={selectedModel?.vendor ?? null} />
-              <span className="truncate">{selectedModel?.displayName ?? ""}</span>
+              <span className="text-left wrap-anywhere whitespace-normal">{selectedModel?.displayName ?? ""}</span>
             </span>
             <CaretDown weight="bold" className="size-4 shrink-0 text-muted-foreground" />
           </button>

@@ -9,7 +9,7 @@ describe("media grid skeleton", () => {
     const tiles = [...grid.children];
 
     expect(grid).toHaveAttribute("aria-hidden", "true");
-    expect(grid).toHaveClass("columns-2", "gap-3", "lg:columns-3", "xl:columns-4", "mt-3");
+    expect(grid).toHaveClass("grid", "grid-cols-2", "gap-3", "lg:grid-cols-3", "xl:grid-cols-4", "mt-3");
     expect(tiles).toHaveLength(12);
     expect(tiles.every((tile) => tile.classList.contains("aspect-3/4"))).toBe(true);
   });

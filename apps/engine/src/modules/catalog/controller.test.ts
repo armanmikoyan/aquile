@@ -9,7 +9,7 @@ const serviceMock = vi.hoisted(() => ({
 
 vi.mock("./service", () => serviceMock);
 
-import { getModel, listModels } from "./controller";
+import { availability, getModel, listModels } from "./controller";
 
 function createResponse() {
   const json = vi.fn();
@@ -74,4 +74,13 @@ describe("catalog controller", () => {
     expect(status).toHaveBeenCalledWith(200);
     expect(json).toHaveBeenCalledWith({ model: sampleModel });
   });
+});
+
+it("returns only enabled model slugs and prevents stale availability", async () => {
+  serviceMock.listActiveModels.mockResolvedValue([sampleModel]);
+  const json = vi.fn();
+  const set = vi.fn(() => ({ json }));
+  await availability({} as Request, { set } as unknown as Response);
+  expect(set).toHaveBeenCalledWith("Cache-Control", "no-store");
+  expect(json).toHaveBeenCalledWith({ slugs: [sampleModel.slug] });
 });

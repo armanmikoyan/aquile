@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Link } from "@/components/link";
+import { StudioLink } from "@/components/page-header/studio-link";
 import {
-  ArrowUpRightIcon as ArrowUpRight,
   ArrowsDownUpIcon as ArrowsDownUp,
   CaretDownIcon as CaretDown,
   CheckIcon as Check,
@@ -54,14 +53,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
           </>
         }
         description={PRICING_COPY.rates.description}
-        action={
-          <Button asChild variant="quiet" className="hidden sm:flex">
-            <Link href={`/create/${filter}`}>
-              {PRICING_COPY.rates.action[filter]}
-              <ArrowUpRight weight="bold" className="size-3.5" />
-            </Link>
-          </Button>
-        }
+        action={<StudioLink kind={filter} label={PRICING_COPY.rates.action[filter]} className="hidden sm:flex" />}
       />
 
       <div className="mt-3 flex flex-col gap-2 sm:mt-5 sm:flex-row sm:items-center sm:justify-between">
@@ -80,12 +72,12 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
               variant="secondary"
               size="lg"
               aria-label={`${PRICING_COPY.rates.sortLabel}: ${activeSort.label}`}
-              className="w-full justify-between gap-2 sm:w-auto lg:h-8"
+              className="h-auto min-h-9 w-full justify-between gap-2 py-2 sm:w-auto lg:min-h-8"
             >
               <span className="flex min-w-0 items-center gap-1.5">
                 <ArrowsDownUp weight="bold" className="size-3.5 text-muted-foreground" />
                 <span className="text-muted-foreground">{PRICING_COPY.rates.sort}:</span>
-                <span className="truncate">{activeSort.label}</span>
+                <span className="whitespace-normal text-left">{activeSort.label}</span>
               </span>
               <CaretDown weight="bold" className="size-3 text-muted-foreground/80" />
             </Button>
@@ -111,7 +103,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
       </div>
 
       <div className="mt-2 overflow-hidden rounded-2xl border border-border bg-surface sm:mt-4">
-        <div className="grid grid-cols-[minmax(0,1fr)_12rem] sm:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)_40%] sm:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
           <span className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">Model</span>
           <span className="rounded-t-2xl border-x border-border bg-surface-inset/70 px-3 py-2.5 text-right text-xs font-medium text-foreground sm:px-4">
             Price

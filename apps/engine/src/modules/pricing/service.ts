@@ -6,7 +6,7 @@ import type { PricingRate, Quote, QuoteRequest } from "./types";
 import { buildQuote, buildRates } from "./utils";
 
 export async function listRates(models: readonly CatalogModel[]): Promise<PricingRate[]> {
-  const prices = await repository.listActiveByModelIds(models.map((model) => model.id));
+  const prices = repository.listActivePrices(models);
 
   return buildRates(models, prices);
 }
@@ -17,7 +17,7 @@ export async function calculateQuote(request: QuoteRequest, inputs?: readonly In
   }
 
   const model = await catalog.validateGenerationSettings(request.modelId, request.settings, inputs);
-  const price = await repository.findActiveByModelId(model.id);
+  const price = repository.findActivePrice(model);
 
   if (!price) {
     throw notFound("This model has no active price.");

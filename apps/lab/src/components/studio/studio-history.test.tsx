@@ -14,6 +14,9 @@ import { generationToRender } from "./utils";
 const getGenerationsMock = vi.hoisted(() => vi.fn());
 const deleteGenerationMock = vi.hoisted(() => vi.fn());
 
+vi.mock("./hooks/use-model-availability", () => ({
+  useModelAvailability: () => ({ checking: false, unavailable: false }),
+}));
 vi.mock("./actions", () => ({
   submitGeneration: vi.fn(),
   readStudioBalance: vi.fn().mockResolvedValue(null),

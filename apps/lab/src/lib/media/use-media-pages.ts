@@ -13,9 +13,10 @@ export function useMediaPages(source: Source, initial: MediaItem[], initialCurso
   const [next, setNext] = useState<string | null>();
   const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle");
   const requested = useRef<string | null | undefined>(undefined);
+  const completed = useRef(new Set<string>());
   const first = !!lazyOwner && initialCursor === null && next === undefined;
   const cursor = next === undefined ? initialCursor : next;
-  const items = useMemo(() => appendUniqueMedia(initial, more), [initial, more]);
+  const items = useMemo(() => appendUniqueMedia(appendUniqueMedia([], initial), more), [initial, more]);
 
   const add = useCallback((item: MediaItem) => {
     setMore((current) => appendUniqueMedia(current, [item]));
@@ -37,7 +38,8 @@ export function useMediaPages(source: Source, initial: MediaItem[], initialCurso
       }
 
       setMore((current) => appendUniqueMedia(current, page.items));
-      setNext(page.nextCursor !== cursor ? page.nextCursor : null);
+      if (cursor) completed.current.add(cursor);
+      setNext(page.nextCursor && !completed.current.has(page.nextCursor) ? page.nextCursor : null);
       setStatus("idle");
     } catch {
       setStatus("failed");

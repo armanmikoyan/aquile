@@ -8,10 +8,12 @@ import { PRICING_COPY } from "./constants";
 import { modelStudioHref } from "./utils";
 import type { PricingModelRowProps } from "./types";
 
-const UNIT_LABELS: Record<"per_second" | "per_image" | "per_render", string> = {
+const UNIT_LABELS: Record<import("@/lib/catalog/types").PriceUnit, string> = {
   per_second: PRICING_COPY.rates.perSecond,
   per_image: PRICING_COPY.rates.perImage,
   per_render: PRICING_COPY.rates.perRender,
+  per_character: "/ character",
+  per_byte: "/ UTF-8 byte",
 };
 
 export function PricingModelRow({
@@ -21,11 +23,11 @@ export function PricingModelRow({
   return (
     <Link
       href={modelStudioHref(kind, model, rawResolution)}
-      className="group relative grid grid-cols-[minmax(0,1fr)_12rem] items-center bg-surface outline-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_20rem]"
+      className="group relative grid grid-cols-[minmax(0,1fr)_40%] items-center bg-surface outline-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_20rem]"
     >
       <div className="flex min-w-0 items-center gap-2.5 px-3 py-2.5 sm:px-4">
-        <ModelLogo vendor={model.vendor} className="size-4.5" />
-        <h3 className="truncate text-sm font-medium tracking-[-0.01em] underline-offset-4 group-hover:underline group-focus-visible:underline">
+        <ModelLogo vendor={model.vendor} className="size-4.5 shrink-0" />
+        <h3 className="min-w-0 wrap-anywhere text-xs sm:text-sm font-medium tracking-[-0.01em] underline-offset-4 group-hover:underline group-focus-visible:underline">
           {model.displayName}
           {resolution ? (
             <span className="font-normal text-muted-foreground">
@@ -38,7 +40,7 @@ export function PricingModelRow({
 
       <div
         className={cn(
-          "flex h-full items-center justify-end gap-1.5 border-x border-border bg-surface-inset/70 px-3 py-2.5 text-right whitespace-nowrap text-foreground sm:px-4",
+          "flex h-full items-center justify-end gap-1.5 border-x border-border bg-surface-inset/70 px-3 py-2.5 text-right max-sm:flex-col max-sm:items-end max-sm:justify-center max-sm:gap-0 text-foreground sm:px-4",
           isLast && "rounded-b-2xl",
         )}
       >

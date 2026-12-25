@@ -193,6 +193,24 @@ describe("pricing utils", () => {
     });
   });
 
+  it("measures speech from submitted text without storing it in quotes", () => {
+    const request: QuoteRequest = {
+      ...videoRequest,
+      prompt: "a🎵",
+      textUnits: 1,
+      settings: { mode: "audio", resolution: "MP3", aspectRatio: "1:1" },
+    };
+    const price = { ...videoPrice, unit: "per_byte" as const, unitPriceMicros: 23 };
+    const quote = buildQuote(request, videoModel, price, new Date());
+    expect(quote).toMatchObject({ units: 5, totalMicros: 115 });
+    expect(quote).not.toHaveProperty("prompt");
+    expect(
+      buildQuote(request, videoModel, { ...price, unit: "per_character", unitPriceMicros: 150 }, new Date()),
+    ).toMatchObject({ units: 2, totalMicros: 300 });
+    expect(() =>
+      buildQuote({ ...request, prompt: null, textUnits: undefined }, videoModel, price, new Date()),
+    ).toThrow();
+  });
   it("applies setting multipliers before the percentage discount", () => {
     const price: ModelPrice = {
       ...videoPrice,

@@ -43,6 +43,9 @@ class InViewObserver {
   }
 }
 
+vi.mock("./hooks/use-model-availability", () => ({
+  useModelAvailability: () => ({ checking: false, unavailable: false }),
+}));
 vi.mock("@/components/auth/hooks", () => ({
   useSessionUser: () => ({
     user: authMock.signedIn ? { id: "user-1", email: "test@example.com" } : null,

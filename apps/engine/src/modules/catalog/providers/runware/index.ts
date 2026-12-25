@@ -1,3 +1,6 @@
+import { isDeepStrictEqual } from "node:util";
+import { prices } from "@/shared/rate-card";
+import { pinnedModels } from "../../manifest";
 import { logger } from "@/infra/logger";
 import { httpError } from "@/shared/utils";
 import { RUNWARE_MODEL_INDEX_URL, RUNWARE_PROVIDER, RUNWARE_SCHEMA_BATCH_SIZE, RUNWARE_TIMEOUT_MS } from "./constants";
@@ -29,7 +32,27 @@ export const runwareAdapter = {
             const schema = await requestJson<RunwareModelSchema>(url);
             if (schema.info["x-air-id"] !== providerModelKey)
               throw httpError(502, "Unexpected Runware schema identity.");
-            return toSyncUpdate(providerModelKey, schema);
+            const update = toSyncUpdate(providerModelKey, schema);
+            const pinned = pinnedModels.find((model) => model.providerModelKey === providerModelKey);
+            if (pinned) {
+              const pricing = schema.info["x-pricing"];
+              const rates =
+                pricing?.rates?.map(({ amount, unit, label }) =>
+                  label === undefined ? { amount, unit } : { amount, unit, label },
+                ) ?? [];
+              const ratesChanged =
+                pricing?.currency !== "USD" || !isDeepStrictEqual(rates, prices[pinned.slug].providerRates);
+              const settingsChanged = !isDeepStrictEqual(update.capabilities, {
+                ...pinned.capabilities,
+                presets: pinned.presets,
+              });
+              if (ratesChanged || settingsChanged)
+                logger.warn(
+                  { providerModelKey, ratesChanged, settingsChanged },
+                  "Runware changed. Review pinned catalog before updating rates or settings",
+                );
+            }
+            return update;
           } catch (error) {
             logger.warn({ err: error, providerModelKey }, "Keeping previous Runware model after failed lookup");
             return null;
