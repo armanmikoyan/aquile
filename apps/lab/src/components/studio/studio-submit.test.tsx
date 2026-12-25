@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/ui/tooltip";
+import { useMobile } from "@/hooks/use-mobile";
 import { testMediaItems } from "@/test/fixtures/media";
 import { testModels } from "@/test/fixtures/catalog";
 import type { MediaItem } from "@/lib/media/types";
@@ -52,6 +53,10 @@ vi.mock("@/components/auth/hooks", () => ({
     loading: false,
   }),
   useLoginHref: () => "/login",
+}));
+vi.mock("@/hooks/use-mobile", async (original) => ({
+  ...(await original<typeof import("@/hooks/use-mobile")>()),
+  useMobile: vi.fn(() => false),
 }));
 
 vi.mock("./actions", () => ({
@@ -193,6 +198,7 @@ async function generate(mode: GenerationMode = "video", text = "a lighthouse") {
 describe("studio generation submit", () => {
   beforeEach(() => {
     authMock.signedIn = true;
+    vi.mocked(useMobile).mockReturnValue(false);
     window.sessionStorage.clear();
     resetLiveBalance();
     readBalanceMock.mockReset().mockResolvedValue(null);
@@ -877,6 +883,7 @@ describe("studio generation submit", () => {
 
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
 
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
 
@@ -900,6 +907,7 @@ describe("studio generation submit", () => {
 
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
 
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
 
@@ -1071,6 +1079,83 @@ describe("studio generation submit", () => {
     await userEvent.keyboard("{Enter}");
 
     expect(prompt).toHaveValue("@Image 1 ");
+  });
+
+  it("keeps the keyboard closed when opening @ references on mobile", async () => {
+    vi.mocked(useMobile).mockReturnValue(true);
+    renderStudio();
+    await selectTask("Create Video");
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    await userEvent.click(screen.getByRole("button", { name: "@assets" }));
+
+    expect(screen.getByRole("listbox", { name: "Attached references" })).toBeInTheDocument();
+    expect(prompt).toHaveValue("@");
+    expect(prompt).not.toHaveFocus();
+  });
+
+  it("only closes the open popover when clicking another control", async () => {
+    renderStudio();
+
+    await userEvent.click(screen.getByRole("button", { name: "Aquile Motion 2" }));
+    expect(await screen.findByRole("dialog", { name: "Choose a model" })).toBeInTheDocument();
+
+    const taskGroup = screen.getByRole("group", { name: /Studio$/ });
+    const taskTrigger = within(taskGroup).getByRole("button");
+    await userEvent.click(taskTrigger);
+
+    expect(screen.queryByRole("dialog", { name: "Choose a model" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitemradio", { name: "Create Video" })).not.toBeInTheDocument();
+
+    await userEvent.click(taskTrigger);
+    expect(await screen.findByRole("menuitemradio", { name: "Create Video" })).toBeInTheDocument();
+  });
+
+  it("keeps @ references open when the prompt loses focus", async () => {
+    renderStudio();
+    await selectTask("Create Video");
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    await userEvent.type(prompt, "use @");
+    expect(screen.getByRole("listbox", { name: "Attached references" })).toBeInTheDocument();
+
+    fireEvent.blur(prompt);
+
+    expect(prompt).toHaveValue("use @");
+    expect(screen.getByRole("listbox", { name: "Attached references" })).toBeInTheDocument();
+  });
+
+  it("closes @ references when clicking outside the picker", async () => {
+    vi.mocked(useMobile).mockReturnValue(true);
+    renderStudio();
+    await selectTask("Create Video");
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    const trigger = screen.getByRole("button", { name: "@assets" });
+    await userEvent.click(trigger);
+    expect(screen.getByRole("listbox", { name: "Attached references" })).toBeInTheDocument();
+
+    await userEvent.click(trigger);
+    expect(screen.queryByRole("listbox", { name: "Attached references" })).not.toBeInTheDocument();
+
+    await userEvent.click(trigger);
+    expect(screen.getByRole("listbox", { name: "Attached references" })).toBeInTheDocument();
+
+    const modelTrigger = screen.getByRole("button", { name: "Aquile Motion 2" });
+    await userEvent.click(modelTrigger);
+    expect(screen.queryByRole("listbox", { name: "Attached references" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Choose a model" })).not.toBeInTheDocument();
+
+    await userEvent.click(modelTrigger);
+    expect(await screen.findByRole("dialog", { name: "Choose a model" })).toBeInTheDocument();
   });
 
   it("routes a short balance to top-ups", async () => {

@@ -6,6 +6,7 @@ import * as React from "react";
 import { cn } from "cn";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { CaretRightIcon as ChevronRightIcon } from "@phosphor-icons/react/ssr";
+import { OverlayLayerContext, useOverlayElement, useOverlayLayer } from "./overlay-layer";
 
 type DropdownMenuState = {
   open: boolean;
@@ -33,19 +34,22 @@ function DropdownMenu({
     },
     [controlled, onOpenChange, open],
   );
+  const register = useOverlayLayer(open, (next) => setOpen(next));
 
   const state = React.useMemo(() => ({ open, setOpen }), [open, setOpen]);
 
   return (
-    <DropdownMenuStateContext.Provider value={state}>
-      <DropdownMenuPrimitive.Root
-        data-slot="dropdown-menu"
-        {...props}
-        modal={mobile || props.modal}
-        open={open}
-        onOpenChange={setOpen}
-      />
-    </DropdownMenuStateContext.Provider>
+    <OverlayLayerContext.Provider value={register}>
+      <DropdownMenuStateContext.Provider value={state}>
+        <DropdownMenuPrimitive.Root
+          data-slot="dropdown-menu"
+          {...props}
+          modal={mobile || props.modal}
+          open={open}
+          onOpenChange={setOpen}
+        />
+      </DropdownMenuStateContext.Provider>
+    </OverlayLayerContext.Provider>
   );
 }
 
@@ -89,12 +93,15 @@ function DropdownMenuContent({
   className,
   align = "start",
   sideOffset = 4,
+  ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   const menu = React.useContext(DropdownMenuStateContext);
+  const contentRef = useOverlayElement<HTMLDivElement>(ref);
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
+        ref={contentRef}
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         align={align}
@@ -260,10 +267,13 @@ function DropdownMenuSubTrigger({
 
 function DropdownMenuSubContent({
   className,
+  ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  const contentRef = useOverlayElement<HTMLDivElement>(ref);
   return (
     <DropdownMenuPrimitive.SubContent
+      ref={contentRef}
       data-slot="dropdown-menu-sub-content"
       className={cn(
         "bg-surface-raised shadow-floating z-50 min-w-24 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-lg p-1 text-xs text-foreground duration-150 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",

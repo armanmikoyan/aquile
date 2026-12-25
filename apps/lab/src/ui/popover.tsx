@@ -5,10 +5,40 @@ import { useMobile } from "@/hooks/use-mobile";
 import * as React from "react";
 import { cn } from "cn";
 import { Popover as PopoverPrimitive } from "radix-ui";
+import { OverlayLayerContext, useOverlayElement, useOverlayLayer } from "./overlay-layer";
 
-function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+function Popover({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   const mobile = useMobile();
-  return <PopoverPrimitive.Root data-slot="popover" {...props} modal={mobile || props.modal} />;
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const controlled = openProp !== undefined;
+  const open = controlled ? openProp : uncontrolledOpen;
+
+  const setOpen = React.useCallback<React.Dispatch<React.SetStateAction<boolean>>>(
+    (value) => {
+      const next = typeof value === "function" ? value(open) : value;
+      if (!controlled) setUncontrolledOpen(next);
+      onOpenChange?.(next);
+    },
+    [controlled, onOpenChange, open],
+  );
+  const register = useOverlayLayer(open, (next) => setOpen(next));
+
+  return (
+    <OverlayLayerContext.Provider value={register}>
+      <PopoverPrimitive.Root
+        data-slot="popover"
+        {...props}
+        open={open}
+        onOpenChange={setOpen}
+        modal={mobile || props.modal}
+      />
+    </OverlayLayerContext.Provider>
+  );
 }
 
 function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
@@ -24,11 +54,14 @@ function PopoverContent({
   className,
   align = "center",
   sideOffset = 4,
+  ref,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  const contentRef = useOverlayElement<HTMLDivElement>(ref);
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        ref={contentRef}
         data-slot="popover-content"
         align={align}
         sideOffset={sideOffset}

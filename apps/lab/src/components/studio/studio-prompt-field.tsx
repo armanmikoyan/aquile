@@ -4,6 +4,7 @@ import { SheetHandle } from "@/ui/sheet-handle";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MediaPoster } from "@/components/media-poster";
+import { useMobile } from "@/hooks/use-mobile";
 import { Textarea } from "@/ui/textarea";
 import { cn } from "cn";
 import { STUDIO_COPY } from "./constants";
@@ -60,7 +61,10 @@ export function StudioPromptField({
   "assets" | "inputs" | "mode" | "presets" | "prompt" | "setPrompt" | "task" | "taskFields" | "taskSlots" | "validation"
 >) {
   const invalid = studio.validation.prompt && !studio.prompt.trim() && studio.inputs.length === 0;
+  const mobile = useMobile();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const closeOnTriggerClick = useRef(false);
+  const suppressNextClick = useRef(false);
   const [mention, setMention] = useState<Mention | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [menuRect, setMenuRect] = useState<MenuRect | null>(null);
@@ -93,6 +97,48 @@ export function StudioPromptField({
       window.removeEventListener("scroll", update, true);
     };
   }, [mention]);
+
+  useEffect(() => {
+    function reset() {
+      suppressNextClick.current = false;
+    }
+
+    function handleClick(event: MouseEvent) {
+      if (!suppressNextClick.current) return;
+      suppressNextClick.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    document.addEventListener("pointerdown", reset, true);
+    document.addEventListener("click", handleClick, true);
+    window.addEventListener("pointercancel", reset, true);
+
+    return () => {
+      document.removeEventListener("pointerdown", reset, true);
+      document.removeEventListener("click", handleClick, true);
+      window.removeEventListener("pointercancel", reset, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Element && target.closest("[data-reference-picker], [data-reference-trigger]")) return;
+
+      // Dismiss only: the click that closes the picker should not activate anything underneath.
+      suppressNextClick.current = true;
+      event.preventDefault();
+      event.stopPropagation();
+      setMention(null);
+      setMenuRect(null);
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    return () => document.removeEventListener("pointerdown", handlePointerDown, true);
+  }, [open]);
 
   useEffect(() => {
     const current = referenceEntries(inputs, assets, presets);
@@ -159,10 +205,14 @@ export function StudioPromptField({
     const start = cursor + space.length;
     const next = `${before}${space}@${studio.prompt.slice(cursor)}`;
 
+    // On touch devices the native keyboard would cover the reference picker.
+    if (mobile) textarea?.blur();
     studio.setPrompt(next);
     setMention({ start, end: start + 1, query: "" });
     setMenuRect(measureMenu(textarea));
     setActiveIndex(0);
+
+    if (mobile) return;
 
     requestAnimationFrame(() => {
       if (!textarea) return;
@@ -279,10 +329,6 @@ export function StudioPromptField({
               setActiveIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            onBlur={() => {
-              setMention(null);
-              setMenuRect(null);
-            }}
             placeholder={
               hasReferences
                 ? `${STUDIO_COPY.controls.placeholders[studio.mode]}\n${STUDIO_COPY.controls.referenceOrder}`
@@ -300,7 +346,19 @@ export function StudioPromptField({
           {hasReferences ? (
             <button
               type="button"
-              onClick={openMentions}
+              data-reference-trigger
+              onPointerDown={() => {
+                closeOnTriggerClick.current = open;
+              }}
+              onClick={() => {
+                if (closeOnTriggerClick.current) {
+                  closeOnTriggerClick.current = false;
+                  setMention(null);
+                  setMenuRect(null);
+                  return;
+                }
+                openMentions();
+              }}
               className="absolute bottom-2 left-3 z-20 inline-flex h-7 items-center rounded-full bg-foreground/10 px-2.5 tabular-nums text-2xs text-muted-foreground transition-colors hover:bg-foreground/15 hover:text-foreground after:absolute after:-inset-y-2 after:inset-x-0"
             >
               {STUDIO_COPY.controls.referenceAssets}
