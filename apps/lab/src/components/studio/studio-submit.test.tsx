@@ -1084,19 +1084,12 @@ describe("studio generation submit", () => {
   it("keeps the keyboard closed when opening @ references on mobile", async () => {
     vi.mocked(useMobile).mockReturnValue(true);
     renderStudio();
-<<<<<<< HEAD
     await userEvent.click(screen.getByRole("button", { name: "Studio settings" }));
     expect(screen.queryByText("Task")).not.toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     await userEvent.click(screen.getByRole("button", { name: "Done" }));
     await userEvent.keyboard("{Escape}");
-=======
-    await selectTask("Create Video");
-    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
-    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
-    await userEvent.click(screen.getByRole("button", { name: "Done" }));
->>>>>>> af851f5 (fix: @assets covered by native keyboard)
 
     const prompt = screen.getByRole("textbox", { name: "Prompt" });
     await userEvent.click(screen.getByRole("button", { name: "@assets" }));
