@@ -71,7 +71,6 @@ export const PRICING_COPY = {
     unavailable: "Model rates are unavailable right now. Try again in a moment.",
     from: "From",
     volume: "Volume",
-    action: { video: "Open video studio", image: "Open image studio", audio: "Open audio studio" },
     loadMore: "Load more models",
     filterLabel: "Model type",
     sortLabel: "Sort models",

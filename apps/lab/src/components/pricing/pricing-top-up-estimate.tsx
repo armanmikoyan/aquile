@@ -83,8 +83,9 @@ export function PricingTopUpEstimate({
             const next = models.find((model) => model.id === id);
             if (next) setSelectedSlug(next.slug);
           }}
-          side="left"
-          align="center"
+          side="bottom"
+          align="start"
+          className="w-[26rem]"
         >
           <button
             type="button"
