@@ -17,15 +17,6 @@ export interface ModelPrice {
   updatedAt: string;
 }
 
-export interface ModelPriceRow {
-  id: string;
-  model_id: string;
-  unit_price_micros: string | number;
-  pricing_rules: unknown;
-  active: boolean;
-  updated_at: string;
-}
-
 export interface PriceTotals {
   subtotalMicros: number;
   discountMicros: number;

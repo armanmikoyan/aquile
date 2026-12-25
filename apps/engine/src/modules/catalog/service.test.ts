@@ -35,8 +35,6 @@ const videoModel: CatalogModelWithCost = {
     tasks: [],
     inputSlots: [],
   },
-  providerCostMicros: 55_000,
-  providerCostUnit: "per_second",
   active: true,
   updatedAt: "2026-11-24T12:00:00.000Z",
 };
@@ -59,8 +57,6 @@ const imageModel: CatalogModelWithCost = {
     tasks: [],
     inputSlots: [],
   },
-  providerCostMicros: 40_000,
-  providerCostUnit: "per_image",
   active: true,
   updatedAt: "2026-11-24T12:00:00.000Z",
 };
@@ -71,34 +67,32 @@ describe("catalog service", () => {
     clearProviderAdapters();
   });
 
-  it("lists active models, filters by mode, and toggles upstream costs via includeCost", async () => {
+  it("lists active models and filters by mode", async () => {
     repositoryMock.listActive.mockResolvedValue([videoModel, imageModel]);
 
     const models = await service.listActiveModels();
 
     expect(models).toHaveLength(2);
-    expect(models[0]).not.toHaveProperty("providerCostMicros");
-    expect(models[0]).not.toHaveProperty("providerCostUnit");
+    expect(models[0]).not.toHaveProperty("presets");
 
-    const videoWithCosts = await service.listActiveModels("video", true);
+    const videos = await service.listActiveModels("video");
 
-    expect(videoWithCosts).toHaveLength(1);
-    expect(videoWithCosts[0]).toMatchObject({ providerCostMicros: 55_000 });
+    expect(videos).toHaveLength(1);
 
     await expect(service.listActiveModels("3d")).rejects.toMatchObject({ status: 400 });
   });
 
-  it("looks up by UUID or slug, hides inactive models publicly, and includes costs when requested", async () => {
+  it("looks up by UUID or slug and hides inactive models publicly", async () => {
     repositoryMock.findBySlug.mockResolvedValue(videoModel);
 
     const found = await service.getModel("aquile-motion-2");
 
     expect(found.id).toBe(videoModel.id);
-    expect(found).not.toHaveProperty("providerCostMicros");
+    expect(found).not.toHaveProperty("presets");
 
-    const withCost = await service.getStoredModel("aquile-motion-2");
+    const stored = await service.getStoredModel("aquile-motion-2");
 
-    expect(withCost).toMatchObject({ providerCostMicros: 55_000 });
+    expect(stored).toMatchObject({ id: videoModel.id });
 
     repositoryMock.findById.mockResolvedValue({ ...videoModel, active: false });
 
@@ -130,7 +124,7 @@ describe("catalog service", () => {
       audio: true,
     });
 
-    expect(valid).toMatchObject({ id: videoModel.id, providerCostMicros: 55_000 });
+    expect(valid).toMatchObject({ id: videoModel.id });
 
     await expect(
       service.validateGenerationSettings(videoModel.slug, {
@@ -162,14 +156,13 @@ describe("catalog service", () => {
           vendor: null,
           active: true,
           capabilities: null,
-          cost: { micros: 52_000, unit: "per_second" },
         },
       ]),
     };
 
     service.registerProviderAdapter(adapter);
     repositoryMock.listAll.mockResolvedValue([videoModel]);
-    const synced = { ...videoModel, providerCostMicros: 52_000 };
+    const synced = { ...videoModel, name: "Aquile Motion 2 Synced" };
     repositoryMock.upsertProviderModels.mockResolvedValue([synced]);
 
     const result = await service.syncFromProvider("aquile");
@@ -179,7 +172,6 @@ describe("catalog service", () => {
     expect(repositoryMock.upsertProviderModels).toHaveBeenCalledWith([
       expect.objectContaining({
         slug: videoModel.slug,
-        providerCostMicros: 52_000,
       }),
     ]);
   });

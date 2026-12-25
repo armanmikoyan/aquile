@@ -22,10 +22,6 @@ export const GENERATION_TASKS = [
 /** The parts an input asset can play; each maps to one provider input field. */
 export const INPUT_ROLES = ["first_frame", "last_frame", "reference_image", "source_video"] as const;
 
-export const PROVIDER_COST_UNITS = ["per_second", "per_image"] as const;
-
-export const DEFAULT_PROVIDER_COST_UNIT = PROVIDER_COST_UNITS[1];
-
 /** Which input roles a task must be given, so the engine can reject an incomplete job. */
 export const TASK_INPUT_ROLES: Readonly<
   Record<(typeof GENERATION_TASKS)[number], readonly (typeof INPUT_ROLES)[number][]>

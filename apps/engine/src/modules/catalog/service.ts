@@ -15,17 +15,14 @@ import {
   type InputWithKind,
 } from "./utils";
 
-export async function listActiveModels(
-  mode?: string,
-  includeCost: boolean = false,
-): Promise<CatalogModel[] | CatalogModelWithCost[]> {
+export async function listActiveModels(mode?: string): Promise<CatalogModel[]> {
   if (mode !== undefined && mode !== "" && !isGenerationMode(mode)) {
     throw badRequest(`Invalid mode. Expected one of: ${GENERATION_MODES.join(", ")}.`);
   }
 
   const models = filterModelsByMode(await repository.listActive(), isGenerationMode(mode) ? mode : undefined);
 
-  return includeCost ? models : models.map(toPublicModel);
+  return models.map(toPublicModel);
 }
 
 export async function getModel(idOrSlug: string): Promise<CatalogModel> {

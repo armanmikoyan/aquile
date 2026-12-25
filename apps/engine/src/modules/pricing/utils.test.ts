@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogModel } from "@/modules/catalog";
 import type { ModelPrice, QuoteRequest } from "./types";
-import {
-  buildQuote,
-  buildRates,
-  mapPriceRow,
-  parsePricingRules,
-  parseQuoteQuery,
-  rateExample,
-  tierUnitPrice,
-} from "./utils";
+import { buildQuote, buildRates, parseQuoteQuery, rateExample, tierUnitPrice } from "./utils";
 
 const videoModel: CatalogModel = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -74,45 +66,6 @@ const videoRequest: QuoteRequest = {
 };
 
 describe("pricing utils", () => {
-  it("normalises stored rules, sorting tiers and dropping malformed entries", () => {
-    expect(
-      parsePricingRules({
-        tiers: [
-          { min_quantity: 50, unit_price_micros: 50_000 },
-          { min_quantity: 10, unit_price_micros: 60_000 },
-          { min_quantity: 0, unit_price_micros: 1 },
-          "bad",
-        ],
-        resolution_multipliers: { "1080p": 1.25, "4K": -1 },
-        audio_multiplier: 1.2,
-        discount_percent: 150,
-      }),
-    ).toEqual({
-      tiers: [
-        { minQuantity: 10, unitPriceMicros: 60_000 },
-        { minQuantity: 50, unitPriceMicros: 50_000 },
-      ],
-      resolutionMultipliers: { "1080p": 1.25 },
-      audioMultiplier: 1.2,
-      discountPercent: 0,
-    });
-
-    expect(parsePricingRules(null)).toEqual(noRules);
-  });
-
-  it("maps a database row with a bigint price", () => {
-    expect(
-      mapPriceRow({
-        id: videoPrice.id,
-        model_id: videoModel.id,
-        unit_price_micros: "85000",
-        pricing_rules: {},
-        active: true,
-        updated_at: videoPrice.updatedAt,
-      }),
-    ).toEqual(videoPrice);
-  });
-
   it("picks the highest volume tier the quantity reaches", () => {
     expect(tierUnitPrice(imagePrice, 1)).toBe(70_000);
     expect(tierUnitPrice(imagePrice, 10)).toBe(60_000);

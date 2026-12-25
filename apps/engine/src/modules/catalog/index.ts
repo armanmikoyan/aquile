@@ -29,7 +29,6 @@ export type {
   ModelCapabilities,
   ModelInputKind,
   ModelVendor,
-  ProviderCostUnit,
   SizePreset,
   UpsertProviderModelInput,
 } from "./types";

@@ -5,7 +5,6 @@ export interface ProviderSyncTarget {
   name: string;
   summary: string;
   providerModelKey: string;
-  providerCostMicros: number;
   active: boolean;
 }
 
@@ -30,11 +29,6 @@ export interface ProviderCapabilities {
   inputSlots: ProviderInputSlot[];
 }
 
-export interface ProviderCost {
-  micros: number;
-  unit: string;
-}
-
 export interface ProviderVendor {
   id: string;
   name: string;
@@ -46,11 +40,10 @@ export interface ProviderSyncUpdate {
   providerModelKey: string;
   active: boolean;
   capabilities: ProviderCapabilities | null;
-  cost: ProviderCost | null;
   vendor: ProviderVendor | null;
 }
 
-/** Adapter contract for syncing upstream model availability, capabilities and cost. */
+/** Adapter contract for syncing upstream model availability and capabilities. */
 export interface CatalogProviderAdapter {
   readonly provider: string;
   fetchModelUpdates(targets: readonly ProviderSyncTarget[]): Promise<ProviderSyncUpdate[]>;

@@ -29,8 +29,6 @@ const videoModel: CatalogModelWithCost = {
     tasks: [],
     inputSlots: [],
   },
-  providerCostMicros: 55_000,
-  providerCostUnit: "per_second",
   active: true,
   updatedAt: "2026-11-24T12:00:00.000Z",
 };
@@ -53,8 +51,6 @@ const imageModel: CatalogModelWithCost = {
     tasks: [],
     inputSlots: [],
   },
-  providerCostMicros: 40_000,
-  providerCostUnit: "per_image",
   active: true,
   updatedAt: "2026-11-24T12:00:00.000Z",
 };
@@ -65,7 +61,7 @@ describe("catalog utils", () => {
     { resolution: "1080p", aspectRatio: "16:9", width: 1920, height: 1080 },
   ];
 
-  it("maps a database row and parses bigint provider cost strings", () => {
+  it("maps a database row", () => {
     const row: ModelRow = {
       id: videoModel.id,
       slug: videoModel.slug,
@@ -85,8 +81,6 @@ describe("catalog utils", () => {
       durations_seconds: [4, 5, 6, 8, 12],
       aspect_ratios: ["16:9", "9:16", "1:1"],
       supports_audio: true,
-      provider_cost_micros: "55000",
-      provider_cost_unit: "per_second",
       sort_order: 10,
       active: true,
       provider_available: true,
@@ -98,12 +92,10 @@ describe("catalog utils", () => {
     expect(mapModelRow({ ...row, provider_available: false }).active).toBe(false);
   });
 
-  it("strips upstream provider cost fields when converting to public model", () => {
+  it("strips internal presets when converting to public model", () => {
     const publicModel = toPublicModel({ ...videoModel, presets });
 
     expect(publicModel).not.toHaveProperty("presets");
-    expect(publicModel).not.toHaveProperty("providerCostMicros");
-    expect(publicModel).not.toHaveProperty("providerCostUnit");
     expect(publicModel.slug).toBe("aquile-motion-2");
     expect(publicModel.capabilities.audio).toBe(true);
     expect(publicModel.capabilities.aspectRatiosByResolution).toEqual({ "720p": ["9:16"], "1080p": ["16:9"] });
@@ -139,7 +131,7 @@ describe("catalog utils", () => {
     expect(filterModelsByProvider([videoModel, imageModel], "aquile")).toEqual([videoModel, imageModel]);
   });
 
-  it("takes upstream capabilities and cost but keeps the catalog's name and summary", () => {
+  it("takes upstream capabilities but keeps the catalog's name and summary", () => {
     const capabilities = { ...videoModel.capabilities, durationsSeconds: [4, 8] };
     const merged = mergeProviderUpdates(
       [videoModel, imageModel],
@@ -149,7 +141,6 @@ describe("catalog utils", () => {
           vendor: null,
           active: true,
           capabilities: { ...capabilities, presets },
-          cost: { micros: 52_000, unit: "per_second" },
         },
       ],
     );
@@ -164,14 +155,12 @@ describe("catalog utils", () => {
         vendor: null,
         capabilities,
         presets,
-        providerCostMicros: 52_000,
-        providerCostUnit: "per_second",
         active: true,
       },
     ]);
   });
 
-  it("drops upstream modes, inputs and cost units the catalog does not recognise", () => {
+  it("drops upstream modes and inputs the catalog does not recognise", () => {
     const [merged] = mergeProviderUpdates(
       [videoModel],
       [
@@ -180,29 +169,22 @@ describe("catalog utils", () => {
           vendor: null,
           active: true,
           capabilities: { ...videoModel.capabilities, modes: ["video", "3d"], inputs: ["image", "mesh"] },
-          cost: { micros: 10_000, unit: "per_megapixel" },
         },
       ],
     );
 
     expect(merged?.capabilities).toMatchObject({ modes: ["video"], inputs: ["image"] });
-    expect(merged).toMatchObject({
-      providerCostMicros: videoModel.providerCostMicros,
-      providerCostUnit: videoModel.providerCostUnit,
-    });
   });
 
-  it("keeps current capabilities and cost when the provider does not report them", () => {
+  it("keeps current capabilities when the provider does not report them", () => {
     const [merged] = mergeProviderUpdates(
       [{ ...videoModel, presets }],
-      [{ providerModelKey: videoModel.providerModelKey, active: false, capabilities: null, cost: null, vendor: null }],
+      [{ providerModelKey: videoModel.providerModelKey, active: false, capabilities: null, vendor: null }],
     );
 
     expect(merged).toMatchObject({
       capabilities: videoModel.capabilities,
       presets,
-      providerCostMicros: videoModel.providerCostMicros,
-      providerCostUnit: videoModel.providerCostUnit,
       active: false,
     });
   });

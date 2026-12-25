@@ -65,11 +65,6 @@ export interface RunwareInputSlot {
   max: number;
 }
 
-export interface RunwareCost {
-  micros: number;
-  unit: string;
-}
-
 export interface RunwareVendor {
   id: string;
   name: string;
@@ -80,6 +75,5 @@ export interface RunwareModelUpdate {
   providerModelKey: string;
   active: boolean;
   capabilities: RunwareCapabilities | null;
-  cost: RunwareCost | null;
   vendor: RunwareVendor | null;
 }

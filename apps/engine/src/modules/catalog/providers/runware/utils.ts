@@ -1,9 +1,7 @@
 import { isRecord, isWholeNumber } from "@/shared/utils";
 import type { SizePreset } from "../../types";
 import {
-  MICROS_PER_USD,
   RUNWARE_AUDIO_CAPABILITY,
-  RUNWARE_COST_UNITS,
   RUNWARE_LIVE_STATUS,
   RUNWARE_MODES,
   RUNWARE_MUSIC_MODELS,
@@ -15,7 +13,6 @@ import {
 } from "./constants";
 import type {
   RunwareCapabilities,
-  RunwareCost,
   RunwareInputSlot,
   RunwareModelSchema,
   RunwareModelUpdate,
@@ -215,25 +212,6 @@ export function toCapabilities(
   };
 }
 
-/**
- * The highest output rate, so a margin set against it holds at every resolution
- * and option. Input surcharges, such as per reference image, are left out.
- */
-export function toCost(schema: RunwareModelSchema): RunwareCost | null {
-  const pricing = schema.info["x-pricing"];
-
-  // Some models publish measured examples without a billable unit rate.
-  if (pricing?.currency !== "USD" || !Array.isArray(pricing.rates)) return null;
-
-  const rates = pricing.rates.filter((rate) => RUNWARE_COST_UNITS[rate.unit]);
-  const units = unique(rates.map((rate) => RUNWARE_COST_UNITS[rate.unit]));
-  const unit = units.length === 1 ? units[0] : undefined;
-
-  if (!unit) return null;
-
-  return { micros: Math.round(Math.max(...rates.map((rate) => rate.amount)) * MICROS_PER_USD), unit };
-}
-
 export function toVendor(schema: RunwareModelSchema): RunwareVendor | null {
   const creator = schema.info["x-creator"];
 
@@ -241,7 +219,7 @@ export function toVendor(schema: RunwareModelSchema): RunwareVendor | null {
 }
 
 export function toSyncUpdate(providerModelKey: string, schema: RunwareModelSchema | null): RunwareModelUpdate {
-  if (!schema) return { providerModelKey, active: false, capabilities: null, cost: null, vendor: null };
+  if (!schema) return { providerModelKey, active: false, capabilities: null, vendor: null };
 
   const capabilities = toCapabilities(schema, providerModelKey);
   const [mode] = capabilities.modes;
@@ -255,7 +233,6 @@ export function toSyncUpdate(providerModelKey: string, schema: RunwareModelSchem
     providerModelKey,
     active: schema.info["x-status"] === RUNWARE_LIVE_STATUS && supported,
     capabilities,
-    cost: toCost(schema),
     vendor: toVendor(schema),
   };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RunwareModelSchema, RunwareTaskSchema } from "./types";
-import { durationOptions, sizePresets, toCapabilities, toCost, toSyncUpdate, toVendor } from "./utils";
+import { durationOptions, sizePresets, toCapabilities, toSyncUpdate, toVendor } from "./utils";
 
 function schema(info: Partial<RunwareModelSchema["info"]>, task: RunwareTaskSchema = {}): RunwareModelSchema {
   return {
@@ -228,29 +228,6 @@ describe("runware utils", () => {
     expect(toCapabilities(seedream)).toMatchObject({ modes: ["image"], resolutions: ["1K", "2K"], audio: false });
   });
 
-  it("takes the highest rate as the upstream cost", () => {
-    expect(toCost(seedance)).toEqual({ micros: 158_990, unit: "per_second" });
-    expect(toCost(schema({ "x-pricing": { currency: "USD", rates: [{ amount: 0.03, unit: "output" }] } }))).toEqual({
-      micros: 30_000,
-      unit: "per_image",
-    });
-  });
-
-  it("leaves input surcharges out of the cost", () => {
-    const nanoBanana = schema({
-      "x-pricing": {
-        currency: "USD",
-        rates: [
-          { amount: 0.04657, unit: "output", label: "0.5K" },
-          { amount: 0.15295, unit: "output", label: "4K" },
-          { amount: 0.00028, unit: "inputImage" },
-        ],
-      },
-    });
-
-    expect(toCost(nanoBanana)).toEqual({ micros: 152_950, unit: "per_image" });
-  });
-
   it("reads the vendor from the model's creator", () => {
     const withCreator = schema({ "x-creator": { id: "google", name: "Google", logo: "https://assets/google.png" } });
 
@@ -258,28 +235,11 @@ describe("runware utils", () => {
     expect(toVendor(schema({}))).toBeNull();
   });
 
-  it("reports no cost when units are mixed or unknown", () => {
-    const flux = schema({
-      "x-pricing": {
-        currency: "USD",
-        rates: [
-          { amount: 0.03, unit: "outputMegapixel" },
-          { amount: 0.015, unit: "inputMegapixel" },
-        ],
-      },
-    });
-
-    expect(toCost(flux)).toBeNull();
-    expect(toCost(schema({}))).toBeNull();
-    expect(toCost(schema({ "x-pricing": { currency: "USD" } }))).toBeNull();
-  });
-
   it("marks a missing or retired model inactive", () => {
     expect(toSyncUpdate("vendor:gone@1", null)).toEqual({
       providerModelKey: "vendor:gone@1",
       active: false,
       capabilities: null,
-      cost: null,
       vendor: null,
     });
     expect(toSyncUpdate("vendor:model@1", schema({ "x-status": "deprecated" })).active).toBe(false);

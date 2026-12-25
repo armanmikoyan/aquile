@@ -67,11 +67,10 @@ describe("pricing service", () => {
     expect(repositoryMock.listActivePrices).toHaveBeenCalledWith([model]);
     expect(rates).toHaveLength(1);
     expect(rates[0]).toMatchObject({ modelId: model.id, unitPriceMicros: 85_000 });
-    expect(rates[0]).not.toHaveProperty("providerCostMicros");
   });
 
   it("quotes validated settings against the model's active price", async () => {
-    catalogMock.validateGenerationSettings.mockResolvedValue({ ...model, providerCostMicros: 55_000 });
+    catalogMock.validateGenerationSettings.mockResolvedValue(model);
     repositoryMock.findActivePrice.mockReturnValue(price);
 
     const quote = await service.calculateQuote(request);
@@ -79,7 +78,6 @@ describe("pricing service", () => {
     expect(catalogMock.validateGenerationSettings).toHaveBeenCalledWith(model.slug, request.settings, undefined);
     expect(repositoryMock.findActivePrice).toHaveBeenCalledWith(expect.objectContaining({ id: model.id }));
     expect(quote).toMatchObject({ modelId: model.id, totalMicros: 510_000, currency: "USD" });
-    expect(quote).not.toHaveProperty("providerCostMicros");
   });
 
   it("rejects an out-of-range quantity before reading the catalog", async () => {

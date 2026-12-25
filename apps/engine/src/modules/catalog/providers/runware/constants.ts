@@ -11,8 +11,6 @@ export const RUNWARE_LIVE_STATUS = "live";
 
 export const RUNWARE_AUDIO_CAPABILITY = "audio";
 
-export const MICROS_PER_USD = 1_000_000;
-
 export const RUNWARE_MODES: Readonly<Record<string, string>> = {
   "text-to-video": "video",
   "image-to-video": "video",
@@ -30,11 +28,6 @@ export const RUNWARE_TASKS: Readonly<Record<string, string>> = {
   "text-to-image": "text_to_image",
   "image-to-image": "image_to_image",
   "text-to-audio": "text_to_audio",
-};
-
-export const RUNWARE_COST_UNITS: Readonly<Record<string, string>> = {
-  durationSecond: "per_second",
-  output: "per_image",
 };
 
 /** Speech models get the text-to-speech task in addition to the provider tag. */

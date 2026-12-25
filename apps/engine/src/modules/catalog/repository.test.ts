@@ -25,8 +25,6 @@ const disabled: ModelRow = {
   aspect_ratios: ["3:2"],
   size_presets: [{ resolution: "0.5K", aspectRatio: "3:2", width: 632, height: 424 }],
   supports_audio: false,
-  provider_cost_micros: 0,
-  provider_cost_unit: "per_image",
   sort_order: 10,
   active: false,
   provider_available: true,

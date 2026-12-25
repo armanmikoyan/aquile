@@ -1,5 +1,4 @@
 import type { GenerationMode, ModelInputKind, ModelCapabilities, ModelVendor } from "@aquile/contracts/catalog";
-import type { PROVIDER_COST_UNITS } from "./constants";
 
 export type {
   GenerationMode,
@@ -10,9 +9,8 @@ export type {
   InputRole,
   InputSlot,
 } from "@aquile/contracts/catalog";
-export type ProviderCostUnit = (typeof PROVIDER_COST_UNITS)[number];
 
-/** Public model representation served to clients (never exposes upstream provider costs). */
+/** Public model representation served to clients. */
 export interface CatalogModel {
   id: string;
   slug: string;
@@ -37,8 +35,6 @@ export interface SizePreset {
 /** Internal read model shared with sibling modules such as pricing and generation. */
 export interface CatalogModelWithCost extends CatalogModel {
   presets?: readonly SizePreset[];
-  providerCostMicros: number;
-  providerCostUnit: ProviderCostUnit;
 }
 
 export interface ModelRow {
@@ -60,8 +56,6 @@ export interface ModelRow {
   durations_seconds: number[];
   aspect_ratios: string[];
   supports_audio: boolean;
-  provider_cost_micros: string | number;
-  provider_cost_unit: string;
   sort_order: number;
   active: boolean;
   provider_available: boolean;
@@ -91,8 +85,6 @@ export interface UpsertProviderModelInput {
   vendor?: ModelVendor | null;
   capabilities: ModelCapabilities;
   presets?: readonly SizePreset[];
-  providerCostMicros: number;
-  providerCostUnit: ProviderCostUnit;
   sortOrder?: number;
   /** Upstream availability only. Operator enablement is managed separately. */
   active?: boolean;

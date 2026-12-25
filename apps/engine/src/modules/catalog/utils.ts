@@ -1,13 +1,5 @@
 import { isOneOf, isRecord } from "@/shared/utils";
-import {
-  DEFAULT_PROVIDER_COST_UNIT,
-  GENERATION_MODES,
-  GENERATION_TASKS,
-  INPUT_ROLES,
-  MODEL_INPUT_KINDS,
-  PROVIDER_COST_UNITS,
-  TASK_INPUT_ROLES,
-} from "./constants";
+import { GENERATION_MODES, GENERATION_TASKS, INPUT_ROLES, MODEL_INPUT_KINDS, TASK_INPUT_ROLES } from "./constants";
 import { RUNWARE_PROVIDER, RUNWARE_VEO_MODELS } from "./providers/runware/constants";
 import type { ProviderCapabilities, ProviderSyncUpdate } from "./providers/types";
 import type {
@@ -60,11 +52,6 @@ function toInputSlots(value: unknown): InputSlot[] {
 }
 
 export function mapModelRow(row: ModelRow): CatalogModelWithCost {
-  const costMicros =
-    typeof row.provider_cost_micros === "number"
-      ? row.provider_cost_micros
-      : Number.parseInt(row.provider_cost_micros, 10);
-
   return {
     id: row.id,
     slug: row.slug,
@@ -85,10 +72,6 @@ export function mapModelRow(row: ModelRow): CatalogModelWithCost {
       tasks: toTasks(row.supported_tasks),
       inputSlots: toInputSlots(row.input_slots),
     },
-    providerCostMicros: Number.isFinite(costMicros) ? costMicros : 0,
-    providerCostUnit: isOneOf(PROVIDER_COST_UNITS, row.provider_cost_unit)
-      ? row.provider_cost_unit
-      : DEFAULT_PROVIDER_COST_UNIT,
     presets: row.size_presets,
     active: row.active && row.provider_available,
     updatedAt: row.updated_at,
@@ -96,7 +79,7 @@ export function mapModelRow(row: ModelRow): CatalogModelWithCost {
 }
 
 export function toPublicModel(model: CatalogModelWithCost): CatalogModel {
-  const { providerCostMicros: _cost, providerCostUnit: _unit, presets, ...publicModel } = model;
+  const { presets, ...publicModel } = model;
   const capabilities = { ...model.capabilities };
   if (presets?.length) {
     capabilities.aspectRatiosByResolution = Object.fromEntries(
@@ -158,9 +141,6 @@ export function mergeProviderUpdates(
 
     if (!current) continue;
 
-    const unit = update.cost?.unit;
-    const cost = update.cost && isOneOf(PROVIDER_COST_UNITS, unit) ? { micros: update.cost.micros, unit } : null;
-
     inputs.push({
       slug: current.slug,
       name: current.name,
@@ -170,8 +150,6 @@ export function mergeProviderUpdates(
       vendor: update.vendor ?? current.vendor,
       capabilities: update.capabilities ? toModelCapabilities(update.capabilities) : current.capabilities,
       presets: update.capabilities ? update.capabilities.presets : current.presets,
-      providerCostMicros: cost ? cost.micros : current.providerCostMicros,
-      providerCostUnit: cost ? cost.unit : current.providerCostUnit,
       active: update.active,
     });
   }
