@@ -26,7 +26,7 @@ export function StudioFrame({
       className="flex h-[calc(100dvh-3rem)] min-h-112 scroll-mt-12 flex-col lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden"
     >
       <h1 className="sr-only">{STUDIO_LABELS[mode]}</h1>
-      <div className="flex max-lg:flex-col lg:items-center gap-1.5 sticky top-12 z-20 bg-background px-2 sm:px-4 pt-2 pb-1 lg:static lg:col-start-2 lg:row-start-1 lg:pb-0">
+      <div className="flex max-lg:flex-col lg:items-center gap-1.5 sticky top-12 z-20 bg-background px-2 sm:px-4 pt-2 pb-2 lg:static lg:col-start-2 lg:row-start-1">
         {switcher}
         <SegmentedTabs
           value={tab}

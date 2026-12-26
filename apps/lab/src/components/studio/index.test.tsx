@@ -447,7 +447,10 @@ describe("studio", () => {
     expect(screen.getByText("1 image. Starting image")).toBeInTheDocument();
     expect(screen.getByText("Last frame")).toBeInTheDocument();
     expect(screen.getByText("1 image. Ending image")).toBeInTheDocument();
-    expect(screen.queryByText("Optional")).not.toBeInTheDocument();
+    for (const frame of ["First frame", "Last frame"]) {
+      expect(screen.getByText(frame).parentElement?.parentElement).toHaveTextContent("Required");
+    }
+    expect(screen.getByText("Optional").parentElement).toHaveTextContent("Prompt");
   });
 
   it("explains the selected task until a take is chosen", async () => {

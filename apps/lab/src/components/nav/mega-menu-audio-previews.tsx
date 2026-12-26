@@ -46,7 +46,10 @@ export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFea
 
         return (
           <Link key={feature.name} href={feature.href} onClick={onClose} className="group block">
-            <div aria-hidden className="flex h-24 items-center rounded-xl bg-surface-hover px-4 text-brand-secondary">
+            <div
+              aria-hidden
+              className="flex h-24 items-center rounded-xl bg-surface-hover px-4 text-brand-secondary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]"
+            >
               <span className="flex h-8 w-full items-center justify-between overflow-hidden">
                 {Array.from({ length: BAR_COUNT + 1 }, (_, index) =>
                   index === BAR_COUNT / 2 ? (

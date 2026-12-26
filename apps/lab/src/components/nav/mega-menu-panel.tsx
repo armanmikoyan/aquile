@@ -85,12 +85,7 @@ function MegaMenuContent({
   );
 }
 
-/* Every menu is already in the panel, stacked; the active one sits in flow and
-   the rest are laid over it at opacity 0. Switching fades one out and the next
-   in at the same size and position, so nothing on screen drifts. Moving the
-   layers as they cross-fade left two offset copies of the same layout visible
-   at once, which read as jitter. Transitions, not keyframes, let a switch that
-   lands mid-fade retarget from the current opacity instead of restarting. */
+/* Overlap layers in one grid cell so the tallest menu sets a stable height. */
 export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: MegaMenuPanelProps) {
   const reduceMotion = useReducedMotion();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -155,7 +150,7 @@ export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: Meg
     <div ref={wrapperRef} className="absolute top-12 z-50 pt-1" style={{ left, width }}>
       <div
         ref={panelRef}
-        className="menu-enter relative max-h-[calc(100dvh-4.5rem)] bg-surface-raised shadow-floating overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl border border-transparent [scrollbar-gutter:stable]"
+        className="menu-enter relative grid grid-cols-1 max-h-[calc(100dvh-4.5rem)] bg-surface-raised shadow-floating overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl border border-transparent [scrollbar-gutter:stable]"
       >
         {menus.map((item) => {
           const active = item.key === menu.key;
@@ -167,8 +162,8 @@ export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: Meg
               aria-busy={item.pending}
               inert={!active}
               className={cn(
-                "mega-layer",
-                active ? "relative opacity-100" : "pointer-events-none absolute inset-0 opacity-0",
+                "mega-layer col-start-1 row-start-1 min-w-0",
+                active ? "relative opacity-100" : "pointer-events-none opacity-0",
               )}
             >
               <MegaMenuContent

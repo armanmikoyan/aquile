@@ -15,3 +15,13 @@ it("shows a placeholder per logo until it loads or fails", () => {
   expect(skeleton()).toBeNull();
   expect(container).toHaveTextContent("AB");
 });
+
+it("applies the shared shape filter only to known vendor tiles", () => {
+  const logo = (vendor: string) => (
+    <ModelImage vendor={vendor} src="/logo.png" size={16} className="size-4" fallback="AB" />
+  );
+  const { container, rerender } = render(logo("MiniMax"));
+  expect(container.querySelector("img")?.style.filter).toContain("vendor-mark-");
+  rerender(logo("Unknown"));
+  expect(container.querySelector("img")?.style.filter).toBe("");
+});

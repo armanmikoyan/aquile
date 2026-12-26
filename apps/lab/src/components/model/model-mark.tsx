@@ -8,7 +8,7 @@ export function ModelMark({ vendor, size = "md", plain = false, className }: Mod
     <span
       className={cn(
         "grid shrink-0 place-items-center",
-        !plain && "bg-surface-raised",
+        !plain && !vendor?.logoUrl && "bg-surface-raised",
         MODEL_MARK_SIZES[size],
         className,
       )}

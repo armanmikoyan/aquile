@@ -11,7 +11,13 @@ export function ModelLogo({ vendor, className }: ModelLogoProps) {
     </span>
   );
   return vendor?.logoUrl ? (
-    <ModelImage src={vendor.logoUrl} size={16} className={cn(MODEL_LOGO_CLASSES, className)} fallback={fallback} />
+    <ModelImage
+      vendor={vendor.name}
+      src={vendor.logoUrl}
+      size={16}
+      className={cn(MODEL_LOGO_CLASSES, className)}
+      fallback={fallback}
+    />
   ) : (
     fallback
   );
