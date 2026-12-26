@@ -99,7 +99,7 @@ export function ExploreResults({
           action={
             <Button
               variant="outline"
-              className="h-9 border-transparent lg:h-8"
+              size="filter"
               onClick={() => {
                 setKind(defaultKind);
               }}

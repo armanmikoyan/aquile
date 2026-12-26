@@ -12,6 +12,7 @@
 @theme static {
   --spacing-control: 2.25rem;
   --spacing-control-sm: 2rem;
+  --spacing-filter: var(--spacing-control-sm);
   --spacing-page: 0.75rem;
   --spacing-marker: 4.5px;
   --text-page: 1.5rem;
@@ -219,6 +220,7 @@
   :root {
     --spacing-control: 2.5rem;
     --spacing-control-sm: 2.25rem;
+    --spacing-filter: var(--spacing-control);
   }
 }
 

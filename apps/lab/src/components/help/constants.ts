@@ -7,8 +7,8 @@ export const HELP_GUIDES = [
     href: "/create/video",
   },
   {
-    title: "Models & resolution",
-    description: "Pick the right model for images, motion and products.",
+    title: "Use favorites as references",
+    description: "Click the heart in Explore. In Studio, choose Add, then Favorites to select your reference.",
     href: "/explore",
   },
   {
@@ -51,6 +51,11 @@ export const HELP_TOPICS = [
     link: "View assets",
     href: "/assets",
     items: [
+      {
+        question: "How do I use a favorite as a reference?",
+        answer:
+          "Click the heart on an image or video in Explore to save it. In Studio, choose a task that accepts that type of media. Under the reference you need, select Add, open Favorites and choose the saved item. On mobile, open Studio settings first.",
+      },
       {
         question: "How do I upload a reference?",
         answer:

@@ -63,9 +63,9 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
             <Button
               type="button"
               variant="secondary"
-              size="lg"
+              size="filter"
               aria-label={`${PRICING_COPY.rates.sortLabel}: ${activeSort.label}`}
-              className="w-full justify-between gap-2 sm:w-auto lg:h-8"
+              className="w-full justify-between sm:w-auto"
             >
               <span className="flex min-w-0 items-center gap-1.5">
                 <ArrowsDownUp weight="bold" className="size-3.5 text-muted-foreground" />

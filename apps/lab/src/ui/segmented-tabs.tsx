@@ -51,7 +51,7 @@ export function SegmentedTabs<T extends string>({
       className={cn(
         appearance === "studio"
           ? "relative group-data-horizontal/tabs:h-auto gap-1 rounded-xl bg-surface-inset p-1"
-          : "group-data-horizontal/tabs:h-control gap-0 rounded-lg bg-surface-inset p-0.5 lg:group-data-horizontal/tabs:h-8",
+          : "group-data-horizontal/tabs:h-filter gap-0 rounded-lg bg-surface-inset p-0.5",
         "max-lg:gap-1 max-lg:rounded-lg max-lg:p-0.5 max-sm:w-full",
         appearance === "studio" && "max-lg:w-full",
         fullWidth && "flex w-full",
