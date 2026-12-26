@@ -43,18 +43,13 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
               type="button"
               variant="ghost"
               size="lg"
-              className="h-control w-full justify-between rounded-lg border-0 bg-surface-inset p-1 font-normal hover:bg-surface-hover"
+              className="w-full justify-between bg-surface-inset px-3 text-(length:--text-label) leading-4.5"
             >
-              <span className="flex h-9 w-full min-w-0 items-center justify-between rounded-lg px-3 text-left sm:px-3.5">
-                <span className="flex min-w-0 items-center gap-2">
-                  <StudioTaskIcon
-                    task={selected.task}
-                    className="size-4.5 lg:size-3.5 shrink-0 text-muted-foreground"
-                  />
-                  <span className="truncate font-medium">{selected.label}</span>
-                </span>
-                <CaretUpDown weight="bold" className="size-4.5 lg:size-3.5 shrink-0 text-muted-foreground/80" />
+              <span className="flex min-w-0 items-center gap-2">
+                <StudioTaskIcon task={selected.task} className="size-4 shrink-0 text-muted-foreground" />
+                <span className="truncate font-medium">{selected.label}</span>
               </span>
+              <CaretUpDown weight="bold" className="size-4 shrink-0 text-muted-foreground/80" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="p-1 text-xs">

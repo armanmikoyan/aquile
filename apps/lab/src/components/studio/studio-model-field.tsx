@@ -5,7 +5,7 @@ import { ModelLogo } from "@/components/model/model-logo";
 import { ModelPicker } from "@/components/model/model-picker";
 import { Button } from "@/ui/button";
 import { STUDIO_COPY } from "./constants";
-import { StudioField } from "./studio-field";
+import { STUDIO_FIELD_TRIGGER, StudioField } from "./studio-field";
 import type { StudioScopedProps } from "./types";
 import { supportsModelTask } from "@/lib/catalog/options";
 
@@ -29,12 +29,7 @@ export function StudioModelField({
       }
       onChange={studio.setModel}
     >
-      <Button
-        type="button"
-        variant="ghost"
-        size="lg"
-        className="lg:mt-2 w-full justify-between bg-surface-inset font-normal hover:bg-surface-hover"
-      >
+      <Button type="button" variant="ghost" size="lg" className={STUDIO_FIELD_TRIGGER}>
         <span className="flex min-w-0 items-center gap-2">
           <ModelLogo vendor={model.vendor} />
           <span className="truncate">{model.displayName}</span>

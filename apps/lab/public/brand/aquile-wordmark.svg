@@ -1,3 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="143 6 403 128" width="403" height="128"><g fill="#fff" transform="translate(143 17)"><g transform="translate(0 0)"><path fill-rule="evenodd" d="M44 34V28H56V80H44V74C34 86 2 84 2 54C2 25 31 20 44 34Z M14 54C14 75 44 75 44 54C44 33 14 33 14 54Z"/></g><g transform="translate(62 0)"><path fill-rule="evenodd" d="M44 34V28H56V101L44 94V74C34 86 2 84 2 54C2 25 31 20 44 34Z M14 54C14 75 44 75 44 54C44 33 14 33 14 54Z"/></g><g transform="translate(126 0)"><path fill-rule="evenodd" d="M2 28H14V57Q14 70 26 70Q41 70 41 54V28H53V80H41V74C30 87 2 84 2 59Z"/></g><g transform="translate(187 0)"><path fill-rule="evenodd" d="M4 28H16V80H4Z M2.5 12A7.5 7.5 0 1 0 17.5 12A7.5 7.5 0 1 0 2.5 12Z"/></g><g transform="translate(213 0)"><path fill-rule="evenodd" d="M4 7H16V80H4Z"/></g><g transform="translate(235 0)"><path fill-rule="evenodd" d="M14 58C16 73 35 75 44 64L53 70C39 90 2 83 2 54C2 18 58 16 55 58Z M14 49H43C41 32 17 32 14 49Z"/></g></g>
-<g fill="#fff" transform="translate(143 17)"><circle cx="302" cy="73" r="7.5"/><g transform="translate(315 0)"><path fill-rule="evenodd" d="M44 34V28H56V80H44V74C34 86 2 84 2 54C2 25 31 20 44 34Z M14 54C14 75 44 75 44 54C44 33 14 33 14 54Z"/></g><g transform="translate(379 0)"><path fill-rule="evenodd" d="M4 28H16V80H4Z M2.5 12A7.5 7.5 0 1 0 17.5 12A7.5 7.5 0 1 0 2.5 12Z"/></g></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="110" viewBox="0 -5 390 110" fill="#fff" fill-rule="evenodd">
+  <defs>
+    <path id="a" d="M42 28 55 22V78H42V72Q36 79 24 79C-7 79-7 24 24 24Q36 24 42 31ZM14 51.5C14 72 42 72 42 51.5S14 31 14 51.5Z"/>
+    <path id="i" d="M3 27 16 22V78H3ZM3 6 16 1V15L3 20Z"/>
+  </defs>
+  <use href="#a"/>
+  <path transform="translate(61)" d="M42 28 55 22V99L42 91V72Q36 79 24 79C-7 79-7 24 24 24Q36 24 42 31ZM14 51.5C14 72 42 72 42 51.5S14 31 14 51.5Z"/>
+  <path transform="translate(123)" d="M2 26 15 22V56Q15 67 26 67Q40 67 40 52V26L53 22V78H40V72Q34 79 22 79Q2 79 2 58Z"/>
+  <use href="#i" x="182"/>
+  <path d="M210 6 223 1V78H210Z"/>
+  <path transform="translate(230)" d="M14 56C17 70 35 71 43 61L53 67C39 88 1 82 1 52C1 14 58 15 55 56ZM14 46H42C40 31 17 30 14 46Z"/>
+  <rect x="292" y="65" width="13" height="13"/>
+  <use href="#a" x="312"/>
+  <use href="#i" x="373"/>
 </svg>

@@ -29,14 +29,14 @@ export function StudioGenerating({ studio }: StudioScopedProps<"activeRender" | 
         </motion.span>
 
         <motion.p
-          className="mt-4 text-sm font-medium text-foreground/90"
+          className="mt-4 text-xs font-medium text-foreground/90"
           animate={animate ? { opacity: [0.55, 1, 0.55] } : undefined}
           transition={{ duration: 2.8, repeat: Infinity, ease: "linear" }}
         >
           {title}
         </motion.p>
 
-        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-1.5 max-w-sm text-2xs leading-relaxed text-muted-foreground">
           {STUDIO_COPY.preview.generating.body}
         </p>
       </div>

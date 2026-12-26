@@ -25,12 +25,21 @@ export function MediaIllustration() {
 
 type EmptyStateProps = {
   title: string;
+  compact?: boolean;
   description?: string;
   action?: ReactNode;
   className?: string;
 } & ({ icon: Icon; illustration?: never } | { illustration: ReactNode; icon?: never });
 
-export function EmptyState({ icon: Icon, illustration, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({
+  icon: Icon,
+  illustration,
+  title,
+  description,
+  action,
+  className,
+  compact,
+}: EmptyStateProps) {
   return (
     <div
       className={cn(
@@ -39,9 +48,16 @@ export function EmptyState({ icon: Icon, illustration, title, description, actio
       )}
     >
       {Icon ? <Icon aria-hidden weight="duotone" className="size-12 text-brand" /> : illustration}
-      <h2 className="mt-3 text-balance text-lg font-medium tracking-tight sm:text-xl">{title}</h2>
+      <h2 className={cn("mt-3 text-balance font-medium tracking-tight", compact ? "text-base" : "text-lg sm:text-xl")}>
+        {title}
+      </h2>
       {description && (
-        <p className="mt-1.5 max-w-md text-balance text-xs sm:text-sm leading-relaxed text-muted-foreground">
+        <p
+          className={cn(
+            "mt-1.5 max-w-md text-balance leading-relaxed text-muted-foreground",
+            compact ? "text-2xs" : "text-xs sm:text-sm",
+          )}
+        >
           {description}
         </p>
       )}

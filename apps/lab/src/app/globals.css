@@ -31,12 +31,14 @@
   --color-brand-foreground: #001414;
   --color-brand-hover: #00d4e6;
   --color-brand-secondary: #66f3ff;
-  --color-danger: #f6a091;
+  --color-danger: #ff626b;
   --color-success: #4ade80;
   --color-heart: #ff3b5c;
 }
 
 @theme {
+  --text-caption: 0.6875rem;
+  --text-3xs: 0.625rem;
   --text-2xs: 0.75rem;
   --text-2xs--line-height: 1rem;
   --text-label: 0.8125rem;

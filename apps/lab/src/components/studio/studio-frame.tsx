@@ -25,7 +25,7 @@ export function StudioFrame({
     <div
       ref={ref}
       data-studio-workspace
-      className="flex h-[calc(100dvh-3rem)] min-h-112 scroll-mt-12 flex-col lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden"
+      className="flex max-lg:overflow-clip h-[calc(100dvh-3rem)] min-h-112 scroll-mt-12 flex-col lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden"
     >
       <h1 className="sr-only">{STUDIO_LABELS[mode]}</h1>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:contents">
@@ -35,7 +35,7 @@ export function StudioFrame({
             value={tab}
             onValueChange={setTab}
             ariaLabel={STUDIO_COPY.preview.title}
-            appearance="studio"
+            listClassName="max-lg:w-full"
             options={[
               {
                 value: "guide",

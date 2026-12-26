@@ -95,7 +95,7 @@ export function StudioPromptField({
   const placeholder = hasReferences
     ? `${STUDIO_COPY.controls.placeholders[studio.mode]}\n${STUDIO_COPY.controls.referenceOrder}`
     : STUDIO_COPY.controls.placeholders[studio.mode];
-  const promptStyle = "px-3 py-2.5 max-lg:pr-20 max-lg:text-sm! leading-relaxed";
+  const promptStyle = "px-3 py-2.5 max-lg:pr-20 text-label! leading-relaxed";
   const open = mention !== null && hasReferences;
 
   useEffect(() => {
@@ -312,7 +312,7 @@ export function StudioPromptField({
   return (
     <div key={`prompt-${studio.validation.version}`} className={cn("relative", invalid && "field-shake")}>
       <div className="lg:flex lg:items-center lg:justify-between lg:gap-2">
-        <label htmlFor="studio-prompt" className="max-lg:sr-only text-label font-medium text-muted-foreground">
+        <label htmlFor="studio-prompt" className="max-lg:sr-only text-2xs font-medium text-muted-foreground">
           {STUDIO_COPY.controls.prompt}
         </label>
         <StudioFieldBadge
@@ -335,7 +335,7 @@ export function StudioPromptField({
             ref={overlayRef}
             aria-hidden
             className={cn(
-              "pointer-events-none absolute inset-0 z-20 overflow-hidden whitespace-pre-wrap break-words text-base lg:pointer-fine:text-xs text-foreground",
+              "pointer-events-none absolute inset-0 z-20 overflow-hidden whitespace-pre-wrap break-words text-foreground",
               promptStyle,
             )}
           >

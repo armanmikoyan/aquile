@@ -9,7 +9,7 @@ export function ExploreToolbar({ kind, onKindChange, counts }: ExploreToolbarPro
   const options = MEDIA_FILTER_OPTIONS.map((option) => ({ ...option, count: counts?.[option.value] ?? null }));
 
   return (
-    <div className="sticky top-12 z-20 -mx-page bg-background px-page py-2 sm:py-3">
+    <div className="py-2 sm:py-3">
       <SegmentedTabs
         value={kind}
         onValueChange={onKindChange}

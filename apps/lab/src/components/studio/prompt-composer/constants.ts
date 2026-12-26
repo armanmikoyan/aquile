@@ -1,5 +1,7 @@
 import type { GenerationMode } from "@/lib/catalog/types";
 
+export const COMPOSER_PICKER_CLASS = "gap-1 max-lg:px-2 text-foreground/80";
+
 export const PROMPT_IDEAS: Record<GenerationMode, readonly string[]> = {
   video: [
     "A slow dolly through a rain-soaked Tokyo alley, neon reflections, anamorphic lens, shallow depth of field.",

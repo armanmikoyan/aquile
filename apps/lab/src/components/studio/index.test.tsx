@@ -107,7 +107,7 @@ describe("studio", () => {
     expect(group).toHaveTextContent("Text to Speech");
     expect(screen.getByRole("button", { name: GENERATE_LABEL.audio })).toBeInTheDocument();
     expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
-    expect(screen.getByText("Format")).toBeInTheDocument();
+    expect(screen.getByText("Format", { selector: "p" })).toBeInTheDocument();
 
     await userEvent.click(within(group).getByRole("button"));
     const menu = await screen.findByRole("menu");
@@ -131,6 +131,26 @@ describe("studio", () => {
     expect(within(menu).getByRole("menuitemradio", { name: "Create Video" })).toHaveAttribute("aria-checked", "true");
     expect(within(menu).getByRole("menuitemradio", { name: "Edit Video" })).toBeEnabled();
     expect(group.querySelector('[data-slot="tab-indicator"]')).toBeNull();
+  });
+
+  it("toggles all mobile generation controls together and preserves the draft", async () => {
+    await renderStudio("video");
+    const toggle = screen.getByRole("button", { name: "Open settings" });
+    const panel = document.getElementById(toggle.getAttribute("aria-controls")!);
+    const field = screen.getByRole("textbox", { name: "Prompt" });
+    expect(panel).toContainElement(field);
+    expect(panel).toContainElement(screen.getByRole("button", { name: "Studio settings" }));
+    expect(panel).toContainElement(screen.getByRole("button", { name: GENERATE_LABEL.video }));
+    expect(toggle.parentElement?.className).toContain("max-lg:translate-y-");
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAccessibleName("Close settings");
+    expect(toggle.parentElement?.className).not.toContain("max-lg:translate-y-");
+    await userEvent.type(field, "Snow");
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAccessibleName("Open settings");
+    await userEvent.click(toggle);
+    expect(field).toHaveValue("Snow");
   });
 
   it("seeds the prompt from a shared hook", async () => {
@@ -609,8 +629,8 @@ describe("static Studio controls", () => {
       expect(button).toBeDisabled();
       expect(button).toHaveTextContent("Calculating price");
       expect(button.querySelector(".skeleton-pulse")).not.toBeNull();
-      expect(screen.queryByText("Duration") !== null).toBe(duration);
-      expect(screen.queryByText("Format") !== null).toBe(format);
+      expect(screen.queryByText("Duration", { selector: "p" }) !== null).toBe(duration);
+      expect(screen.queryByText("Format", { selector: "p" }) !== null).toBe(format);
       expect(screen.queryByText("Aspect ratio") !== null).toBe(!format);
     },
   );
@@ -625,7 +645,7 @@ it("lets users switch preview tabs while Studio resolves the requested task", as
   );
   expect(screen.getAllByText("Model")[0]).toBeInTheDocument();
   expect(screen.getAllByText("Aspect ratio")[0]).toBeInTheDocument();
-  expect(screen.queryByText("Duration")).toBeNull();
+  expect(screen.queryByText("Duration", { selector: "p" })).toBeNull();
   expect(screen.getByRole("tab", { name: "How it works" })).toHaveAttribute("aria-selected", "true");
   await userEvent.click(screen.getByRole("tab", { name: "My generations" }));
   expect(screen.getByText("All generations")).toBeInTheDocument();

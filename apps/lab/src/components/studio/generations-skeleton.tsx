@@ -26,12 +26,12 @@ export function GenerationsSkeleton({ mode }: { mode: GenerationMode }) {
             <Skeleton className="size-8 rounded-lg" />
           </div>
           <div>
-            <p className="mb-1.5 text-label font-medium text-muted-foreground">{output.settings}</p>
-            <div className="space-y-2 rounded-lg bg-surface-inset p-3.5">
+            <p className="mb-1.5 text-2xs font-medium text-muted-foreground">{output.settings}</p>
+            <div className="space-y-2 rounded-lg bg-surface-inset p-3">
               {labels.map(
                 (label) =>
                   label && (
-                    <div key={label} className="flex items-center justify-between text-xs text-muted-foreground">
+                    <div key={label} className="flex items-center justify-between text-label text-muted-foreground">
                       {label}
                       <Skeleton className="h-3 w-16 rounded" />
                     </div>
@@ -40,7 +40,7 @@ export function GenerationsSkeleton({ mode }: { mode: GenerationMode }) {
             </div>
           </div>
           <div className="flex flex-1 flex-col">
-            <p className="mb-1.5 text-label font-medium text-muted-foreground">{output.prompt}</p>
+            <p className="mb-1.5 text-2xs font-medium text-muted-foreground">{output.prompt}</p>
             <div className="flex-1 space-y-2 rounded-lg bg-surface-inset p-3">
               <Skeleton className="h-3 w-full rounded" />
               <Skeleton className="h-3 w-3/4 rounded" />

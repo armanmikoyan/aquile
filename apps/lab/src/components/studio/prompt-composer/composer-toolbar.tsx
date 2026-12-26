@@ -17,6 +17,7 @@ export function ComposerToolbar({ composer }: ComposerProps) {
         <span className="h-3.5 w-px shrink-0 bg-surface-hover" />
       </div>
       <ComposerModeMenu mode={composer.mode} onSwitch={composer.switchMode} />
+      <span aria-hidden className="h-3.5 w-px shrink-0 bg-surface-hover lg:hidden" />
       <ComposerModelMenu composer={composer} />
       <div className="hidden lg:@lg:contents @max-xl:[&_button]:px-1.5">
         <span className="h-3.5 w-px shrink-0 bg-surface-hover" />

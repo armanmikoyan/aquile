@@ -1,6 +1,6 @@
 "use client";
 
-import { useAtom } from "jotai";
+import { useAtomValue } from "jotai";
 import { PencilSimpleIcon, WarningIcon as TriangleAlert } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { Button } from "@/ui/button";
@@ -16,9 +16,9 @@ import { StudioPreviewStage } from "./studio-preview-stage";
 import { StudioTakes } from "./studio-takes";
 import type { StudioPreviewProps } from "./types";
 
-export function StudioPreview({ studio, children }: StudioPreviewProps) {
+export function StudioPreview({ studio, onCreate }: StudioPreviewProps) {
   const { activeRender, renders, submission } = studio;
-  const [visibleTab, setTab] = useAtom(previewTabAtom);
+  const visibleTab = useAtomValue(previewTabAtom);
   const failed = submission.status === "error" || submission.status === "funds" || submission.status === "signin";
   const loading =
     activeRender?.status === "submitting" || activeRender?.status === "queued" || activeRender?.status === "running";
@@ -46,20 +46,13 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
           ) : empty ? (
             <>
               <EmptyState
+                compact
                 className="flex-1"
                 illustration={<MediaIllustration />}
                 title={STUDIO_COPY.preview.output.emptyTitle}
                 description={STUDIO_COPY.preview.output.emptyBody}
                 action={
-                  <Button
-                    type="button"
-                    size="cta"
-                    className="lg:h-11"
-                    onClick={() => {
-                      setTab("guide");
-                      requestAnimationFrame(() => document.getElementById("studio-prompt")?.focus());
-                    }}
-                  >
+                  <Button type="button" size="cta" onClick={onCreate}>
                     <PencilSimpleIcon weight="bold" />
                     {STUDIO_COPY.preview.output.emptyAction}
                   </Button>
@@ -81,8 +74,8 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
                         <span className="mx-auto grid size-10 place-items-center rounded-full bg-surface-hover text-muted-foreground">
                           <TriangleAlert weight="bold" className="size-4" />
                         </span>
-                        <p className="mt-3 text-sm font-medium">{STUDIO_COPY.preview.output.failedTitle}</p>
-                        <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+                        <p className="mt-3 text-xs font-medium">{STUDIO_COPY.preview.output.failedTitle}</p>
+                        <p className="mx-auto mt-1 max-w-sm text-2xs leading-relaxed text-muted-foreground">
                           {STUDIO_COPY.preview.output.failedBody}
                         </p>
                       </div>
@@ -103,8 +96,6 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
               <StudioTakes studio={studio} />
             </>
           )}
-
-          {children}
         </div>
       </div>
     </section>

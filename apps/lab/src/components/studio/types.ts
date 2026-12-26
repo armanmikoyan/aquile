@@ -71,7 +71,7 @@ export type StudioScopedProps<Keys extends keyof StudioState = keyof StudioState
 };
 
 export type StudioPreviewProps = StudioScopedProps & {
-  children?: ReactNode;
+  onCreate: () => void;
 };
 
 export type StudioFieldProps = Pick<FieldProps, "label" | "children"> & {

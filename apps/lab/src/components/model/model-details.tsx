@@ -12,7 +12,7 @@ import type { ModelInputKind, ModelOption } from "@/lib/catalog/types";
 import { formatDurationRange, formatRate } from "@/components/studio/utils";
 import { MODEL_PICKER_COPY } from "./constants";
 import { ModelMark } from "./model-mark";
-import { ModelBadge } from "./model-row";
+import { ModelBadge } from "./model-badge";
 
 const DETAILS_PANE = "hidden w-[22rem] shrink-0 flex-col overflow-hidden border-l border-border xl:flex";
 
@@ -26,7 +26,7 @@ export function ModelDetails({ model }: { model: ModelOption }) {
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         <div className="flex min-w-0 items-center gap-3">
           <ModelMark vendor={model.vendor} size="lg" />
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="flex min-w-0 items-center gap-1.5">
               <span className="truncate text-sm font-semibold text-foreground">{model.displayName}</span>
               {model.badge ? <ModelBadge label={model.badge} /> : null}

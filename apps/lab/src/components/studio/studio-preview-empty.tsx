@@ -58,7 +58,7 @@ export function StudioPreviewEmpty({
         </div>
       ) : null}
       <p className={cn("relative text-base font-medium tracking-[-0.01em]", showIcon && "mt-3")}>{title}</p>
-      <p className="relative mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">{guide.body}</p>
+      <p className="relative mx-auto mt-1 max-w-md text-2xs leading-relaxed text-muted-foreground">{guide.body}</p>
       <div className="relative mx-auto mt-4 sm:mt-6 grid w-full max-w-3xl sm:grid-cols-3 gap-2 sm:gap-3">
         {guide.steps.map((step, index) => {
           const clip = GUIDE_CLIPS[step.clip];
@@ -75,7 +75,7 @@ export function StudioPreviewEmpty({
                 <span className="grid size-4.5 place-items-center rounded-md bg-surface-hover tabular-nums text-2xs text-muted-foreground">
                   {index + 1}
                 </span>
-                <p className="mt-2 text-xs font-medium leading-tight text-foreground/90">{step.title}</p>
+                <p className="mt-2 text-label font-medium leading-tight text-foreground/90">{step.title}</p>
                 <p className="mt-1 text-2xs leading-snug text-muted-foreground">{step.detail}</p>
               </div>
             </div>

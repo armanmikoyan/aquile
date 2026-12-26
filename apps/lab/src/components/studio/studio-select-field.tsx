@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
 import { cn } from "cn";
-import { StudioField } from "./studio-field";
+import { STUDIO_FIELD_TRIGGER, StudioField } from "./studio-field";
 import type { StudioSelectFieldProps } from "./types";
 
 export function StudioSelectField({ label, icon, value, options, onChange, contentClassName }: StudioSelectFieldProps) {
@@ -20,12 +20,7 @@ export function StudioSelectField({ label, icon, value, options, onChange, conte
     <StudioField label={label} icon={icon}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="lg"
-            className="mt-2 w-full justify-between bg-surface-inset font-normal hover:bg-surface-hover"
-          >
+          <Button type="button" variant="ghost" size="lg" className={STUDIO_FIELD_TRIGGER}>
             <span className="flex min-w-0 items-center gap-2">
               {selected?.icon}
               <span className="truncate">{selected?.label}</span>

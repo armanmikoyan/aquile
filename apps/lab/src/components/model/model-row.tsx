@@ -6,7 +6,8 @@ import { cn } from "cn";
 import type { ModelOption } from "@/lib/catalog/types";
 import { formatDurationRange, formatRate } from "@/components/studio/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
-import { MODEL_BADGE_TONES, MODEL_PICKER_COPY } from "./constants";
+import { ModelBadge } from "./model-badge";
+import { MODEL_PICKER_COPY } from "./constants";
 import { ModelMark } from "./model-mark";
 
 export function ModelRow({
@@ -131,19 +132,6 @@ function ModelRowMeta({ model }: { model: ModelOption }) {
           <span>{item}</span>
         </Fragment>
       ))}
-    </span>
-  );
-}
-
-export function ModelBadge({ label }: { label: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-2xs leading-none font-medium",
-        MODEL_BADGE_TONES[label] ?? MODEL_BADGE_TONES.Soon,
-      )}
-    >
-      {label}
     </span>
   );
 }

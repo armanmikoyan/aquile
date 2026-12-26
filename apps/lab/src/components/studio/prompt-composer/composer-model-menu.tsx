@@ -1,11 +1,12 @@
 "use client";
 
+import { cn } from "cn";
 import { Link } from "@/components/link";
 import { ArrowRightIcon as ArrowRight, CaretDownIcon as ChevronDown } from "@phosphor-icons/react/ssr";
 import { ModelLogo } from "@/components/model/model-logo";
 import { ModelPicker } from "@/components/model/model-picker";
 import { Button } from "@/ui/button";
-import { COMPOSER_COPY } from "./constants";
+import { COMPOSER_COPY, COMPOSER_PICKER_CLASS } from "./constants";
 import type { ComposerProps } from "./types";
 
 export function ComposerModelMenu({ composer: { modelLabel, selectedModel, setModel, activeModels } }: ComposerProps) {
@@ -31,7 +32,7 @@ export function ComposerModelMenu({ composer: { modelLabel, selectedModel, setMo
           type="button"
           variant="ghost"
           size="lg"
-          className="max-w-full gap-1 max-lg:h-control max-lg:px-2 lg:max-w-43 lg:gap-1.5 font-medium text-foreground/80 hover:bg-surface-hover hover:text-foreground"
+          className={cn(COMPOSER_PICKER_CLASS, "max-w-full lg:max-w-43 lg:gap-1.5")}
         >
           <ModelLogo vendor={selectedModel?.vendor ?? null} />
           <span className="min-w-0 truncate" title={modelLabel}>

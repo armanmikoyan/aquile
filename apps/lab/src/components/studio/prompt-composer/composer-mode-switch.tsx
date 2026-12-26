@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { Button } from "@/ui/button";
+import { cn } from "cn";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
 import { CaretDownIcon, CheckIcon, FilmSlateIcon, ImageIcon, WaveformIcon } from "@phosphor-icons/react/ssr";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
-import { COMPOSER_COPY, MODE_OPTIONS } from "./constants";
+import { COMPOSER_COPY, COMPOSER_PICKER_CLASS, MODE_OPTIONS } from "./constants";
 import type { ComposerModeSwitchProps } from "./types";
 
 export function ComposerModeSwitch({ mode, onSwitch }: ComposerModeSwitchProps) {
@@ -24,17 +26,21 @@ const modeIcons = { video: FilmSlateIcon, image: ImageIcon, audio: WaveformIcon 
 
 export function ComposerModeMenu({ mode, onSwitch }: ComposerModeSwitchProps) {
   const [open, setOpen] = useState(false);
+  const ModeIcon = modeIcons[mode];
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
+        <Button
+          variant="ghost"
+          size="lg"
           type="button"
           aria-label={`${COMPOSER_COPY.modeLabel}, ${COMPOSER_COPY.modeLabels[mode]}`}
-          className="flex h-control shrink-0 items-center gap-1 rounded-lg px-2 text-2xs font-medium hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/40 lg:hidden"
+          className={cn(COMPOSER_PICKER_CLASS, "lg:hidden")}
         >
+          <ModeIcon aria-hidden className="size-4" />
           {COMPOSER_COPY.modeLabels[mode]}
           <CaretDownIcon aria-hidden weight="bold" className="size-3 text-muted-foreground" />
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent
         aria-label={COMPOSER_COPY.modeLabel}
@@ -53,7 +59,7 @@ export function ComposerModeMenu({ mode, onSwitch }: ComposerModeSwitchProps) {
                 key={value}
                 type="button"
                 aria-pressed={value === mode}
-                className="flex h-control w-full items-center gap-2 rounded-lg px-2.5 text-2xs font-medium hover:bg-surface-hover aria-pressed:bg-surface-hover aria-pressed:text-foreground"
+                className="flex h-control w-full items-center gap-2 rounded-lg px-2.5 text-label font-medium hover:bg-surface-hover aria-pressed:bg-surface-hover aria-pressed:text-foreground"
                 onClick={() => {
                   setOpen(false);
                   if (value !== mode) onSwitch(value);

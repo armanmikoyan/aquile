@@ -193,6 +193,9 @@ export const STUDIO_COPY = {
   },
   controls: {
     prompt: "Prompt",
+    settings: "Studio settings",
+    openSettings: "Open settings",
+    closeSettings: "Close settings",
     placeholders: {
       video: "Describe the shot, subject and movement",
       image: "Describe the frame, light and lens",

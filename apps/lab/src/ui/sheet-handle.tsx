@@ -7,12 +7,14 @@ import { useMobile } from "@/hooks/use-mobile";
 
 type SheetHandleProps = ComponentProps<"button"> & {
   showClose?: boolean;
+  slide?: boolean;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
 };
 
 export function SheetHandle({
   className,
+  slide,
   expanded,
   onExpandedChange,
   showClose = !onExpandedChange,
@@ -28,8 +30,8 @@ export function SheetHandle({
     const panel = handle?.parentElement;
     if (!mobile || !handle || !panel) return;
     const root = panel.closest<HTMLElement>("[data-sheet-root]") ?? panel;
-    return bindSheetDrag({ root, panel, handle, expanded, onExpandedChange });
-  }, [mobile, expanded, onExpandedChange]);
+    return bindSheetDrag({ root, panel, handle, slide, expanded, onExpandedChange });
+  }, [mobile, slide, expanded, onExpandedChange]);
 
   return (
     <button
@@ -51,7 +53,7 @@ export function SheetHandle({
   );
 }
 
-type SheetDragOptions = Pick<SheetHandleProps, "expanded" | "onExpandedChange"> & {
+type SheetDragOptions = Pick<SheetHandleProps, "slide" | "expanded" | "onExpandedChange"> & {
   root: HTMLElement;
   panel: HTMLElement;
   handle: HTMLButtonElement;
@@ -67,10 +69,10 @@ function canScroll(target: Element, root: HTMLElement, dy: number) {
   return false;
 }
 
-function bindSheetDrag({ root, panel, handle, expanded, onExpandedChange }: SheetDragOptions) {
+function bindSheetDrag({ root, panel, handle, slide, expanded, onExpandedChange }: SheetDragOptions) {
   let start: { x: number; y: number; target: Element } | undefined;
   let dragging = false;
-  let suppressClick = false;
+  let travel = 0;
   let origin = 0;
   let distance = 0;
   let lastY = 0;
@@ -94,7 +96,7 @@ function bindSheetDrag({ root, panel, handle, expanded, onExpandedChange }: Shee
     const dy = y - start.y;
     if (!dragging) {
       if (Math.max(Math.abs(dy), Math.abs(x - start.x)) < 5) return;
-      suppressClick = true;
+      handle.dataset.suppressClick = "";
       // Decide once per gesture. A list that reaches its edge mid-scroll
       // must not suddenly hand the remaining movement to the sheet.
       if (
@@ -105,7 +107,11 @@ function bindSheetDrag({ root, panel, handle, expanded, onExpandedChange }: Shee
         start = undefined;
         return;
       }
-      if (onExpandedChange) {
+      if (slide && onExpandedChange) {
+        const bounds = panel.getBoundingClientRect();
+        travel = bounds.height - handle.getBoundingClientRect().height;
+        origin = bounds.bottom - panel.parentElement!.getBoundingClientRect().bottom;
+      } else if (onExpandedChange) {
         origin = panel.getBoundingClientRect().height;
       } else {
         // Pick up an entering or returning sheet at its current position.
@@ -122,10 +128,11 @@ function bindSheetDrag({ root, panel, handle, expanded, onExpandedChange }: Shee
     velocity = (y - lastY) / Math.max(1, time - lastTime);
     lastY = y;
     lastTime = time;
-    if (onExpandedChange) {
+    if (onExpandedChange && !slide) {
       panel.style.height = `${Math.max(0, origin - dy)}px`;
     } else {
       distance = Math.max(0, origin + dy);
+      if (slide) distance = Math.min(distance, travel);
       panel.style.translate = `0 ${distance}px`;
     }
   }
@@ -157,7 +164,10 @@ function bindSheetDrag({ root, panel, handle, expanded, onExpandedChange }: Shee
     dragging = false;
     const speed = time - lastTime < 100 ? velocity : 0;
     panel.removeAttribute("data-dragging");
-    if (onExpandedChange) {
+    if (slide && onExpandedChange) {
+      if (!cancelled) onExpandedChange(distance + speed * 160 < travel / 2);
+      panel.style.removeProperty("translate");
+    } else if (onExpandedChange) {
       const current = panel.getBoundingClientRect().height;
       const style = getComputedStyle(panel);
       const midpoint = (parseFloat(style.minHeight) + parseFloat(style.maxHeight)) / 2;
@@ -186,7 +196,7 @@ function bindSheetDrag({ root, panel, handle, expanded, onExpandedChange }: Shee
 
   // A mouse or pen can still grab the handle without taking over text selection in the body.
   function pointer(event: PointerEvent) {
-    if (event.type === "pointerdown") suppressClick = false;
+    if (event.type === "pointerdown") delete handle.dataset.suppressClick;
     if (event.pointerType === "touch" || !event.isPrimary) return;
     if (event.type === "pointerdown") {
       if (event.button !== 0 || !handle.contains(event.target as Node)) return;
@@ -200,7 +210,7 @@ function bindSheetDrag({ root, panel, handle, expanded, onExpandedChange }: Shee
   }
 
   function blockDragClick(event: MouseEvent) {
-    if (!suppressClick || !event.detail) return;
+    if (handle.dataset.suppressClick === undefined || !event.detail) return;
     event.preventDefault();
     event.stopPropagation();
   }
@@ -221,6 +231,6 @@ function bindSheetDrag({ root, panel, handle, expanded, onExpandedChange }: Shee
     controller.abort();
     settling?.cancel();
     panel.removeAttribute("data-dragging");
-    panel.style.removeProperty(onExpandedChange ? "height" : "translate");
+    panel.style.removeProperty(onExpandedChange && !slide ? "height" : "translate");
   };
 }

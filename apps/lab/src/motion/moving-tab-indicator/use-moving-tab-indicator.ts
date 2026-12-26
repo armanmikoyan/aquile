@@ -22,7 +22,7 @@ export function useMovingTabIndicator(activeKey: string | null) {
 
       const containerRect = container.getBoundingClientRect();
       const targetRect = target.getBoundingClientRect();
-      const next = { x: targetRect.left - containerRect.left, width: targetRect.width };
+      const next = { x: targetRect.left - containerRect.left + container.scrollLeft, width: targetRect.width };
 
       setRect((current) => (current && current.x === next.x && current.width === next.width ? current : next));
     };

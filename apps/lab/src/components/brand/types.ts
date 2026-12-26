@@ -1,5 +1,4 @@
 export type BrandMarkProps = {
-  darkEyes?: boolean;
   className?: string;
 };
 

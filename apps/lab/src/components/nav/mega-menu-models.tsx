@@ -1,5 +1,6 @@
 "use client";
 
+import { ModelBadge } from "@/components/model/model-badge";
 import { modelLogoSource } from "@/components/model/logo-source";
 import { useState } from "react";
 import { ModelImage } from "@/components/model/model-image";
@@ -24,11 +25,6 @@ import type { MenuModel, MegaMenuModelsProps } from "./types";
 
 const VISIBLE_MODELS = 5;
 
-const BADGE_TONE: Record<string, string> = {
-  New: "bg-brand/12 text-brand",
-  Top: "bg-heart/12 text-heart",
-};
-
 const HIGHLIGHTS: Record<string, { icon: PhosphorIcon; label: string }[]> = {
   image: [
     { icon: FrameCornersIcon, label: "High-resolution output" },
@@ -46,19 +42,6 @@ const HIGHLIGHTS: Record<string, { icon: PhosphorIcon; label: string }[]> = {
     { icon: WaveformIcon, label: "Sound effects" },
   ],
 };
-
-function ModelBadge({ label }: { label: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-2xs leading-none font-medium",
-        BADGE_TONE[label],
-      )}
-    >
-      {label}
-    </span>
-  );
-}
 
 function ModelMark({ model }: { model: MenuModel }) {
   const src = modelLogoSource(model.vendor, model.logo);
@@ -84,13 +67,14 @@ function ModelMark({ model }: { model: MenuModel }) {
 
 export function MegaMenuModelCard({ model, mode }: { model: MenuModel; mode: string }) {
   const highlights = HIGHLIGHTS[mode] ?? HIGHLIGHTS.image;
-  const src = modelLogoSource(model.vendor, model.logo);
-  const fallback = <SparkleIcon weight="bold" className="size-10 text-muted-foreground" />;
 
   return (
     <>
-      {src ? <ModelImage src={src} size={40} className="size-10" fallback={fallback} /> : fallback}
-      <div className="mt-3 text-lg leading-tight font-medium text-foreground">{model.name}</div>
+      <div className="flex items-center gap-1.5 text-lg leading-tight font-medium text-foreground">
+        <ModelMark model={model} />
+        <span>{model.name}</span>
+        {model.badge ? <ModelBadge label={model.badge} /> : null}
+      </div>
       {model.description ? (
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{model.description}</p>
       ) : null}
@@ -136,7 +120,7 @@ function ModelRow({
       className="group relative mb-1 after:absolute after:inset-x-0 after:-inset-y-0.5 flex items-center gap-3 rounded-lg px-2.5 py-2"
     >
       <ModelMark model={model} />
-      <span className="flex min-w-0 items-center gap-2">
+      <span className="flex min-w-0 flex-1 items-center gap-1.5">
         <span className="min-w-0 truncate text-xs font-medium text-foreground">{model.name}</span>
         {model.badge ? <ModelBadge label={model.badge} /> : null}
       </span>

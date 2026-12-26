@@ -1,6 +1,7 @@
 import { TASK_ICON_KEYS, type StudioTaskTab } from "@/components/studio/constants";
 import { TASK_GUIDES } from "@/components/studio/guides/guide-constants";
 import { availableTaskTabs } from "@/components/studio/utils";
+import { MODEL_BADGES } from "@/lib/catalog/constants";
 import { supportsModelTask } from "@/lib/catalog/options";
 import type { SiteNavFeatureSeed, SiteNavModelSeed } from "@/lib/site/types";
 import type { GenerationMode, Offering } from "@/lib/catalog/types";
@@ -32,6 +33,7 @@ export function menuModelsFromOfferings(
     .map(({ model }) => ({
       name: model.name,
       slug: model.slug,
+      badge: MODEL_BADGES[model.slug],
       vendor: model.vendor?.name,
       ...(model.vendor?.logoUrl ? { logo: model.vendor.logoUrl } : {}),
       description: model.summary,

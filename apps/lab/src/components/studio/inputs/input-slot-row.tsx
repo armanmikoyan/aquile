@@ -63,8 +63,8 @@ export function InputSlotRow({
     <div key={`${slot.role}-${studio.validation.version}`} className={cn("mt-3 first:mt-0", missing && "field-shake")}>
       <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-foreground/90">{slotLabel(task, slot.role)}</p>
-          <p id={summaryId} className="mt-0.5 text-label text-muted-foreground">
+          <p className="text-label font-medium text-foreground">{slotLabel(task, slot.role)}</p>
+          <p id={summaryId} className="mt-0.5 text-2xs text-muted-foreground">
             {slotSummary(task, slot)}
           </p>
         </div>
@@ -84,7 +84,7 @@ export function InputSlotRow({
               className="flex size-17.5 flex-col items-center justify-center gap-1 rounded-lg border border-dotted border-border bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus weight="bold" className="size-5 text-muted-foreground" />
-              <span className="text-xs">{STUDIO_COPY.controls.add}</span>
+              <span className="text-2xs">{STUDIO_COPY.controls.add}</span>
             </button>
           </PopoverTrigger>
           <PopoverContent

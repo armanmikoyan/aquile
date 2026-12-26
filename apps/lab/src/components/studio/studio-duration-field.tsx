@@ -3,7 +3,7 @@
 import { ClockIcon as Clock } from "@phosphor-icons/react/ssr";
 import { STUDIO_COPY } from "./constants";
 import { StudioDurationMenu } from "./studio-duration-menu";
-import { StudioField } from "./studio-field";
+import { STUDIO_FIELD_TRIGGER, StudioField } from "./studio-field";
 import type { StudioScopedProps } from "./types";
 
 export function StudioDurationField({ studio }: StudioScopedProps<"duration" | "durationOptions" | "setDuration">) {
@@ -13,7 +13,7 @@ export function StudioDurationField({ studio }: StudioScopedProps<"duration" | "
     <StudioField label={STUDIO_COPY.controls.duration} icon={<Clock weight="bold" className="size-3.5" />}>
       <StudioDurationMenu
         menuLabel
-        className="mt-2 w-full bg-surface-inset font-normal hover:bg-surface-hover"
+        className={STUDIO_FIELD_TRIGGER}
         options={studio.durationOptions}
         value={studio.duration}
         onValueChange={studio.setDuration}

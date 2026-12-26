@@ -29,6 +29,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
   const studio = useStudio(props);
   const compact = useMobile();
   const [tab, setTab] = useAtom(previewTabAtom);
+  const [expanded, setExpanded] = useState(false);
   const [switching, setSwitching] = useState(false);
   if (!compact && switching) setSwitching(false);
   const workspace = useRef<HTMLDivElement>(null);
@@ -42,7 +43,11 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
   return (
     <StudioFrame
       ref={workspace}
-      controls={(!compact || tab === "guide") && <StudioControls studio={studio} compact={compact} />}
+      controls={
+        (!compact || tab === "guide") && (
+          <StudioControls studio={studio} compact={compact} expanded={expanded} onExpandedChange={setExpanded} />
+        )
+      }
       mode={studio.mode}
       switcher={
         <Popover open={switching} onOpenChange={setSwitching}>
@@ -50,11 +55,11 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
             <Button
               variant="secondary"
               size="lg"
-              className="lg:hidden h-auto min-h-control w-full justify-start gap-2 px-2.5 py-1"
+              className="lg:hidden h-auto min-h-control w-full justify-start gap-2 px-3 py-1"
               aria-label={`Switch studio: ${STUDIO_LABELS[studio.mode]}, ${studio.taskLabel ?? ""}`}
             >
               {studio.task && <StudioTaskIcon task={studio.task} className="size-4 text-muted-foreground" />}
-              <span className="text-muted-foreground">{STUDIO_LABELS[studio.mode]}</span>
+              <span className="text-2xs font-normal text-muted-foreground">{STUDIO_LABELS[studio.mode]}</span>
               {studio.taskLabel && (
                 <>
                   <span aria-hidden className="text-muted-foreground">
@@ -79,7 +84,14 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
         </Popover>
       }
     >
-      <StudioPreview studio={studio} />
+      <StudioPreview
+        studio={studio}
+        onCreate={() => {
+          setExpanded(true);
+          setTab("guide");
+          requestAnimationFrame(() => document.getElementById("studio-prompt")?.focus({ preventScroll: true }));
+        }}
+      />
     </StudioFrame>
   );
 }

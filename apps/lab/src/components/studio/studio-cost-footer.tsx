@@ -45,15 +45,15 @@ export function StudioCostFooter({
   const atLimit = studio.activeRenderCount >= studio.maxRenders;
 
   return (
-    <div className="sticky bottom-0 z-10 bg-surface px-3 sm:px-4 pt-2 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:static lg:p-4 [@media(max-height:44rem)]:static">
+    <div className="shrink-0 bg-surface px-3 sm:px-4 pt-2 pb-[max(.75rem,var(--safe-bottom))] lg:p-4">
       {studio.unavailable ? (
-        <p role="status" className="mb-2 text-xs text-muted-foreground">
+        <p role="status" className="mb-2 text-2xs text-muted-foreground">
           This model is temporarily unavailable. Choose another model.
         </p>
       ) : showFunds ? (
         <div role="alert" className="mb-2 rounded-lg bg-danger/10 px-2.5 py-2">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-danger">{STUDIO_COPY.queue.fundsTitle}</p>
+            <p className="text-label font-medium text-danger">{STUDIO_COPY.queue.fundsTitle}</p>
             <Link
               href="/pricing"
               className="shrink-0 rounded-full bg-surface-hover px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-surface-hover"
@@ -64,11 +64,11 @@ export function StudioCostFooter({
           <p className="mt-1 text-2xs leading-relaxed text-muted-foreground">{STUDIO_COPY.queue.fundsBody}</p>
         </div>
       ) : atLimit ? (
-        <p className="mb-2 text-xs font-medium text-muted-foreground">{STUDIO_COPY.controls.renderLimit}</p>
+        <p className="mb-2 text-2xs font-medium text-muted-foreground">{STUDIO_COPY.controls.renderLimit}</p>
       ) : showProgress ? (
         <p
           key={`missing-${studio.validation.version}`}
-          className="field-shake mb-2 text-xs font-medium text-danger"
+          className="field-shake mb-2 text-2xs font-medium text-danger"
           role="status"
         >
           {STUDIO_COPY.controls.requiredFields} {done}/{requirements.length}
@@ -81,7 +81,7 @@ export function StudioCostFooter({
         disabled={
           studio.catalogPending || studio.cost.total === null || studio.submission.status === "submitting" || atLimit
         }
-        className="w-full whitespace-nowrap"
+        className="w-full whitespace-nowrap text-(length:--text-label) leading-4.5"
       >
         {studio.submission.status === "submitting"
           ? STUDIO_COPY.controls.queuing

@@ -145,8 +145,8 @@ export function AssetPickerContent({
     <div role="region" aria-label={slotLabel(task, slot.role)} className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-start justify-between gap-3 px-4 pb-3 lg:pt-4">
         <div>
-          <p className="text-sm font-medium">{slotLabel(task, slot.role)}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{slotSummary(task, slot)}</p>
+          <p className="text-xs font-medium">{slotLabel(task, slot.role)}</p>
+          <p className="mt-0.5 text-2xs leading-relaxed text-muted-foreground">{slotSummary(task, slot)}</p>
         </div>
         <button
           type="button"
@@ -164,14 +164,15 @@ export function AssetPickerContent({
         className="min-h-0 flex-1 gap-3"
       >
         <TabsList
+          activeValue={source}
           aria-label={ASSETS_COPY.sourceFilterLabel}
-          className="no-scrollbar group-data-horizontal/tabs:h-control-sm w-full shrink-0 justify-start gap-1 overflow-x-auto bg-transparent px-2 py-0 sm:px-4"
+          className="no-scrollbar w-full shrink-0 justify-start overflow-x-auto bg-transparent px-2 sm:px-4"
         >
           {PICKER_SOURCE_FILTERS.map(({ value, label }) => (
             <TabsTrigger
               key={value}
               value={value}
-              className="min-h-control-sm! flex-auto rounded-lg border-0 px-1 max-lg:text-xs text-2xs text-muted-foreground transition-colors max-[23rem]:px-0.5 sm:px-2 group-data-[appearance=default]/tabs-list:data-active:shadow-none"
+              className="h-control-sm lg:h-9 flex-auto rounded-lg border-0 px-1 max-lg:text-label text-xs text-muted-foreground transition-colors max-[23rem]:px-0.5 sm:px-2"
             >
               {label}
             </TabsTrigger>
@@ -179,7 +180,7 @@ export function AssetPickerContent({
         </TabsList>
         <TabsContent value={source} className="flex min-h-0 flex-col text-inherit">
           {uploadError ? (
-            <p role="alert" className="px-4 pt-3 text-xs leading-relaxed text-danger">
+            <p role="alert" className="px-4 pt-3 text-2xs leading-relaxed text-danger">
               {uploadError}
             </p>
           ) : null}
@@ -250,10 +251,10 @@ export function AssetPickerContent({
       />
 
       <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-2 lg:pb-3">
-        <span className="text-xs text-muted-foreground">
+        <span className="text-2xs text-muted-foreground">
           {selectedIds.size} {STUDIO_COPY.controls.selected}
         </span>
-        <Button size="sm" className="h-control px-5 text-xs" onClick={onClose}>
+        <Button size="sm" className="h-control px-5 text-(length:--text-label) leading-4.5" onClick={onClose}>
           {STUDIO_COPY.controls.done}
         </Button>
       </div>

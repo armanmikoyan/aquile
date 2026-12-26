@@ -18,8 +18,8 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task, se
       className="@container mx-auto lg:min-h-full lg:flex lg:flex-col lg:justify-center rounded-lg bg-surface px-3 py-4 sm:py-6 sm:px-6"
     >
       <div className="relative mb-3 sm:mb-6 text-center">
-        <h2 className="min-h-9 px-10 text-lg">{title}</h2>
-        <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{guide.body}</p>
+        <h2 className="px-10 text-base">{title}</h2>
+        <p className="mx-auto mt-1 max-w-md text-2xs leading-relaxed text-muted-foreground">{guide.body}</p>
         {!reduced && (
           <button
             type="button"
@@ -31,7 +31,7 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task, se
           </button>
         )}
       </div>
-      <ol className="mx-auto grid w-full max-w-3xl gap-4 @2xl:grid-cols-3">
+      <ol className="mx-auto grid w-full max-w-3xl gap-3 @2xl:grid-cols-3">
         {guide.steps.map(({ art, title: heading, detail }, index) => {
           const Demo = {
             references: ReferencesDemo,
@@ -47,11 +47,11 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task, se
               <div className="relative isolate grid w-full aspect-4/3 place-items-center overflow-hidden rounded-xl bg-background">
                 <Demo settings={settings} guide={guide} frame={frame} />
               </div>
-              <h3 className="mt-2 flex items-center gap-2 text-sm">
+              <h3 className="mt-2 flex items-center gap-2 text-label font-medium">
                 <span className="tabular-nums text-brand">0{index + 1}</span>
                 {heading}
               </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{detail}</p>
+              <p className="mt-1 text-2xs leading-relaxed text-muted-foreground">{detail}</p>
             </li>
           );
         })}

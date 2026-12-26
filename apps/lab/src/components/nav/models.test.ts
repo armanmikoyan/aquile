@@ -16,6 +16,14 @@ describe("menuModelsFromOfferings", () => {
     ]);
   });
 
+  it("shows the catalog badge beside a featured model", () => {
+    const offerings = testOfferings.map((offering) => ({
+      ...offering,
+      model: { ...offering.model, slug: "seedance-2-6" },
+    }));
+    expect(menuModelsFromOfferings(offerings, "video")[0].badge).toBe("Top");
+  });
+
   it("maps the offering onto the mega menu model shape", () => {
     const [motion] = menuModelsFromOfferings(testOfferings, "video");
 
