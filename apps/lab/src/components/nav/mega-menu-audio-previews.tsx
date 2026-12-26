@@ -46,7 +46,7 @@ export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFea
 
         return (
           <Link key={feature.name} href={feature.href} onClick={onClose} className="group block">
-            <div className="flex h-28 items-center gap-2 rounded-xl bg-surface-raised p-3 transition-[scale,background-color,border-color] duration-300 ease-out group-hover:scale-[1.03] hover:bg-surface-hover">
+            <div className="flex h-28 items-center gap-2 rounded-xl bg-surface-hover p-3 transition-[scale] duration-300 ease-out group-hover:scale-[1.03]">
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-secondary text-background transition-[scale] duration-200 group-hover:scale-105">
                 <Icon weight="bold" className="size-4" strokeWidth={2} />
               </span>
