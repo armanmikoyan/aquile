@@ -214,7 +214,7 @@ function CategoryButton({
           : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
       )}
     >
-      <span className="grid size-4 shrink-0 place-items-center">{icon}</span>
+      <span className="flex size-4.5 shrink-0 items-center justify-center">{icon}</span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {count === undefined ? null : (
         <span className="shrink-0 text-2xs tabular-nums text-muted-foreground/60">{count}</span>

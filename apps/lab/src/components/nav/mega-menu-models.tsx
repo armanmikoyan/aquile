@@ -75,9 +75,9 @@ function ModelMark({ model }: { model: MenuModel }) {
   return (
     <ModelImage
       src={src}
-      size={24}
+      size={20}
       fallback={<SparkleIcon className="size-4.5 shrink-0 text-muted-foreground" />}
-      className="size-6 shrink-0 object-contain transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-focus-visible:scale-115 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
+      className="size-5 shrink-0 object-contain transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-focus-visible:scale-115 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
     />
   );
 }
@@ -92,8 +92,8 @@ function ModelLogo({ model, className }: { model: MenuModel; className?: string 
   return (
     <ModelImage
       src={src}
-      size={48}
-      className={cn("size-12", className)}
+      size={40}
+      className={cn("size-10", className)}
       fallback={<SparkleIcon className={className} />}
     />
   );
@@ -104,7 +104,7 @@ export function MegaMenuModelCard({ model, mode }: { model: MenuModel; mode: str
 
   return (
     <>
-      <ModelLogo model={model} className="size-12" />
+      <ModelLogo model={model} className="size-10" />
       <div className="mt-3 text-lg leading-tight font-medium text-foreground">{model.name}</div>
       {model.description ? (
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{model.description}</p>
