@@ -58,9 +58,19 @@ function measureMenu(textarea: HTMLTextAreaElement | null): MenuRect | null {
 export function StudioPromptField({
   studio,
 }: StudioScopedProps<
-  "assets" | "inputs" | "mode" | "presets" | "prompt" | "setPrompt" | "task" | "taskFields" | "taskSlots" | "validation"
+  | "assets"
+  | "inputs"
+  | "mode"
+  | "presets"
+  | "prompt"
+  | "promptRequired"
+  | "setPrompt"
+  | "task"
+  | "taskFields"
+  | "taskSlots"
+  | "validation"
 >) {
-  const required = studio.inputs.length === 0;
+  const required = studio.promptRequired;
   const invalid = studio.validation.prompt && !studio.prompt.trim() && required;
   const mobile = useMobile();
   const textareaRef = useRef<HTMLTextAreaElement>(null);

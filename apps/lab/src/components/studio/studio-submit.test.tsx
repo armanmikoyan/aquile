@@ -915,6 +915,21 @@ describe("studio generation submit", () => {
     expect(submitGenerationMock).toHaveBeenCalled();
   });
 
+  it("requires only the first frame for Image to Video", async () => {
+    renderStudio();
+    await selectTask("Image to Video");
+    await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    expect(prompt).toHaveAttribute("aria-required", "false");
+    expect(prompt).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByRole("status")).toHaveTextContent("Required fields 0/1");
+    expect(submitGenerationMock).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: First frame" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveAttribute("aria-required", "false");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("marks the prompt as required instead of submitting", async () => {
     renderStudio();
 

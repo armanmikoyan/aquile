@@ -255,6 +255,7 @@ export function useStudio({
     (item) => item.status === "submitting" || item.status === "queued" || item.status === "running",
   ).length;
 
+  const promptRequired = taskFields.prompt && inputs.length === 0 && !taskSlots.some((slot) => slot.min > 0);
   const { checking, unavailable } = useModelAvailability(selectedModel.slug);
   const blocked = catalogPending || checking || unavailable;
   const cost = useGenerationCost(selectedModel, prompt, safeResolution);
@@ -273,7 +274,7 @@ export function useStudio({
     const missingInputs = taskSlots
       .filter((slot) => inputs.filter((input) => input.role === slot.role).length < slot.min)
       .map((slot) => slot.role);
-    const promptMissing = taskFields.prompt && !text && inputs.length === 0;
+    const promptMissing = promptRequired && !text;
     const consentMissing = taskFields.consent && !consent;
 
     if (promptMissing || missingInputs.length > 0 || consentMissing) {
@@ -389,6 +390,7 @@ export function useStudio({
     effectiveTask,
     taskSlots,
     taskFields,
+    promptRequired,
     inputs,
     consent,
     cost.total,
@@ -420,6 +422,7 @@ export function useStudio({
     taskTabs,
     taskSlots,
     taskFields,
+    promptRequired,
     taskLabel:
       taskTabs.find((tab) => tab.task === resolvedTask)?.label ??
       STUDIO_TASKS[initialMode].find((tab) => tab.task === resolvedTask)?.label,

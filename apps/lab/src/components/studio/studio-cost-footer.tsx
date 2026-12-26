@@ -19,6 +19,7 @@ export function StudioCostFooter({
   | "maxRenders"
   | "mode"
   | "prompt"
+  | "promptRequired"
   | "submission"
   | "submit"
   | "taskFields"
@@ -27,7 +28,7 @@ export function StudioCostFooter({
 > & { children?: React.ReactNode }) {
   const requirements: boolean[] = [];
 
-  if (studio.taskFields.prompt && studio.inputs.length === 0) {
+  if (studio.promptRequired) {
     requirements.push(studio.prompt.trim().length > 0);
   }
 
