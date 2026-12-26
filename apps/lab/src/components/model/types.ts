@@ -4,7 +4,6 @@ export type ModelMarkSize = "sm" | "md" | "lg";
 
 export type ModelLogoProps = {
   vendor: ModelVendor | null;
-  className?: string;
 };
 
 export type ModelMarkProps = {

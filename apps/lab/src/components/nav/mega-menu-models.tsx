@@ -82,29 +82,12 @@ function ModelMark({ model }: { model: MenuModel }) {
   );
 }
 
-function ModelLogo({ model, className }: { model: MenuModel; className?: string }) {
-  const src = modelLogoSource(model.vendor, model.logo);
-
-  if (!src) {
-    return <SparkleIcon weight="bold" className={cn("size-6 text-muted-foreground", className)} />;
-  }
-
-  return (
-    <ModelImage
-      src={src}
-      size={40}
-      className={cn("size-10", className)}
-      fallback={<SparkleIcon className={className} />}
-    />
-  );
-}
-
 export function MegaMenuModelCard({ model, mode }: { model: MenuModel; mode: string }) {
   const highlights = HIGHLIGHTS[mode] ?? HIGHLIGHTS.image;
 
   return (
     <>
-      <ModelLogo model={model} className="size-10" />
+      <ModelMark model={model} />
       <div className="mt-3 text-lg leading-tight font-medium text-foreground">{model.name}</div>
       {model.description ? (
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{model.description}</p>
