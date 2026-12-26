@@ -40,24 +40,25 @@ export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFea
   if (cards.length === 0) return null;
 
   return (
-    <div className={cn("grid gap-2 p-4", COLUMN_CLASSES[cards.length as 1 | 2 | 3 | 4])}>
+    <div className={cn("grid gap-4 p-4", COLUMN_CLASSES[cards.length as 1 | 2 | 3 | 4])}>
       {cards.map((feature, cardIndex) => {
         const Icon = feature.icon;
 
         return (
           <Link key={feature.name} href={feature.href} onClick={onClose} className="group block">
-            <div className="flex h-28 items-center gap-2 rounded-xl bg-surface-hover p-3 transition-[scale] duration-300 ease-out group-hover:scale-[1.03]">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-secondary text-background transition-[scale] duration-200 group-hover:scale-105">
-                <Icon weight="bold" className="size-4" strokeWidth={2} />
-              </span>
-              <span aria-hidden className="flex h-8 min-w-0 flex-1 items-center justify-between overflow-hidden">
-                {Array.from({ length: BAR_COUNT }, (_, index) => (
-                  <span
-                    key={index}
-                    className="audio-wave-bar w-[2px] shrink-0 rounded-full bg-brand-secondary/60"
-                    style={{ height: `${barHeight(index, cardIndex * 2.7)}%`, ...barTiming(index, cardIndex) }}
-                  />
-                ))}
+            <div aria-hidden className="flex h-24 items-center rounded-xl bg-surface-hover px-4 text-brand-secondary">
+              <span className="flex h-8 w-full items-center justify-between overflow-hidden">
+                {Array.from({ length: BAR_COUNT + 1 }, (_, index) =>
+                  index === BAR_COUNT / 2 ? (
+                    <Icon key="icon" weight="bold" className="size-6 shrink-0" />
+                  ) : (
+                    <span
+                      key={index}
+                      className="audio-wave-bar w-[2px] shrink-0 rounded-full bg-current opacity-60 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                      style={{ height: `${barHeight(index, cardIndex * 2.7)}%`, ...barTiming(index, cardIndex) }}
+                    />
+                  ),
+                )}
               </span>
             </div>
             <p className="mt-2 truncate px-0.5 text-center text-xs font-medium text-foreground">{feature.name}</p>

@@ -49,10 +49,10 @@ function MegaMenuContent({
   return (
     <>
       {menu.pending && !(menu.key === "audio" ? menu.features : menu.previews).length ? (
-        <div className="grid grid-cols-4 gap-2 p-4">
-          {[0, 1, 2, 3].map((slot) => (
+        <div className={cn("grid p-4", menu.key === "audio" ? "grid-cols-2 gap-4" : "grid-cols-4 gap-2")}>
+          {(menu.key === "audio" ? [0, 1] : [0, 1, 2, 3]).map((slot) => (
             <div key={slot}>
-              <Skeleton className={cn("rounded-xl", menu.key === "audio" ? "h-28" : "aspect-[16/10]")} />
+              <Skeleton className={cn("rounded-xl", menu.key === "audio" ? "h-24" : "aspect-[16/10]")} />
               <Skeleton className="mx-auto mt-3 mb-1 h-3 w-2/3 rounded" />
             </div>
           ))}
