@@ -1,3 +1,4 @@
+import { modelLogoSource } from "./logo-source";
 import { cn } from "cn";
 import { MODEL_MARK_LOGO_CLASSES, MODEL_MARK_SIZES } from "./constants";
 import { ModelLogo } from "./model-logo";
@@ -8,7 +9,7 @@ export function ModelMark({ vendor, size = "md", plain = false, className }: Mod
     <span
       className={cn(
         "grid shrink-0 place-items-center",
-        !plain && !vendor?.logoUrl && "bg-surface-raised",
+        !plain && !modelLogoSource(vendor?.name, vendor?.logoUrl) && "bg-surface-raised",
         MODEL_MARK_SIZES[size],
         className,
       )}

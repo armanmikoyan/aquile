@@ -1,3 +1,4 @@
+import { modelLogoSource } from "./logo-source";
 import { ModelImage } from "./model-image";
 import { MagicWandIcon as WandSparkles } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
@@ -10,14 +11,9 @@ export function ModelLogo({ vendor, className }: ModelLogoProps) {
       {vendor ? vendor.name.charAt(0) : <WandSparkles weight="bold" className={MODEL_LOGO_GLYPH_CLASSES} />}
     </span>
   );
-  return vendor?.logoUrl ? (
-    <ModelImage
-      vendor={vendor.name}
-      src={vendor.logoUrl}
-      size={22}
-      className={cn(MODEL_LOGO_CLASSES, className)}
-      fallback={fallback}
-    />
+  const src = modelLogoSource(vendor?.name, vendor?.logoUrl);
+  return src ? (
+    <ModelImage src={src} size={22} className={cn(MODEL_LOGO_CLASSES, className)} fallback={fallback} />
   ) : (
     fallback
   );

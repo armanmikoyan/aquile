@@ -1,5 +1,6 @@
 "use client";
 
+import { modelLogoSource } from "@/components/model/logo-source";
 import { useState } from "react";
 import { ModelImage } from "@/components/model/model-image";
 import { Link } from "@/components/link";
@@ -46,14 +47,6 @@ const HIGHLIGHTS: Record<string, { icon: PhosphorIcon; label: string }[]> = {
   ],
 };
 
-function logoFor(model: MenuModel) {
-  return model.logo;
-}
-
-function colorLogoFor(model: MenuModel) {
-  return model.logo;
-}
-
 function ModelBadge({ label }: { label: string }) {
   return (
     <span
@@ -68,7 +61,7 @@ function ModelBadge({ label }: { label: string }) {
 }
 
 function ModelMark({ model }: { model: MenuModel }) {
-  const src = logoFor(model);
+  const src = modelLogoSource(model.vendor, model.logo);
 
   if (!src) {
     return (
@@ -82,7 +75,6 @@ function ModelMark({ model }: { model: MenuModel }) {
   return (
     <ModelImage
       src={src}
-      vendor={model.vendor}
       size={24}
       fallback={<SparkleIcon className="size-4.5 shrink-0 text-muted-foreground" />}
       className="size-6 shrink-0 object-contain transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-focus-visible:scale-115 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
@@ -91,7 +83,7 @@ function ModelMark({ model }: { model: MenuModel }) {
 }
 
 function ModelLogo({ model, className }: { model: MenuModel; className?: string }) {
-  const src = colorLogoFor(model);
+  const src = modelLogoSource(model.vendor, model.logo);
 
   if (!src) {
     return <SparkleIcon weight="bold" className={cn("size-6 text-muted-foreground", className)} />;
@@ -100,7 +92,6 @@ function ModelLogo({ model, className }: { model: MenuModel; className?: string 
   return (
     <ModelImage
       src={src}
-      vendor={model.vendor}
       size={48}
       className={cn("size-12", className)}
       fallback={<SparkleIcon className={className} />}

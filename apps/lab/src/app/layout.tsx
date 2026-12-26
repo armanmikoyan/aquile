@@ -1,4 +1,3 @@
-import { LogoFilters } from "@/components/model/logo-filters";
 import { SITE_ENTRIES } from "@aquile/site-content";
 import type { ReactNode } from "react";
 import { io } from "next/cache";
@@ -105,7 +104,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`dark scroll-smooth motion-reduce:scroll-auto ${INTER.variable} ${OUTFIT.variable}`}
     >
       <body>
-        <LogoFilters />
         <Providers>
           <AppShell
             menus={menus}

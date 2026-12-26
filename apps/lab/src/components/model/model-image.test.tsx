@@ -1,3 +1,4 @@
+import { modelLogoSource } from "./logo-source";
 import { fireEvent, render } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { ModelImage } from "./model-image";
@@ -16,18 +17,9 @@ it("shows a placeholder per logo until it loads or fails", () => {
   expect(container).toHaveTextContent("AB");
 });
 
-it("applies the shared shape filter only to known vendor tiles", () => {
-  const logo = (vendor: string) => (
-    <ModelImage vendor={vendor} src="/logo.png" size={16} className="size-4" fallback="AB" />
-  );
-  const { container, rerender } = render(logo("MiniMax"));
-  expect(container.querySelector("img")?.style.filter).toContain("vendor-mark-");
-  rerender(logo("Unknown"));
-  expect(container.querySelector("img")?.style.filter).toBe("");
-});
-
-it("keeps the original pixels for Runware marks before filtering", () => {
-  const src = "https://assets.runware.ai/mark.png";
-  const { container } = render(<ModelImage vendor="Google" src={src} size={24} className="size-6" fallback="G" />);
-  expect(container.querySelector("img")).toHaveAttribute("src", src);
+it("prefers local vector marks even without a vendor image and preserves unknown sources", () => {
+  expect(modelLogoSource("MiniMax", "/logo.png")).toBe("/logos/models/minimax.svg");
+  expect(modelLogoSource("Black Forest Labs")).toBe("/logos/models/black-forest-labs.svg");
+  expect(modelLogoSource("Unknown", "/logo.png")).toBe("/logo.png");
+  expect(modelLogoSource()).toBeUndefined();
 });
