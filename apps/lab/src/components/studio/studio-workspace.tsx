@@ -2,7 +2,7 @@
 
 import { useAtom } from "jotai";
 import { useEffect, useRef, useState } from "react";
-import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react/ssr";
+import { CaretUpDownIcon, CheckIcon } from "@phosphor-icons/react/ssr";
 import { useMobile } from "@/hooks/use-mobile";
 import { StudioFrame } from "./studio-frame";
 import { Button } from "@/ui/button";
@@ -62,7 +62,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
                   <span className="whitespace-normal text-left">{studio.taskLabel}</span>
                 </>
               )}
-              <CaretDownIcon className="ml-auto text-muted-foreground" />
+              <CaretUpDownIcon className="ml-auto text-muted-foreground" />
             </Button>
           </PopoverTrigger>
           <PopoverContent aria-label="Switch studio" className="px-3">
@@ -110,7 +110,7 @@ function StudioFeatures({
             aria-label={`Studio mode: ${STUDIO_LABELS[mode]}`}
           >
             {STUDIO_LABELS[mode]}
-            <CaretDownIcon aria-hidden className="text-muted-foreground" />
+            <CaretUpDownIcon aria-hidden className="text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent aria-label="Studio mode">

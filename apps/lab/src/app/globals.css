@@ -215,6 +215,13 @@
   }
 }
 
+@media (width < 64rem) {
+  :root {
+    --spacing-control: 2.5rem;
+    --spacing-control-sm: 2.25rem;
+  }
+}
+
 @keyframes skeleton-pulse {
   0%,
   100% {

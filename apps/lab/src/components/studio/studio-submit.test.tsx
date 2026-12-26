@@ -1266,6 +1266,33 @@ describe("studio generation submit", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("keeps the same pulse from the first picker page through thumbnail loading", async () => {
+    let finish!: () => void;
+    loadFavoritePageMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ ok: true, ownerId: "user-1", items: testMediaItems.slice(10), nextCursor: null });
+        }),
+    );
+    render(
+      <Provider>
+        <TooltipProvider>
+          <Studio initialMode="video" models={testModels} assets={testMediaItems.slice(0, 6)} />
+        </TooltipProvider>
+      </Provider>,
+    );
+    await selectTask("Create Video");
+    await selectTask("Edit Video");
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Source video" }));
+    await chooseSource("Favorites");
+    const pulses = document.querySelectorAll("[data-picker-skeleton] [data-media-skeleton]");
+    expect(pulses).toHaveLength(20);
+    await act(async () => finish());
+    const tile = await screen.findByRole("button", { name: "Motion Clip 11" });
+    expect(tile.querySelector("[data-media-skeleton]")).toBe(pulses[0]);
+    expect(loadFavoritePageMock).toHaveBeenCalledTimes(1);
+  });
+
   it("replaces an empty favorites skeleton with a retry after a network error", async () => {
     loadFavoritePageMock
       .mockRejectedValueOnce(new Error("network"))

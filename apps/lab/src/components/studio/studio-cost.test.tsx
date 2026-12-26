@@ -6,7 +6,7 @@ describe("studio cost", () => {
   it("shows unavailable when there is no price", () => {
     const { container } = render(<StudioCost cost={{ total: null, pending: false }} />);
 
-    expect(screen.getByText("Price unavailable")).toBeInTheDocument();
+    expect(screen.getByLabelText("Price unavailable")).toBeInTheDocument();
     expect(container.querySelector(".skeleton-pulse")).toBeNull();
     expect(container.textContent).not.toMatch(/\$/);
   });
@@ -19,11 +19,11 @@ describe("studio cost", () => {
     expect(screen.queryByText("Calculating price")).not.toBeInTheDocument();
   });
 
-  it("keeps the last price dimmed with a spinner while a new quote is on its way", () => {
+  it("reserves only the price slot while a new quote is on its way", () => {
     const { container } = render(<StudioCost cost={{ total: 0.425, pending: true }} />);
 
-    expect(screen.getByText("$0.43")).toHaveClass("opacity-50");
-    expect(container.querySelector(".animate-spin")).not.toBeNull();
+    expect(screen.queryByText("$0.43")).toBeNull();
+    expect(container.querySelector(".skeleton-pulse")).not.toBeNull();
     expect(screen.getByText("Calculating price")).toBeInTheDocument();
     expect(container.firstElementChild).toHaveAttribute("aria-busy", "true");
   });

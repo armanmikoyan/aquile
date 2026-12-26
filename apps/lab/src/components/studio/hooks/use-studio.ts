@@ -468,7 +468,7 @@ export function useStudio({
     aspectOptions: aspectRatiosFor(selectedModel, safeResolution),
     durationOptions,
     resolutionOptions: resolutionsFor(selectedModel),
-    cost,
+    cost: { ...cost, pending: catalogPending || cost.pending },
     takes,
     presets,
     active,

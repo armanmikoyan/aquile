@@ -1,3 +1,4 @@
+import { StudioSkeleton } from "./studio-skeleton";
 import "@/test/setup/media";
 import "@/test/mocks/session";
 import { Provider, createStore } from "jotai";
@@ -603,11 +604,27 @@ describe("static Studio controls", () => {
       expect(Boolean(screen.getByRole("textbox").getAttribute("placeholder")?.includes("Type @"))).toBe(references);
       const button = screen.getByText(generate, { selector: "button", exact: false });
       expect(button).toBeDisabled();
-      expect(button).toHaveTextContent(/\$/);
-      expect(button.querySelector(".skeleton-pulse")).toBeNull();
+      expect(button).toHaveTextContent("Calculating price");
+      expect(button.querySelector(".skeleton-pulse")).not.toBeNull();
       expect(screen.queryByText("Duration") !== null).toBe(duration);
       expect(screen.queryByText("Format") !== null).toBe(format);
       expect(screen.queryByText("Aspect ratio") !== null).toBe(!format);
     },
   );
+});
+it("lets users switch preview tabs while Studio resolves the requested task", async () => {
+  const { container } = render(
+    <Provider>
+      <TooltipProvider>
+        <StudioSkeleton mode="image" models={studioModels} />
+      </TooltipProvider>
+    </Provider>,
+  );
+  expect(screen.getAllByText("Model")[0]).toBeInTheDocument();
+  expect(screen.getAllByText("Aspect ratio")[0]).toBeInTheDocument();
+  expect(screen.queryByText("Duration")).toBeNull();
+  expect(screen.getByRole("tab", { name: "How it works" })).toHaveAttribute("aria-selected", "true");
+  await userEvent.click(screen.getByRole("tab", { name: "My generations" }));
+  expect(screen.getByText("All generations")).toBeInTheDocument();
+  expect(container.querySelector("[data-generation-skeleton]")).not.toBeNull();
 });

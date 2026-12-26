@@ -9,7 +9,7 @@ const OUTLINE = `bg-surface text-foreground hover:bg-surface-hover ${EXPANDED}`;
 const GHOST = `hover:bg-surface-hover hover:text-foreground ${EXPANDED}`;
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg  text-xs font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,transform] outline-none select-none duration-120 active:duration-80 focus-visible:ring-2 focus-visible:ring-foreground/50 aria-[haspopup=menu]:focus-visible:border-transparent aria-[haspopup=menu]:focus-visible:bg-surface-hover aria-[haspopup=menu]:focus-visible:ring-0 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger/50 aria-invalid:ring-3 aria-invalid:ring-danger/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg max-lg:text-label text-xs font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,transform] outline-none select-none duration-120 active:duration-80 focus-visible:ring-2 focus-visible:ring-foreground/50 aria-[haspopup=menu]:focus-visible:border-transparent aria-[haspopup=menu]:focus-visible:bg-surface-hover aria-[haspopup=menu]:focus-visible:ring-0 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger/50 aria-invalid:ring-3 aria-invalid:ring-danger/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -26,13 +26,13 @@ const buttonVariants = cva(
         link: "text-foreground underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        default: "max-lg:h-9 h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         xs: "h-6 gap-1 px-2 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 px-2.5 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-control max-lg:text-2xs gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        sm: "max-lg:h-control-sm h-7 gap-1 px-2.5 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-control max-lg:text-label gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         cta: "h-control lg:h-10 gap-1.5 px-3 text-xs font-medium lg:px-4",
         compact:
-          "h-control-sm gap-1.5 px-2.5 relative max-lg:text-2xs max-lg:after:absolute max-lg:after:-inset-y-1.5 max-lg:after:inset-x-0 lg:h-9 lg:px-3",
+          "h-control-sm gap-1.5 px-2.5 relative max-lg:text-label max-lg:after:absolute max-lg:after:-inset-y-1.5 max-lg:after:inset-x-0 lg:h-9 lg:px-3",
         "cta-sm": "h-control gap-1.5 px-3 text-xs font-medium",
         "cta-xs": "h-control-sm gap-1.5 px-3 text-xs font-medium",
         icon: "size-8",

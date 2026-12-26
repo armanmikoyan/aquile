@@ -99,6 +99,7 @@ export function AssetMedia({
   ready = true,
   onError,
   skeleton = true,
+  priority = false,
 }: {
   asset: MediaItem;
   sizes: string;
@@ -106,10 +107,18 @@ export function AssetMedia({
   ready?: boolean;
   onError?: () => void;
   skeleton?: boolean;
+  priority?: boolean;
 }) {
   return (
     <>
-      <MediaPoster item={asset} alt={asset.title} sizes={sizes} onError={onError} skeleton={skeleton} />
+      <MediaPoster
+        priority={priority}
+        item={asset}
+        alt={asset.title}
+        sizes={sizes}
+        onError={onError}
+        skeleton={skeleton}
+      />
       {asset.kind === "video" && hovered ? <ReferenceHoverVideo asset={asset} /> : null}
       {asset.kind === "video" && ready ? (
         <span className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -124,47 +133,57 @@ export function AssetMedia({
 
 export function PickerAssetButton({
   asset,
+  priority,
   selected,
   disabled,
   onSelect,
 }: {
-  asset: MediaItem;
+  asset?: MediaItem;
+  priority: boolean;
   selected: boolean;
   disabled: boolean;
   onSelect: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const remembered = useMediaLoaded(assetKey(asset));
-  const loaded = asset.kind === "audio" || remembered || failed;
+  const [failed, setFailed] = useState<string>();
+  const remembered = useMediaLoaded(asset && assetKey(asset));
+  const loaded = !!asset && (asset.kind === "audio" || remembered || failed === asset.id);
 
   return (
     <button
       type="button"
-      aria-label={asset.title}
+      aria-hidden={!asset || undefined}
+      data-picker-skeleton={!asset || undefined}
+      aria-label={asset?.title}
       aria-pressed={selected}
-      disabled={disabled}
+      disabled={!asset || disabled}
       onClick={onSelect}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
       className={cn(
-        "group relative aspect-square overflow-hidden rounded-lg bg-surface-raised transition-all",
+        "group relative aspect-square overflow-hidden rounded-lg bg-surface-raised transition-shadow",
         selected && "ring-2 ring-foreground/35",
-        disabled && "cursor-not-allowed opacity-35",
+        asset && disabled && "cursor-not-allowed opacity-35",
       )}
     >
-      <span className={cn("absolute inset-0 transition-opacity duration-200", loaded ? "opacity-100" : "opacity-0")}>
-        <AssetMedia
-          asset={asset}
-          sizes="120px"
-          hovered={hovered}
-          ready={loaded}
-          onError={() => setFailed(true)}
-          skeleton={false}
-        />
-      </span>
+      {asset ? (
+        <span
+          key={asset.id}
+          className={cn("absolute inset-0 transition-opacity duration-200", loaded ? "opacity-100" : "opacity-0")}
+        >
+          <AssetMedia
+            asset={asset}
+            sizes="120px"
+            hovered={hovered}
+            ready={loaded}
+            onError={() => setFailed(asset.id)}
+            priority={priority}
+            skeleton={false}
+          />
+        </span>
+      ) : null}
       {!loaded ? <MediaSkeleton /> : null}
       {selected ? (
         <span className="absolute right-1.5 top-1.5 grid size-4.5 place-items-center rounded-full bg-foreground text-background">

@@ -84,7 +84,7 @@ export function SegmentedTabs<T extends string>({
                       : "text-muted-foreground hover:text-foreground [&_svg]:opacity-70",
                   )
                 : "flex-none gap-1.5 rounded-md px-2.5 text-xs font-medium group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-surface-hover data-active:text-foreground lg:px-2.5 lg:text-xs",
-              "max-lg:h-control-sm max-lg:min-w-0 max-lg:gap-1 max-lg:rounded-md max-lg:py-0 max-lg:text-2xs max-lg:data-[state=inactive]:text-muted-foreground max-sm:flex-1 max-sm:px-1",
+              "max-lg:h-control-sm max-lg:min-w-0 max-lg:gap-1 max-lg:rounded-md max-lg:py-0 max-lg:text-label max-lg:data-[state=inactive]:text-muted-foreground max-sm:flex-1 max-sm:px-1",
               appearance === "studio" && "max-lg:flex-1 max-lg:px-1",
               fullWidth && "flex-1",
             )}

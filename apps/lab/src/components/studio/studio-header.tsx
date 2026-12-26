@@ -43,7 +43,7 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
               type="button"
               variant="ghost"
               size="lg"
-              className="h-control w-full justify-between rounded-xl border-0 bg-surface-inset p-1 font-normal hover:bg-surface-hover"
+              className="h-control w-full justify-between rounded-lg border-0 bg-surface-inset p-1 font-normal hover:bg-surface-hover"
             >
               <span className="flex h-9 w-full min-w-0 items-center justify-between rounded-lg px-3 text-left sm:px-3.5">
                 <span className="flex min-w-0 items-center gap-2">

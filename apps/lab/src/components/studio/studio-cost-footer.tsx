@@ -87,7 +87,7 @@ export function StudioCostFooter({
           {studio.submission.status === "submitting"
             ? STUDIO_COPY.controls.queuing
             : STUDIO_COPY.controls.generate[studio.mode]}
-          <span className="inline-flex min-w-9 shrink-0 justify-center">
+          <span className="inline-flex w-[7ch] shrink-0 justify-center">
             <StudioCost cost={studio.cost} />
           </span>
         </Button>

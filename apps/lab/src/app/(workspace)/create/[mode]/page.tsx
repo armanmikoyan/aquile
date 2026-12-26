@@ -29,7 +29,7 @@ export default async function Page({
   if (!mode) notFound();
 
   return (
-    <Suspense fallback={<StudioSkeleton mode={mode} />}>
+    <Suspense fallback={<StudioSkeleton mode={mode} models={modelsForMode(studioModels, mode)} />}>
       <RequestedStudio mode={mode} searchParams={searchParams} />
     </Suspense>
   );

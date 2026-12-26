@@ -69,7 +69,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item aria-[current=page]:bg-surface-hover aria-[current=page]:text-foreground relative my-0.5 max-lg:text-2xs max-lg:font-medium max-lg:gap-2 max-lg:px-2.5 max-lg:rounded-lg flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-inset:pl-7 data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger/20 data-[variant=destructive]:focus:text-danger data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-danger",
+        "group/dropdown-menu-item aria-[current=page]:bg-surface-hover aria-[current=page]:text-foreground relative my-0.5 max-lg:text-label max-lg:font-medium max-lg:gap-2 max-lg:px-2.5 max-lg:rounded-lg flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-inset:pl-7 data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger/20 data-[variant=destructive]:focus:text-danger data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-danger",
         className,
       )}
       {...props}
@@ -91,7 +91,7 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "relative my-0.5 max-lg:text-2xs max-lg:font-medium max-lg:gap-2 max-lg:px-2.5 max-lg:rounded-lg flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-[state=checked]:bg-surface-hover data-[state=checked]:text-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative my-0.5 max-lg:text-label max-lg:font-medium max-lg:gap-2 max-lg:px-2.5 max-lg:rounded-lg flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-[state=checked]:bg-surface-hover data-[state=checked]:text-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       checked={checked}
@@ -121,7 +121,7 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "relative my-0.5 max-lg:text-2xs max-lg:font-medium flex cursor-pointer items-center gap-2 rounded-lg min-h-7 px-2.5 py-2 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-[state=checked]:bg-surface-hover data-[state=checked]:text-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative my-0.5 max-lg:text-label max-lg:font-medium flex cursor-pointer items-center gap-2 rounded-lg min-h-7 px-2.5 py-2 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-[state=checked]:bg-surface-hover data-[state=checked]:text-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -192,7 +192,7 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "my-0.5 max-lg:text-2xs max-lg:font-medium max-lg:gap-2 max-lg:px-2.5 max-lg:rounded-lg flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-inset:pl-7 data-open:bg-surface-hover data-open:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "my-0.5 max-lg:text-label max-lg:font-medium max-lg:gap-2 max-lg:px-2.5 max-lg:rounded-lg flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-inset:pl-7 data-open:bg-surface-hover data-open:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Skeleton } from "@/ui/skeleton";
+import { MEDIA_PAGE_SIZE } from "@/lib/media/query";
 import { useEffect, useRef, useState } from "react";
 import { CloudArrowUpIcon as CloudArrowUp, XIcon as X } from "@phosphor-icons/react/ssr";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
@@ -52,9 +52,10 @@ export function AssetPickerContent({
     void start?.();
   }, [start]);
   const hasMore = Boolean(page?.cursor);
-  const loadingMore = page?.loading;
+  const loadingMore = page?.loading || (!!start && !page?.retry);
   const retry = page?.retry;
   const sentinelRef = useInfiniteScroll(() => void page?.loadMore(), {
+    rootMargin: "0px",
     enabled: hasMore && !loadingMore && !retry,
     rearmOn: `${page?.cursor}:${source}`,
   });
@@ -78,6 +79,14 @@ export function AssetPickerContent({
   const kindAll = [...kindPresets.filter((asset) => !assetIds.has(asset.id)), ...kindAssets];
   const matchingKind = source === "favorites" ? kindFavorites : source === "viral" ? kindPresets : kindAll;
   const options = source === "viral" ? matchingKind : filterAssets(matchingKind, source, favoriteIds);
+  // Reserve the first page before the lazy request starts. Keep each pulse
+  // mounted until the corresponding thumbnail has actually loaded.
+  const waiting = loadingMore || (!options.length && hasMore && !retry);
+  const count = waiting
+    ? options.length && !start
+      ? options.length + 4
+      : Math.max(MEDIA_PAGE_SIZE, options.length)
+    : options.length;
   const full = selectedIds.size >= slot.max;
 
   async function upload(file: File | undefined) {
@@ -123,7 +132,7 @@ export function AssetPickerContent({
       onClick={() => fileInputRef.current?.click()}
       disabled={uploading}
       className={cn(
-        "flex aspect-square shrink-0 flex-col items-center justify-center gap-1 rounded-lg bg-surface text-foreground transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-wait disabled:opacity-60",
+        "flex aspect-square shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dotted border-border bg-surface-hover text-foreground transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-wait disabled:opacity-60",
         emptyUploads && "size-22",
       )}
     >
@@ -162,7 +171,7 @@ export function AssetPickerContent({
             <TabsTrigger
               key={value}
               value={value}
-              className="min-h-control-sm! flex-auto rounded-lg border-0 px-1 text-2xs text-muted-foreground transition-colors max-[23rem]:px-0.5 sm:px-2 group-data-[appearance=default]/tabs-list:data-active:shadow-none"
+              className="min-h-control-sm! flex-auto rounded-lg border-0 px-1 max-lg:text-xs text-2xs text-muted-foreground transition-colors max-[23rem]:px-0.5 sm:px-2 group-data-[appearance=default]/tabs-list:data-active:shadow-none"
             >
               {label}
             </TabsTrigger>
@@ -192,16 +201,19 @@ export function AssetPickerContent({
                 className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto p-4 sm:grid-cols-4"
               >
                 {source === "uploaded" ? uploadTile : null}
-                {options.map((asset) => {
-                  const selected = selectedIds.has(asset.id);
+                {Array.from({ length: count }, (_, index) => {
+                  const asset = options[index];
+                  const selected = !!asset && selectedIds.has(asset.id);
 
                   return (
                     <PickerAssetButton
-                      key={asset.id}
+                      key={index}
+                      priority={index < MEDIA_PAGE_SIZE}
                       asset={asset}
                       selected={selected}
                       disabled={!selected && full}
                       onSelect={() => {
+                        if (!asset) return;
                         if (selected) {
                           studio.removeInput(asset.id);
                           return;
@@ -213,16 +225,6 @@ export function AssetPickerContent({
                     />
                   );
                 })}
-                {loadingMore || (options.length === 0 && hasMore && !retry)
-                  ? Array.from({ length: 4 }, (_, index) => (
-                      <Skeleton
-                        key={`loading-${index}`}
-                        aria-hidden="true"
-                        data-picker-skeleton
-                        className="aspect-square rounded-lg"
-                      />
-                    ))
-                  : null}
                 {hasMore && !retry ? <div ref={sentinelRef} className="col-span-full h-6" /> : null}
               </div>
               {retry ? <MediaPageRetry onRetry={retry} /> : null}
@@ -252,7 +254,7 @@ export function AssetPickerContent({
         <span className="text-xs text-muted-foreground">
           {selectedIds.size} {STUDIO_COPY.controls.selected}
         </span>
-        <Button size="sm" className="h-9 px-5 text-xs" onClick={onClose}>
+        <Button size="sm" className="h-control px-5 text-xs" onClick={onClose}>
           {STUDIO_COPY.controls.done}
         </Button>
       </div>
