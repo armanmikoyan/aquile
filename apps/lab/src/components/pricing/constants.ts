@@ -13,10 +13,7 @@ export const PRICING_POINTS = ["No monthly fee", "Balance never expires", "Comme
 
 export const PRICING_COPY = {
   hero: {
-    titleBefore: "Pay for ",
-    titleAccent: "what you create",
-    titleAfter: "",
-    description: "Pay as you go for video, images and audio. See each model's rate before you start.",
+    title: "Pay as you go",
     primaryAction: "Open video studio",
     secondaryAction: "See model rates",
   },
@@ -89,7 +86,6 @@ export const PRICING_COPY = {
   },
   faq: {
     title: "Common questions",
-    description: "Billing, balance and generation answers.",
   },
 };
 

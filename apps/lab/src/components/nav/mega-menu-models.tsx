@@ -84,10 +84,12 @@ function ModelMark({ model }: { model: MenuModel }) {
 
 export function MegaMenuModelCard({ model, mode }: { model: MenuModel; mode: string }) {
   const highlights = HIGHLIGHTS[mode] ?? HIGHLIGHTS.image;
+  const src = modelLogoSource(model.vendor, model.logo);
+  const fallback = <SparkleIcon weight="bold" className="size-10 text-muted-foreground" />;
 
   return (
     <>
-      <ModelMark model={model} />
+      {src ? <ModelImage src={src} size={40} className="size-10" fallback={fallback} /> : fallback}
       <div className="mt-3 text-lg leading-tight font-medium text-foreground">{model.name}</div>
       {model.description ? (
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{model.description}</p>
@@ -131,7 +133,7 @@ function ModelRow({
         onShow(event.currentTarget);
         onHover(model, event.currentTarget);
       }}
-      className="group relative mb-1 flex items-center gap-3 rounded-lg px-2.5 py-2"
+      className="group relative mb-1 after:absolute after:inset-x-0 after:-inset-y-0.5 flex items-center gap-3 rounded-lg px-2.5 py-2"
     >
       <ModelMark model={model} />
       <span className="flex min-w-0 items-center gap-2">

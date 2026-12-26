@@ -42,8 +42,6 @@ export const EXPLORE_RESULTS_COPY = {
   frame: "frame",
   frames: "frames",
   emptyTitle: "No frames found",
-  emptyDescription: "Switch between Video and Image.",
-  clearFilters: "Reset filters",
 };
 
 export const EXPLORE_TOOLBAR_COPY = {

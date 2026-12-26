@@ -26,7 +26,7 @@ export function SidebarItem({
           onPointerEnter={(event) => onHover?.(event.currentTarget)}
           className={cn(
             NAVIGATION_ROW,
-            "group relative shrink-0 self-center overflow-hidden transition-[max-width,height,background-color,color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+            "group relative shrink-0 self-center after:absolute after:inset-x-0 after:-inset-y-0.5 lg:after:-inset-y-0.75 transition-[max-width,height,background-color,color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
             expanded ? (rail ? "max-w-45" : "max-w-full") : "max-w-9",
             active && "bg-surface-inset text-brand hover:text-brand",
           )}

@@ -29,13 +29,13 @@ function ModelCard({ model }: { model: ModelOption }) {
   return (
     <Link
       href={`/create/${mode}?model=${model.slug}`}
-      className="group flex min-h-33 min-w-0 basis-full shrink-0 snap-start snap-always flex-col rounded-xl bg-surface p-3 transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:outline-none max-lg:focus-visible:ring-inset"
+      className="group flex min-h-33 lg:min-h-27 min-w-0 basis-full shrink-0 snap-start snap-always flex-col rounded-xl bg-surface p-3 transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:outline-none max-lg:focus-visible:ring-inset"
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <ModelMark
           vendor={model.vendor}
           size="lg"
-          className="transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none"
+          className="lg:size-5 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none"
         />
         {badge ? (
           <span
@@ -48,9 +48,11 @@ function ModelCard({ model }: { model: ModelOption }) {
           </span>
         ) : null}
       </div>
-      <div className="mt-auto pt-4">
+      <div className="mt-auto pt-4 lg:pt-1">
         <h3 className="truncate text-base leading-tight tracking-[-0.03em] text-foreground">{model.displayName}</h3>
-        <p className="mt-1 line-clamp-2 text-2xs leading-relaxed text-muted-foreground">{model.summary}</p>
+        <p className="mt-1 lg:min-h-[2lh] line-clamp-2 text-2xs leading-relaxed text-muted-foreground">
+          {model.summary}
+        </p>
       </div>
     </Link>
   );
@@ -65,20 +67,20 @@ export function HomePromo({ models }: HomePromoProps) {
       <h2 id="home-promo-title" className="sr-only">
         {promo.title}
       </h2>
-      <div className="grid gap-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)]">
+      <div className="grid gap-2 lg:grid-cols-[min(36%,25.5rem)_minmax(0,1fr)]">
         <Link
           href="/pricing"
           aria-label={promo.action}
-          className="relative block self-center overflow-hidden rounded-2xl bg-background focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:outline-none focus-visible:ring-inset"
+          className="relative block self-stretch overflow-hidden rounded-2xl bg-background lg:rounded-xl focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:outline-none focus-visible:ring-inset"
         >
           <Image
             src={promo.bannerSrc}
             alt=""
             width={promo.bannerWidth}
             height={promo.bannerHeight}
-            sizes="(min-width: 1024px) 32vw, 100vw"
+            sizes="(min-width: 1024px) 36vw, 100vw"
             unoptimized
-            className="h-auto w-full object-contain"
+            className="h-auto w-full object-contain lg:absolute lg:inset-0 lg:m-auto lg:max-h-full lg:rounded-xl"
           />
         </Link>
 

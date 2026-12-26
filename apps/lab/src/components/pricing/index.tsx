@@ -21,14 +21,7 @@ export function Pricing({
     <PageShell>
       <section className="flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-end">
         <div className="max-w-192">
-          <h1 className="page-title text-balance">
-            {PRICING_COPY.hero.titleBefore}
-            {PRICING_COPY.hero.titleAccent}
-            {PRICING_COPY.hero.titleAfter}
-          </h1>
-          <p className="mt-1.5 max-w-xl text-xs sm:text-sm leading-relaxed text-muted-foreground">
-            {PRICING_COPY.hero.description}
-          </p>
+          <h1 className="page-title text-balance">{PRICING_COPY.hero.title}</h1>
           <CheckList items={PRICING_POINTS} className="mt-3 items-center gap-x-4 gap-y-2" />
         </div>
 
@@ -57,7 +50,7 @@ export function Pricing({
       </div>
 
       <section className="mt-6 sm:mt-8 lg:mt-12">
-        <SectionHeader title={PRICING_COPY.faq.title} description={PRICING_COPY.faq.description} />
+        <SectionHeader title={PRICING_COPY.faq.title} />
         <PricingFaq />
       </section>
     </PageShell>

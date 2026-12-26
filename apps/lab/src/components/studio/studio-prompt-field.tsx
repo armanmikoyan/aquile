@@ -73,6 +73,7 @@ export function StudioPromptField({
   const required = studio.promptRequired;
   const invalid = studio.validation.prompt && !studio.prompt.trim() && required;
   const mobile = useMobile();
+  const overlayRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const closeOnTriggerClick = useRef(false);
   const suppressNextClick = useRef(false);
@@ -91,7 +92,10 @@ export function StudioPromptField({
         `${reference.label} ${reference.asset.title} ${reference.asset.prompt}`.toLowerCase().includes(needle),
       )
     : [];
-  const promptPadding = hasReferences ? "pb-10" : "pb-10 lg:pb-2.5";
+  const placeholder = hasReferences
+    ? `${STUDIO_COPY.controls.placeholders[studio.mode]}\n${STUDIO_COPY.controls.referenceOrder}`
+    : STUDIO_COPY.controls.placeholders[studio.mode];
+  const promptStyle = "px-3 py-2.5 max-lg:pr-20 max-lg:text-sm! leading-relaxed";
   const open = mention !== null && hasReferences;
 
   useEffect(() => {
@@ -315,18 +319,24 @@ export function StudioPromptField({
           required={required}
           missing={invalid}
           className={cn(
-            "max-lg:pointer-events-none max-lg:absolute max-lg:bottom-3 max-lg:right-3 max-lg:z-20",
+            "max-lg:pointer-events-none max-lg:absolute max-lg:top-3 max-lg:right-2 max-lg:z-20",
             !invalid && "max-lg:bg-surface-raised",
           )}
         />
       </div>
-      <div className="lg:mt-2 overflow-hidden rounded-lg bg-surface-inset">
+      <div
+        className={cn(
+          "relative lg:mt-2 overflow-hidden rounded-lg bg-surface-inset",
+          hasReferences && "pb-8 max-lg:pb-11",
+        )}
+      >
         <div className="relative">
           <div
+            ref={overlayRef}
             aria-hidden
             className={cn(
-              "pointer-events-none absolute inset-0 z-20 overflow-hidden whitespace-pre-wrap break-words px-3 pt-2.5 text-base lg:pointer-fine:text-xs leading-relaxed text-foreground",
-              promptPadding,
+              "pointer-events-none absolute inset-0 z-20 overflow-hidden whitespace-pre-wrap break-words text-base lg:pointer-fine:text-xs text-foreground",
+              promptStyle,
             )}
           >
             {splitPromptReferences(studio.prompt, referenceByLabel).map(({ part, start, reference }, index) => {
@@ -355,9 +365,13 @@ export function StudioPromptField({
                 </span>
               );
             })}
+            {studio.prompt.endsWith("\n") && "\u200b"}
           </div>
           <Textarea
             ref={textareaRef}
+            onScroll={({ currentTarget }) => {
+              if (overlayRef.current) overlayRef.current.scrollTop = currentTarget.scrollTop;
+            }}
             id="studio-prompt"
             value={studio.prompt}
             onChange={(event) => editPrompt(event.currentTarget)}
@@ -369,43 +383,40 @@ export function StudioPromptField({
               setActiveIndex(0);
             }}
             onKeyDown={handleKeyDown}
-            placeholder={
-              hasReferences
-                ? `${STUDIO_COPY.controls.placeholders[studio.mode]}\n${STUDIO_COPY.controls.referenceOrder}`
-                : STUDIO_COPY.controls.placeholders[studio.mode]
-            }
+            placeholder={placeholder}
             aria-required={required}
             aria-invalid={invalid || undefined}
             aria-autocomplete="list"
             aria-expanded={open}
             aria-controls={open ? "studio-prompt-references" : undefined}
             className={cn(
-              "relative z-10 min-h-24 sm:min-h-28 lg:min-h-[clamp(8rem,22dvh,16rem)] scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent px-3 pt-2.5 leading-relaxed text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
-              promptPadding,
+              "relative z-10 no-scrollbar overflow-y-auto overscroll-contain max-lg:h-28 scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
+              hasReferences ? "lg:min-h-[clamp(6rem,calc(22dvh_-_2rem),14rem)]" : "lg:min-h-[clamp(8rem,22dvh,16rem)]",
+              promptStyle,
             )}
           />
-          {hasReferences ? (
-            <button
-              type="button"
-              data-reference-trigger
-              onPointerDown={() => {
-                closeOnTriggerClick.current = open;
-              }}
-              onClick={() => {
-                if (closeOnTriggerClick.current) {
-                  closeOnTriggerClick.current = false;
-                  setMention(null);
-                  setMenuRect(null);
-                  return;
-                }
-                openMentions();
-              }}
-              className="absolute bottom-2 left-3 z-20 inline-flex h-7 items-center rounded-full bg-foreground/10 px-2.5 tabular-nums text-2xs text-muted-foreground transition-colors hover:bg-foreground/15 hover:text-foreground after:absolute after:-inset-y-2 after:inset-x-0"
-            >
-              {STUDIO_COPY.controls.referenceAssets}
-            </button>
-          ) : null}
         </div>
+        {hasReferences ? (
+          <button
+            type="button"
+            data-reference-trigger
+            onPointerDown={() => {
+              closeOnTriggerClick.current = open;
+            }}
+            onClick={() => {
+              if (closeOnTriggerClick.current) {
+                closeOnTriggerClick.current = false;
+                setMention(null);
+                setMenuRect(null);
+                return;
+              }
+              openMentions();
+            }}
+            className="absolute bottom-2 left-3 z-20 inline-flex h-7 items-center rounded-full bg-foreground/10 px-2.5 tabular-nums text-2xs text-muted-foreground transition-colors hover:bg-foreground/15 hover:text-foreground after:absolute after:-inset-y-2 after:inset-x-0"
+          >
+            {STUDIO_COPY.controls.referenceAssets}
+          </button>
+        ) : null}
       </div>
       {open && menuRect
         ? createPortal(

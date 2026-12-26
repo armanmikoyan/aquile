@@ -11,7 +11,7 @@ describe("pricing", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: /Pay for what you create/i,
+        name: /Pay as you go/i,
       }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Open .*studio/i })).toHaveLength(1);

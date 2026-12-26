@@ -30,7 +30,6 @@ export function useExploreGallery(items: readonly MediaItem[] = []) {
   };
 
   return {
-    defaultKind,
     kind,
     setKind,
     counts,

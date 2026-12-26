@@ -42,6 +42,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
   return (
     <StudioFrame
       ref={workspace}
+      controls={(!compact || tab === "guide") && <StudioControls studio={studio} compact={compact} />}
       mode={studio.mode}
       switcher={
         <Popover open={switching} onOpenChange={setSwitching}>
@@ -79,7 +80,6 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
       }
     >
       <StudioPreview studio={studio} />
-      {(!compact || tab === "guide") && <StudioControls studio={studio} compact={compact} />}
     </StudioFrame>
   );
 }
@@ -101,6 +101,7 @@ function StudioFeatures({
   const tasks = groups.find((group) => group.mode === mode)?.tasks ?? [];
   return (
     <>
+      <h2 className="mb-1.5 px-2.5 text-label font-medium text-muted-foreground">Studio</h2>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
@@ -123,6 +124,7 @@ function StudioFeatures({
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
+      <h2 className="mb-1.5 mt-2 px-2.5 text-label font-medium text-muted-foreground">Features</h2>
       <div className="grid gap-1 sm:grid-cols-2">
         {tasks.map(({ task, label }) => {
           const active = mode === studio.mode && task === studio.task;

@@ -11,7 +11,7 @@ export function SectionMore({ href, label, className }: SectionMoreProps) {
         asChild
         variant="line"
         size="cta"
-        className="h-12 min-w-48 gap-2 bg-brand/10 px-6 text-base text-brand backdrop-blur-lg hover:bg-brand/20 hover:text-brand"
+        className="h-13 lg:h-13 min-w-48 gap-2 bg-brand/10 px-6 text-lg text-brand backdrop-blur-lg hover:bg-brand/20 hover:text-brand"
       >
         <Link href={href}>
           {label}

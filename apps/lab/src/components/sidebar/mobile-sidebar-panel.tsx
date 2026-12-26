@@ -23,7 +23,7 @@ export function MobileSidebarPanel({ panelRef, overlayRef, onClose, config, bala
         aria-modal="true"
         aria-label={SIDEBAR_COPY.navigation}
         tabIndex={-1}
-        className="bg-background shadow-overlay absolute inset-y-0 left-0 flex w-4/5 max-w-80 transform-gpu flex-col rounded-r-2xl border-r border-border outline-none will-change-transform"
+        className="bg-background shadow-overlay absolute inset-y-0 left-0 flex w-4/5 max-w-80 transform-gpu flex-col outline-none will-change-transform"
         style={{ height: "100dvh" }}
       >
         <button

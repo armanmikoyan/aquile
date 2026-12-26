@@ -28,7 +28,7 @@ function FeatureRow({
       onClick={onClose}
       onPointerEnter={(event) => onShow(event.currentTarget)}
       onFocus={(event) => onShow(event.currentTarget)}
-      className="group relative mb-1 flex items-center gap-3 rounded-lg px-2.5 py-2"
+      className="group relative mb-1 after:absolute after:inset-x-0 after:-inset-y-0.5 flex items-center gap-3 rounded-lg px-2.5 py-2"
     >
       <Icon
         weight="bold"

@@ -10,7 +10,7 @@ test.describe("pricing", () => {
   test("lists every video model at a per-second rate", async ({ page }) => {
     await expect(
       page.getByRole("heading", {
-        name: /Pay for what you create/i,
+        name: /Pay as you go/i,
       }),
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "Aquile Motion 2" }).first()).toBeVisible();

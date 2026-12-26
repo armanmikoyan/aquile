@@ -7,8 +7,8 @@ export function HelpQuestions() {
   return (
     <div className="space-y-6">
       {HELP_TOPICS.map(({ title, link, href, items }) => (
-        <section key={title}>
-          <div className="mb-1 flex items-center justify-between gap-2">
+        <section key={title} className="px-4">
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-sans text-sm font-medium">{title}</h3>
             <Link
               href={href}
@@ -18,11 +18,7 @@ export function HelpQuestions() {
               <ArrowUpRightIcon aria-hidden className="size-3" />
             </Link>
           </div>
-          <Faq
-            items={items}
-            questionClassName="min-h-11 py-3 text-label font-normal text-muted-foreground"
-            answerClassName="max-w-prose pt-0 pb-4 text-label leading-relaxed"
-          />
+          <Faq items={items} />
         </section>
       ))}
     </div>

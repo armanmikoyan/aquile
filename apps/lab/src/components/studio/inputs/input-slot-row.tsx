@@ -83,7 +83,7 @@ export function InputSlotRow({
               aria-describedby={summaryId}
               className="flex size-17.5 flex-col items-center justify-center gap-1 rounded-lg border border-dotted border-border bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Plus weight="bold" className="size-5 text-brand" />
+              <Plus weight="bold" className="size-5 text-muted-foreground" />
               <span className="text-xs">{STUDIO_COPY.controls.add}</span>
             </button>
           </PopoverTrigger>

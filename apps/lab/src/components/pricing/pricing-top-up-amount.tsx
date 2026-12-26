@@ -23,7 +23,7 @@ export function PricingTopUpAmount({ amount, onAmountChange }: PricingTopUpAmoun
   };
 
   return (
-    <div className="min-w-0 border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+    <div className="min-w-0 border-t border-border pt-5 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
       <div className="flex items-center justify-between gap-3">
         <RollingNumber value={amount} useGrouping prefix={PRICING_COPY.topUps.currency} className="amount-value" />
         <div className="flex items-center gap-1">

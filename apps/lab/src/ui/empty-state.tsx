@@ -25,7 +25,7 @@ export function MediaIllustration() {
 
 type EmptyStateProps = {
   title: string;
-  description: string;
+  description?: string;
   action?: ReactNode;
   className?: string;
 } & ({ icon: Icon; illustration?: never } | { illustration: ReactNode; icon?: never });
@@ -40,9 +40,11 @@ export function EmptyState({ icon: Icon, illustration, title, description, actio
     >
       {Icon ? <Icon aria-hidden weight="duotone" className="size-12 text-brand" /> : illustration}
       <h2 className="mt-3 text-balance text-lg font-medium tracking-tight sm:text-xl">{title}</h2>
-      <p className="mt-1.5 max-w-md text-balance text-xs sm:text-sm leading-relaxed text-muted-foreground">
-        {description}
-      </p>
+      {description && (
+        <p className="mt-1.5 max-w-md text-balance text-xs sm:text-sm leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+      )}
       {action ? <div className="mt-4 max-w-full">{action}</div> : null}
     </div>
   );

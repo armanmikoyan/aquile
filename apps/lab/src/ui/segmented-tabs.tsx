@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { Skeleton } from "@/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/tabs";
 import { cn } from "cn";
 import { MovingTabIndicator, useMovingTabIndicator } from "@/motion/moving-tab-indicator";
@@ -11,7 +12,7 @@ type SegmentedTabsOption<T extends string> = {
   value: T;
   label: ReactNode;
   icon?: LucideIcon;
-  count?: number;
+  count?: number | null;
 };
 
 type SegmentedTabsAppearance = "default" | "studio";
@@ -97,9 +98,9 @@ export function SegmentedTabs<T extends string>({
               />
             ) : null}
             <span className="relative z-10">{option.label}</span>
-            {typeof option.count === "number" ? (
-              <span className="max-md:hidden relative z-10 tabular-nums text-2xs text-muted-foreground/60">
-                {option.count}
+            {option.count !== undefined ? (
+              <span className="max-md:hidden relative z-10 inline-flex min-w-[2ch] items-center tabular-nums text-2xs text-muted-foreground/60">
+                {option.count ?? <Skeleton className="h-3 w-[2ch] rounded" />}
               </span>
             ) : null}
           </TabsTrigger>

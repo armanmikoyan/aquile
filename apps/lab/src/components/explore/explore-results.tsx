@@ -6,7 +6,6 @@ import { ImagesIcon } from "@phosphor-icons/react/ssr";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 
-import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { MediaCard } from "@/components/media-card";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
@@ -23,7 +22,7 @@ import { chunkPages } from "./utils";
 import type { ExploreGalleryProps } from "./types";
 
 export function ExploreResults({
-  gallery: { filtered, visible, hasMore, loadMore, defaultKind, kind, setKind },
+  gallery: { filtered, visible, hasMore, loadMore, kind },
   favoriteIds = [],
 }: ExploreGalleryProps) {
   const reduceMotion = useReducedMotion();
@@ -91,23 +90,7 @@ export function ExploreResults({
           })}
         </div>
       ) : (
-        <EmptyState
-          className="flex-1"
-          icon={ImagesIcon}
-          title={EXPLORE_RESULTS_COPY.emptyTitle}
-          description={EXPLORE_RESULTS_COPY.emptyDescription}
-          action={
-            <Button
-              variant="outline"
-              size="filter"
-              onClick={() => {
-                setKind(defaultKind);
-              }}
-            >
-              {EXPLORE_RESULTS_COPY.clearFilters}
-            </Button>
-          }
-        />
+        <EmptyState className="flex-1" icon={ImagesIcon} title={EXPLORE_RESULTS_COPY.emptyTitle} />
       )}
 
       {filtered.length ? <div ref={sentinelRef} aria-hidden className="h-4 w-full" /> : null}

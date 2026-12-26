@@ -79,12 +79,13 @@ describe("explore gallery", () => {
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
   });
 
-  it("switches media types without search and resets an empty filter", async () => {
+  it("keeps the tabs available on an empty filter", async () => {
     render(<ExploreGallery items={catalogue.filter((item) => item.kind === "video")} />);
     expect(screen.queryByRole("searchbox")).toBeNull();
     await userEvent.click(screen.getByRole("tab", { name: /^Image/ }));
     expect(screen.queryAllByRole("article")).toHaveLength(0);
-    await userEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(screen.queryByRole("button", { name: "Reset filters" })).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: /^Video/ }));
     expect(screen.getByRole("tab", { name: /^Video/ })).toHaveAttribute("aria-selected", "true");
   });
 
