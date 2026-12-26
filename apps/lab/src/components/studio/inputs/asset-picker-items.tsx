@@ -43,7 +43,7 @@ export function PickerMessage({
 
 export function ExploreAssetsLink() {
   return (
-    <Button asChild variant="secondary" size="sm" className="bg-surface-hover hover:bg-surface">
+    <Button asChild variant="secondary" size="sm" className="bg-surface-inset hover:bg-surface">
       <Link href="/explore">
         <ArrowUpRight weight="bold" className="size-3.5" />
         {STUDIO_COPY.controls.explore}

@@ -132,7 +132,7 @@ export function AssetPickerContent({
       onClick={() => fileInputRef.current?.click()}
       disabled={uploading}
       className={cn(
-        "flex aspect-square shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dotted border-border bg-surface-hover text-foreground transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-wait disabled:opacity-60",
+        "flex aspect-square shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dotted border-border bg-surface-inset text-foreground transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-wait disabled:opacity-60",
         emptyUploads && "size-22",
       )}
     >

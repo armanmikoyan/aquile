@@ -84,7 +84,7 @@ export function AssetsDropZone({ onUploaded }: AssetsDropZoneProps) {
           void uploadFiles(Array.from(event.dataTransfer.files));
         }}
         className={cn(
-          "mt-5 rounded-xl border border-dotted border-border bg-surface-hover transition-colors hover:border-foreground/20 hover:bg-surface",
+          "mt-5 rounded-xl border border-dotted border-border bg-surface-inset transition-colors hover:border-foreground/20 hover:bg-surface",
           dragging && "border-foreground bg-surface-hover",
           uploading && "cursor-wait opacity-70",
         )}
