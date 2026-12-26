@@ -107,6 +107,7 @@ export function Assets({
       {visible.length ? (
         <AssetsGrid
           groups={groups}
+          loading={loading}
           favoriteIds={liked}
           onFavoriteChange={setFavorite}
           onSelect={picking ? pickAsset : undefined}

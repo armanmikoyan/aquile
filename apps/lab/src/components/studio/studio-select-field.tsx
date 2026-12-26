@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon as Check, CaretDownIcon as ChevronDown } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import {
   DropdownMenu,
@@ -36,11 +36,7 @@ export function StudioSelectField({ label, icon, value, options, onChange, conte
         <DropdownMenuContent side="right" className={cn("p-1", contentClassName)}>
           <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
             {options.map((option) => (
-              <DropdownMenuRadioItem
-                key={option.value}
-                value={option.value}
-                className="group/model gap-2 rounded-lg px-2.5 py-2"
-              >
+              <DropdownMenuRadioItem key={option.value} value={option.value}>
                 {option.row ?? (
                   <span className="flex min-w-0 flex-1 items-center gap-2">
                     {option.icon ? <span className="shrink-0">{option.icon}</span> : null}
@@ -48,10 +44,6 @@ export function StudioSelectField({ label, icon, value, options, onChange, conte
                     {option.hint ? <span className="truncate text-muted-foreground">{option.hint}</span> : null}
                   </span>
                 )}
-                <Check
-                  weight="bold"
-                  className="ml-auto size-4 shrink-0 text-brand opacity-0 transition-opacity group-data-[state=checked]/model:opacity-100"
-                />
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>

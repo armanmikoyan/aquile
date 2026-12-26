@@ -23,7 +23,7 @@ export function PricingModelRow({
   return (
     <Link
       href={modelStudioHref(kind, model, rawResolution)}
-      className="group relative grid grid-cols-[minmax(0,1fr)_40%] items-center bg-surface outline-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset sm:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_20rem]"
+      className="group relative col-span-full grid grid-cols-subgrid items-center bg-surface outline-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset"
     >
       <div className="flex min-w-0 items-center gap-2.5 px-3 py-2.5 sm:px-4">
         <ModelLogo vendor={model.vendor} className="size-4.5 shrink-0" />
@@ -40,12 +40,12 @@ export function PricingModelRow({
 
       <div
         className={cn(
-          "flex h-full items-center justify-end gap-1.5 border-x border-border bg-surface-inset/70 px-3 py-2.5 text-right max-sm:flex-col max-sm:items-end max-sm:justify-center max-sm:gap-0 text-foreground sm:px-4",
+          "flex h-full items-center justify-end gap-1.5 border-x border-border bg-surface-inset/70 px-3 py-2.5 text-right whitespace-nowrap max-sm:gap-1 max-sm:px-2 text-foreground sm:px-4",
           isLast && "rounded-b-2xl",
         )}
       >
-        <span className="tabular-nums text-sm font-semibold">{formatUSDRate(unitPrice)}</span>
-        <span className="text-xs font-normal text-muted-foreground">{UNIT_LABELS[model.unit]}</span>
+        <span className="tabular-nums text-xs sm:text-sm font-semibold">{formatUSDRate(unitPrice)}</span>
+        <span className="text-2xs sm:text-xs font-normal text-muted-foreground">{UNIT_LABELS[model.unit]}</span>
       </div>
     </Link>
   );

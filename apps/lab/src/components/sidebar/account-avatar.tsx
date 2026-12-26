@@ -2,6 +2,7 @@
 
 import { Skeleton } from "@/ui/skeleton";
 import { SignInIcon as LogIn, UserCircleIcon as UserRound } from "@phosphor-icons/react/ssr";
+import { NAVIGATION_ICON } from "@/ui/navigation-row";
 import { cn } from "cn";
 import { BalanceRing } from "./balance-ring";
 import { AVATAR_PLACEHOLDER_CLASS } from "./constants";
@@ -13,7 +14,7 @@ export function AccountAvatar({ avatarUrl, variant = "user", balance }: AccountA
   }
 
   if (variant === "login") {
-    return <LogIn className="size-5 shrink-0 lg:size-4.5" strokeWidth={1.8} />;
+    return <LogIn className={NAVIGATION_ICON} strokeWidth={1.8} />;
   }
 
   return (

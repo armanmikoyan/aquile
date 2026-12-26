@@ -82,7 +82,7 @@ export function StudioCostFooter({
           disabled={
             studio.catalogPending || studio.cost.total === null || studio.submission.status === "submitting" || atLimit
           }
-          className="min-w-0 flex-1 max-lg:h-11 whitespace-nowrap"
+          className="min-w-0 flex-1 whitespace-nowrap"
         >
           {studio.submission.status === "submitting"
             ? STUDIO_COPY.controls.queuing

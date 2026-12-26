@@ -93,13 +93,19 @@ describe("favorites", () => {
 
   it("appends older favorites when the grid reaches the end", async () => {
     const older = testMediaItems.slice(3, 4);
-    loadFavoritePageMock.mockResolvedValue({ ok: true, items: older, nextCursor: null });
+    const result = { ok: true, items: older, nextCursor: null };
+    const page = Promise.withResolvers<typeof result>();
+    loadFavoritePageMock.mockReturnValueOnce(page.promise);
     globalThis.IntersectionObserver = InViewObserver as never;
 
-    render(<Favorites items={testMediaItems.slice(0, 2)} initialCursor="cursor-1" />);
+    const { container } = render(<Favorites items={testMediaItems.slice(0, 2)} initialCursor="cursor-1" />);
 
+    await waitFor(() => expect(container.querySelector("[data-page-tile]")).not.toBeNull());
+    expect(screen.queryByText(/Loading more/)).toBeNull();
+    page.resolve(result);
     await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(3));
     expect(loadFavoritePageMock).toHaveBeenCalledWith("cursor-1");
+    expect(container.querySelector("[data-page-tile]")).toBeNull();
   });
 
   it("keeps the original card through overlapping pages and stops cyclic cursors", async () => {

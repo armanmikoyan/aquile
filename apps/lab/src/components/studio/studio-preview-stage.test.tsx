@@ -112,17 +112,17 @@ describe("StudioPreviewStage", () => {
     expect(container.querySelector("video")).toHaveAttribute("poster", video.poster);
   });
 
-  it("hides volume for silent video", () => {
+  it("keeps playback controls available when audio generation is off", () => {
     render(<StudioPreviewStage studio={studio({ audio: false })} />);
 
-    expect(screen.queryByRole("button", { name: "Unmute" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Mute" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Unmute" })).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Volume" })).toBeInTheDocument();
   });
 
-  it("uses the selected take's duration and audio rather than the draft", () => {
+  it("uses the selected take's duration rather than the draft", () => {
     const activeRender = { output: video, settings: { audio: false, durationSeconds: 8 } } as StudioRender;
     render(<StudioPreviewStage studio={studio({ activeRender })} />);
-    expect(screen.queryByRole("button", { name: "Unmute" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Unmute" })).toBeInTheDocument();
     expect(screen.getByText(/8s/)).toBeInTheDocument();
     expect(screen.queryByText(/0:15/)).not.toBeInTheDocument();
   });

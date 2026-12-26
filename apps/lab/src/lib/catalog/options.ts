@@ -103,29 +103,6 @@ function capabilityScore(model: ModelOption) {
   );
 }
 
-/** Matches the model, vendor, summary and the capabilities a customer may search for. */
-export function filterModels(models: readonly ModelOption[], query: string) {
-  const needle = query.trim().toLowerCase();
-
-  if (!needle) return [...models];
-
-  return models.filter((model) =>
-    [
-      model.displayName,
-      model.slug,
-      model.summary,
-      model.vendor?.name ?? "",
-      ...model.capabilities.modes,
-      ...model.capabilities.inputs,
-      ...model.capabilities.resolutions,
-      ...model.capabilities.tasks,
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(needle),
-  );
-}
-
 /** Check the capabilities published by the model catalog. */
 export function supportsModelTask(model: Pick<ModelOption, "capabilities">, task: GenerationTask) {
   return model.capabilities.tasks.includes(task);

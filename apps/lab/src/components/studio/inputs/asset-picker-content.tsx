@@ -2,14 +2,9 @@
 
 import { Skeleton } from "@/ui/skeleton";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@/components/link";
-import {
-  ArrowUpRightIcon as ArrowUpRight,
-  CloudArrowUpIcon as CloudArrowUp,
-  XIcon as X,
-} from "@phosphor-icons/react/ssr";
+import { CloudArrowUpIcon as CloudArrowUp, XIcon as X } from "@phosphor-icons/react/ssr";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
 import { Button } from "@/ui/button";
-import { SearchInput } from "@/ui/search-input";
 import { useSessionUser } from "@/components/auth/hooks";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { cn } from "cn";
@@ -24,7 +19,7 @@ import { slotLabel, slotSummary } from "../utils";
 import type { MediaItem } from "@/lib/media/types";
 import type { StudioScopedProps } from "../types";
 import type { InputSlot } from "@/lib/catalog/types";
-import { PickerMessage, PickerEmpty, PickerAssetButton } from "./asset-picker-items";
+import { ExploreAssetsLink, PickerMessage, PickerEmpty, PickerAssetButton } from "./asset-picker-items";
 
 const UPLOAD_ACCEPT: Record<InputSlot["kind"], string> = {
   image: "image/png,image/jpeg,image/webp",
@@ -48,7 +43,6 @@ export function AssetPickerContent({
   const { user, loading: sessionLoading } = useSessionUser();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<MediaSourceFilter>("all");
-  const [query, setQuery] = useState("");
   const [uploads, setUploads] = useState<MediaItem[]>([]);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -62,7 +56,7 @@ export function AssetPickerContent({
   const retry = page?.retry;
   const sentinelRef = useInfiniteScroll(() => void page?.loadMore(), {
     enabled: hasMore && !loadingMore && !retry,
-    rearmOn: `${page?.cursor}:${source}:${query}`,
+    rearmOn: `${page?.cursor}:${source}`,
   });
   const task = studio.task;
   if (!task) return null;
@@ -83,16 +77,8 @@ export function AssetPickerContent({
   const assetIds = new Set(kindAssets.map((asset) => asset.id));
   const kindAll = [...kindPresets.filter((asset) => !assetIds.has(asset.id)), ...kindAssets];
   const matchingKind = source === "favorites" ? kindFavorites : source === "viral" ? kindPresets : kindAll;
-  const needle = query.trim().toLowerCase();
-  const options = (source === "viral" ? matchingKind : filterAssets(matchingKind, source, favoriteIds)).filter(
-    (asset) =>
-      !needle ||
-      asset.title.toLowerCase().includes(needle) ||
-      asset.prompt.toLowerCase().includes(needle) ||
-      asset.model.toLowerCase().includes(needle),
-  );
+  const options = source === "viral" ? matchingKind : filterAssets(matchingKind, source, favoriteIds);
   const full = selectedIds.size >= slot.max;
-  const hasFilters = source !== "all" || needle.length > 0;
 
   async function upload(file: File | undefined) {
     if (!file) return;
@@ -123,7 +109,6 @@ export function AssetPickerContent({
     studio.addAsset(result.item);
     setUploads((current) => [result.item, ...current]);
     setSource("uploaded");
-    setQuery("");
 
     if (slot.max === 1) {
       studio.addInput(result.item.id, slot.role);
@@ -164,110 +149,93 @@ export function AssetPickerContent({
         </button>
       </div>
 
-      <div className="px-4">
-        <div className="flex flex-col gap-2">
-          <SearchInput
-            value={query}
-            onValueChange={setQuery}
-            placeholder={STUDIO_COPY.controls.search}
-            ariaLabel={STUDIO_COPY.controls.search}
-            className="w-full"
-            inputClassName="bg-surface hover:bg-surface-hover"
-          />
-          <div role="group" aria-label={ASSETS_COPY.sourceFilterLabel} className="flex flex-wrap gap-1">
-            {PICKER_SOURCE_FILTERS.map(({ value, label }) => (
-              <Button
-                type="button"
-                key={value}
-                variant="quiet"
-                aria-pressed={source === value}
-                onClick={() => setSource(value)}
-                className="flex-auto px-2 text-label max-[24rem]:px-0.5! max-[24rem]:text-[12px]! aria-pressed:bg-brand/10 aria-pressed:text-brand"
+      <Tabs
+        value={source}
+        onValueChange={(value) => setSource(value as MediaSourceFilter)}
+        className="min-h-0 flex-1 gap-0"
+      >
+        <TabsList
+          aria-label={ASSETS_COPY.sourceFilterLabel}
+          className="no-scrollbar w-full shrink-0 justify-start gap-1 overflow-x-auto bg-transparent px-2 py-0 sm:px-4"
+        >
+          {PICKER_SOURCE_FILTERS.map(({ value, label }) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="min-h-control-sm! flex-auto rounded-lg border-0 px-1 text-2xs text-muted-foreground transition-colors max-[23rem]:px-0.5 sm:px-2 group-data-[appearance=default]/tabs-list:data-active:shadow-none"
+            >
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value={source} className="flex min-h-0 flex-col text-inherit">
+          {uploadError ? (
+            <p role="alert" className="px-4 pt-3 text-xs leading-relaxed text-danger">
+              {uploadError}
+            </p>
+          ) : null}
+
+          {emptyUploads ? (
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              <PickerMessage
+                visual={uploadTile}
+                title={STUDIO_COPY.controls.noUploadsByKind[slot.kind]}
+                body={STUDIO_COPY.controls.noUploadsBodyByKind[slot.kind]}
               >
-                {label}
-              </Button>
-            ))}
-          </div>
-        </div>
-      </div>
+                <ExploreAssetsLink />
+              </PickerMessage>
+            </div>
+          ) : options.length > 0 || source === "uploaded" || loadingMore || retry || hasMore ? (
+            <div className="flex min-h-0 flex-1 flex-col">
+              <div
+                key={source}
+                className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto p-4 sm:grid-cols-4"
+              >
+                {source === "uploaded" ? uploadTile : null}
+                {options.map((asset) => {
+                  const selected = selectedIds.has(asset.id);
 
-      {uploadError ? (
-        <p role="alert" className="px-4 pt-3 text-xs leading-relaxed text-danger">
-          {uploadError}
-        </p>
-      ) : null}
+                  return (
+                    <PickerAssetButton
+                      key={asset.id}
+                      asset={asset}
+                      selected={selected}
+                      disabled={!selected && full}
+                      onSelect={() => {
+                        if (selected) {
+                          studio.removeInput(asset.id);
+                          return;
+                        }
 
-      {emptyUploads ? (
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <PickerMessage
-            visual={uploadTile}
-            title={needle ? STUDIO_COPY.controls.noMatches : STUDIO_COPY.controls.noUploadsByKind[slot.kind]}
-            body={needle ? STUDIO_COPY.controls.noMatchesBody : STUDIO_COPY.controls.noUploadsBodyByKind[slot.kind]}
-          >
-            <Button asChild variant="quiet" size="sm">
-              <Link href="/explore">
-                <ArrowUpRight weight="bold" className="size-3.5" />
-                {STUDIO_COPY.controls.explore}
-              </Link>
-            </Button>
-          </PickerMessage>
-        </div>
-      ) : options.length > 0 || source === "uploaded" || loadingMore || retry || (hasMore && needle.length === 0) ? (
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div
-            key={source}
-            className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto p-4 sm:grid-cols-4"
-          >
-            {source === "uploaded" ? uploadTile : null}
-            {options.map((asset) => {
-              const selected = selectedIds.has(asset.id);
-
-              return (
-                <PickerAssetButton
-                  key={asset.id}
-                  asset={asset}
-                  selected={selected}
-                  disabled={!selected && full}
-                  onSelect={() => {
-                    if (selected) {
-                      studio.removeInput(asset.id);
-                      return;
-                    }
-
-                    studio.addInput(asset.id, slot.role);
-                    if (slot.max === 1) onClose();
-                  }}
-                />
-              );
-            })}
-            {loadingMore || (options.length === 0 && hasMore && !retry)
-              ? Array.from({ length: 4 }, (_, index) => (
-                  <Skeleton
-                    key={`loading-${index}`}
-                    aria-hidden="true"
-                    data-picker-skeleton
-                    className="aspect-square rounded-lg"
-                  />
-                ))
-              : null}
-            {hasMore && !retry ? <div ref={sentinelRef} className="col-span-full h-6" /> : null}
-          </div>
-          {retry ? <MediaPageRetry onRetry={retry} /> : null}
-        </div>
-      ) : (
-        <PickerEmpty
-          source={source}
-          favoritesEmpty={kindFavorites.length === 0}
-          viralEmpty={kindPresets.length === 0}
-          searching={needle.length > 0}
-          canShowAll={hasFilters && source !== "favorites"}
-          onShowAll={() => {
-            setSource("all");
-            setQuery("");
-          }}
-        />
-      )}
-
+                        studio.addInput(asset.id, slot.role);
+                        if (slot.max === 1) onClose();
+                      }}
+                    />
+                  );
+                })}
+                {loadingMore || (options.length === 0 && hasMore && !retry)
+                  ? Array.from({ length: 4 }, (_, index) => (
+                      <Skeleton
+                        key={`loading-${index}`}
+                        aria-hidden="true"
+                        data-picker-skeleton
+                        className="aspect-square rounded-lg"
+                      />
+                    ))
+                  : null}
+                {hasMore && !retry ? <div ref={sentinelRef} className="col-span-full h-6" /> : null}
+              </div>
+              {retry ? <MediaPageRetry onRetry={retry} /> : null}
+            </div>
+          ) : (
+            <PickerEmpty
+              source={source}
+              canShowAll={source !== "all" && source !== "favorites"}
+              onShowAll={() => setSource("all")}
+            />
+          )}
+        </TabsContent>
+      </Tabs>
       <input
         ref={fileInputRef}
         type="file"

@@ -10,10 +10,7 @@ export function AccountRowLabel({ children, visible = true, tone = "strong" }: A
       )}
     >
       <span
-        className={cn(
-          "block truncate text-xs leading-[1.125rem] font-semibold",
-          tone === "strong" && "text-foreground",
-        )}
+        className={cn("block truncate text-xs leading-[1.125rem] font-medium", tone === "strong" && "text-foreground")}
       >
         {children}
       </span>

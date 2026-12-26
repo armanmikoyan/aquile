@@ -56,11 +56,13 @@ describe("model picker", () => {
     expect(within(dialog).getByRole("button", { name: /Orphan Model/ })).toBeInTheDocument();
   });
 
-  it("searches every model and picks the chosen one", async () => {
+  it("selects a model from its vendor group", async () => {
     const onChange = renderPicker();
 
     const dialog = await openPicker();
-    await userEvent.type(within(dialog).getByRole("searchbox", { name: "Search models" }), "seed");
+    expect(within(dialog).queryByRole("searchbox")).toBeNull();
+    const nav = within(dialog).getByRole("navigation", { name: "Model groups" });
+    await userEvent.click(within(nav).getByRole("button", { name: /ByteDance/ }));
 
     expect(within(dialog).getByRole("button", { name: /Seedance/ })).toBeInTheDocument();
     expect(within(dialog).queryByRole("button", { name: /Aquile Motion 2/ })).not.toBeInTheDocument();
@@ -146,16 +148,6 @@ describe("model picker", () => {
     expect(within(details).getByText("16:9 · 9:16 · 1:1 · 4:3 · 3:4 · 21:9")).toBeInTheDocument();
     expect(within(details).getByText("Image · Video")).toBeInTheDocument();
     expect(within(row).getAllByText("·")).toHaveLength(3);
-  });
-
-  it("explains when a search matches nothing", async () => {
-    renderPicker();
-
-    const dialog = await openPicker();
-    await userEvent.type(within(dialog).getByRole("searchbox", { name: "Search models" }), "zzzz");
-
-    expect(within(dialog).getByText("No models match your search")).toBeInTheDocument();
-    expect(within(dialog).queryByRole("button", { name: /Seedance/ })).not.toBeInTheDocument();
   });
 
   it("disables models unavailable for the active task with a badge", async () => {
@@ -254,20 +246,11 @@ describe("model picker list", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("searches the list and clears back to the grouped view", async () => {
+  it("opens the grouped list without search", async () => {
     renderList();
 
     const dialog = await openPicker();
-    const search = within(dialog).getByRole("searchbox", { name: "Search models" });
-
-    await userEvent.type(search, "seed");
-    expect(within(dialog).getByText("Search results")).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: /Seedance/ })).toBeInTheDocument();
-    expect(within(dialog).queryByText("All models")).not.toBeInTheDocument();
-
-    await userEvent.clear(search);
-    await userEvent.type(search, "zzzz");
-    expect(within(dialog).getByText("No models match your search")).toBeInTheDocument();
+    expect(within(dialog).queryByRole("searchbox")).toBeNull();
   });
 
   it("renders a custom footer", async () => {

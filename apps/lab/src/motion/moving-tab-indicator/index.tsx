@@ -18,7 +18,10 @@ export function MovingTabIndicator({ rect, className }: MovingTabIndicatorProps)
       initial={false}
       animate={{ x: rect.x, width: rect.width }}
       transition={reduceMotion ? INSTANT_TRANSITION : TAB_SPRING}
-      className={cn("pointer-events-none absolute inset-y-1 left-0 rounded-lg bg-brand/10 backdrop-blur-lg", className)}
+      className={cn(
+        "pointer-events-none absolute inset-y-1 left-0 rounded-lg bg-surface-hover backdrop-blur-lg",
+        className,
+      )}
     />
   );
 }

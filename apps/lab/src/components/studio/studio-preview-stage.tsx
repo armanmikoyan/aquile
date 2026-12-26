@@ -65,13 +65,7 @@ function StudioPreviewMedia({ studio, item }: StudioPreviewMediaProps) {
         />
       ) : null}
       {media?.kind === "video" ? (
-        <MediaVideo
-          key={`video-${media.id}`}
-          item={media}
-          autoPlay={!reduceMotion}
-          showVolume={settings?.audio ?? studio.audio}
-          durationLabel={durationLabel}
-        />
+        <MediaVideo key={`video-${media.id}`} item={media} autoPlay={!reduceMotion} durationLabel={durationLabel} />
       ) : null}
       {media?.kind === "audio" ? (
         <MediaAudio key={`audio-${media.id}`} item={media} durationLabel={durationLabel} />

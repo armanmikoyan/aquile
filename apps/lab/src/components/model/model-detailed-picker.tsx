@@ -4,11 +4,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SparkleIcon as Sparkle, SquaresFourIcon as SquaresFour } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import type { ModelOption } from "@/lib/catalog/types";
-import { featuredModels, filterModels, groupModelsByVendor } from "@/lib/catalog/options";
-import { SearchInput } from "@/ui/search-input";
+import { featuredModels, groupModelsByVendor } from "@/lib/catalog/options";
 import { MODEL_PICKER_COPY } from "./constants";
 import { ModelLogo } from "./model-logo";
-import { EmptyResults, useSearchFocus } from "./model-picker-shared";
+import { EmptyResults } from "./model-picker-shared";
 import { ModelRow } from "./model-row";
 import { ModelDetails } from "./model-details";
 
@@ -30,8 +29,6 @@ export function DetailedPicker({
   unavailableTooltip?: (model: ModelOption) => string;
   onSelect: (id: string) => void;
 }) {
-  const searchRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState("");
   const groups = useMemo(() => groupModelsByVendor(models, MODEL_PICKER_COPY.other), [models]);
   const [category, setCategory] = useState(FEATURED);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -45,20 +42,10 @@ export function DetailedPicker({
     }
   };
 
-  useSearchFocus(searchRef);
-
   const featured = useMemo(() => featuredModels(models), [models]);
-  const searching = query.trim().length > 0;
-  const results = useMemo(() => (searching ? filterModels(models, query) : []), [models, query, searching]);
   const group = groups.find((item) => item.key === category) ?? null;
-  const showVendor = searching || category === FEATURED;
-  const visible = searching
-    ? results
-    : category === FEATURED
-      ? featured
-      : category === ALL
-        ? models
-        : (group?.models ?? []);
+  const showVendor = category === FEATURED;
+  const visible = category === FEATURED ? featured : category === ALL ? models : (group?.models ?? []);
   const selectedModel = models.find((model) => model.id === value) ?? null;
   const containsSelected = visible.some((model) => model.id === value);
   const hovered = hoveredId
@@ -89,49 +76,29 @@ export function DetailedPicker({
   const chooseCategory = (key: string) => {
     cancelLeave();
     setCategory(key);
-    setQuery("");
     setHoveredId(null);
   };
 
   useEffect(() => cancelLeave, []);
 
-  const title = searching
-    ? MODEL_PICKER_COPY.results
-    : category === FEATURED
-      ? MODEL_PICKER_COPY.featured
-      : (group?.name ?? MODEL_PICKER_COPY.all);
+  const title = category === FEATURED ? MODEL_PICKER_COPY.featured : (group?.name ?? MODEL_PICKER_COPY.all);
 
   return (
     <div className="flex h-[36rem] max-h-[calc(100vh-6rem)] flex-col text-xs">
-      <div className="border-b border-border p-3">
-        <SearchInput
-          value={query}
-          onValueChange={(next) => {
-            setQuery(next);
-            setHoveredId(null);
-          }}
-          placeholder={MODEL_PICKER_COPY.searchPlaceholder}
-          ariaLabel={MODEL_PICKER_COPY.searchLabel}
-          inputRef={searchRef}
-          className="w-full"
-          inputClassName="bg-surface hover:bg-surface-hover focus-visible:bg-surface-hover"
-        />
-      </div>
-
       <div className="flex min-h-0 flex-1">
         <nav
           aria-label={MODEL_PICKER_COPY.groupsLabel}
           className="flex w-44 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border p-3"
         >
           <CategoryButton
-            active={!searching && category === FEATURED}
+            active={category === FEATURED}
             icon={<Sparkle weight="fill" className="size-3.5 text-brand" />}
             label={MODEL_PICKER_COPY.featured}
             count={featured.length}
             onClick={() => chooseCategory(FEATURED)}
           />
           <CategoryButton
-            active={!searching && category === ALL}
+            active={category === ALL}
             icon={<SquaresFour weight="bold" className="size-3.5" />}
             label={MODEL_PICKER_COPY.all}
             count={models.length}
@@ -143,7 +110,7 @@ export function DetailedPicker({
           {groups.map((item) => (
             <CategoryButton
               key={item.key}
-              active={!searching && category === item.key}
+              active={category === item.key}
               icon={<ModelLogo vendor={item.models[0]?.vendor ?? null} />}
               label={item.name}
               count={item.models.length}
@@ -154,12 +121,10 @@ export function DetailedPicker({
 
         <div className="flex min-h-0 min-w-0 flex-1">
           <div className="min-w-0 flex-1 overflow-y-auto p-3" onPointerLeave={() => clearPreview(true)}>
-            {searching || category !== ALL ? (
+            {category !== ALL ? (
               <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-1">
                 <span className="flex min-w-0 items-center gap-1.5">
-                  {!searching && group ? (
-                    <ModelLogo vendor={group.models[0]?.vendor ?? null} className="size-3.5" />
-                  ) : null}
+                  {group ? <ModelLogo vendor={group.models[0]?.vendor ?? null} className="size-3.5" /> : null}
                   <p className="truncate text-2xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
                     {title}
                   </p>
@@ -169,7 +134,7 @@ export function DetailedPicker({
             ) : null}
             {visible.length === 0 ? (
               <EmptyResults />
-            ) : searching || category !== ALL ? (
+            ) : category !== ALL ? (
               <div className="space-y-1.5">
                 {visible.map((model) => (
                   <ModelRow
@@ -178,7 +143,7 @@ export function DetailedPicker({
                     selected={model.id === value}
                     unavailable={isUnavailable?.(model)}
                     unavailableTooltip={unavailableTooltip?.(model)}
-                    detailed={category === FEATURED || searching}
+                    detailed={category === FEATURED}
                     showVendor={showVendor}
                     minimal
                     onPreview={previewModel}

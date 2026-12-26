@@ -32,9 +32,6 @@ export const ACCOUNT_MENU_CLOSE_DELAY_MS = 160;
 export const BALANCE_RING_FULL_USD = 1000;
 export const ACCOUNT_REWARD_LIFETIME_MS = 10000;
 
-export const ACCOUNT_PANE_ITEM_CLASS =
-  "flex h-8 items-center gap-2 rounded-sm px-2 text-xs leading-[1.125rem] font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground";
-
 export const AVATAR_PLACEHOLDER_CLASS = "size-7 shrink-0 rounded-full bg-surface-raised";
 /** Plain circular avatar. The signed-in state is carried by the row chip, not the mark. */
 export const AVATAR_FRAME_CLASS = "size-7 shrink-0 overflow-hidden rounded-full";

@@ -1,8 +1,6 @@
 "use client";
 
-import { isMobile } from "@/hooks/use-mobile";
-import { useEffect, type ReactNode, type RefObject } from "react";
-import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/ssr";
+import { type ReactNode } from "react";
 import { cn } from "cn";
 import type { ModelOption } from "@/lib/catalog/types";
 import { MODEL_PICKER_COPY } from "./constants";
@@ -41,7 +39,6 @@ export function ModelList({
 export function EmptyResults() {
   return (
     <div className="grid place-items-center px-4 py-10 text-center">
-      <Search weight="bold" className="size-5 text-muted-foreground/60" />
       <p className="mt-2 font-medium text-foreground">{MODEL_PICKER_COPY.noResults}</p>
       <p className="mt-1 text-muted-foreground">{MODEL_PICKER_COPY.noResultsBody}</p>
     </div>
@@ -56,13 +53,4 @@ export function SectionLabel({ children, className }: { children: ReactNode; cla
       {children}
     </p>
   );
-}
-
-export function useSearchFocus(ref: RefObject<HTMLInputElement | null>) {
-  useEffect(() => {
-    if (isMobile()) return;
-    const frame = window.requestAnimationFrame(() => ref.current?.focus());
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [ref]);
 }

@@ -14,9 +14,13 @@ export function MediaGridSkeleton({ className, tiles = SKELETON_TILES }: { class
       data-media-grid-skeleton
       className={cn("grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4", className)}
     >
-      {Array.from({ length: tiles }, (_, index) => (
-        <Skeleton key={index} className="aspect-3/4 rounded-xl" />
-      ))}
+      <MediaGridTiles tiles={tiles} />
     </div>
   );
+}
+
+export function MediaGridTiles({ tiles = SKELETON_TILES }: { tiles?: number }) {
+  return Array.from({ length: tiles }, (_, index) => (
+    <Skeleton key={index} data-page-tile className="aspect-3/4 rounded-xl" />
+  ));
 }

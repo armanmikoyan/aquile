@@ -484,9 +484,9 @@ describe("studio", () => {
     const tablist = screen.getByRole("tablist", { name: "Preview" });
     expect(tablist).toHaveClass("rounded-xl", "relative");
     expect(guideTab).toHaveAttribute("aria-selected", "true");
-    expect(guideTab).toHaveClass("text-brand");
+    expect(guideTab).toHaveClass("text-foreground");
     expect(tablist.querySelectorAll('[data-slot="tab-indicator"]')).toHaveLength(1);
-    expect(tablist.querySelector('[data-slot="tab-indicator"]')).toHaveClass("bg-brand/10");
+    expect(tablist.querySelector('[data-slot="tab-indicator"]')).toHaveClass("bg-surface-hover");
     expect(screen.queryByRole("tab", { name: /Output/ })).not.toBeInTheDocument();
     expect(screen.getByText("Describe a shot and the model generates an original clip.")).toBeInTheDocument();
 
@@ -494,7 +494,7 @@ describe("studio", () => {
 
     const generationsTab = screen.getByRole("tab", { name: /My generations/ });
     expect(generationsTab).toHaveAttribute("aria-selected", "true");
-    expect(generationsTab).toHaveClass("text-brand");
+    expect(generationsTab).toHaveClass("text-foreground");
     expect(tablist.querySelectorAll('[data-slot="tab-indicator"]')).toHaveLength(1);
     expect(await screen.findByText("Nothing rendered yet")).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /Output/ })).not.toBeInTheDocument();

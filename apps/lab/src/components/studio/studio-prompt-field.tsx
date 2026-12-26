@@ -60,7 +60,8 @@ export function StudioPromptField({
 }: StudioScopedProps<
   "assets" | "inputs" | "mode" | "presets" | "prompt" | "setPrompt" | "task" | "taskFields" | "taskSlots" | "validation"
 >) {
-  const invalid = studio.validation.prompt && !studio.prompt.trim() && studio.inputs.length === 0;
+  const required = studio.inputs.length === 0;
+  const invalid = studio.validation.prompt && !studio.prompt.trim() && required;
   const mobile = useMobile();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const closeOnTriggerClick = useRef(false);
@@ -80,6 +81,7 @@ export function StudioPromptField({
         `${reference.label} ${reference.asset.title} ${reference.asset.prompt}`.toLowerCase().includes(needle),
       )
     : [];
+  const promptPadding = hasReferences ? "pb-10" : "pb-10 lg:pb-2.5";
   const open = mention !== null && hasReferences;
 
   useEffect(() => {
@@ -273,12 +275,19 @@ export function StudioPromptField({
   }
 
   return (
-    <div key={`prompt-${studio.validation.version}`} className={cn(invalid && "field-shake")}>
-      <div className="max-lg:sr-only flex items-center justify-between gap-2">
-        <label htmlFor="studio-prompt" className="text-label font-medium text-muted-foreground">
+    <div key={`prompt-${studio.validation.version}`} className={cn("relative", invalid && "field-shake")}>
+      <div className="lg:flex lg:items-center lg:justify-between lg:gap-2">
+        <label htmlFor="studio-prompt" className="max-lg:sr-only text-label font-medium text-muted-foreground">
           {STUDIO_COPY.controls.prompt}
         </label>
-        <StudioFieldBadge required={studio.inputs.length === 0} missing={invalid} />
+        <StudioFieldBadge
+          required={required}
+          missing={invalid}
+          className={cn(
+            "max-lg:pointer-events-none max-lg:absolute max-lg:bottom-3 max-lg:right-3 max-lg:z-20",
+            !invalid && "max-lg:bg-surface-raised",
+          )}
+        />
       </div>
       <div className="lg:mt-2 overflow-hidden rounded-lg bg-surface-inset has-[textarea:focus]:bg-surface-hover transition-colors">
         <div className="relative">
@@ -286,7 +295,7 @@ export function StudioPromptField({
             aria-hidden
             className={cn(
               "pointer-events-none absolute inset-0 z-20 overflow-hidden whitespace-pre-wrap break-words px-3 pt-2.5 text-base lg:pointer-fine:text-xs leading-relaxed text-foreground",
-              hasReferences ? "pb-10" : "pb-2.5",
+              promptPadding,
             )}
           >
             {splitPromptReferences(studio.prompt, referenceByLabel).map(({ part, start, reference }, index) => {
@@ -334,13 +343,14 @@ export function StudioPromptField({
                 ? `${STUDIO_COPY.controls.placeholders[studio.mode]}\n${STUDIO_COPY.controls.referenceOrder}`
                 : STUDIO_COPY.controls.placeholders[studio.mode]
             }
+            aria-required={required}
             aria-invalid={invalid || undefined}
             aria-autocomplete="list"
             aria-expanded={open}
             aria-controls={open ? "studio-prompt-references" : undefined}
             className={cn(
               "relative z-10 min-h-24 sm:min-h-28 lg:min-h-[clamp(8rem,22dvh,16rem)] scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent px-3 pt-2.5 leading-relaxed text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
-              hasReferences ? "pb-10" : "pb-2.5",
+              promptPadding,
             )}
           />
           {hasReferences ? (

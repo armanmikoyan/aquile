@@ -7,7 +7,7 @@ import { MediaPageRetry, MediaPageSentinel } from "@/components/assets/media-pag
 import { Link } from "@/components/link";
 import { MediaCard } from "@/components/media-card";
 import { appendUniqueMedia, assetKey } from "@/lib/media/utils";
-import { MediaGridSkeleton } from "@/components/media-grid-skeleton";
+import { MediaGridTiles } from "@/components/media-grid-skeleton";
 import { useMediaGrid } from "@/lib/media/use-media-pages";
 import type { MediaItem } from "@/lib/media/types";
 import { EmptyState } from "@/ui/empty-state";
@@ -83,9 +83,9 @@ export function Favorites({
             <PresenceList items={visible} itemClassName="relative" onExitComplete={() => setExiting(false)}>
               {(item) => <MediaCard item={item} favorite onFavoriteChange={(favorite) => setExiting(!favorite)} />}
             </PresenceList>
+            {showSkeleton || loading ? <MediaGridTiles tiles={visible.length ? 4 : undefined} /> : null}
           </div>
 
-          {showSkeleton ? <MediaGridSkeleton /> : null}
           {retry ? (
             <MediaPageRetry onRetry={retry} />
           ) : cursor ? (

@@ -1,3 +1,4 @@
+import { StudioSkeleton } from "@/components/studio/studio-skeleton";
 import { Suspense } from "react";
 import { resolveStudioSelection } from "@/components/studio/studio-selection";
 import type { GenerationMode } from "@/lib/catalog/types";
@@ -28,20 +29,7 @@ export default async function Page({
   if (!mode) notFound();
 
   return (
-    <Suspense
-      fallback={
-        <div
-          role="status"
-          aria-label="Loading studio"
-          className="flex h-[calc(100dvh-3rem)] flex-col gap-2 p-2 sm:px-4 lg:grid lg:grid-cols-[24rem_1fr]"
-        >
-          <div className="skeleton-pulse h-11 rounded-lg bg-surface-inset lg:h-full" />
-          <div className="skeleton-pulse h-9 rounded-lg bg-surface-inset lg:hidden" />
-          <div className="skeleton-pulse flex-1 rounded-lg bg-surface" />
-          <div className="skeleton-pulse h-44 rounded-lg bg-surface lg:hidden" />
-        </div>
-      }
-    >
+    <Suspense fallback={<StudioSkeleton mode={mode} />}>
       <RequestedStudio mode={mode} searchParams={searchParams} />
     </Suspense>
   );

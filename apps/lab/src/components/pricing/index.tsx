@@ -33,8 +33,8 @@ export function Pricing({
         </div>
 
         <div className="grid shrink-0 gap-2 min-[23rem]:w-fit min-[23rem]:grid-cols-2">
-          <StudioLink variant="secondary" label={PRICING_COPY.hero.primaryAction} />
-          <Button asChild variant="secondary" size="cta-sm">
+          <StudioLink label={PRICING_COPY.hero.primaryAction} />
+          <Button asChild variant="secondary" size="compact">
             <a href="#model-rates">
               {PRICING_COPY.hero.secondaryAction}
               <ArrowDown weight="bold" className="size-3.5" />

@@ -261,7 +261,7 @@ test("tablet model choices fit on screen at both ends of the stacked layout", as
     await page.locator("main aside [aria-haspopup=dialog]").first().click();
     const picker = page.getByRole("dialog", { name: "Choose a model" });
     await expect(picker).toBeInViewport({ ratio: 1 });
-    await expect(picker.getByPlaceholder("Search models")).toBeVisible();
+    await expect(picker.getByRole("searchbox")).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(picker).toBeHidden();
   }

@@ -86,10 +86,10 @@ async function selectTask(label: string) {
 }
 
 async function chooseSource(label: string) {
-  const filters = screen.getByRole("group", { name: "Filter by source" });
-  const filter = within(filters).getByRole("button", { name: label });
+  const filters = screen.getByRole("tablist", { name: "Filter by source" });
+  const filter = within(filters).getByRole("tab", { name: label });
   await userEvent.click(filter);
-  expect(filter).toHaveAttribute("aria-pressed", "true");
+  expect(filter).toHaveAttribute("aria-selected", "true");
 }
 
 const generation: EngineGenerationView = {
@@ -623,7 +623,7 @@ describe("studio generation submit", () => {
     expect(screen.getByRole("button", { name: "Add reference: Source video" })).toBeDisabled();
   });
 
-  it("filters references by source and search", async () => {
+  it("filters references by source without search", async () => {
     const assets = testMediaItems.map((asset, index) => ({
       ...asset,
       origin: index < 7 ? ("generated" as const) : ("uploaded" as const),
@@ -638,9 +638,8 @@ describe("studio generation submit", () => {
     expect(screen.queryByRole("button", { name: "Image Frame 08" })).not.toBeInTheDocument();
 
     await chooseSource("All");
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search assets" }), "frame 10");
+    expect(screen.queryByRole("searchbox")).toBeNull();
     expect(screen.getByRole("button", { name: "Image Frame 10" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Image Frame 02" })).not.toBeInTheDocument();
   });
 
   it("does not reload an asset when switching picker sources", async () => {

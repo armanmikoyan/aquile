@@ -42,46 +42,37 @@ export function PickerMessage({
   );
 }
 
+export function ExploreAssetsLink() {
+  return (
+    <Button asChild variant="secondary" size="sm">
+      <Link href="/explore">
+        <ArrowUpRight weight="bold" className="size-3.5" />
+        {STUDIO_COPY.controls.explore}
+      </Link>
+    </Button>
+  );
+}
+
 export function PickerEmpty({
   source,
-  favoritesEmpty,
-  viralEmpty,
-  searching,
   canShowAll,
   onShowAll,
 }: {
   source: MediaSourceFilter;
-  favoritesEmpty: boolean;
-  viralEmpty: boolean;
-  searching: boolean;
   canShowAll: boolean;
   onShowAll: () => void;
 }) {
   const favorites = source === "favorites";
   const viral = source === "viral";
+  const { controls } = STUDIO_COPY;
+  const [title, body] = favorites
+    ? [controls.noFavorites, controls.noFavoritesBody]
+    : viral
+      ? [controls.noViral, controls.noViralBody]
+      : source === "all"
+        ? [controls.noAssets, controls.noAssetsBody]
+        : [controls.noMatches, controls.noMatchesBody];
   const Icon = favorites ? Heart : viral ? Fire : Images;
-  const title = favorites
-    ? favoritesEmpty
-      ? STUDIO_COPY.controls.noFavorites
-      : STUDIO_COPY.controls.noFavoriteMatches
-    : viral
-      ? viralEmpty
-        ? STUDIO_COPY.controls.noViral
-        : STUDIO_COPY.controls.noMatches
-      : searching || source !== "all"
-        ? STUDIO_COPY.controls.noMatches
-        : STUDIO_COPY.controls.noAssets;
-  const body = favorites
-    ? favoritesEmpty
-      ? STUDIO_COPY.controls.noFavoritesBody
-      : STUDIO_COPY.controls.noFavoriteMatchesBody
-    : viral
-      ? viralEmpty
-        ? STUDIO_COPY.controls.noViralBody
-        : STUDIO_COPY.controls.noMatchesBody
-      : searching || source !== "all"
-        ? STUDIO_COPY.controls.noMatchesBody
-        : STUDIO_COPY.controls.noAssetsBody;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -90,14 +81,9 @@ export function PickerEmpty({
         title={title}
         body={body}
       >
-        <Button asChild size="sm">
-          <Link href="/explore">
-            <ArrowUpRight weight="bold" className="size-3.5" />
-            {STUDIO_COPY.controls.explore}
-          </Link>
-        </Button>
+        <ExploreAssetsLink />
         {canShowAll ? (
-          <Button variant="quiet" size="sm" onClick={onShowAll}>
+          <Button variant="secondary" size="sm" onClick={onShowAll}>
             {STUDIO_COPY.controls.showAll}
           </Button>
         ) : null}

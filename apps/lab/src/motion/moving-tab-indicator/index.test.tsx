@@ -100,7 +100,7 @@ describe("MovingTabIndicator", () => {
     expect(view.container.querySelector('[data-slot="tab-indicator"]')).toBeNull();
 
     view.rerender(<MovingTabIndicator rect={{ x: 12, width: 80 }} />);
-    expect(view.container.querySelector('[data-slot="tab-indicator"]')).toHaveClass("bg-brand/10");
+    expect(view.container.querySelector('[data-slot="tab-indicator"]')).toHaveClass("bg-surface-hover");
 
     motionState.reduce = true;
     view.rerender(<MovingTabIndicator rect={{ x: 20, width: 90 }} />);

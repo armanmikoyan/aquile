@@ -1,56 +1,14 @@
 "use client";
 
-import { SheetHandle } from "./sheet-handle";
-import { useMobile } from "@/hooks/use-mobile";
+import { useOverlayElement } from "./overlay-layer";
 import * as React from "react";
 import { cn } from "cn";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
-import { CaretRightIcon as ChevronRightIcon } from "@phosphor-icons/react/ssr";
-import { OverlayLayerContext, useOverlayElement, useOverlayLayer } from "./overlay-layer";
+import { CaretRightIcon as ChevronRightIcon, CheckIcon } from "@phosphor-icons/react/ssr";
+import { FloatingRoot, FloatingPanel, type PanelOptions, useFloatingPanel } from "./floating-panel";
 
-type DropdownMenuState = {
-  open: boolean;
-  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-};
-
-const DropdownMenuStateContext = React.createContext<DropdownMenuState | null>(null);
-
-function DropdownMenu({
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  const mobile = useMobile();
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
-  const controlled = openProp !== undefined;
-  const open = controlled ? openProp : uncontrolledOpen;
-
-  const setOpen = React.useCallback<React.Dispatch<React.SetStateAction<boolean>>>(
-    (value) => {
-      const next = typeof value === "function" ? value(open) : value;
-      if (!controlled) setUncontrolledOpen(next);
-      onOpenChange?.(next);
-    },
-    [controlled, onOpenChange, open],
-  );
-  const register = useOverlayLayer(open, (next) => setOpen(next));
-
-  const state = React.useMemo(() => ({ open, setOpen }), [open, setOpen]);
-
-  return (
-    <OverlayLayerContext.Provider value={register}>
-      <DropdownMenuStateContext.Provider value={state}>
-        <DropdownMenuPrimitive.Root
-          data-slot="dropdown-menu"
-          {...props}
-          modal={mobile || props.modal}
-          open={open}
-          onOpenChange={setOpen}
-        />
-      </DropdownMenuStateContext.Provider>
-    </OverlayLayerContext.Provider>
-  );
+function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  return <FloatingRoot kind="dropdown-menu" {...props} />;
 }
 
 function DropdownMenuPortal({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
@@ -63,7 +21,7 @@ function DropdownMenuTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
-  const menu = React.useContext(DropdownMenuStateContext);
+  const menu = useFloatingPanel();
   const touch = React.useRef(false);
 
   return (
@@ -88,34 +46,8 @@ function DropdownMenuTrigger({
   );
 }
 
-function DropdownMenuContent({
-  children,
-  className,
-  align = "start",
-  sideOffset = 4,
-  ref,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
-  const menu = React.useContext(DropdownMenuStateContext);
-  const contentRef = useOverlayElement<HTMLDivElement>(ref);
-  return (
-    <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.Content
-        ref={contentRef}
-        data-slot="dropdown-menu-content"
-        sideOffset={sideOffset}
-        align={align}
-        className={cn(
-          "bg-surface-raised shadow-floating z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg p-1 text-xs text-foreground duration-150 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:overflow-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          className,
-        )}
-        {...props}
-      >
-        <SheetHandle onClick={() => menu?.setOpen(false)} />
-        {children}
-      </DropdownMenuPrimitive.Content>
-    </DropdownMenuPrimitive.Portal>
-  );
+function DropdownMenuContent(props: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & PanelOptions) {
+  return <FloatingPanel kind="dropdown-menu" {...props} />;
 }
 
 function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
@@ -137,7 +69,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item relative my-0.5 flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground not-data-[variant=destructive]:focus:**:text-foreground data-inset:pl-7 data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger/20 data-[variant=destructive]:focus:text-danger data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-danger",
+        "group/dropdown-menu-item aria-[current=page]:bg-surface-hover aria-[current=page]:text-foreground relative my-0.5 max-lg:text-2xs max-lg:font-medium max-lg:gap-2 max-lg:px-2.5 max-lg:rounded-lg flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-inset:pl-7 data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-danger/20 data-[variant=destructive]:focus:text-danger data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-danger",
         className,
       )}
       {...props}
@@ -159,7 +91,7 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "relative my-0.5 flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground focus:**:text-foreground data-[state=checked]:bg-surface-hover data-[state=checked]:text-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative my-0.5 max-lg:text-2xs max-lg:font-medium max-lg:gap-2 max-lg:px-2.5 max-lg:rounded-lg flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-[state=checked]:bg-surface-hover data-[state=checked]:text-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       checked={checked}
@@ -177,22 +109,28 @@ function DropdownMenuRadioGroup({ ...props }: React.ComponentProps<typeof Dropdo
 function DropdownMenuRadioItem({
   className,
   children,
+  count,
   inset,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
   inset?: boolean;
+  count?: number;
 }) {
   return (
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "relative my-0.5 flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground focus:**:text-foreground data-[state=checked]:bg-surface-hover data-[state=checked]:text-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative my-0.5 max-lg:text-2xs max-lg:font-medium flex cursor-pointer items-center gap-2 rounded-lg min-h-7 px-2.5 py-2 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-[state=checked]:bg-surface-hover data-[state=checked]:text-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
     >
       {children}
+      {count !== undefined && <span className="tabular-nums text-2xs text-muted-foreground">{count}</span>}
+      <DropdownMenuPrimitive.ItemIndicator asChild>
+        <CheckIcon aria-hidden weight="bold" className="ml-auto size-4 text-brand" />
+      </DropdownMenuPrimitive.ItemIndicator>
     </DropdownMenuPrimitive.RadioItem>
   );
 }
@@ -254,7 +192,7 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       className={cn(
-        "my-0.5 flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground not-data-[variant=destructive]:focus:**:text-foreground data-inset:pl-7 data-open:bg-surface-hover data-open:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "my-0.5 max-lg:text-2xs max-lg:font-medium max-lg:gap-2 max-lg:px-2.5 max-lg:rounded-lg flex cursor-pointer items-center gap-1.5 rounded-sm min-h-7 px-2 py-1.5 outline-hidden select-none focus:bg-surface-hover focus:text-foreground data-inset:pl-7 data-open:bg-surface-hover data-open:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

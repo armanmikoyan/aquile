@@ -26,7 +26,7 @@ export function SidebarBody({
     <div className="flex min-h-0 w-full flex-1 flex-col items-center">
       <SidebarNewGeneration expanded={expanded} showToggle={showToggle} onNavigate={onNavigate} />
 
-      <nav aria-label={SIDEBAR_COPY.studio} className="flex w-full shrink-0 flex-col gap-1.5">
+      <nav aria-label={SIDEBAR_COPY.studio} className="flex w-full shrink-0 flex-col gap-1 lg:gap-1.5">
         <SidebarLinks
           links={primaryLinks}
           expanded={expanded}
@@ -36,7 +36,7 @@ export function SidebarBody({
         />
       </nav>
 
-      <div className="mt-auto flex w-full shrink-0 flex-col gap-1.5 pt-4">
+      <div className="mt-auto flex w-full shrink-0 flex-col gap-1 lg:gap-1.5 pt-4">
         <SidebarLinks
           links={secondaryLinks}
           expanded={expanded}

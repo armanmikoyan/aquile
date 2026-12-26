@@ -72,14 +72,20 @@ describe("assets", () => {
 
   it("appends older assets when the grid reaches the end", async () => {
     const older = testMediaItems[10]!;
-    loadMediaPageMock.mockResolvedValue({ ok: true, items: [older], nextCursor: null });
+    const result = { ok: true, items: [older], nextCursor: null };
+    const page = Promise.withResolvers<typeof result>();
+    loadMediaPageMock.mockReturnValueOnce(page.promise);
     globalThis.IntersectionObserver = InViewObserver as never;
 
-    render(<Assets assets={assetItems} initialCursor="cursor-1" />);
+    const { container } = render(<Assets assets={assetItems} initialCursor="cursor-1" />);
 
+    await waitFor(() => expect(container.querySelector("[data-page-tile]")).not.toBeNull());
+    expect(screen.queryByText(/Loading more/)).toBeNull();
+    page.resolve(result);
     await waitFor(() => expect(screen.getByRole("img", { name: older.title })).toBeInTheDocument());
     expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" });
     expect(visibleTiles()).toHaveLength(assetItems.length + 1);
+    expect(container.querySelector("[data-page-tile]")).toBeNull();
   });
 
   it("keeps loaded assets and retries a failed cursor only on request", async () => {
@@ -120,7 +126,12 @@ describe("assets", () => {
     render(<Assets assets={origins} />);
     await chooseSource("Generated");
 
-    expect(visibleTiles()).toHaveLength(origins.filter((asset) => asset.origin === "generated").length);
+    const generated = origins.filter((asset) => asset.origin === "generated").length;
+    expect(visibleTiles()).toHaveLength(generated);
+    await userEvent.click(screen.getByRole("button", { name: /^Filter by source/ }));
+    const selected = await screen.findByRole("menuitemradio", { name: /^Generated/, checked: true });
+    expect(selected.lastElementChild?.previousElementSibling).toHaveTextContent(String(generated));
+    expect(selected.lastElementChild).toHaveClass("text-brand", "ml-auto");
   });
 
   it("keeps the kind badge hidden until the media is ready", () => {

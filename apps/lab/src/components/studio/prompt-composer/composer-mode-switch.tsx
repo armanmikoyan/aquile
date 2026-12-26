@@ -30,7 +30,7 @@ export function ComposerModeMenu({ mode, onSwitch }: ComposerModeSwitchProps) {
         <button
           type="button"
           aria-label={`${COMPOSER_COPY.modeLabel}, ${COMPOSER_COPY.modeLabels[mode]}`}
-          className="flex h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-label font-medium hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/40 lg:hidden"
+          className="flex h-control shrink-0 items-center gap-1 rounded-lg px-2 text-2xs font-medium hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/40 lg:hidden"
         >
           {COMPOSER_COPY.modeLabels[mode]}
           <CaretDownIcon aria-hidden weight="bold" className="size-3 text-muted-foreground" />
@@ -53,13 +53,13 @@ export function ComposerModeMenu({ mode, onSwitch }: ComposerModeSwitchProps) {
                 key={value}
                 type="button"
                 aria-pressed={value === mode}
-                className="flex h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium hover:bg-surface-hover aria-pressed:bg-surface-inset"
+                className="flex h-control w-full items-center gap-2 rounded-lg px-2.5 text-2xs font-medium hover:bg-surface-hover aria-pressed:bg-surface-hover aria-pressed:text-foreground"
                 onClick={() => {
                   setOpen(false);
                   if (value !== mode) onSwitch(value);
                 }}
               >
-                <Icon aria-hidden className="size-5 text-muted-foreground" />
+                <Icon aria-hidden className="size-4 text-muted-foreground" />
                 {label}
                 {value === mode && <CheckIcon aria-hidden weight="bold" className="ml-auto size-4 text-brand" />}
               </button>

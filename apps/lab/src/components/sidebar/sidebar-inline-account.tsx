@@ -1,5 +1,6 @@
 "use client";
 
+import { NAVIGATION_ROW } from "@/ui/navigation-row";
 import { Skeleton } from "@/ui/skeleton";
 import { useState } from "react";
 import { Link } from "@/components/link";
@@ -14,9 +15,8 @@ import { SidebarInlinePane } from "./sidebar-inline-pane";
 import type { SidebarInlineAccountProps } from "./types";
 
 const accountRow =
-  "flex h-11 w-full items-center gap-1.75 rounded-lg px-1.5 text-left text-muted-foreground outline-none transition-colors hover:text-foreground";
-const loginRow =
-  "flex h-11 w-full items-center gap-2.5 rounded-lg px-2.25 text-left text-foreground/50 outline-none transition-colors hover:bg-surface-hover hover:text-foreground";
+  "flex h-control w-full items-center gap-1.75 rounded-lg px-1.5 text-left text-muted-foreground outline-none transition-colors hover:text-foreground";
+const loginRow = cn(NAVIGATION_ROW, "text-left outline-none transition-colors hover:bg-surface-hover");
 
 export function SidebarInlineAccount({ onNavigate, balance, accountLinks }: SidebarInlineAccountProps) {
   const [open, setOpen] = useState(false);

@@ -20,13 +20,8 @@ const studioHref = "/create/video";
 function GetStarted() {
   const { user } = useSessionUser();
   return (
-    <Button
-      asChild
-      className="relative h-9 justify-self-end px-2.5 after:absolute after:-inset-y-1 after:inset-x-0 max-[22rem]:px-2 sm:px-4 lg:hidden"
-    >
-      <Link href={user ? studioHref : loginHref(studioHref, "")}>
-        <span className="text-label max-[22rem]:text-2xs">{NAV_COPY.getStarted}</span>
-      </Link>
+    <Button asChild size="compact" className="justify-self-end max-[22rem]:px-2 lg:hidden">
+      <Link href={user ? studioHref : loginHref(studioHref, "")}>{NAV_COPY.getStarted}</Link>
     </Button>
   );
 }

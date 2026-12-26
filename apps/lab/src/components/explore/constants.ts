@@ -1,12 +1,8 @@
-import type { MediaSearchField } from "@/lib/media/types";
-
 export const EXPLORE_COPY = {
   title: "Explore",
   description:
     "Work made with every Aquile model. Inspect the prompt, model and price, then remix it in your own studio.",
 };
-
-export const EXPLORE_SEARCH_FIELDS: MediaSearchField[] = ["title", "prompt", "model"];
 
 /** Frames on one board page: exactly one per mosaic slot. */
 export const EXPLORE_PAGE_SIZE = 14;
@@ -46,12 +42,10 @@ export const EXPLORE_RESULTS_COPY = {
   frame: "frame",
   frames: "frames",
   emptyTitle: "No frames found",
-  emptyDescription: "Try another search or switch between Video and Image.",
+  emptyDescription: "Switch between Video and Image.",
   clearFilters: "Reset filters",
 };
 
 export const EXPLORE_TOOLBAR_COPY = {
-  searchPlaceholder: "Search",
-  searchLabel: "Search explore",
   filterLabel: "Filter by type",
 };

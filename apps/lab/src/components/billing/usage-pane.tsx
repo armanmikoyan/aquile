@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatUSD } from "@/lib/billing/money";
+import { UsageSpending } from "./usage-spending";
 import { PaneHeader } from "@/components/pane-header";
 import { Button } from "@/ui/button";
 import { loadTransactionPage } from "./actions";
@@ -68,24 +68,7 @@ function UsageHistory({ transactions = [], summary = EMPTY_SUMMARY, nextCursor =
 
   return (
     <>
-      <section className="rounded-xl bg-surface p-4">
-        <p className="text-xs font-medium">{BILLING_COPY.usage.spending}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{BILLING_COPY.usage.spendingDescription}</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div>
-            <span className="text-xs text-muted-foreground">{BILLING_COPY.usage.today}</span>
-            <p className="mt-2 amount-value">{formatUSD(summary.today)}</p>
-          </div>
-          <div>
-            <span className="text-xs text-muted-foreground">{BILLING_COPY.usage.month}</span>
-            <p className="mt-2 amount-value">{formatUSD(summary.month)}</p>
-          </div>
-          <div>
-            <span className="text-xs text-muted-foreground">{BILLING_COPY.usage.allTime}</span>
-            <p className="mt-2 amount-value">{formatUSD(summary.allTime)}</p>
-          </div>
-        </div>
-      </section>
+      <UsageSpending summary={summary} />
 
       <div className="min-w-0 overflow-hidden rounded-xl bg-surface-inset">
         {rows.length === 0 ? (

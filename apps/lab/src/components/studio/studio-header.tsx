@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretUpDownIcon as CaretUpDown, CheckIcon as Check, ImageIcon } from "@phosphor-icons/react/ssr";
+import { CaretUpDownIcon as CaretUpDown, ImageIcon } from "@phosphor-icons/react/ssr";
 import { NAV_FEATURE_ICONS } from "@/components/nav/constants";
 import { Button } from "@/ui/button";
 import {
@@ -43,7 +43,7 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
               type="button"
               variant="ghost"
               size="lg"
-              className="h-11 w-full justify-between rounded-xl border-0 bg-surface-inset p-1 font-normal hover:bg-surface-hover"
+              className="h-control w-full justify-between rounded-xl border-0 bg-surface-inset p-1 font-normal hover:bg-surface-hover"
             >
               <span className="flex h-9 w-full min-w-0 items-center justify-between rounded-lg px-3 text-left sm:px-3.5">
                 <span className="flex min-w-0 items-center gap-2">
@@ -51,7 +51,7 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
                     task={selected.task}
                     className="size-4.5 lg:size-3.5 shrink-0 text-muted-foreground"
                   />
-                  <span className="truncate text-xs font-medium sm:text-xs">{selected.label}</span>
+                  <span className="truncate font-medium">{selected.label}</span>
                 </span>
                 <CaretUpDown weight="bold" className="size-4.5 lg:size-3.5 shrink-0 text-muted-foreground/80" />
               </span>
@@ -63,18 +63,9 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
               onValueChange={(value) => onTaskChange?.(value as GenerationTask)}
             >
               {taskTabs.map((tab) => (
-                <DropdownMenuRadioItem
-                  key={tab.task}
-                  value={tab.task}
-                  disabled={!tab.enabled}
-                  className="group/task gap-2 rounded-lg px-2.5 py-2.5 text-xs"
-                >
+                <DropdownMenuRadioItem key={tab.task} value={tab.task} disabled={!tab.enabled}>
                   <StudioTaskIcon task={tab.task} className="size-4 shrink-0 text-muted-foreground" />
                   <span className="truncate font-medium text-foreground">{tab.label}</span>
-                  <Check
-                    weight="bold"
-                    className="ml-auto size-4 shrink-0 text-brand opacity-0 transition-opacity group-data-[state=checked]/task:opacity-100"
-                  />
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>

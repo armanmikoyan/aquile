@@ -19,7 +19,6 @@ export type MediaViewerProps = MediaSelection & {
 
 export type MediaStageProps = {
   item: MediaItem;
-  showVolume?: boolean;
 };
 
 export type GenerationInputView = EmbeddedAssetGeneration["inputs"][number] & {

@@ -30,7 +30,7 @@ export function MobileSidebarPanel({ panelRef, overlayRef, onClose, config, bala
           type="button"
           onClick={onClose}
           aria-label={SIDEBAR_COPY.closeNavigation}
-          className="absolute right-2 top-2 z-10 grid size-11 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
+          className="absolute right-2 top-2 z-10 grid size-control place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
         >
           <SidebarSimpleIcon weight="light" className="size-5" />
         </button>

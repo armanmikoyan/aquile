@@ -68,7 +68,6 @@ type MediaControlsProps = {
   currentTime: number;
   duration: number;
   durationLabel: string;
-  showVolume?: boolean;
   compact?: boolean;
   onTogglePlay: () => void;
   onToggleMute: () => void;
@@ -84,7 +83,6 @@ export function MediaControls({
   currentTime,
   duration,
   durationLabel,
-  showVolume = true,
   compact = false,
   onTogglePlay,
   onToggleMute,
@@ -96,7 +94,7 @@ export function MediaControls({
     <div
       className={cn(
         "bg-surface-inset text-foreground shadow-[0_1rem_3rem_-1rem_rgba(0,0,0,0.7)] backdrop-blur-2xl",
-        compact ? "mx-auto max-w-lg rounded-lg px-1.5 py-0 [&_svg]:size-4 [&_button]:size-9" : "rounded-xl px-3 py-1.5",
+        compact ? "w-full rounded-lg px-1.5 py-0 [&_svg]:size-4 [&_button]:size-9" : "rounded-xl px-3 py-1.5",
       )}
     >
       <div className={cn("flex items-center", compact ? "gap-1" : "gap-2")}>
@@ -109,30 +107,24 @@ export function MediaControls({
           {playing ? <Pause weight="fill" className="size-5" /> : <Play weight="fill" className="size-5" />}
         </button>
 
-        {showVolume ? (
-          <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={onToggleMute}
-              aria-label={muted ? "Unmute" : "Mute"}
-              aria-pressed={muted}
-              className={ICON_BUTTON}
-            >
-              {muted ? (
-                <VolumeX weight="regular" className="size-5" />
-              ) : (
-                <Volume2 weight="regular" className="size-5" />
-              )}
-            </button>
-            <FlatRange
-              value={muted ? 0 : volume}
-              max={1}
-              label="Volume"
-              onChange={onVolumeChange}
-              className={compact ? "h-8 w-10 sm:w-14" : "w-14 sm:w-20"}
-            />
-          </div>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={onToggleMute}
+            aria-label={muted ? "Unmute" : "Mute"}
+            aria-pressed={muted}
+            className={ICON_BUTTON}
+          >
+            {muted ? <VolumeX weight="regular" className="size-5" /> : <Volume2 weight="regular" className="size-5" />}
+          </button>
+          <FlatRange
+            value={muted ? 0 : volume}
+            max={1}
+            label="Volume"
+            onChange={onVolumeChange}
+            className={compact ? "h-8 w-10 sm:w-14" : "w-14 sm:w-20"}
+          />
+        </div>
 
         <span className="hidden w-9 shrink-0 text-right tabular-nums text-2xs text-foreground/55 sm:inline">
           {formatClock(currentTime)}

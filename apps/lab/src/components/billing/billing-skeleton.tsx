@@ -1,3 +1,4 @@
+import { UsageSpending } from "./usage-spending";
 import { Skeleton } from "@/ui/skeleton";
 import { PaneHeader } from "@/components/pane-header";
 import { BillingBalanceCard } from "./billing-balance-card";
@@ -28,19 +29,7 @@ export function UsageSkeleton() {
       <PaneHeader title={BILLING_COPY.usage.title} description={BILLING_COPY.usage.description} />
 
       <div className="space-y-3 p-3 sm:p-5">
-        <div aria-hidden="true" className="rounded-xl bg-surface p-4">
-          <Skeleton className="h-3 w-16 rounded" />
-          <Skeleton className="mt-2 h-3 w-48 rounded" />
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            {ROW_SLOTS.slice(0, 3).map((slot) => (
-              <div key={slot}>
-                <Skeleton className="h-3 w-20 rounded" />
-                <Skeleton className="mt-2 h-7 w-24 rounded" />
-              </div>
-            ))}
-          </div>
-        </div>
-
+        <UsageSpending />
         <div className="min-w-0 overflow-hidden rounded-xl bg-surface-inset">
           <div aria-hidden="true" className="divide-y divide-border">
             {ROW_SLOTS.map((slot) => (

@@ -1,0 +1,53 @@
+"use client";
+import type { ReactNode, Ref } from "react";
+import { useAtom } from "jotai";
+import { ClockCounterClockwiseIcon, QuestionMarkIcon } from "@phosphor-icons/react/ssr";
+import { SegmentedTabs } from "@/ui/segmented-tabs";
+import type { GenerationMode } from "@/lib/catalog/types";
+import { STUDIO_COPY, STUDIO_LABELS } from "./constants";
+import { previewTabAtom } from "./state";
+
+export function StudioFrame({
+  ref,
+  mode,
+  switcher,
+  children,
+}: {
+  ref?: Ref<HTMLDivElement>;
+  mode: GenerationMode;
+  switcher: ReactNode;
+  children: ReactNode;
+}) {
+  const [tab, setTab] = useAtom(previewTabAtom);
+  return (
+    <div
+      ref={ref}
+      data-studio-workspace
+      className="flex h-[calc(100dvh-3rem)] min-h-112 scroll-mt-12 flex-col lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden"
+    >
+      <h1 className="sr-only">{STUDIO_LABELS[mode]}</h1>
+      <div className="flex max-lg:flex-col lg:items-center gap-1.5 sticky top-12 z-20 bg-background px-2 sm:px-4 pt-2 pb-1 lg:static lg:col-start-2 lg:row-start-1 lg:pb-0">
+        {switcher}
+        <SegmentedTabs
+          value={tab}
+          onValueChange={setTab}
+          ariaLabel={STUDIO_COPY.preview.title}
+          appearance="studio"
+          options={[
+            {
+              value: "guide",
+              label: STUDIO_COPY.preview.tabs.guide,
+              icon: QuestionMarkIcon,
+            },
+            {
+              value: "generations",
+              label: STUDIO_COPY.preview.tabs.generations,
+              icon: ClockCounterClockwiseIcon,
+            },
+          ]}
+        />
+      </div>
+      {children}
+    </div>
+  );
+}

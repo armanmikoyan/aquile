@@ -9,11 +9,10 @@ import { MediaControls } from "./media-controls";
 type MediaVideoProps = {
   item: MediaItem;
   autoPlay?: boolean;
-  showVolume?: boolean;
   durationLabel?: string;
 };
 
-export function MediaVideo({ item, autoPlay = true, showVolume = true, durationLabel }: MediaVideoProps) {
+export function MediaVideo({ item, autoPlay = true, durationLabel }: MediaVideoProps) {
   const [src, setSrc] = useState(item.src);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -35,6 +34,7 @@ export function MediaVideo({ item, autoPlay = true, showVolume = true, durationL
 
   function toggleMute() {
     const video = videoRef.current;
+    if (muted && volume === 0) return changeVolume(1);
     const next = !muted;
 
     setMuted(next);
@@ -121,7 +121,7 @@ export function MediaVideo({ item, autoPlay = true, showVolume = true, durationL
       </div>
 
       {failed ? null : (
-        <div className="mt-auto shrink-0 px-5 pb-2 sm:pb-3">
+        <div className="mt-auto w-full shrink-0 px-2 pb-2 sm:px-3 sm:pb-3 lg:px-5">
           <MediaControls
             compact
             playing={playing}
@@ -130,7 +130,6 @@ export function MediaVideo({ item, autoPlay = true, showVolume = true, durationL
             currentTime={currentTime}
             duration={duration}
             durationLabel={durationLabel ?? item.duration ?? "0:00"}
-            showVolume={showVolume}
             onTogglePlay={togglePlay}
             onToggleMute={toggleMute}
             onVolumeChange={changeVolume}

@@ -92,6 +92,29 @@ export function StudioTakes({ studio: { renders, activeRenderId, selectRender, h
 
   return (
     <div className="mt-7">
+      <TakesGrid loading={loading}>
+        {renders.map((render) => (
+          <StudioTake
+            key={render.id}
+            render={render}
+            active={activeRenderId === render.id}
+            onSelect={() => selectRender(render.id)}
+          />
+        ))}
+      </TakesGrid>
+      {loading ? <span className="sr-only">{STUDIO_COPY.takes.loading}</span> : null}
+      {retry ? (
+        <MediaPageRetry onRetry={retry} />
+      ) : cursor ? (
+        <div ref={sentinelRef} className="mt-3 flex h-8 items-center justify-center" />
+      ) : null}
+    </div>
+  );
+}
+
+export function TakesGrid({ children, loading }: { children?: React.ReactNode; loading: boolean }) {
+  return (
+    <>
       <div className="flex items-center justify-between">
         <span className="text-label font-medium text-muted-foreground">{STUDIO_COPY.takes.title}</span>
         <Link
@@ -103,31 +126,12 @@ export function StudioTakes({ studio: { renders, activeRenderId, selectRender, h
         </Link>
       </div>
       <div className="mt-2.5 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2">
-        {renders.map((render) => (
-          <StudioTake
-            key={render.id}
-            render={render}
-            active={activeRenderId === render.id}
-            onSelect={() => selectRender(render.id)}
-          />
-        ))}
-        {loading
-          ? Array.from({ length: GENERATIONS_PAGE_SIZE }, (_, index) => (
-              <Skeleton
-                key={`loading-${index}`}
-                aria-hidden="true"
-                data-generation-skeleton
-                className="aspect-3/4 rounded-lg"
-              />
-            ))
-          : null}
+        {children}
+        {loading &&
+          Array.from({ length: GENERATIONS_PAGE_SIZE }, (_, index) => (
+            <Skeleton key={index} data-generation-skeleton className="aspect-3/4 rounded-lg" />
+          ))}
       </div>
-      {loading ? <span className="sr-only">{STUDIO_COPY.takes.loading}</span> : null}
-      {retry ? (
-        <MediaPageRetry onRetry={retry} />
-      ) : cursor ? (
-        <div ref={sentinelRef} className="mt-3 flex h-8 items-center justify-center" />
-      ) : null}
-    </div>
+    </>
   );
 }

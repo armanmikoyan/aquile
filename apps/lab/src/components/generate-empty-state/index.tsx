@@ -43,13 +43,13 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
         description={copy.description}
         action={
           <div className="grid gap-2 sm:grid-cols-2">
-            <Button asChild size="cta" className="h-11">
+            <Button asChild size="cta" className="lg:h-11">
               <Link href="/create/video">
                 <Clapperboard weight="bold" className="size-4.5" />
                 {GENERATE_EMPTY_ACTIONS.video}
               </Link>
             </Button>
-            <Button asChild variant="secondary" size="cta" className="h-11">
+            <Button asChild variant="secondary" size="cta" className="lg:h-11">
               <Link href="/create/image">
                 <ImageIcon weight="bold" className="size-4.5" />
                 {GENERATE_EMPTY_ACTIONS.image}

@@ -1,9 +1,12 @@
+import { NAVIGATION_ROW, NAVIGATION_ICON } from "@/ui/navigation-row";
 import { Link } from "@/components/link";
 import { SignOutIcon as LogOut } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
-import { ACCOUNT_LINKS, ACCOUNT_MENU_COPY, ACCOUNT_PANE_ITEM_CLASS } from "./constants";
+import { ACCOUNT_LINKS, ACCOUNT_MENU_COPY } from "./constants";
 import { CreditsCard } from "./credits-card";
 import type { SidebarInlinePaneProps } from "./types";
+
+const ACCOUNT_PANE_ITEM_CLASS = cn(NAVIGATION_ROW, "transition-colors hover:bg-surface-hover");
 
 export function SidebarInlinePane({
   pending,
@@ -13,13 +16,11 @@ export function SidebarInlinePane({
   onSignOut,
 }: SidebarInlinePaneProps) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <div className="px-0.5 py-0.5">
-        <CreditsCard balance={balance} onNavigate={onNavigate} />
-      </div>
+    <div className="flex flex-col gap-1">
+      <CreditsCard balance={balance} onNavigate={onNavigate} />
       {accountLinks.map((item) => (
         <Link key={item.label} href={item.href} onClick={onNavigate} className={ACCOUNT_PANE_ITEM_CLASS}>
-          <item.icon className="size-3.5" />
+          <item.icon weight="regular" strokeWidth={1.8} className={NAVIGATION_ICON} />
           {item.label}
         </Link>
       ))}
@@ -29,7 +30,7 @@ export function SidebarInlinePane({
         onClick={onSignOut}
         className={cn(ACCOUNT_PANE_ITEM_CLASS, "disabled:opacity-50")}
       >
-        <LogOut className="size-3.5" />
+        <LogOut weight="regular" strokeWidth={1.8} className={NAVIGATION_ICON} />
         {ACCOUNT_MENU_COPY.signOut}
       </button>
     </div>

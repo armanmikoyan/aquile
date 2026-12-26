@@ -17,8 +17,8 @@ export function SettingsNav() {
       className="-mx-0.5 flex gap-0.5 overflow-x-auto px-0.5 py-0.5 lg:sticky lg:top-14 lg:m-0 lg:flex-col lg:gap-1 lg:self-start lg:overflow-visible lg:p-0"
     >
       <DropdownMenu>
-        <DropdownMenuTrigger className="flex h-11 w-full items-center gap-2 rounded-lg bg-surface-inset px-3 text-xs md:hidden">
-          <current.icon className="size-4" />
+        <DropdownMenuTrigger className="flex h-control w-full items-center gap-2 rounded-lg bg-surface-inset px-2.5 text-2xs font-medium md:hidden">
+          <current.icon className="size-4 text-muted-foreground" />
           {current.label}
           <CaretDownIcon className="ml-auto size-4" />
         </DropdownMenuTrigger>
@@ -26,9 +26,9 @@ export function SettingsNav() {
           {SETTINGS_NAV.map((item) => (
             <DropdownMenuItem asChild key={item.key}>
               <Link href={item.href} aria-current={current === item ? "page" : undefined}>
-                <item.icon className="size-4" />
+                <item.icon className="size-4 text-muted-foreground" />
                 {item.label}
-                {current === item && <CheckIcon className="ml-auto size-4 text-brand" />}
+                {current === item && <CheckIcon weight="bold" aria-hidden className="ml-auto size-4 text-brand" />}
               </Link>
             </DropdownMenuItem>
           ))}

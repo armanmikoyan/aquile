@@ -2,7 +2,6 @@
 
 import {
   CaretDownIcon as CaretDown,
-  CheckIcon as Check,
   CloudArrowUpIcon as CloudArrowUp,
   FireIcon as Fire,
   HeartIcon as Heart,
@@ -58,10 +57,10 @@ export function AssetsSourceFilter({ source, counts, onSourceChange, loading = f
           size="lg"
           disabled={loading}
           aria-label={`${ASSETS_COPY.sourceFilterLabel}: ${active?.label ?? ""}`}
-          className="h-auto min-h-11 w-full justify-between gap-2 py-2 disabled:opacity-100 sm:min-h-9 sm:w-auto lg:min-h-8"
+          className="h-auto min-h-control w-full justify-between gap-2 py-1 disabled:opacity-100 sm:w-auto lg:min-h-8"
         >
-          <span className="flex min-w-0 items-center gap-1.5">
-            {ActiveIcon ? <ActiveIcon weight="bold" aria-hidden className="size-3.5 text-muted-foreground" /> : null}
+          <span className="flex min-w-0 flex-1 items-center gap-1.5">
+            {ActiveIcon ? <ActiveIcon weight="bold" aria-hidden className="size-4 text-muted-foreground" /> : null}
             <span className="truncate">{active?.label}</span>
             {loading ? (
               <Skeleton className="h-3 w-4 rounded-sm" />
@@ -88,18 +87,10 @@ export function AssetsSourceFilter({ source, counts, onSourceChange, loading = f
               <DropdownMenuRadioItem
                 key={option.value}
                 value={option.value}
-                className="group/source min-h-11 gap-2 rounded-lg px-2.5 py-2 lg:min-h-7"
+                count={showCounts ? counts?.[option.value] : undefined}
               >
                 <OptionIcon weight="bold" aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                <span className="flex-1 font-medium text-foreground">{option.label}</span>
-                {showCounts ? (
-                  <span className="tabular-nums text-2xs text-muted-foreground">{counts?.[option.value]}</span>
-                ) : null}
-                <Check
-                  weight="bold"
-                  aria-hidden
-                  className="size-4 shrink-0 text-foreground opacity-0 transition-opacity group-data-[state=checked]/source:opacity-100"
-                />
+                <span className="truncate font-medium text-foreground">{option.label}</span>
               </DropdownMenuRadioItem>
             );
           })}

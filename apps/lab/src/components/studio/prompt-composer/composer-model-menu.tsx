@@ -31,7 +31,7 @@ export function ComposerModelMenu({ composer: { modelLabel, selectedModel, setMo
           type="button"
           variant="ghost"
           size="lg"
-          className="max-w-full gap-1 max-lg:h-11 max-lg:px-2 lg:max-w-43 lg:gap-1.5 font-medium text-foreground/80 hover:bg-surface-hover hover:text-foreground"
+          className="max-w-full gap-1 max-lg:h-control max-lg:px-2 lg:max-w-43 lg:gap-1.5 font-medium text-foreground/80 hover:bg-surface-hover hover:text-foreground"
         >
           <ModelLogo vendor={selectedModel?.vendor ?? null} />
           <span className="min-w-0 truncate" title={modelLabel}>

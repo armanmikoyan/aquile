@@ -12,13 +12,13 @@ export function SidebarLinks({ links, expanded, rail, isActive, onNavigate }: Si
   const move = indicator.instant ? INSTANT_TRANSITION : LAYOUT_SPRING;
 
   return (
-    <div ref={containerRef} className="relative flex w-full flex-col gap-1.5" onPointerLeave={hide}>
+    <div ref={containerRef} className="relative flex w-full flex-col gap-1 lg:gap-1.5" onPointerLeave={hide}>
       <motion.span
         aria-hidden
         initial={false}
         animate={{ y: indicator.y, width: indicator.width, opacity: indicator.visible ? 1 : 0 }}
         transition={reduceMotion ? INSTANT_TRANSITION : { y: move, width: move, opacity: { duration: 0.2 } }}
-        className="pointer-events-none absolute top-0 left-0 h-11 lg:h-9 rounded-lg bg-surface-inset"
+        className="pointer-events-none absolute top-0 left-0 h-control rounded-lg bg-surface-inset"
       />
       {links.map((item) => (
         <SidebarItem

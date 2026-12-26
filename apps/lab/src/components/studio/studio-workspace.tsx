@@ -2,21 +2,28 @@
 
 import { useAtom } from "jotai";
 import { useEffect, useRef, useState } from "react";
-import { ClockCounterClockwiseIcon, CaretDownIcon, CheckIcon, QuestionMarkIcon } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react/ssr";
 import { useMobile } from "@/hooks/use-mobile";
-import { SegmentedTabs } from "@/ui/segmented-tabs";
+import { StudioFrame } from "./studio-frame";
 import { Button } from "@/ui/button";
 import { Link } from "@/components/link";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/ui/dropdown-menu";
 import { modelsForMode } from "@/lib/catalog/options";
 import { availableTaskTabs } from "./utils";
 import { StudioTaskIcon } from "./studio-header";
-import { STUDIO_COPY, STUDIO_LABELS } from "./constants";
+import { GENERATION_MODES, STUDIO_LABELS } from "./constants";
 import { useStudio } from "./hooks/use-studio";
 import { previewTabAtom } from "./state";
 import { StudioControls } from "./studio-controls";
 import { StudioPreview } from "./studio-preview";
-import type { StudioWorkspaceProps } from "./types";
+import type { StudioState, StudioWorkspaceProps } from "./types";
 
 export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioWorkspaceProps["models"] }) {
   const studio = useStudio(props);
@@ -33,21 +40,19 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
   }, [compact, tab]);
 
   return (
-    <div
+    <StudioFrame
       ref={workspace}
-      data-studio-workspace
-      className="flex h-[calc(100dvh-3rem)] min-h-112 scroll-mt-12 flex-col lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden"
-    >
-      <h1 className="sr-only">{STUDIO_LABELS[studio.mode]}</h1>
-      <div className="flex max-lg:flex-col lg:items-center gap-1.5 sticky top-12 z-20 bg-background px-2 sm:px-4 pt-2 pb-1 lg:static lg:col-start-2 lg:row-start-1 lg:pb-0">
+      mode={studio.mode}
+      switcher={
         <Popover open={switching} onOpenChange={setSwitching}>
           <PopoverTrigger asChild>
             <Button
               variant="secondary"
-              className="lg:hidden h-auto min-h-11 w-full justify-start gap-2 px-3 py-2 text-label!"
+              size="lg"
+              className="lg:hidden h-auto min-h-control w-full justify-start gap-2 px-2.5 py-1"
               aria-label={`Switch studio: ${STUDIO_LABELS[studio.mode]}, ${studio.taskLabel ?? ""}`}
             >
-              {studio.task && <StudioTaskIcon task={studio.task} className="size-4 text-brand" />}
+              {studio.task && <StudioTaskIcon task={studio.task} className="size-4 text-muted-foreground" />}
               <span className="text-muted-foreground">{STUDIO_LABELS[studio.mode]}</span>
               {studio.taskLabel && (
                 <>
@@ -61,72 +66,92 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
             </Button>
           </PopoverTrigger>
           <PopoverContent aria-label="Switch studio" className="px-3">
-            {(["image", "video", "audio"] as const).map((mode) => {
-              const tasks = availableTaskTabs(mode, modelsForMode(props.catalog, mode));
-              if (!tasks.length) return null;
-              return (
-                <section key={mode} className="mb-4 last:mb-0">
-                  <h2 className="px-2 pb-1.5 text-label font-medium text-muted-foreground">{STUDIO_LABELS[mode]}</h2>
-                  <div className="grid gap-1 sm:grid-cols-2">
-                    {tasks.map(({ task, label }) => {
-                      const active = mode === studio.mode && task === studio.task;
-                      const select = () => {
-                        setSwitching(false);
-                        if (mode === studio.mode && !active) studio.setTask(task);
-                        setTab("guide");
-                      };
-                      const content = (
-                        <>
-                          <StudioTaskIcon task={task} className="size-4" />
-                          {label}
-                          {active && <CheckIcon aria-hidden className="ml-auto" />}
-                        </>
-                      );
-                      return (
-                        <Button
-                          key={task}
-                          variant="ghost"
-                          className="w-full justify-start gap-2 aria-current:bg-brand/10 aria-current:text-brand"
-                          aria-current={active ? "true" : undefined}
-                          asChild={mode !== studio.mode}
-                          onClick={select}
-                        >
-                          {mode === studio.mode ? (
-                            content
-                          ) : (
-                            <Link href={`/create/${mode}?task=${task}`}>{content}</Link>
-                          )}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
+            <StudioFeatures
+              studio={studio}
+              catalog={props.catalog}
+              onSelect={() => {
+                setSwitching(false);
+                setTab("guide");
+              }}
+            />
           </PopoverContent>
         </Popover>
-        <SegmentedTabs
-          value={tab}
-          onValueChange={setTab}
-          ariaLabel={STUDIO_COPY.preview.title}
-          appearance="studio"
-          listClassName="max-lg:w-full max-lg:min-h-9! max-lg:p-0.5 max-lg:rounded-lg max-lg:[&>button]:h-8 max-lg:[&>button]:min-h-8! max-lg:[&>button]:flex-1 max-lg:[&>button]:min-w-0 max-lg:[&>button]:px-1 max-lg:[&>button]:text-2xs! max-lg:[&_svg]:size-3.5 max-lg:[&>button]:gap-1"
-          options={[
-            {
-              value: "guide",
-              label: STUDIO_COPY.preview.tabs.guide,
-              icon: QuestionMarkIcon,
-            },
-            {
-              value: "generations",
-              label: STUDIO_COPY.preview.tabs.generations,
-              icon: ClockCounterClockwiseIcon,
-            },
-          ]}
-        />
-      </div>
+      }
+    >
       <StudioPreview studio={studio} />
       {(!compact || tab === "guide") && <StudioControls studio={studio} compact={compact} />}
-    </div>
+    </StudioFrame>
+  );
+}
+
+function StudioFeatures({
+  studio,
+  catalog,
+  onSelect,
+}: {
+  studio: StudioState;
+  catalog: StudioWorkspaceProps["models"];
+  onSelect: () => void;
+}) {
+  const [mode, setMode] = useState(studio.mode);
+  const groups = GENERATION_MODES.map((candidate) => ({
+    mode: candidate,
+    tasks: availableTaskTabs(candidate, modelsForMode(catalog, candidate)),
+  })).filter((group) => group.tasks.length);
+  const tasks = groups.find((group) => group.mode === mode)?.tasks ?? [];
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="secondary"
+            size="lg"
+            className="mb-2 w-full justify-between"
+            aria-label={`Studio mode: ${STUDIO_LABELS[mode]}`}
+          >
+            {STUDIO_LABELS[mode]}
+            <CaretDownIcon aria-hidden className="text-muted-foreground" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent aria-label="Studio mode">
+          <DropdownMenuRadioGroup value={mode}>
+            {groups.map((group) => (
+              <DropdownMenuRadioItem key={group.mode} value={group.mode} onSelect={() => setMode(group.mode)}>
+                {STUDIO_LABELS[group.mode]}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <div className="grid gap-1 sm:grid-cols-2">
+        {tasks.map(({ task, label }) => {
+          const active = mode === studio.mode && task === studio.task;
+          const select = () => {
+            onSelect();
+            if (mode === studio.mode && !active) studio.setTask(task);
+          };
+          const content = (
+            <>
+              <StudioTaskIcon task={task} className="size-4 text-muted-foreground" />
+              {label}
+              {active && <CheckIcon aria-hidden weight="bold" className="ml-auto size-4 text-brand" />}
+            </>
+          );
+          return (
+            <Button
+              key={task}
+              variant="ghost"
+              size="lg"
+              className="w-full justify-start gap-2 aria-[current=true]:bg-surface-hover aria-[current=true]:text-foreground"
+              aria-current={active ? "true" : undefined}
+              asChild={mode !== studio.mode}
+              onClick={select}
+            >
+              {mode === studio.mode ? content : <Link href={`/create/${mode}?task=${task}`}>{content}</Link>}
+            </Button>
+          );
+        })}
+      </div>
+    </>
   );
 }

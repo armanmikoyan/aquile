@@ -28,7 +28,6 @@ import {
   aspectRatiosFor,
   durationsFor,
   featuredModels,
-  filterModels,
   groupModelsByVendor,
   modelsForMode,
   resolutionsFor,
@@ -268,30 +267,6 @@ describe("featuredModels", () => {
     });
 
     expect(featuredModels([rich, muse])).toEqual([muse, rich]);
-  });
-});
-
-describe("filterModels", () => {
-  it("matches names, vendors, summaries and capabilities, ignoring case", () => {
-    const video = model();
-    const image = model({
-      id: "image",
-      displayName: "Aquile Image",
-      summary: "Everyday images.",
-      vendor: { id: "openai", name: "OpenAI", logoUrl: null },
-      capabilities: {
-        ...model().capabilities,
-        modes: ["image"],
-        inputs: ["image"],
-        resolutions: ["1 MP"],
-        durationsSeconds: [],
-      },
-    });
-
-    expect(filterModels([video, image], "BYTE")).toEqual([video]);
-    expect(filterModels([video, image], "EVERYDAY")).toEqual([image]);
-    expect(filterModels([video, image], "1080p")).toEqual([video]);
-    expect(filterModels([video, image], "   ")).toEqual([video, image]);
   });
 });
 

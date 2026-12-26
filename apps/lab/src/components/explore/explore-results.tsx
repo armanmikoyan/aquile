@@ -2,7 +2,7 @@
 
 import { assetKey } from "@/lib/media/utils";
 import { useFavoriteIds } from "@/components/favorites/use-favorite-ids";
-import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/ssr";
+import { ImagesIcon } from "@phosphor-icons/react/ssr";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 
@@ -23,7 +23,7 @@ import { chunkPages } from "./utils";
 import type { ExploreGalleryProps } from "./types";
 
 export function ExploreResults({
-  gallery: { filtered, visible, hasMore, loadMore, defaultKind, kind, setKind, setQuery },
+  gallery: { filtered, visible, hasMore, loadMore, defaultKind, kind, setKind },
   favoriteIds = [],
 }: ExploreGalleryProps) {
   const reduceMotion = useReducedMotion();
@@ -41,7 +41,7 @@ export function ExploreResults({
       </div>
 
       {filtered.length ? (
-        // Cards swap in place: a filter or search change fades the leaving
+        // Cards swap in place: a filter change fades the leaving
         // frame out and the arriving one in. Nothing glides between slots, so
         // a cached board is never animated back into place when the route is
         // revealed again.
@@ -93,7 +93,7 @@ export function ExploreResults({
       ) : (
         <EmptyState
           className="flex-1"
-          icon={Search}
+          icon={ImagesIcon}
           title={EXPLORE_RESULTS_COPY.emptyTitle}
           description={EXPLORE_RESULTS_COPY.emptyDescription}
           action={
@@ -102,7 +102,6 @@ export function ExploreResults({
               className="h-9 border-transparent lg:h-8"
               onClick={() => {
                 setKind(defaultKind);
-                setQuery("");
               }}
             >
               {EXPLORE_RESULTS_COPY.clearFilters}

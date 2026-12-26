@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { testMediaItems } from "@/test/fixtures/media";
 import { EXPLORE_PAGE_SIZE } from "./constants";
+import { ExploreKindProvider } from "./explore-kind";
+import { ExploreSkeleton } from "./explore-skeleton";
 import { ExploreGallery } from "./explore-gallery";
 
 let onIntersect: IntersectionObserverCallback | null = null;
@@ -51,6 +53,22 @@ describe("explore gallery", () => {
     expect(counter()).toHaveTextContent(`${catalogue.filter((item) => item.kind === "video").length} frames`);
   });
 
+  it("keeps a tab selected while the gallery loads", async () => {
+    const view = render(
+      <ExploreKindProvider>
+        <ExploreSkeleton />
+      </ExploreKindProvider>,
+    );
+    await userEvent.click(screen.getByRole("tab", { name: "Image" }));
+    view.rerender(
+      <ExploreKindProvider>
+        <ExploreGallery items={catalogue} />
+      </ExploreKindProvider>,
+    );
+    expect(screen.getByRole("tab", { name: /^Image/ })).toHaveAttribute("aria-selected", "true");
+    expect(counter()).toHaveTextContent(/\(image\)/);
+  });
+
   it("filters by kind", async () => {
     render(<ExploreGallery items={catalogue} />);
     expect(screen.getAllByRole("tab")).toHaveLength(2);
@@ -61,33 +79,13 @@ describe("explore gallery", () => {
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
   });
 
-  it("keeps the search when switching kinds and resets to video", async () => {
-    render(<ExploreGallery items={catalogue} />);
-    const search = screen.getByPlaceholderText("Search");
-    await userEvent.type(search, "Aquile Image");
+  it("switches media types without search and resets an empty filter", async () => {
+    render(<ExploreGallery items={catalogue.filter((item) => item.kind === "video")} />);
+    expect(screen.queryByRole("searchbox")).toBeNull();
     await userEvent.click(screen.getByRole("tab", { name: /^Image/ }));
-    expect(search).toHaveValue("Aquile Image");
-    expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
-    await userEvent.type(search, "missing");
-    await userEvent.click(screen.getByRole("button", { name: "Reset filters" }));
-    expect(search).toHaveValue("");
-    expect(screen.getByRole("tab", { name: /^Video/ })).toHaveAttribute("aria-selected", "true");
-  });
-
-  it("searches titles, prompts and models", async () => {
-    render(<ExploreGallery items={catalogue} />);
-    await userEvent.type(screen.getByPlaceholderText("Search"), "Aquile Motion");
-
-    expect(frames().length).toBeGreaterThan(0);
-    expect(frames().length).toBeLessThanOrEqual(EXPLORE_PAGE_SIZE);
-  });
-
-  it("shows an empty state when the filters exclude everything", async () => {
-    render(<ExploreGallery items={catalogue} />);
-    await userEvent.type(screen.getByPlaceholderText("Search"), "nothing-matches-this");
-
     expect(screen.queryAllByRole("article")).toHaveLength(0);
-    expect(screen.getByText("No frames found")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(screen.getByRole("tab", { name: /^Video/ })).toHaveAttribute("aria-selected", "true");
   });
 
   it("places every frame in a slot of the 12-column board", () => {

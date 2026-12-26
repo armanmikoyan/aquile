@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 // Menu sheets follow the workspace split, not the phone typography breakpoint.
 const query = "(width < 64rem)";
-export const isMobile = () => window.matchMedia?.(query)?.matches ?? false;
+const isMobile = () => window.matchMedia?.(query)?.matches ?? false;
 
 function subscribe(change: () => void) {
   const media = window.matchMedia?.(query);

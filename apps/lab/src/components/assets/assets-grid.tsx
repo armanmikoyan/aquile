@@ -1,5 +1,6 @@
 "use client";
 
+import { Skeleton } from "@/ui/skeleton";
 import { assetKey } from "@/lib/media/utils";
 import { useSyncExternalStore } from "react";
 import { PresenceList } from "@/motion/presence-list";
@@ -38,14 +39,14 @@ function useColumnCount() {
   return useSyncExternalStore(subscribeToColumnCount, readColumnCount, () => null);
 }
 
-export function AssetsGrid({ groups, favoriteIds, onFavoriteChange, onSelect }: AssetsGridProps) {
+export function AssetsGrid({ groups, loading, favoriteIds, onFavoriteChange, onSelect }: AssetsGridProps) {
   const columnCount = useColumnCount();
   // Keep the responsive placeholder until hydration knows the viewport.
   // Rendering two real columns on desktop would move every tile on mount.
   if (columnCount === null) return <AssetsWallSkeleton />;
 
   return (
-    <div className="mt-3 flex flex-col gap-7">
+    <div aria-busy={loading} className="mt-3 flex flex-col gap-7">
       {groups.map((group) => {
         /* Deterministic columns keep earlier tiles in place when an older page appends. */
         const columns = balanceColumns(group.items, columnCount, (asset) => aspectRatioNumber(asset.aspect));
@@ -69,6 +70,9 @@ export function AssetsGrid({ groups, favoriteIds, onFavoriteChange, onSelect }: 
                       />
                     )}
                   </PresenceList>
+                  {loading && group === groups.at(-1) && (
+                    <Skeleton aria-hidden data-page-tile className="aspect-square rounded-lg" />
+                  )}
                 </div>
               ))}
             </div>

@@ -10,13 +10,7 @@ export function ExploreGallery({ items = [], favoriteIds = [] }: ExploreGalleryI
 
   return (
     <div className="flex flex-1 flex-col">
-      <ExploreToolbar
-        kind={gallery.kind}
-        onKindChange={gallery.setKind}
-        counts={gallery.counts}
-        query={gallery.query}
-        onQueryChange={gallery.setQuery}
-      />
+      <ExploreToolbar kind={gallery.kind} onKindChange={gallery.setKind} counts={gallery.counts} />
       <ExploreResults gallery={gallery} favoriteIds={favoriteIds} />
     </div>
   );

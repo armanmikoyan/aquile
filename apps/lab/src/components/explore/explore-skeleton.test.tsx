@@ -10,7 +10,11 @@ describe("explore skeleton", () => {
     const tiles = [...board.children];
 
     expect(screen.getByRole("heading", { level: 1, name: EXPLORE_COPY.title })).toBeInTheDocument();
-    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    const studio = screen.getByRole("link", { name: "Open studio" });
+    expect(studio).toHaveAttribute("data-variant", "secondary");
+    expect(studio.querySelector("svg")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Video" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Image" })).toBeInTheDocument();
     expect(board.closest("[aria-hidden='true']")).not.toBeNull();
     expect(tiles).toHaveLength(EXPLORE_BOARD_SLOTS.length);
     expect(board.style.aspectRatio).toBe("12 / 12");

@@ -1,11 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowsDownUpIcon as ArrowsDownUp,
-  CaretDownIcon as CaretDown,
-  CheckIcon as Check,
-} from "@phosphor-icons/react/ssr";
+import { ArrowsDownUpIcon as ArrowsDownUp, CaretDownIcon as CaretDown } from "@phosphor-icons/react/ssr";
 import { SectionHeader } from "@/components/section-header";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { Button } from "@/ui/button";
@@ -60,7 +56,6 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
           onValueChange={handleFilterChange}
           options={MODEL_FILTERS}
           ariaLabel={PRICING_COPY.rates.filterLabel}
-          listClassName="max-sm:w-full max-sm:[&_[role=tab]]:flex-auto max-sm:[&_[role=tab]]:px-1 max-sm:[&_[role=tab]]:text-label"
           className="w-full sm:w-auto"
         />
         <DropdownMenu>
@@ -70,7 +65,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
               variant="secondary"
               size="lg"
               aria-label={`${PRICING_COPY.rates.sortLabel}: ${activeSort.label}`}
-              className="h-auto min-h-9 w-full justify-between gap-2 py-2 sm:w-auto lg:min-h-8"
+              className="h-auto min-h-control w-full justify-between gap-2 py-1 sm:w-auto lg:min-h-8"
             >
               <span className="flex min-w-0 items-center gap-1.5">
                 <ArrowsDownUp weight="bold" className="size-3.5 text-muted-foreground" />
@@ -83,16 +78,8 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
           <DropdownMenuContent align="end" className="min-w-48 p-1">
             <DropdownMenuRadioGroup value={sort} onValueChange={handleSortChange}>
               {RATE_SORTS.map((option) => (
-                <DropdownMenuRadioItem
-                  key={option.value}
-                  value={option.value}
-                  className="group/sort gap-2 rounded-lg px-2.5 py-2"
-                >
+                <DropdownMenuRadioItem key={option.value} value={option.value}>
                   <span className="flex-1 font-medium text-foreground">{option.label}</span>
-                  <Check
-                    weight="bold"
-                    className="size-4 shrink-0 text-brand opacity-0 transition-opacity group-data-[state=checked]/sort:opacity-100"
-                  />
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
@@ -100,8 +87,8 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
         </DropdownMenu>
       </div>
 
-      <div className="mt-2 overflow-hidden rounded-2xl border border-border bg-surface sm:mt-4">
-        <div className="grid grid-cols-[minmax(0,1fr)_40%] sm:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_max-content] sm:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_20rem] overflow-hidden rounded-2xl border border-border bg-surface sm:mt-4">
+        <div className="col-span-full grid grid-cols-subgrid">
           <span className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">Model</span>
           <span className="rounded-t-2xl border-x border-border bg-surface-inset/70 px-3 py-2.5 text-right text-xs font-medium text-foreground sm:px-4">
             Price
@@ -109,7 +96,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
         </div>
 
         {visible.length === 0 ? (
-          <p role="status" className="bg-surface px-4 py-6 text-center text-xs text-muted-foreground">
+          <p role="status" className="col-span-full bg-surface px-4 py-6 text-center text-xs text-muted-foreground">
             {PRICING_COPY.rates.unavailable}
           </p>
         ) : null}

@@ -64,7 +64,7 @@ export function StudioControls({ studio, compact }: StudioScopedProps & { compac
             defaultOpen={compact && studio.validation.inputs.length > 0}
           >
             <PopoverTrigger asChild>
-              <Button variant="secondary" size="icon" className="size-11 lg:hidden" aria-label="Studio settings">
+              <Button variant="secondary" size="icon" className="size-control lg:hidden" aria-label="Studio settings">
                 <SlidersHorizontalIcon className="size-5" />
               </Button>
             </PopoverTrigger>

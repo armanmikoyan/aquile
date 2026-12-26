@@ -1,5 +1,6 @@
 "use client";
 
+import { NAVIGATION_ROW, NAVIGATION_ICON } from "@/ui/navigation-row";
 import { Link } from "@/components/link";
 import { BellIcon as Bell, CheckIcon as Check } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
@@ -30,15 +31,19 @@ export function NavNotifications({ notifications: initial = [], sidebar, onNavig
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size={sidebar ? "lg" : "icon"}
+          size={sidebar ? "default" : "icon"}
           className={
             sidebar
-              ? "h-11 w-full justify-start gap-2.5 px-2.25 font-semibold text-foreground/50"
+              ? cn(NAVIGATION_ROW, "justify-start")
               : "relative size-11 lg:pointer-fine:size-8 rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground"
           }
           aria-label={NOTIFICATIONS_COPY.label}
         >
-          <Bell weight={sidebar ? "regular" : "bold"} className="size-5 lg:size-4.25" />
+          <Bell
+            weight={sidebar ? "regular" : "bold"}
+            className={sidebar ? NAVIGATION_ICON : "size-5 lg:size-4.25"}
+            strokeWidth={sidebar ? 1.8 : undefined}
+          />
           {sidebar && NOTIFICATIONS_COPY.label}
         </Button>
       </DropdownMenuTrigger>

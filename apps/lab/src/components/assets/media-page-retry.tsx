@@ -17,13 +17,5 @@ export function MediaPageRetry({ onRetry }: MediaPageRetryProps) {
 }
 
 export function MediaPageSentinel({ loading, sentinelRef }: { loading: boolean; sentinelRef: Ref<HTMLDivElement> }) {
-  return (
-    <div ref={sentinelRef} aria-busy={loading} className="grid h-8 place-items-center">
-      {loading ? (
-        <span role="status" className="text-xs text-muted-foreground">
-          Loading more…
-        </span>
-      ) : null}
-    </div>
-  );
+  return <div ref={sentinelRef} aria-busy={loading} className="h-8" />;
 }

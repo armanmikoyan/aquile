@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { NAVIGATION_ROW, NAVIGATION_ICON } from "@/ui/navigation-row";
 import { Link } from "@/components/link";
 import { CoinsIcon as Coins } from "@phosphor-icons/react/ssr";
 import { motion, useReducedMotion } from "motion/react";
@@ -23,7 +24,7 @@ export function CreditsCard({ balance, onNavigate }: { balance?: number; onNavig
   const dotValue = BALANCE_RING_FULL_USD / ACCOUNT_CREDITS_DOTS;
 
   return (
-    <div className="rounded-lg bg-surface-raised p-2.5">
+    <div className="rounded-lg bg-surface-raised p-2.5 max-lg:px-2.25">
       <div className="flex items-center justify-between gap-3 text-xs">
         <span className="font-semibold text-foreground">{ACCOUNT_CREDITS_COPY.title}</span>
         <span data-credit-balance className="font-semibold text-foreground tabular-nums">
@@ -75,10 +76,18 @@ export function CreditsCard({ balance, onNavigate }: { balance?: number; onNavig
       <Link
         href="/pricing#top-ups"
         onClick={onNavigate}
-        className="group mt-3 flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+        className={cn(
+          NAVIGATION_ROW,
+          "group mt-3 px-0 outline-none focus-visible:ring-2 focus-visible:ring-foreground",
+        )}
       >
-        <Coins className="size-5 shrink-0 text-brand-secondary" aria-hidden="true" />
-        <span className="flex-1 text-xs font-semibold text-foreground">{ACCOUNT_CREDITS_COPY.topUp}</span>
+        <Coins
+          weight="regular"
+          strokeWidth={1.8}
+          className={cn(NAVIGATION_ICON, "text-brand-secondary")}
+          aria-hidden="true"
+        />
+        <span className="flex-1 text-foreground">{ACCOUNT_CREDITS_COPY.topUp}</span>
         <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-brand-foreground transition-colors group-hover:bg-brand-hover">
           {ACCOUNT_CREDITS_COPY.action}
         </span>

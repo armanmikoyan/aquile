@@ -102,7 +102,7 @@ export function PricingTopUpEstimate({
       </div>
 
       <div className="flex flex-col gap-1.5 border-t border-border pt-3">
-        <Button type="button" size="cta" onClick={topUp} disabled={pending} className="h-11 w-full">
+        <Button type="button" size="cta" onClick={topUp} disabled={pending} className="lg:h-11 w-full">
           {pending ? (
             PRICING_COPY.topUps.custom.opening
           ) : (

@@ -42,7 +42,7 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
               {failed ? <StudioOutputStatus studio={studio} /> : null}
             </>
           ) : studio.historyPending && !hasGenerations ? (
-            <GenerationsSkeleton />
+            <GenerationsSkeleton mode={studio.mode} />
           ) : empty ? (
             <>
               <EmptyState
@@ -54,7 +54,7 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
                   <Button
                     type="button"
                     size="cta"
-                    className="h-11"
+                    className="lg:h-11"
                     onClick={() => {
                       setTab("guide");
                       requestAnimationFrame(() => document.getElementById("studio-prompt")?.focus());

@@ -33,7 +33,7 @@ export function StudioModelField({
         type="button"
         variant="ghost"
         size="lg"
-        className="lg:mt-2 max-lg:h-11 w-full justify-between bg-surface-inset font-normal hover:bg-surface-hover"
+        className="lg:mt-2 w-full justify-between bg-surface-inset font-normal hover:bg-surface-hover"
       >
         <span className="flex min-w-0 items-center gap-2">
           <ModelLogo vendor={model.vendor} />

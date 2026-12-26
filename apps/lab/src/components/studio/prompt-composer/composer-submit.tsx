@@ -8,7 +8,7 @@ export function ComposerSubmit() {
       <Button
         type="submit"
         size="icon-lg"
-        className="size-11 max-lg:rounded-full max-lg:bg-clip-content max-lg:p-1 transition-colors lg:pointer-fine:size-9"
+        className="size-control max-lg:rounded-full transition-colors"
         aria-label={COMPOSER_COPY.submit}
       >
         <ArrowRight aria-hidden weight="bold" className="size-4.5" />

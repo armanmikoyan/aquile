@@ -51,12 +51,16 @@ export function SegmentedTabs<T extends string>({
       className={cn(
         appearance === "studio"
           ? "relative group-data-horizontal/tabs:h-auto gap-1 rounded-xl bg-surface-inset p-1"
-          : "group-data-horizontal/tabs:h-9 gap-0 rounded-lg bg-surface-inset p-0.5 lg:group-data-horizontal/tabs:h-8",
+          : "group-data-horizontal/tabs:h-control gap-0 rounded-lg bg-surface-inset p-0.5 lg:group-data-horizontal/tabs:h-8",
+        "max-lg:gap-1 max-lg:rounded-lg max-lg:p-0.5 max-sm:w-full",
+        appearance === "studio" && "max-lg:w-full",
         fullWidth && "flex w-full",
         listClassName,
       )}
     >
-      {appearance === "studio" ? <MovingTabIndicator rect={rect} className="max-lg:inset-y-0.5" /> : null}
+      {appearance === "studio" ? (
+        <MovingTabIndicator rect={rect} className="max-lg:inset-y-0.5 max-lg:rounded-md" />
+      ) : null}
       {options.map((option) => {
         const Icon = option.icon;
         const active = option.value === value;
@@ -70,14 +74,18 @@ export function SegmentedTabs<T extends string>({
             className={cn(
               appearance === "studio"
                 ? cn(
-                    "relative flex h-9 flex-none items-center gap-1.5 rounded-lg px-3 py-0 text-xs font-medium whitespace-nowrap sm:px-3.5 sm:text-xs",
+                    "relative flex h-9 flex-none items-center gap-1.5 rounded-lg px-3 py-0 text-xs font-medium whitespace-nowrap lg:px-3.5",
                     // Paint the selection until the moving indicator has been measured.
-                    active && !rect && "before:absolute before:-inset-px before:rounded-lg before:bg-brand/10",
+                    active &&
+                      !rect &&
+                      "before:absolute before:-inset-px before:rounded-lg before:bg-surface-hover max-lg:before:rounded-md",
                     active
-                      ? "text-brand data-active:text-brand data-active:hover:text-brand"
+                      ? "text-foreground data-active:text-foreground"
                       : "text-muted-foreground hover:text-foreground [&_svg]:opacity-70",
                   )
                 : "flex-none gap-1.5 rounded-md px-2.5 text-xs font-medium group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-surface-hover data-active:text-foreground lg:px-2.5 lg:text-xs",
+              "max-lg:h-control-sm max-lg:min-w-0 max-lg:gap-1 max-lg:rounded-md max-lg:py-0 max-lg:text-2xs max-lg:data-[state=inactive]:text-muted-foreground max-sm:flex-1 max-sm:px-1",
+              appearance === "studio" && "max-lg:flex-1 max-lg:px-1",
               fullWidth && "flex-1",
             )}
           >
@@ -85,12 +93,12 @@ export function SegmentedTabs<T extends string>({
               <Icon
                 weight="bold"
                 aria-hidden
-                className={appearance === "studio" ? "relative z-10 size-4.5 lg:size-3.5 shrink-0" : "size-3"}
+                className={appearance === "studio" ? "relative z-10 size-3.5 shrink-0" : "size-3 max-lg:size-3.5"}
               />
             ) : null}
             <span className="relative z-10">{option.label}</span>
             {typeof option.count === "number" ? (
-              <span className="tab-count relative z-10 tabular-nums text-2xs text-muted-foreground/60">
+              <span className="max-md:hidden relative z-10 tabular-nums text-2xs text-muted-foreground/60">
                 {option.count}
               </span>
             ) : null}

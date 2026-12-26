@@ -49,6 +49,16 @@ describe("media video", () => {
     expect(element.currentTime).toBe(5);
   });
 
+  it("restores audible volume after dragging the slider to zero", async () => {
+    const { container } = render(<MediaVideo item={video} />);
+    const volume = screen.getByRole("slider", { name: "Volume" });
+    fireEvent.change(volume, { target: { value: "0.4" } });
+    fireEvent.change(volume, { target: { value: "0" } });
+    await userEvent.click(screen.getByRole("button", { name: "Unmute" }));
+    expect(player(container).volume).toBeGreaterThan(0);
+    expect(player(container).muted).toBe(false);
+  });
+
   it("toggles playback when the video is clicked", () => {
     const { container } = render(<MediaVideo item={video} />);
 

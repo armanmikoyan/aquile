@@ -236,7 +236,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         </div>
       </div>
 
-      <div className="px-3 pb-2 lg:px-6 lg:pb-5 max-lg:[&_button]:h-11 max-lg:[&_a]:h-11 max-lg:[&_[data-size=icon]]:w-11">
+      <div className="px-3 pb-2 lg:px-6 lg:pb-5 max-lg:[&_button]:h-control max-lg:[&_a]:h-control max-lg:[&_[data-size=icon]]:w-control">
         {confirming ? (
           <div className="flex flex-col gap-2">
             <div className="flex gap-2">
@@ -263,7 +263,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
               item={item}
               favorite={favorite}
               onChange={onFavoriteChange}
-              className="rounded-lg border-transparent bg-surface-inset hover:bg-surface-hover pointer-coarse:m-0 max-lg:size-11"
+              className="rounded-lg border-transparent bg-surface-inset hover:bg-surface-hover pointer-coarse:m-0 max-lg:size-control"
             />
             <Button
               asChild={!sessionLoading}

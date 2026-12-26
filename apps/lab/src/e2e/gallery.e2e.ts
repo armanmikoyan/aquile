@@ -6,19 +6,10 @@ test.describe("explore", () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await openApp(page, "/explore");
 
-    const counter = page.getByText(/\d+ frames/).first();
-    const before = await counter.textContent();
-
-    // The counter only moves once the feed is hydrated; retry the typing so a
-    // keystroke that lands during hydration is not lost.
-    const search = page.locator("main").getByPlaceholder("Search");
-    await expect(async () => {
-      await search.fill("Mara Lune");
-      await expect(counter).not.toHaveText(before ?? "");
-    }).toPass({ timeout: 10000 });
-
-    await page.locator("main").getByPlaceholder("Search").fill("nothing-matches-this");
-    await expect(page.getByText("No frames found")).toBeVisible();
+    await expect(page.getByRole("searchbox")).toHaveCount(0);
+    const images = page.getByRole("tab", { name: /^Image/ });
+    await images.click();
+    await expect(images).toHaveAttribute("aria-selected", "true");
   });
 
   test("sorts by most liked", async ({ page }) => {

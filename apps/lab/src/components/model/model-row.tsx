@@ -77,7 +77,6 @@ export function ModelRow({
           </span>
           {model.badge ? <ModelBadge label={model.badge} /> : null}
           {unavailable ? <ModelBadge label={MODEL_PICKER_COPY.unavailable} /> : null}
-          {selected ? <Check weight="bold" className="size-3.5 shrink-0 text-brand" /> : null}
         </span>
         {showVendor ? (
           <span className={cn("truncate text-2xs text-muted-foreground", minimal && "xl:hidden")}>
@@ -94,6 +93,7 @@ export function ModelRow({
       <span className={cn("shrink-0 text-xs font-medium tabular-nums text-muted-foreground", minimal && "xl:hidden")}>
         {formatRate(model)}
       </span>
+      {selected && <Check weight="bold" aria-hidden className="size-4 shrink-0 text-brand" />}
     </button>
   );
 
