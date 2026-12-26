@@ -20,7 +20,7 @@ export function HelpQuestions() {
           </div>
           <Faq
             items={items}
-            questionClassName="min-h-11 py-3 text-label font-normal"
+            questionClassName="min-h-11 py-3 text-label font-normal text-muted-foreground"
             answerClassName="max-w-prose pt-0 pb-4 text-label leading-relaxed"
           />
         </section>
