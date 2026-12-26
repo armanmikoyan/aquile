@@ -20,7 +20,7 @@ export function GenerationsSkeleton({ mode }: { mode: GenerationMode }) {
       <div className="flex min-w-0 flex-col gap-4 xl:relative xl:block xl:pr-[19rem]">
         <Skeleton className="aspect-[4/3] w-full rounded-lg xl:aspect-auto xl:h-[34rem]" />
         <div className="flex w-full flex-col gap-3 rounded-lg bg-surface p-4 xl:absolute xl:inset-y-0 xl:right-0 xl:w-72">
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <Skeleton className="h-8 flex-1 rounded-lg" />
             <Skeleton className="size-8 rounded-lg" />
             <Skeleton className="size-8 rounded-lg" />

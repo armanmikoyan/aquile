@@ -31,10 +31,12 @@ function AssetThumb({ asset, onRemove }: { asset: MediaItem; onRemove: () => voi
       <button
         type="button"
         onClick={onRemove}
-        className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-background/55 text-foreground/85 transition-colors hover:bg-background/75 hover:text-foreground after:absolute after:-inset-2.5"
+        className="group/remove absolute right-0 top-0 flex size-11 items-start justify-end p-1 text-foreground/85 hover:text-foreground"
         aria-label={`${STUDIO_COPY.controls.remove} ${asset.title}`}
       >
-        <X weight="bold" className="size-3" />
+        <span className="grid size-6 place-items-center rounded-full bg-background/55 transition-colors group-hover/remove:bg-background/75">
+          <X weight="bold" className="size-3" />
+        </span>
       </button>
     </div>
   );

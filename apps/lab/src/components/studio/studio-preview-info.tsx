@@ -91,7 +91,7 @@ function RenderInfo({
 
   return (
     <div className="relative flex min-h-0 flex-col rounded-lg bg-surface p-4 xl:h-full xl:overflow-hidden">
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2">
         {finished && confirming ? (
           <>
             <Button

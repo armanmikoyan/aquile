@@ -239,7 +239,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
       <div className="px-3 pb-2 lg:px-6 lg:pb-5 max-lg:[&_button]:h-control max-lg:[&_a]:h-control max-lg:[&_[data-size=icon]]:w-control">
         {confirming ? (
           <div className="flex flex-col gap-2">
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               <Button variant="destructive" className="flex-1" disabled={removing} onClick={() => void remove()}>
                 <Trash weight="bold" className="size-5 lg:size-4" />
                 {removing ? MEDIA_VIEWER_COPY.removing : MEDIA_VIEWER_COPY.confirmRemove}
@@ -251,7 +251,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
             {error ? <p className="text-xs text-danger">{error}</p> : null}
           </div>
         ) : (
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <Button asChild className="flex-1">
               <Link href={rebuildHref(item, prompt)} onClick={onClose}>
                 <RotateCcw weight="bold" className="size-5 lg:size-4" />

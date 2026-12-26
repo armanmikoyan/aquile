@@ -29,8 +29,8 @@ export function MediaPoster({
   onError,
   skeleton = true,
 }: MediaPosterProps) {
-  const key = item.poster ?? item.src ?? item.kind;
-  const assetId = item.assetId ?? item.id;
+  const key = item?.poster ?? item?.src ?? item?.kind ?? "";
+  const assetId = item?.assetId ?? item?.id;
   const remembered = useMediaLoaded(assetId);
   const markMediaLoaded = useMarkMediaLoaded();
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -39,26 +39,26 @@ export function MediaPoster({
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const [fallbackKey, setFallbackKey] = useState<string | null>(null);
-  const usingFallback = fallbackKey === key && item.fallbackSrc !== undefined;
-  const imageSrc = usingFallback ? item.fallbackSrc : item.poster;
-  const videoSrc = usingFallback ? item.fallbackSrc : item.src;
+  const usingFallback = fallbackKey === key && item?.fallbackSrc !== undefined;
+  const imageSrc = usingFallback ? item?.fallbackSrc : item?.poster;
+  const videoSrc = usingFallback ? item?.fallbackSrc : item?.src;
   const loaded = remembered || loadedKey === key;
   const failed = failedKey === key;
-  const publicStill = item.kind === "image" && !item.fallbackSrc && imageSrc?.includes("/site/images/");
+  const publicStill = item?.kind === "image" && !item.fallbackSrc && imageSrc?.includes("/site/images/");
   const [directKey, setDirectKey] = useState<string | null>(null);
   const markLoaded = useCallback(() => {
     setLoadedKey(key);
     markMediaLoaded(assetId);
   }, [key, assetId, markMediaLoaded]);
   const markFailed = useCallback(() => {
-    if (item.fallbackSrc && fallbackKey !== key) {
+    if (item?.fallbackSrc && fallbackKey !== key) {
       setFallbackKey(key);
       return;
     }
 
     setFailedKey(key);
     onError?.();
-  }, [key, item.fallbackSrc, fallbackKey, onError]);
+  }, [key, item?.fallbackSrc, fallbackKey, onError]);
 
   useEffect(() => {
     onLoadRef.current = onLoad;
@@ -95,8 +95,10 @@ export function MediaPoster({
     return () => observer.disconnect();
   }, [markLoaded, priority, videoSrc]);
 
+  // Keep the keyed pulse mounted as metadata resolves into an image or video.
+  const placeholder = !loaded && !failed && skeleton ? <MediaSkeleton key="placeholder" /> : null;
+  if (!item) return placeholder;
   if (item.poster) {
-    const placeholder = !loaded && !failed && skeleton ? <MediaSkeleton /> : null;
     return (
       <>
         {immediate && placeholder}
@@ -151,7 +153,7 @@ export function MediaPoster({
             className={cn("absolute inset-0 size-full object-cover", className)}
           />
         </span>
-        {!loaded && !failed && skeleton ? <MediaSkeleton /> : null}
+        {placeholder}
         {failed ? <span aria-hidden="true" className="absolute inset-0 bg-surface-raised" /> : null}
       </>
     );

@@ -4,7 +4,6 @@ import { assetKey } from "@/lib/media/utils";
 import { useState, type ReactNode } from "react";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
-import { MediaSkeleton } from "@/components/media-skeleton";
 import { useMediaLoaded } from "@/components/media-cache";
 import {
   ArrowUpRightIcon as ArrowUpRight,
@@ -44,7 +43,7 @@ export function PickerMessage({
 
 export function ExploreAssetsLink() {
   return (
-    <Button asChild variant="secondary" size="sm">
+    <Button asChild variant="secondary" size="sm" className="bg-surface-hover hover:bg-surface">
       <Link href="/explore">
         <ArrowUpRight weight="bold" className="size-3.5" />
         {STUDIO_COPY.controls.explore}
@@ -98,29 +97,20 @@ export function AssetMedia({
   hovered,
   ready = true,
   onError,
-  skeleton = true,
   priority = false,
 }: {
-  asset: MediaItem;
+  asset?: MediaItem;
   sizes: string;
   hovered: boolean;
   ready?: boolean;
   onError?: () => void;
-  skeleton?: boolean;
   priority?: boolean;
 }) {
   return (
     <>
-      <MediaPoster
-        priority={priority}
-        item={asset}
-        alt={asset.title}
-        sizes={sizes}
-        onError={onError}
-        skeleton={skeleton}
-      />
-      {asset.kind === "video" && hovered ? <ReferenceHoverVideo asset={asset} /> : null}
-      {asset.kind === "video" && ready ? (
+      <MediaPoster priority={priority} item={asset ?? null} alt={asset?.title} sizes={sizes} onError={onError} />
+      {asset?.kind === "video" && hovered ? <ReferenceHoverVideo asset={asset} /> : null}
+      {asset?.kind === "video" && ready ? (
         <span className="pointer-events-none absolute inset-0 grid place-items-center">
           <span className="grid size-7 place-items-center rounded-full bg-background/40 text-foreground backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0">
             <Play weight="fill" className="size-3.5 fill-current" />
@@ -168,23 +158,14 @@ export function PickerAssetButton({
         asset && disabled && "cursor-not-allowed opacity-35",
       )}
     >
-      {asset ? (
-        <span
-          key={asset.id}
-          className={cn("absolute inset-0 transition-opacity duration-200", loaded ? "opacity-100" : "opacity-0")}
-        >
-          <AssetMedia
-            asset={asset}
-            sizes="120px"
-            hovered={hovered}
-            ready={loaded}
-            onError={() => setFailed(asset.id)}
-            priority={priority}
-            skeleton={false}
-          />
-        </span>
-      ) : null}
-      {!loaded ? <MediaSkeleton /> : null}
+      <AssetMedia
+        asset={asset}
+        sizes="120px"
+        hovered={hovered}
+        ready={loaded}
+        onError={() => setFailed(asset?.id)}
+        priority={priority}
+      />
       {selected ? (
         <span className="absolute right-1.5 top-1.5 grid size-4.5 place-items-center rounded-full bg-foreground text-background">
           <Check weight="bold" className="size-2.5" />

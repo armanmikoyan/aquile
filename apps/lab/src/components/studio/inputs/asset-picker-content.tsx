@@ -161,11 +161,11 @@ export function AssetPickerContent({
       <Tabs
         value={source}
         onValueChange={(value) => setSource(value as MediaSourceFilter)}
-        className="min-h-0 flex-1 gap-0"
+        className="min-h-0 flex-1 gap-3"
       >
         <TabsList
           aria-label={ASSETS_COPY.sourceFilterLabel}
-          className="no-scrollbar w-full shrink-0 justify-start gap-1 overflow-x-auto bg-transparent px-2 py-0 sm:px-4"
+          className="no-scrollbar group-data-horizontal/tabs:h-control-sm w-full shrink-0 justify-start gap-1 overflow-x-auto bg-transparent px-2 py-0 sm:px-4"
         >
           {PICKER_SOURCE_FILTERS.map(({ value, label }) => (
             <TabsTrigger
@@ -198,7 +198,7 @@ export function AssetPickerContent({
             <div className="flex min-h-0 flex-1 flex-col">
               <div
                 key={source}
-                className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto p-4 sm:grid-cols-4"
+                className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto px-4 pb-4 pt-1 sm:grid-cols-4"
               >
                 {source === "uploaded" ? uploadTile : null}
                 {Array.from({ length: count }, (_, index) => {
