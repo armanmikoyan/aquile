@@ -19,11 +19,11 @@ export function PricingModelRow({ row: { kind, model, resolution, rawResolution,
   return (
     <Link
       href={modelStudioHref(kind, model, rawResolution)}
-      className="group relative col-span-full grid grid-cols-subgrid items-center bg-surface outline-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset"
+      className="group relative col-span-full grid grid-cols-subgrid items-center bg-surface transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover outline-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset"
     >
       <div className="flex min-w-0 items-center gap-2.5 px-3 py-2.5 sm:px-4">
         <ModelLogo vendor={model.vendor} className="size-5 shrink-0" />
-        <h3 className="min-w-0 wrap-anywhere text-xs sm:text-sm font-medium tracking-[-0.01em] underline-offset-4 group-hover:underline group-focus-visible:underline">
+        <h3 className="min-w-0 wrap-anywhere text-xs sm:text-sm font-medium tracking-[-0.01em]">
           {model.displayName}
           {resolution ? (
             <span className="font-normal text-muted-foreground">
@@ -34,7 +34,7 @@ export function PricingModelRow({ row: { kind, model, resolution, rawResolution,
         </h3>
       </div>
 
-      <div className="flex h-full items-center justify-end gap-1.5 border-l border-border bg-surface-inset/70 px-3 py-2.5 text-right whitespace-nowrap max-sm:gap-1 max-sm:px-2 text-foreground sm:px-4">
+      <div className="flex h-full items-center justify-end gap-1.5 border-l border-border bg-surface-inset/70 transition-colors group-hover:bg-transparent group-focus-visible:bg-transparent px-3 py-2.5 text-right whitespace-nowrap max-sm:gap-1 max-sm:px-2 text-foreground sm:px-4">
         <span className="tabular-nums text-xs sm:text-sm font-semibold">{formatUSDRate(unitPrice)}</span>
         <span className="text-2xs sm:text-xs font-normal text-muted-foreground">{UNIT_LABELS[model.unit]}</span>
       </div>
