@@ -15,7 +15,7 @@ export function Help() {
       <HelpGuides />
       <div className="mt-5 grid items-start gap-4 sm:mt-8 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_18.75rem]">
         <div className="min-w-0">
-          <h2 className="mb-3 text-base font-medium">Common questions</h2>
+          <h2 className="section-title mb-3 font-medium">Common questions</h2>
           <HelpQuestions />
         </div>
         <HelpSupportCard />
