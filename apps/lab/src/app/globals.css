@@ -225,16 +225,23 @@
 @keyframes skeleton-pulse {
   0%,
   100% {
-    background-color: color-mix(in srgb, var(--color-surface) 60%, var(--color-surface-inset));
+    background-color: var(--pulse-low);
   }
   50% {
-    background-color: color-mix(in srgb, var(--color-surface-raised), var(--color-surface-hover));
+    background-color: var(--pulse-high);
   }
 }
 
-/* Opaque endpoints keep the pulse consistent across different backing surfaces. */
 .skeleton-pulse {
+  --pulse-low: color-mix(in srgb, var(--color-surface) 60%, var(--color-surface-inset));
+  --pulse-high: color-mix(in srgb, var(--color-surface-raised), var(--color-surface-hover));
   background-color: var(--color-surface-raised);
+}
+
+/* Keep both endpoints lighter than the picker so the tiles never disappear mid-pulse. */
+[data-studio-picker] .skeleton-pulse {
+  --pulse-low: color-mix(in srgb, var(--color-surface-raised) 75%, var(--color-surface-hover));
+  --pulse-high: var(--color-surface-hover);
 }
 
 :where(.bg-surface-inset, .bg-surface-raised, [role="menu"], [role="listbox"]) .skeleton-pulse {
