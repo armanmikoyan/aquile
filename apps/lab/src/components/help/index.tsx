@@ -8,6 +8,7 @@ export function Help() {
   return (
     <PageShell>
       <PageHeader
+        className="sm:border-b-0 sm:pb-0"
         title="Help center"
         description="Short answers, working examples and a real person when you need one."
       />
