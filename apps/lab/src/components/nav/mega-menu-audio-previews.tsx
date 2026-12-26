@@ -40,15 +40,15 @@ export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFea
   if (cards.length === 0) return null;
 
   return (
-    <div className={cn("grid gap-4 p-4", COLUMN_CLASSES[cards.length as 1 | 2 | 3 | 4])}>
+    <div className={cn("grid grow gap-4 p-4", COLUMN_CLASSES[cards.length as 1 | 2 | 3 | 4])}>
       {cards.map((feature, cardIndex) => {
         const Icon = feature.icon;
 
         return (
-          <Link key={feature.name} href={feature.href} onClick={onClose} className="group block">
+          <Link key={feature.name} href={feature.href} onClick={onClose} className="group flex min-w-0 flex-col">
             <div
               aria-hidden
-              className="flex h-24 items-center rounded-xl bg-surface-hover px-4 text-brand-secondary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]"
+              className="flex min-h-26 grow items-center rounded-xl bg-surface-hover px-4 text-brand-secondary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]"
             >
               <span className="flex h-8 w-full items-center justify-between overflow-hidden">
                 {Array.from({ length: BAR_COUNT + 1 }, (_, index) =>

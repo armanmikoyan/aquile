@@ -14,7 +14,7 @@ export function ModelLogo({ vendor, className }: ModelLogoProps) {
     <ModelImage
       vendor={vendor.name}
       src={vendor.logoUrl}
-      size={16}
+      size={22}
       className={cn(MODEL_LOGO_CLASSES, className)}
       fallback={fallback}
     />

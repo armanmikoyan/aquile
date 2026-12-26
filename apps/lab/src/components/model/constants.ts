@@ -9,11 +9,11 @@ export const MODEL_MARK_SIZES = {
 
 export const MODEL_MARK_LOGO_CLASSES = {
   sm: undefined,
-  md: "size-4.5 rounded-md text-2xs",
-  lg: "size-5 rounded-lg text-2xs",
+  md: "size-6 rounded-md text-2xs",
+  lg: "size-7 rounded-lg text-2xs",
 };
 
-export const MODEL_LOGO_CLASSES = "size-4 shrink-0 rounded-sm object-contain";
+export const MODEL_LOGO_CLASSES = "size-5.5 shrink-0 rounded-sm object-contain";
 
 export const MODEL_LOGO_FALLBACK_CLASSES =
   "flex size-4 shrink-0 items-center justify-center rounded-sm bg-surface-raised text-2xs font-medium uppercase text-muted-foreground";

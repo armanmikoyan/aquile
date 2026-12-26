@@ -183,7 +183,7 @@ describe("top nav", () => {
       .getAllByRole("link", { name: /Text to Speech/ })
       .find((link) => link.querySelector(".audio-wave-bar"));
     expect(preview?.parentElement).toHaveClass("grid-cols-2", "gap-4");
-    expect(preview?.firstElementChild).toHaveClass("h-24");
+    expect(preview?.firstElementChild).toHaveClass("min-h-26", "grow");
     expect(screen.queryByRole("link", { name: /Image to Audio/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Video to Audio/ })).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Create Music/ })[0]).toHaveAttribute(

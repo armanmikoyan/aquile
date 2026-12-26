@@ -22,7 +22,7 @@ export function PricingModelRow({ row: { kind, model, resolution, rawResolution,
       className="group relative col-span-full grid grid-cols-subgrid items-center bg-surface outline-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset"
     >
       <div className="flex min-w-0 items-center gap-2.5 px-3 py-2.5 sm:px-4">
-        <ModelLogo vendor={model.vendor} className="size-4.5 shrink-0" />
+        <ModelLogo vendor={model.vendor} className="size-6 shrink-0" />
         <h3 className="min-w-0 wrap-anywhere text-xs sm:text-sm font-medium tracking-[-0.01em] underline-offset-4 group-hover:underline group-focus-visible:underline">
           {model.displayName}
           {resolution ? (

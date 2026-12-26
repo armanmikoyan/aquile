@@ -49,10 +49,10 @@ function MegaMenuContent({
   return (
     <>
       {menu.pending && !(menu.key === "audio" ? menu.features : menu.previews).length ? (
-        <div className={cn("grid p-4", menu.key === "audio" ? "grid-cols-2 gap-4" : "grid-cols-4 gap-2")}>
+        <div className={cn("grid p-4", menu.key === "audio" ? "grow grid-cols-2 gap-4" : "grid-cols-4 gap-2")}>
           {(menu.key === "audio" ? [0, 1] : [0, 1, 2, 3]).map((slot) => (
-            <div key={slot}>
-              <Skeleton className={cn("rounded-xl", menu.key === "audio" ? "h-24" : "aspect-[16/10]")} />
+            <div key={slot} className="flex flex-col">
+              <Skeleton className={cn("rounded-xl", menu.key === "audio" ? "min-h-26 grow" : "aspect-[16/10]")} />
               <Skeleton className="mx-auto mt-3 mb-1 h-3 w-2/3 rounded" />
             </div>
           ))}
@@ -163,6 +163,7 @@ export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: Meg
               inert={!active}
               className={cn(
                 "mega-layer col-start-1 row-start-1 min-w-0",
+                item.key === "audio" && "flex flex-col",
                 active ? "relative opacity-100" : "pointer-events-none opacity-0",
               )}
             >

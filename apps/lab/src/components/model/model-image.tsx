@@ -21,6 +21,7 @@ function Logo({ vendor, src, size, className, fallback }: Props) {
       {status === "loading" && <Skeleton className="absolute inset-0 rounded-sm" />}
       <Image
         src={src}
+        unoptimized={src.startsWith("https://assets.runware.ai/")}
         alt=""
         width={size}
         style={{ filter: logoFilter(vendor) }}

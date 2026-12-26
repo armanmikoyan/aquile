@@ -124,7 +124,7 @@ export function DetailedPicker({
             {category !== ALL ? (
               <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-1">
                 <span className="flex min-w-0 items-center gap-1.5">
-                  {group ? <ModelLogo vendor={group.models[0]?.vendor ?? null} className="size-3.5" /> : null}
+                  {group ? <ModelLogo vendor={group.models[0]?.vendor ?? null} className="size-4.5" /> : null}
                   <p className="truncate text-2xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
                     {title}
                   </p>
@@ -156,7 +156,7 @@ export function DetailedPicker({
               groups.map((item) => (
                 <div key={item.key} className="mb-3 last:mb-0">
                   <p className="flex items-center gap-1.5 px-3 pb-1.5 pt-1 text-2xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
-                    <ModelLogo vendor={item.models[0]?.vendor ?? null} className="size-3.5" />
+                    <ModelLogo vendor={item.models[0]?.vendor ?? null} className="size-4.5" />
                     {item.name}
                   </p>
                   <div className="space-y-1.5">

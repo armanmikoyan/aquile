@@ -25,3 +25,9 @@ it("applies the shared shape filter only to known vendor tiles", () => {
   rerender(logo("Unknown"));
   expect(container.querySelector("img")?.style.filter).toBe("");
 });
+
+it("keeps the original pixels for Runware marks before filtering", () => {
+  const src = "https://assets.runware.ai/mark.png";
+  const { container } = render(<ModelImage vendor="Google" src={src} size={24} className="size-6" fallback="G" />);
+  expect(container.querySelector("img")).toHaveAttribute("src", src);
+});

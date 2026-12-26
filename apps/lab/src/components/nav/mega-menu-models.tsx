@@ -83,9 +83,9 @@ function ModelMark({ model }: { model: MenuModel }) {
     <ModelImage
       src={src}
       vendor={model.vendor}
-      size={18}
+      size={24}
       fallback={<SparkleIcon className="size-4.5 shrink-0 text-muted-foreground" />}
-      className="size-4.5 shrink-0 object-contain transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-focus-visible:scale-115 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
+      className="size-6 shrink-0 object-contain transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-focus-visible:scale-115 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
     />
   );
 }
