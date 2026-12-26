@@ -225,14 +225,13 @@
 @keyframes skeleton-pulse {
   0%,
   100% {
-    background-color: color-mix(in srgb, var(--color-surface) 60%, var(--color-surface-inset));
+    opacity: 0;
   }
   50% {
-    background-color: color-mix(in srgb, var(--color-surface-raised), var(--color-surface-hover));
+    opacity: 1;
   }
 }
 
-/* Opaque endpoints keep the pulse consistent across different backing surfaces. */
 .skeleton-pulse {
   background-color: var(--color-surface-raised);
 }
@@ -241,18 +240,29 @@
   background-color: var(--color-surface-hover);
 }
 
-/* Soften the shared pulse without crossing the raised panel's brightness. */
-[data-studio-picker] [data-media-skeleton]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: var(--color-surface-hover);
-  opacity: 0.7;
-}
-
 @media (prefers-reduced-motion: no-preference) {
+  /* Fade between two solid layers so thumbnail decoding doesn't require
+     repainting the pulse color on every frame. */
   .skeleton-pulse {
+    background-color: color-mix(in srgb, var(--color-surface) 60%, var(--color-surface-inset));
+  }
+
+  .skeleton-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: color-mix(in srgb, var(--color-surface-raised), var(--color-surface-hover));
     animation: skeleton-pulse 1.6s ease-in-out infinite;
+  }
+
+  /* Both shades must stay lighter than the raised picker panel. */
+  [data-studio-picker] [data-media-skeleton] {
+    background-color: color-mix(in srgb, var(--color-surface-raised) 85%, var(--color-surface-hover));
+  }
+
+  [data-studio-picker] [data-media-skeleton]::after {
+    background-color: var(--color-surface-hover);
   }
 }
 
