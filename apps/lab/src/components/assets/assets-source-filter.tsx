@@ -54,10 +54,10 @@ export function AssetsSourceFilter({ source, counts, onSourceChange, loading = f
         <Button
           type="button"
           variant="secondary"
-          size="lg"
+          size="filter"
           disabled={loading}
           aria-label={`${ASSETS_COPY.sourceFilterLabel}: ${active?.label ?? ""}`}
-          className="h-auto min-h-control w-full justify-between gap-2 py-1 disabled:opacity-100 sm:w-auto lg:min-h-8"
+          className="w-full justify-between disabled:opacity-100 sm:w-auto"
         >
           <span className="flex min-w-0 flex-1 items-center gap-1.5">
             {ActiveIcon ? <ActiveIcon weight="bold" aria-hidden className="size-4 text-muted-foreground" /> : null}
