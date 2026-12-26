@@ -39,7 +39,7 @@ export function HelpQuestions() {
       {topics.map(({ title, link, href, items }) => (
         <section key={title} className="mt-6">
           <div className="mb-1 flex items-center justify-between gap-2">
-            <h2 className="font-sans text-sm font-medium">{title}</h2>
+            <h3 className="font-sans text-sm font-medium">{title}</h3>
             <Link
               href={href}
               className="inline-flex min-h-9 shrink-0 items-center gap-1 text-xs text-brand hover:underline"

@@ -1,5 +1,23 @@
 export const SUPPORT_EMAIL = "support@aquile.ai";
 
+export const HELP_GUIDES = [
+  {
+    title: "Your first shot",
+    description: "Prompting, references and settings.",
+    href: "/create/video",
+  },
+  {
+    title: "Models & resolution",
+    description: "Pick the right model for images, motion and products.",
+    href: "/explore",
+  },
+  {
+    title: "Billing & generations",
+    description: "How costs are calculated and when they are charged.",
+    href: "/pricing",
+  },
+];
+
 export const HELP_TOPICS = [
   {
     title: "Getting started",
