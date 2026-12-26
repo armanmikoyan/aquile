@@ -14,14 +14,6 @@ export const MODEL_LOGO_FALLBACK_CLASSES =
 
 export const MODEL_LOGO_GLYPH_CLASSES = "size-2.5";
 
-export const MODEL_BADGE_TONES: Readonly<Record<string, string>> = {
-  New: "bg-brand/12 text-brand",
-  Top: "bg-heart/12 text-heart",
-  Hot: "bg-danger/12 text-danger",
-  Soon: "bg-surface-hover text-muted-foreground",
-  Uncapable: "bg-surface-hover text-muted-foreground",
-};
-
 export const MODEL_PICKER_COPY = {
   dialogLabel: "Choose a model",
   groupsLabel: "Model groups",

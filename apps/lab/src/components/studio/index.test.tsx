@@ -107,7 +107,7 @@ describe("studio", () => {
     expect(group).toHaveTextContent("Text to Speech");
     expect(screen.getByRole("button", { name: GENERATE_LABEL.audio })).toBeInTheDocument();
     expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
-    expect(screen.getByText("Format")).toBeInTheDocument();
+    expect(screen.getByText("Format", { selector: "p" })).toBeInTheDocument();
 
     await userEvent.click(within(group).getByRole("button"));
     const menu = await screen.findByRole("menu");
@@ -609,8 +609,8 @@ describe("static Studio controls", () => {
       expect(button).toBeDisabled();
       expect(button).toHaveTextContent("Calculating price");
       expect(button.querySelector(".skeleton-pulse")).not.toBeNull();
-      expect(screen.queryByText("Duration") !== null).toBe(duration);
-      expect(screen.queryByText("Format") !== null).toBe(format);
+      expect(screen.queryByText("Duration", { selector: "p" }) !== null).toBe(duration);
+      expect(screen.queryByText("Format", { selector: "p" }) !== null).toBe(format);
       expect(screen.queryByText("Aspect ratio") !== null).toBe(!format);
     },
   );
@@ -625,7 +625,7 @@ it("lets users switch preview tabs while Studio resolves the requested task", as
   );
   expect(screen.getAllByText("Model")[0]).toBeInTheDocument();
   expect(screen.getAllByText("Aspect ratio")[0]).toBeInTheDocument();
-  expect(screen.queryByText("Duration")).toBeNull();
+  expect(screen.queryByText("Duration", { selector: "p" })).toBeNull();
   expect(screen.getByRole("tab", { name: "How it works" })).toHaveAttribute("aria-selected", "true");
   await userEvent.click(screen.getByRole("tab", { name: "My generations" }));
   expect(screen.getByText("All generations")).toBeInTheDocument();

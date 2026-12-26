@@ -37,10 +37,9 @@ export const metadata: Metadata = {
   description: "Generate cinematic video and images from a prompt. Pay as you go, keep every frame.",
   icons: {
     icon: [
-      { url: "/brand/favicon.ico", sizes: "16x16 32x32 48x48 64x64" },
+      { url: "/brand/favicon.ico?v=3", sizes: "16x16 24x24 32x32 48x48 64x64 128x128 256x256" },
       { url: "/brand/icon-512.png", type: "image/png", sizes: "512x512" },
       { url: "/brand/icon-192.png", type: "image/png", sizes: "192x192" },
-      { url: "/brand/favicon.svg", type: "image/svg+xml", sizes: "any" },
     ],
     apple: { url: "/brand/apple-icon.png", sizes: "180x180" },
   },

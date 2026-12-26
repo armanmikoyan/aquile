@@ -64,7 +64,7 @@ it("keeps the composer usable and focused while media and live models stream in"
   expect(screen.getByRole("link", { name: "Claim 30% off all models" })).toHaveAttribute("href", "/pricing");
   expect(screen.getByRole("link", { name: "Claim 30% off all models" }).querySelector("img")).toHaveAttribute(
     "src",
-    "/brand/discount-banner.avif",
+    "/brand/discount-glass.avif",
   );
   expect(screen.getByRole("link", { name: /Seedance 2\.6/ })).toHaveAttribute(
     "href",

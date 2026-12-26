@@ -63,13 +63,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
             aria-label={NAV_COPY.home}
             className="group/home flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-3 lg:size-11 lg:justify-center"
           >
-            <span className="relative size-8 shrink-0 sm:size-9">
-              <BrandMark className="size-full transition-opacity duration-150 group-hover/home:opacity-0 group-focus-visible/home:opacity-0 motion-reduce:transition-none" />
-              <BrandMark
-                darkEyes
-                className="absolute inset-0 size-full opacity-0 transition-opacity duration-150 group-hover/home:opacity-100 group-focus-visible/home:opacity-100 motion-reduce:transition-none"
-              />
-            </span>
+            <BrandMark className="size-8 sm:size-9 transition-[filter] group-hover/home:brightness-125 group-focus-visible/home:brightness-125 motion-reduce:transition-none" />
             <BrandWordmark className="h-auto w-26 max-[22rem]:w-22 sm:w-30 lg:hidden" />
           </Link>
 

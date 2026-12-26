@@ -1,3 +1,4 @@
+import { totalmem } from "node:os";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
@@ -11,7 +12,7 @@ export default defineConfig({
   },
   test: {
     // Keep concurrent jsdom instances within a laptop memory budget.
-    maxWorkers: process.env.CI ? undefined : 3,
+    maxWorkers: totalmem() <= 8 * 1024 ** 3 ? 1 : process.env.CI ? undefined : 3,
     environment: "jsdom",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],

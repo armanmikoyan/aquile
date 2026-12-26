@@ -50,7 +50,7 @@ export const HOME_COPY = {
   promo: {
     title: "Limited time offer: 30% off all models",
     action: "Claim 30% off all models",
-    bannerSrc: "/brand/discount-banner.avif",
+    bannerSrc: "/brand/discount-glass.avif",
     bannerWidth: 1672,
     bannerHeight: 941,
   },

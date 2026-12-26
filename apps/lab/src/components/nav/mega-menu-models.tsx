@@ -1,5 +1,6 @@
 "use client";
 
+import { ModelBadge } from "@/components/model/model-badge";
 import { modelLogoSource } from "@/components/model/logo-source";
 import { useState } from "react";
 import { ModelImage } from "@/components/model/model-image";
@@ -24,11 +25,6 @@ import type { MenuModel, MegaMenuModelsProps } from "./types";
 
 const VISIBLE_MODELS = 5;
 
-const BADGE_TONE: Record<string, string> = {
-  New: "bg-brand/12 text-brand",
-  Top: "bg-heart/12 text-heart",
-};
-
 const HIGHLIGHTS: Record<string, { icon: PhosphorIcon; label: string }[]> = {
   image: [
     { icon: FrameCornersIcon, label: "High-resolution output" },
@@ -46,19 +42,6 @@ const HIGHLIGHTS: Record<string, { icon: PhosphorIcon; label: string }[]> = {
     { icon: WaveformIcon, label: "Sound effects" },
   ],
 };
-
-function ModelBadge({ label }: { label: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center rounded-full px-1.5 py-0.5 text-2xs leading-none font-medium",
-        BADGE_TONE[label],
-      )}
-    >
-      {label}
-    </span>
-  );
-}
 
 function ModelMark({ model }: { model: MenuModel }) {
   const src = modelLogoSource(model.vendor, model.logo);

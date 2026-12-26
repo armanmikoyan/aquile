@@ -12,7 +12,7 @@ import type { ModelInputKind, ModelOption } from "@/lib/catalog/types";
 import { formatDurationRange, formatRate } from "@/components/studio/utils";
 import { MODEL_PICKER_COPY } from "./constants";
 import { ModelMark } from "./model-mark";
-import { ModelBadge } from "./model-row";
+import { ModelBadge } from "./model-badge";
 
 const DETAILS_PANE = "hidden w-[22rem] shrink-0 flex-col overflow-hidden border-l border-border xl:flex";
 

@@ -114,23 +114,15 @@ pages. The engine remains authoritative for user data and billing.
 
 ## Brand
 
-The product is **Aquile.ai**. The canonical 1024px eagle is
-`icon-improved.webp`; the horizontal lockup (`aquile-logo.svg`), the nav mark
-(`aquile-mark.svg`) and the app icons (`favicon.svg`, `favicon.ico`,
-`icon-192.png`, `icon-512.png`, `apple-icon.png`) are in
-`apps/lab/public/brand`, declared through `metadata.icons` in
-`apps/lab/src/app/layout.tsx`; `/favicon.ico` is rewritten there. The share image
-is `apps/lab/public/images/social.png`. The SVG marks, lockup and favicon embed
-smaller copies of the eagle, so regenerate them with `icon-improved.webp` when
-the art changes. The eagle uses a cyan rim and focused white eyes with a cyan
-glow. On hover and keyboard focus the nav mark cross-fades to
-`aquile-mark-dark-eyes.svg`, which darkens the eyes to the body color. Keep
-`aquile-mark-glow.svg` and `aquile-mark.svg` identical. The favicon crops
-slightly inside the canonical square so the eagle fills the tab tile, and it
-strengthens the rim and eyes at 32px and below. The entire wordmark is solid
-white. The brand cyan is `#00ECFF` (`--color-brand` in
-`apps/lab/src/app/globals.css`). Use `text-brand-foreground` on cyan fills.
+The product is **Aquile.ai**. The source eagle is
+`apps/lab/public/brand/quile-icon-up-to-data.png`. Keep its square proportions.
+The interface pairs the transparent `aquile-mark.webp` with the vector
+`aquile-wordmark.svg`. Use the same artwork for the promotional banner
+and the 1200×630 social preview in `apps/lab/public/images/social.png`.
 
-The web manifest uses a separate opaque maskable icon with padding for launcher
-crops. At small sizes, the SVG and ICO favicons use a brightened, sharpened copy
-of the eagle.
+The layout declares the multi-size ICO favicon and Apple touch icon.
+The web manifest includes 192px and 512px PNGs and a padded maskable icon.
+The root favicon URL rewrites to `/brand/favicon.ico`.
+
+The brand cyan is `#00ECFF` (`--color-brand` in
+`apps/lab/src/app/globals.css`). Use `text-brand-foreground` on cyan fills.

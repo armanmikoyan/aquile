@@ -8,10 +8,10 @@ export function HomeModelCarousel({ names, children }: { names: string[]; childr
   const [active, setActive] = useState(0);
 
   return (
-    <div role="region" aria-label="Top models" className="min-w-0 lg:contents">
+    <div role="region" aria-label="Top models" className="relative min-w-0 lg:contents">
       <div
         ref={track}
-        className="relative flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain no-scrollbar motion-safe:scroll-smooth lg:grid lg:grid-cols-3 lg:overflow-visible"
+        className="flex gap-2 max-sm:relative max-sm:snap-x max-sm:snap-mandatory max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:no-scrollbar max-sm:motion-safe:scroll-smooth sm:max-lg:absolute sm:max-lg:inset-0 sm:max-lg:flex-col sm:max-lg:overflow-y-auto lg:grid lg:grid-cols-3 lg:grid-rows-2 lg:overflow-visible"
         onScroll={({ currentTarget }) => {
           const step = (currentTarget.children[1] as HTMLElement | undefined)?.offsetLeft;
           if (step) setActive(Math.max(0, Math.min(names.length - 1, Math.round(currentTarget.scrollLeft / step))));
@@ -20,7 +20,7 @@ export function HomeModelCarousel({ names, children }: { names: string[]; childr
         {children}
       </div>
       {names.length > 1 && (
-        <div className="flex justify-center pt-1 lg:hidden">
+        <div className="flex justify-center pt-1 sm:hidden">
           {names.map((name, index) => (
             <button
               key={index}
