@@ -979,6 +979,28 @@ describe("studio generation submit", () => {
     expect(await screen.findByTestId("prompt-reference-preview")).toBeInTheDocument();
   });
 
+  it("deletes a prompt mention as a unit while keeping the asset attached", async () => {
+    renderStudio();
+    await selectTask("Create Video");
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    const prompt = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Prompt" });
+    await userEvent.click(prompt);
+    for (const [start, end, key] of [
+      [12, 12, "{Backspace}"],
+      [4, 4, "{Delete}"],
+      [6, 8, "{Backspace}"],
+    ] as const) {
+      fireEvent.change(prompt, { target: { value: "use @Image 1 here" } });
+      prompt.setSelectionRange(start, end);
+      await userEvent.keyboard(key);
+      expect(prompt).toHaveValue("use here");
+      expect(prompt.selectionStart).toBe(4);
+    }
+    expect(screen.getByRole("button", { name: /Remove.*Image Frame 02/ })).toBeInTheDocument();
+  });
+
   it("plays a video reference when its prompt mention is hovered", async () => {
     renderStudio();
     await selectTask("Edit Video");

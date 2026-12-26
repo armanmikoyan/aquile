@@ -190,6 +190,27 @@ export function StudioPromptField({
     setPrompt(cleared ? prompt.replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+|[ \t]+$/g, "") : prompt);
   }, [assets, inputs, presets, promptText, setHovered, setPrompt]);
 
+  function editPrompt(field: HTMLTextAreaElement) {
+    const { value, selectionStart: cursor } = field;
+    const removed = promptText.length - value.length;
+    // Use the actual edit range so mobile keyboards and cut work like Backspace and Delete.
+    if (removed > 0 && value === promptText.slice(0, cursor) + promptText.slice(cursor + removed)) {
+      let from = cursor;
+      let to = cursor + removed;
+      for (const { part, start, reference } of splitPromptReferences(promptText, referenceByLabel)) {
+        if (!reference || start >= to || start + part.length <= from) continue;
+        from = Math.min(from, start);
+        to = Math.max(to, start + part.length);
+      }
+      if (from !== cursor || to !== cursor + removed) {
+        if (promptText[to] === " " && (from === 0 || promptText[from - 1] === " ")) to++;
+        field.setRangeText("", from, to - removed, "start");
+        setHovered(null);
+      }
+    }
+    updatePrompt(field.value, field.selectionStart);
+  }
+
   function updatePrompt(value: string, cursor: number) {
     const nextMention = mentionAt(value, cursor);
 
@@ -289,7 +310,7 @@ export function StudioPromptField({
           )}
         />
       </div>
-      <div className="lg:mt-2 overflow-hidden rounded-lg bg-surface-inset has-[textarea:focus]:bg-surface-hover transition-colors">
+      <div className="lg:mt-2 overflow-hidden rounded-lg bg-surface-inset">
         <div className="relative">
           <div
             aria-hidden
@@ -329,7 +350,7 @@ export function StudioPromptField({
             ref={textareaRef}
             id="studio-prompt"
             value={studio.prompt}
-            onChange={(event) => updatePrompt(event.target.value, event.target.selectionStart ?? 0)}
+            onChange={(event) => editPrompt(event.currentTarget)}
             onSelect={(event) => {
               const cursor = event.currentTarget.selectionStart ?? 0;
               const nextMention = mentionAt(studio.prompt, cursor);
