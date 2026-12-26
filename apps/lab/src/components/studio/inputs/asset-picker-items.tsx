@@ -97,18 +97,16 @@ export function AssetMedia({
   hovered,
   ready = true,
   onError,
-  priority = false,
 }: {
   asset?: MediaItem;
   sizes: string;
   hovered: boolean;
   ready?: boolean;
   onError?: () => void;
-  priority?: boolean;
 }) {
   return (
     <>
-      <MediaPoster priority={priority} item={asset ?? null} alt={asset?.title} sizes={sizes} onError={onError} />
+      <MediaPoster item={asset ?? null} alt={asset?.title} sizes={sizes} onError={onError} />
       {asset?.kind === "video" && hovered ? <ReferenceHoverVideo asset={asset} /> : null}
       {asset?.kind === "video" && ready ? (
         <span className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -123,13 +121,11 @@ export function AssetMedia({
 
 export function PickerAssetButton({
   asset,
-  priority,
   selected,
   disabled,
   onSelect,
 }: {
   asset?: MediaItem;
-  priority: boolean;
   selected: boolean;
   disabled: boolean;
   onSelect: () => void;
@@ -158,14 +154,7 @@ export function PickerAssetButton({
         asset && disabled && "cursor-not-allowed opacity-35",
       )}
     >
-      <AssetMedia
-        asset={asset}
-        sizes="120px"
-        hovered={hovered}
-        ready={loaded}
-        onError={() => setFailed(asset?.id)}
-        priority={priority}
-      />
+      <AssetMedia asset={asset} sizes="120px" hovered={hovered} ready={loaded} onError={() => setFailed(asset?.id)} />
       {selected ? (
         <span className="absolute right-1.5 top-1.5 grid size-4.5 place-items-center rounded-full bg-foreground text-background">
           <Check weight="bold" className="size-2.5" />

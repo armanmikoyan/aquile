@@ -198,7 +198,7 @@ export function AssetPickerContent({
             <div className="flex min-h-0 flex-1 flex-col">
               <div
                 key={source}
-                className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto px-4 pb-4 pt-1 sm:grid-cols-4"
+                className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto rounded-lg bg-background p-4 sm:grid-cols-4"
               >
                 {source === "uploaded" ? uploadTile : null}
                 {Array.from({ length: count }, (_, index) => {
@@ -208,7 +208,6 @@ export function AssetPickerContent({
                   return (
                     <PickerAssetButton
                       key={index}
-                      priority={index < MEDIA_PAGE_SIZE}
                       asset={asset}
                       selected={selected}
                       disabled={!selected && full}
