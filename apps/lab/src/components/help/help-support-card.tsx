@@ -1,23 +1,25 @@
-import { Link } from "@/components/link";
-import { EnvelopeIcon as Mail } from "@phosphor-icons/react/ssr";
+import { EnvelopeIcon } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
-import { HELP_COPY, SUPPORT_EMAIL } from "./constants";
+import { SUPPORT_EMAIL } from "./constants";
 
 export function HelpSupportCard() {
   return (
-    <div className="h-fit rounded-xl bg-surface-inset p-4">
-      <h3 className="text-sm tracking-[-0.02em]">{HELP_COPY.stuckTitle}</h3>
-      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{HELP_COPY.stuckDescription}</p>
-      <Button asChild size="cta-sm" className="mt-3.5 w-full">
-        <Link href={`mailto:${SUPPORT_EMAIL}`}>
-          <Mail weight="bold" className="size-3" />
-          {SUPPORT_EMAIL}
-        </Link>
+    <aside className="rounded-lg bg-surface p-4 lg:sticky lg:top-16">
+      <h2 className="font-sans text-sm font-medium">Need more help?</h2>
+      <p className="mt-2 text-label leading-relaxed text-muted-foreground">
+        Tell us what happened and what you expected. Include a generation ID or payment receipt if you have one.
+      </p>
+      <Button asChild size="cta-sm" className="mt-4 w-full">
+        <a href={`mailto:${SUPPORT_EMAIL}`}>
+          <EnvelopeIcon aria-hidden />
+          Contact support
+        </a>
       </Button>
-      <div className="mt-3.5 flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
-        <span>{HELP_COPY.hours}</span>
-        <span>{HELP_COPY.status}</span>
-      </div>
-    </div>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+        We reply within one working day.
+        <br />
+        Mon–Fri, 09:00–18:00 CET
+      </p>
+    </aside>
   );
 }
