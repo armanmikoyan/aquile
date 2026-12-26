@@ -96,5 +96,4 @@ export type ModelRateRow = ModelRow & {
 
 export type PricingModelRowProps = {
   row: ModelRateRow;
-  isLast?: boolean;
 };

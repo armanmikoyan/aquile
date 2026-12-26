@@ -65,7 +65,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
               variant="secondary"
               size="lg"
               aria-label={`${PRICING_COPY.rates.sortLabel}: ${activeSort.label}`}
-              className="h-auto min-h-control w-full justify-between gap-2 py-1 sm:w-auto lg:min-h-8"
+              className="w-full justify-between gap-2 sm:w-auto lg:h-8"
             >
               <span className="flex min-w-0 items-center gap-1.5">
                 <ArrowsDownUp weight="bold" className="size-3.5 text-muted-foreground" />
@@ -90,7 +90,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
       <div className="mt-2 grid grid-cols-[minmax(0,1fr)_max-content] sm:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_20rem] overflow-hidden rounded-2xl border border-border bg-surface sm:mt-4">
         <div className="col-span-full grid grid-cols-subgrid">
           <span className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">Model</span>
-          <span className="rounded-t-2xl border-x border-border bg-surface-inset/70 px-3 py-2.5 text-right text-xs font-medium text-foreground sm:px-4">
+          <span className="border-l border-border bg-surface-inset/70 px-3 py-2.5 text-right text-xs font-medium text-foreground sm:px-4">
             Price
           </span>
         </div>
@@ -101,12 +101,8 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
           </p>
         ) : null}
 
-        {visible.map((row, index) => (
-          <PricingModelRow
-            key={`${row.kind}-${row.model.slug}-${row.resolution ?? "base"}`}
-            row={row}
-            isLast={index === visible.length - 1}
-          />
+        {visible.map((row) => (
+          <PricingModelRow key={`${row.kind}-${row.model.slug}-${row.resolution ?? "base"}`} row={row} />
         ))}
       </div>
 
