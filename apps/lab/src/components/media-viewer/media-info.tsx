@@ -209,7 +209,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
             size="icon"
             aria-label={MEDIA_VIEWER_COPY.close}
             onClick={onClose}
-            className="max-lg:size-10 rounded-full bg-foreground/10 text-foreground hover:bg-foreground/15"
+            className="max-lg:size-10 text-foreground"
           >
             <X weight="regular" className="size-5" />
           </Button>

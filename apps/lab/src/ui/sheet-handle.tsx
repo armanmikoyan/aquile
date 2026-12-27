@@ -52,7 +52,7 @@ export function SheetHandle({
         <XIcon
           weight="regular"
           aria-hidden
-          className="absolute right-4 size-10 rounded-full bg-foreground/10 p-2.5 text-foreground"
+          className="absolute right-4 size-10 rounded-lg p-2.5 text-foreground transition-colors hover:bg-surface-hover"
         />
       )}
     </button>
