@@ -285,7 +285,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
           <p className="sr-only lg:not-sr-only lg:mb-1.5 text-2xs font-medium text-muted-foreground">
             {MEDIA_VIEWER_COPY.settings}
           </p>
-          <dl className="divide-y divide-border rounded-xl bg-surface-inset px-3 py-1">
+          <dl className="grid gap-y-px rounded-xl bg-surface-inset px-3 py-1">
             <Detail
               icon={<Cpu className="size-3.5" />}
               label={MEDIA_VIEWER_COPY.model}
