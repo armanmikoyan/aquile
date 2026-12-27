@@ -68,7 +68,7 @@ export function ModelPicker({
         aria-label={MODEL_PICKER_COPY.dialogLabel}
         className={cn(
           "max-w-[var(--radix-popover-content-available-width)] overflow-hidden p-0",
-          variant === "detailed" ? "w-[48rem]" : "w-[22rem]",
+          variant === "detailed" ? "w-[52rem]" : "w-[28rem]",
           className,
         )}
       >

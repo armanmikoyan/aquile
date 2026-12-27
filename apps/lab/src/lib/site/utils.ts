@@ -57,6 +57,7 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
     model: seed.model,
     cost: seed.cost,
     duration: seed.duration,
+    durationMs: main.durationMs,
     createdAt: seed.createdAt,
   };
 }

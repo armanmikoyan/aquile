@@ -24,6 +24,7 @@ export function StudioFrame({
   return (
     <div
       ref={ref}
+      data-sheet-root
       data-studio-workspace
       className="flex max-lg:overflow-clip h-[calc(100dvh-3rem)] min-h-112 scroll-mt-12 flex-col lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden"
     >

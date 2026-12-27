@@ -13,7 +13,7 @@ export function ComposerToolbar({ composer }: ComposerProps) {
   return (
     <div className="flex items-center lg:flex-wrap gap-1 @lg:px-0.5 @lg:pb-0.5">
       <ComposerAttachMenu key={composer.user?.id ?? "guest"} composer={composer} />
-      {composer.max > 0 && <Divider />}
+      {composer.attachmentKinds.length > 0 && <Divider />}
       <ComposerModeMenu mode={composer.mode} onSwitch={composer.switchMode} />
       <span aria-hidden className="h-3.5 w-px shrink-0 bg-surface-hover lg:hidden" />
       <ComposerModelMenu composer={composer} />

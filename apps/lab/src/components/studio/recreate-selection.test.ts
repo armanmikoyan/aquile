@@ -1,4 +1,10 @@
 // @vitest-environment node
+import { vi } from "vitest";
+import { SITE_ENTRIES, publicAssets } from "@aquile/site-content";
+import { resolveMediaItem } from "@/lib/site/utils";
+import { studioModels } from "@/lib/catalog/snapshot";
+import { rebuildHref } from "../media-viewer/recreate";
+vi.mock("server-only", () => ({}));
 import { it, expect } from "vitest";
 import { modelsForMode } from "@/lib/catalog/options";
 import { testModels } from "@/test/fixtures/catalog";
@@ -58,8 +64,62 @@ it("restores supported public example fields", () => {
   ).toMatchObject({ slug: "seedance", duration: 6, aspect: "9:16", prompt: "wave", warning: null });
 });
 it("selects an editing task for a verified upload", () => {
-  expect(recreateSelection("video", models, new URLSearchParams(), undefined, "clip")).toMatchObject({
-    task: "video_to_video",
+  expect(
+    recreateSelection("video", modelsForMode(studioModels, "video"), new URLSearchParams(), undefined, {
+      id: "clip",
+      kind: "video",
+      aspectRatio: null,
+      width: null,
+      height: null,
+      durationMs: null,
+    }),
+  ).toMatchObject({
+    task: "character_swap",
     inputs: [{ assetId: "clip", role: "source_video" }],
+  });
+});
+
+it("restores each Explore example with its source and a matching prompt reference", () => {
+  const assets = publicAssets("assets.test");
+  for (const seed of SITE_ENTRIES.explore!.items) {
+    const item = resolveMediaItem(seed, assets)!;
+    const mode = item.kind;
+    const query = new URL(rebuildHref(item, seed.prompt ?? ""), "https://example.test").searchParams;
+    expect(query.get("source")).toBe(seed.assetId);
+    const draft = recreateSelection(mode, modelsForMode(studioModels, mode), query, undefined, assets[seed.assetId]);
+    expect(draft, seed.assetId).toMatchObject({
+      warning: null,
+      inputs: [{ assetId: seed.assetId }],
+      sceneId: seed.assetId,
+      task: mode === "video" ? "character_swap" : "image_to_image",
+      prompt: expect.stringContaining(
+        mode === "video" ? "@Video 1 with the character from @Image 1" : "@Image 1 with the character from @Image 2",
+      ),
+    });
+    expect(JSON.stringify(draft)).not.toContain("assets.test");
+  }
+});
+
+it("recreates a character edit with the original clip, images and numbered mentions", () => {
+  const editors = modelsForMode(studioModels, "video");
+  const model = editors.find((m) => m.slug === "seedance-2-6")!;
+  const prompt = "Replace the actor in @Video 1 with @Image 1 wearing the coat from @Image 2";
+  const inputs = ["video", "image", "image"].map((kind, index) => ({
+    kind: kind as "video" | "image",
+    assetId: String(index),
+    role: index ? "reference_image" : "source_video",
+    url: "https://signed.test/temporary",
+  }));
+  const draft = recreateSelection("video", editors, new URLSearchParams("recreate=edit"), {
+    modelId: model.id,
+    prompt,
+    inputs,
+    settings: { ...source.settings, task: "character_swap" },
+  });
+  expect(draft).toMatchObject({
+    prompt,
+    task: "character_swap",
+    warning: null,
+    inputs: inputs.map(({ assetId, role }) => ({ assetId, role })),
   });
 });

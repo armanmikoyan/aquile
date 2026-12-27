@@ -32,6 +32,5 @@ export const MODEL_PICKER_COPY = {
   audio: "Audio",
   nativeAudio: "Native audio",
   silent: "Silent",
-  unavailable: "Uncapable",
   inputLabels: { image: "Image", video: "Video", audio: "Audio" },
 } as const;

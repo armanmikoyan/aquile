@@ -14,6 +14,7 @@ export function StudioCostFooter({
   | "unavailable"
   | "consent"
   | "cost"
+  | "sourceError"
   | "inputs"
   | "maxRenders"
   | "mode"
@@ -46,7 +47,11 @@ export function StudioCostFooter({
 
   return (
     <div className="shrink-0 bg-surface px-3 sm:px-4 pt-2 pb-[max(.75rem,var(--safe-bottom))] lg:p-4">
-      {studio.unavailable ? (
+      {studio.sourceError ? (
+        <p role="alert" className="mb-2 text-2xs text-danger">
+          {studio.sourceError}
+        </p>
+      ) : studio.unavailable ? (
         <p role="status" className="mb-2 text-2xs text-muted-foreground">
           This model is temporarily unavailable. Choose another model.
         </p>

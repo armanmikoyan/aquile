@@ -63,6 +63,7 @@ export function StudioPromptField({
   | "mode"
   | "presets"
   | "prompt"
+  | "sceneId"
   | "promptRequired"
   | "setPrompt"
   | "task"
@@ -75,6 +76,7 @@ export function StudioPromptField({
   return (
     <PromptEditor
       studio={studio}
+      preserveReferences={!!studio.sceneId || studio.task === "character_swap"}
       required={required}
       invalid={invalid}
       version={studio.validation.version}
@@ -85,6 +87,7 @@ export function StudioPromptField({
 
 export function PromptEditor({
   studio,
+  preserveReferences = false,
   required = false,
   invalid = false,
   version = 0,
@@ -92,6 +95,7 @@ export function PromptEditor({
   compactLabel,
   onSubmit,
 }: StudioScopedProps<"assets" | "inputs" | "mode" | "presets" | "prompt" | "setPrompt" | "task"> & {
+  preserveReferences?: boolean;
   required?: boolean;
   invalid?: boolean;
   version?: number;
@@ -204,7 +208,7 @@ export function PromptEditor({
       });
 
     previousReferences.current = current;
-    if (!changed) return;
+    if (!changed || preserveReferences) return;
 
     let cleared = false;
     let changedPrompt = false;
@@ -234,7 +238,7 @@ export function PromptEditor({
     if (!changedPrompt) return;
 
     setPrompt(cleared ? prompt.replace(/[ \t]{2,}/g, " ").replace(/^[ \t]+|[ \t]+$/g, "") : prompt);
-  }, [assets, inputs, presets, promptText, setHovered, setPrompt]);
+  }, [assets, inputs, presets, promptText, setHovered, setPrompt, preserveReferences]);
 
   function editPrompt(field: HTMLTextAreaElement) {
     const { value, selectionStart: cursor } = field;

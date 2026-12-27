@@ -12,6 +12,7 @@ import {
   toPublicModel,
   validateModelCapabilities,
   validateModelInputs,
+  videoEditReferences,
   type InputWithKind,
 } from "./utils";
 
@@ -50,6 +51,15 @@ export async function validateGenerationSettings(
 ): Promise<CatalogModel> {
   const model = await getStoredModel(idOrSlug);
   if (inputs) validateGenerationInputs(model, settings.task, inputs);
+  if (
+    (settings.task === "video_to_video" || settings.task === "character_swap") &&
+    videoEditReferences(model) === "source"
+  ) {
+    const ms = inputs?.find((input) => input.role === "source_video")?.durationMs;
+    if (ms && Math.round(ms / 1000) !== settings.durationSeconds) {
+      throw badRequest("The edit duration must match the source video.");
+    }
+  }
   const result = validateModelCapabilities(model, settings);
 
   if (!result.ok) {

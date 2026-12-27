@@ -13,7 +13,7 @@ export function MediaCardOverlay({ item, showRecreate, loaded, favorite, onFavor
 
   return (
     <div className="pointer-events-none absolute inset-0">
-      {prompt ? (
+      {showRecreate && (prompt || (item.kind !== "audio" && item.assetId)) ? (
         <Button
           asChild
           variant="line"

@@ -248,3 +248,35 @@ describe("runware generation utils", () => {
     );
   });
 });
+
+it.each([
+  ["bytedance:seedance@2.6", "Replace @Video1 with @Image1", "auto"],
+  ["alibaba:happywan@prime", "Replace Video 1 with Image 1", "auto"],
+  ["klingai:kling-video@4.0", "Replace <<<video_1>>> with <<<image_1>>>", 5],
+] as const)("sends a source video and ordered image references to %s", (providerModelKey, positivePrompt, duration) => {
+  const video = job({ mode: "video", task: "character_swap", resolution: "720p", durationSeconds: 5 }, [
+    sourceVideo,
+    reference,
+  ]);
+  const request = buildRunwareTask({ ...video, providerModelKey, prompt: "Replace @Video 1 with @Image 1" }, "edit");
+  expect(request).toMatchObject({
+    positivePrompt,
+    duration,
+    inputs: { video: sourceVideo.url, referenceImages: [reference.url] },
+  });
+  expect(request).not.toHaveProperty("width");
+  if (duration === "auto") expect(request.settings).toMatchObject({ operation: "edit" });
+});
+
+it("keeps the scene and character distinguishable in two-image edits", () => {
+  const character = { ...reference, assetId: "character", url: "https://assets.test/person.png" };
+  const draft = job({ task: "image_to_image", resolution: "2K" }, [reference, character]);
+  const request = buildRunwareTask(
+    { ...draft, prompt: "Replace the subject in @Image 1 with the character from @Image 2." },
+    "scene",
+  );
+  expect(request).toMatchObject({
+    positivePrompt: "Replace the subject in Image 1 with the character from Image 2.",
+    inputs: { referenceImages: [reference.url, character.url] },
+  });
+});

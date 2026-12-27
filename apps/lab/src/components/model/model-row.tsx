@@ -53,7 +53,9 @@ export function ModelRow({
       onFocus={!unavailable && onPreview ? () => onPreview(model.id) : undefined}
       className={cn(
         "group/model flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left outline-none transition-colors",
-        unavailable ? "cursor-not-allowed opacity-60" : "hover:bg-surface-hover focus-visible:bg-surface-hover",
+        unavailable
+          ? "cursor-not-allowed opacity-50 grayscale"
+          : "hover:bg-surface-hover focus-visible:bg-surface-hover",
         selected && !unavailable && "bg-surface-hover",
       )}
     >
@@ -68,7 +70,7 @@ export function ModelRow({
         <span className="flex items-center gap-1.5">
           <span
             className={cn(
-              detailed ? "truncate text-xs" : "min-w-0 wrap-anywhere text-xs",
+              "min-w-0 wrap-anywhere text-xs",
               selected
                 ? "font-semibold text-foreground"
                 : cn("font-medium text-muted-foreground", !unavailable && "group-hover/model:text-foreground"),
@@ -76,22 +78,21 @@ export function ModelRow({
           >
             {model.displayName}
           </span>
-          {model.badge ? <ModelBadge label={model.badge} /> : null}
-          {unavailable ? <ModelBadge label={MODEL_PICKER_COPY.unavailable} /> : null}
+          {!unavailable && model.badge ? <ModelBadge label={model.badge} /> : null}
         </span>
         {showVendor ? (
-          <span className={cn("truncate text-2xs text-muted-foreground", minimal && "xl:hidden")}>
+          <span className={cn("wrap-anywhere text-2xs text-muted-foreground", minimal && "xl:hidden")}>
             {model.vendor?.name ?? MODEL_PICKER_COPY.other}
           </span>
         ) : null}
         {detailed ? (
           <span className="flex flex-col gap-0.5 xl:hidden">
-            <span className="mt-0.5 leading-relaxed text-muted-foreground">{model.summary}</span>
+            <span className="mt-0.5 text-2xs leading-relaxed text-muted-foreground">{model.summary}</span>
             <ModelRowMeta model={model} />
           </span>
         ) : null}
       </span>
-      <span className={cn("shrink-0 text-xs font-medium tabular-nums text-muted-foreground", minimal && "xl:hidden")}>
+      <span className={cn("shrink-0 text-2xs font-medium tabular-nums text-muted-foreground", minimal && "xl:hidden")}>
         {formatRate(model)}
       </span>
       {selected && <Check weight="bold" aria-hidden className="size-4 shrink-0 text-brand" />}

@@ -29,7 +29,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
   const studio = useStudio(props);
   const compact = useMobile();
   const [tab, setTab] = useAtom(previewTabAtom);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(props.openControls ?? false);
   const [switching, setSwitching] = useState(false);
   if (!compact && switching) setSwitching(false);
   const workspace = useRef<HTMLDivElement>(null);
@@ -59,7 +59,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
               aria-label={`Switch studio: ${STUDIO_LABELS[studio.mode]}, ${studio.taskLabel ?? ""}`}
             >
               {studio.task && <StudioTaskIcon task={studio.task} className="size-4 text-muted-foreground" />}
-              <span className="text-2xs font-normal text-muted-foreground">{STUDIO_LABELS[studio.mode]}</span>
+              <span className="text-muted-foreground">{STUDIO_LABELS[studio.mode]}</span>
               {studio.taskLabel && (
                 <>
                   <span aria-hidden className="text-muted-foreground">

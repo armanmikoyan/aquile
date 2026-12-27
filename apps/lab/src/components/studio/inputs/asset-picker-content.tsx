@@ -45,6 +45,7 @@ type PickerProps = {
   kinds: readonly MediaItem["kind"][];
   autoSelectUpload?: boolean;
   max: number;
+  excludeId?: string;
   selectedIds?: ReadonlySet<string>;
   outputs?: MediaItem[];
   wrongType: string;
@@ -62,11 +63,19 @@ export function AssetPickerContent({
   return (
     <AssetPickerBody
       studio={studio}
-      label={slotLabel(studio.task, slot.role)}
-      summary={slotSummary(studio.task, slot)}
+      autoSelectUpload={studio.task === "character_swap"}
+      excludeId={studio.sceneId}
+      label={studio.sceneId ? "Your character" : slotLabel(studio.task, slot.role)}
+      summary={studio.sceneId ? "Choose one character image." : slotSummary(studio.task, slot)}
       kinds={[slot.kind]}
-      max={slot.max}
-      selectedIds={new Set(studio.inputs.filter((input) => input.role === slot.role).map((input) => input.assetId))}
+      max={studio.sceneId ? 1 : slot.max}
+      selectedIds={
+        new Set(
+          studio.inputs
+            .filter((input) => input.role === slot.role && input.assetId !== studio.sceneId)
+            .map((input) => input.assetId),
+        )
+      }
       outputs={studio.renders.flatMap((render) => (render.output ? [render.output] : []))}
       wrongType={STUDIO_COPY.controls.uploadWrongTypeByKind[slot.kind]}
       onPick={(item) => studio.addInput(item.id, slot.role)}
@@ -83,6 +92,7 @@ export function AssetPickerBody({
   kinds,
   autoSelectUpload,
   max,
+  excludeId,
   selectedIds = new Set<string>(),
   outputs = [],
   wrongType,
@@ -121,7 +131,8 @@ export function AssetPickerBody({
   const assetIds = new Set(kindAssets.map((asset) => asset.id));
   const kindAll = [...kindPresets.filter((asset) => !assetIds.has(asset.id)), ...kindAssets];
   const matchingKind = source === "favorites" ? kindFavorites : source === "viral" ? kindPresets : kindAll;
-  const options = source === "viral" ? matchingKind : filterAssets(matchingKind, source, favoriteIds);
+  const matches = source === "viral" ? matchingKind : filterAssets(matchingKind, source, favoriteIds);
+  const options = excludeId ? matches.filter((item) => item.id !== excludeId) : matches;
   // Reserve the first page before the lazy request starts. Keep each pulse
   // mounted until the corresponding thumbnail has actually loaded.
   const waiting = loadingMore || (!options.length && hasMore && !retry);
@@ -201,7 +212,7 @@ export function AssetPickerBody({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="hidden lg:grid size-11 lg:size-7 pointer-coarse:size-11 shrink-0 place-items-center rounded-full bg-foreground/10 text-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
+          className="hidden lg:grid size-11 lg:size-7 pointer-coarse:size-11 shrink-0 place-items-center rounded-lg text-foreground transition-colors hover:bg-surface-hover"
         >
           <X weight="regular" className="size-4" />
         </button>
@@ -215,7 +226,7 @@ export function AssetPickerBody({
         <TabsList
           activeValue={source}
           aria-label={ASSETS_COPY.sourceFilterLabel}
-          className="no-scrollbar w-full shrink-0 justify-start overflow-x-auto bg-transparent px-2 sm:px-4"
+          className="no-scrollbar mx-4 w-auto shrink-0 self-stretch justify-start overflow-x-auto bg-transparent px-0 max-lg:px-0"
         >
           {PICKER_SOURCE_FILTERS.map(({ value, label: tabLabel }) => (
             <TabsTrigger

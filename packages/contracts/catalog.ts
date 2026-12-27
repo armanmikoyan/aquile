@@ -8,6 +8,7 @@ export type GenerationTask =
   | "image_to_video"
   | "first_last_frame"
   | "video_to_video"
+  | "character_swap"
   | "reference_image"
   | "text_to_image"
   | "image_to_image"
@@ -39,6 +40,8 @@ export interface ModelCapabilities {
   audio: boolean;
   tasks: GenerationTask[];
   inputSlots: InputSlot[];
+  /** Optional image references alongside a source clip, with the editor's duration policy. */
+  videoEditReferences?: "source" | "selectable";
 }
 
 export interface ModelVendor {

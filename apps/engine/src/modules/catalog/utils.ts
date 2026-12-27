@@ -78,9 +78,36 @@ export function mapModelRow(row: ModelRow): CatalogModelWithCost {
   };
 }
 
+/** Runware allows these combinations explicitly. Independent input slots alone do not imply mixed support. */
+export function videoEditReferences(model: CatalogModel) {
+  if (
+    model.provider !== RUNWARE_PROVIDER ||
+    !model.capabilities.tasks.includes("video_to_video") ||
+    !model.capabilities.inputSlots.some((slot) => slot.role === "reference_image" && slot.max > 0)
+  )
+    return;
+  switch (model.providerModelKey) {
+    case "bytedance:seedance@2.5":
+    case "bytedance:seedance@2.6":
+    case "bytedance:seedance@2.5-flash":
+    case "bytedance:seedance@2.6-flash":
+    case "alibaba:happywan@prime":
+    case "alibaba:happywan@0":
+      return "source";
+    case "klingai:kling-video@4.0":
+    case "klingai:kling-video@4.0-flash":
+      return "selectable";
+  }
+}
+
 export function toPublicModel(model: CatalogModelWithCost): CatalogModel {
   const { presets, ...publicModel } = model;
   const capabilities = { ...model.capabilities };
+  const edit = videoEditReferences(model);
+  if (edit) {
+    capabilities.videoEditReferences = edit;
+    capabilities.tasks = [...capabilities.tasks, "character_swap"];
+  }
   if (presets?.length) {
     capabilities.aspectRatiosByResolution = Object.fromEntries(
       capabilities.resolutions.map((resolution) => [
@@ -165,6 +192,10 @@ function durationsForTask(model: CatalogModel, task?: string | null): number[] {
   return durations.filter((seconds) => allowed.includes(seconds));
 }
 
+function supportsTask(model: CatalogModel, task: GenerationTask) {
+  return task === "character_swap" ? !!videoEditReferences(model) : model.capabilities.tasks.includes(task);
+}
+
 export function validateModelCapabilities(
   model: CatalogModel & Pick<CatalogModelWithCost, "presets">,
   settings: GenerationSettingsInput,
@@ -244,7 +275,7 @@ export function validateModelCapabilities(
     };
   }
 
-  if (settings.task && !capabilities.tasks.includes(settings.task as GenerationTask)) {
+  if (settings.task && !supportsTask(model, settings.task as GenerationTask)) {
     return {
       ok: false,
       code: "unsupported_task",
@@ -268,6 +299,7 @@ export function validateModelCapabilities(
 }
 
 export interface InputWithKind {
+  durationMs?: number | null;
   role: string;
   kind: ModelInputKind;
 }
@@ -295,7 +327,7 @@ export function validateModelInputs(
     return { ok: false, code: "unsupported_task", message: `Task "${task}" is not supported by "${model.slug}".` };
   }
 
-  if (chosen && !model.capabilities.tasks.includes(chosen)) {
+  if (chosen && !supportsTask(model, chosen)) {
     return {
       ok: false,
       code: "unsupported_task",

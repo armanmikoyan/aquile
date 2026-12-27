@@ -52,7 +52,7 @@ export function SheetHandle({
         <XIcon
           weight="regular"
           aria-hidden
-          className="absolute right-4 size-10 rounded-full bg-foreground/10 p-2.5 text-foreground"
+          className="absolute right-4 size-10 rounded-lg p-2.5 text-foreground transition-colors hover:bg-surface-hover"
         />
       )}
     </button>
@@ -75,6 +75,10 @@ function canScroll(target: Element, root: HTMLElement, dy: number) {
   return false;
 }
 
+function passedThreshold(pixels: number, speed: number) {
+  return pixels >= 40 || (pixels >= 24 && speed > 0.6);
+}
+
 function bindSheetDrag({ root, panel, handle, slide, expanded, onExpandedChange }: SheetDragOptions) {
   let start: { x: number; y: number; target: Element } | undefined;
   let dragging = false;
@@ -87,7 +91,11 @@ function bindSheetDrag({ root, panel, handle, slide, expanded, onExpandedChange 
   let settling: Animation | undefined;
 
   function begin(target: EventTarget | null, x: number, y: number, time: number) {
-    if (!(target instanceof Element) || target.closest('input, textarea, select, [contenteditable], [role="slider"]')) {
+    if (!(target instanceof Element)) return;
+    if (
+      target.closest('input, select, [contenteditable], [role="slider"]') ||
+      (target.closest("textarea") && (!slide || target === document.activeElement))
+    ) {
       return;
     }
     if (getComputedStyle(handle).display === "none") return;
@@ -108,7 +116,9 @@ function bindSheetDrag({ root, panel, handle, slide, expanded, onExpandedChange 
       if (
         Math.abs(x - start.x) > Math.abs(dy) ||
         (!onExpandedChange && dy < 0 && !settling) ||
-        (expanded !== false && !handle.contains(start.target) && canScroll(start.target, root, dy))
+        (slide && expanded === false && dy > 0) ||
+        (slide && expanded && dy < 0) ||
+        ((slide || expanded !== false) && !handle.contains(start.target) && canScroll(start.target, root, dy))
       ) {
         start = undefined;
         return;
@@ -171,7 +181,8 @@ function bindSheetDrag({ root, panel, handle, slide, expanded, onExpandedChange 
     const speed = time - lastTime < 100 ? velocity : 0;
     panel.removeAttribute("data-dragging");
     if (slide && onExpandedChange) {
-      if (!cancelled) onExpandedChange(distance + speed * 160 < travel / 2);
+      const moved = expanded ? distance : travel - distance;
+      if (!cancelled && passedThreshold(moved, expanded ? speed : -speed)) onExpandedChange(!expanded);
       panel.style.removeProperty("translate");
     } else if (onExpandedChange) {
       const current = panel.getBoundingClientRect().height;
@@ -180,7 +191,7 @@ function bindSheetDrag({ root, panel, handle, slide, expanded, onExpandedChange 
       if (!cancelled) onExpandedChange(current - speed * 160 > midpoint);
       panel.style.removeProperty("height");
     } else {
-      settle(!cancelled && (distance >= 40 || (distance >= 24 && speed > 0.6)));
+      settle(!cancelled && passedThreshold(distance, speed));
     }
   }
 
@@ -200,16 +211,18 @@ function bindSheetDrag({ root, panel, handle, slide, expanded, onExpandedChange 
     }
   }
 
-  // A mouse or pen can still grab the handle without taking over text selection in the body.
+  // Capture only after a drag starts so a simple press still activates the original control.
   function pointer(event: PointerEvent) {
     if (event.type === "pointerdown") delete handle.dataset.suppressClick;
     if (event.pointerType === "touch" || !event.isPrimary) return;
     if (event.type === "pointerdown") {
-      if (event.button !== 0 || !handle.contains(event.target as Node)) return;
-      handle.setPointerCapture(event.pointerId);
-      begin(handle, event.clientX, event.clientY, event.timeStamp);
+      if (event.button !== 0 || (!slide && !handle.contains(event.target as Node))) return;
+      begin(event.target, event.clientX, event.clientY, event.timeStamp);
+      if (start && handle.contains(start.target)) handle.setPointerCapture(event.pointerId);
     } else if (event.type === "pointermove") {
+      const started = dragging;
       move(event.clientX, event.clientY, event.timeStamp);
+      if (!started && dragging && !handle.hasPointerCapture(event.pointerId)) handle.setPointerCapture(event.pointerId);
     } else {
       finish(event.timeStamp, event.type !== "pointerup");
     }
@@ -229,8 +242,9 @@ function bindSheetDrag({ root, panel, handle, slide, expanded, onExpandedChange 
   root.addEventListener("touchend", touch, { signal });
   root.addEventListener("touchcancel", touch, { signal });
   root.addEventListener("pointerdown", pointer, { capture: true, signal });
-  handle.addEventListener("pointermove", pointer, { signal });
-  handle.addEventListener("pointerup", pointer, { signal });
+  root.addEventListener("pointermove", pointer, { signal });
+  root.addEventListener("pointerup", pointer, { signal });
+  root.addEventListener("pointercancel", pointer, { signal });
   handle.addEventListener("lostpointercapture", pointer, { signal });
 
   return () => {

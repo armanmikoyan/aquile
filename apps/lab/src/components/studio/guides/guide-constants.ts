@@ -133,8 +133,20 @@ export const TASK_GUIDES: Record<Exclude<GenerationTask, "text_to_image" | "imag
     body: "Transform or restyle an existing clip.",
     steps: [
       { title: "Choose a clip", detail: "Pick a source video from assets.", clip: "references" },
-      { title: "Describe the edit", detail: "Restyle, replace, extend or remove.", clip: "prompt" },
-      { title: "Generate", detail: "Pick a model and output length.", clip: "generate" },
+      { title: "Describe the edit", detail: "Describe what to change and what to keep.", clip: "prompt" },
+      { title: "Generate", detail: "Review the settings and generate.", clip: "generate" },
+    ],
+  },
+  character_swap: {
+    body: "Replace a character while keeping the original scene and motion.",
+    steps: [
+      { title: "Choose a video", detail: "Add the clip with the scene you want to keep.", clip: "references" },
+      {
+        title: "Add your character",
+        detail: "Choose a clear image and name the subject to replace in the prompt.",
+        clip: "prompt",
+      },
+      { title: "Generate", detail: "Review the swap and generate your video.", clip: "generate" },
     ],
   },
   text_to_audio: {

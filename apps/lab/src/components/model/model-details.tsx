@@ -28,10 +28,10 @@ export function ModelDetails({ model }: { model: ModelOption }) {
           <ModelMark vendor={model.vendor} size="lg" />
           <div className="min-w-0 flex-1">
             <p className="flex min-w-0 items-center gap-1.5">
-              <span className="truncate text-sm font-semibold text-foreground">{model.displayName}</span>
+              <span className="min-w-0 wrap-anywhere text-xs font-semibold text-foreground">{model.displayName}</span>
               {model.badge ? <ModelBadge label={model.badge} /> : null}
             </p>
-            <p className="truncate text-2xs uppercase tracking-[0.14em] text-muted-foreground/80">
+            <p className="wrap-anywhere text-2xs uppercase tracking-[0.14em] text-muted-foreground/80">
               {model.vendor?.name ?? MODEL_PICKER_COPY.other}
             </p>
           </div>

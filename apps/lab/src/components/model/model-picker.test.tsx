@@ -150,7 +150,7 @@ describe("model picker", () => {
     expect(within(row).getAllByText("·")).toHaveLength(3);
   });
 
-  it("disables models unavailable for the active task with a badge", async () => {
+  it("disables models unavailable for the active task without a badge", async () => {
     const onChange = vi.fn();
     renderWithTooltip(
       <ModelPicker
@@ -170,7 +170,7 @@ describe("model picker", () => {
 
     const unavailable = within(dialog).getByRole("button", { name: /Seedance/ });
     expect(unavailable).toBeDisabled();
-    expect(within(unavailable).getByText("Uncapable")).toBeInTheDocument();
+    expect(within(unavailable).queryByText("Uncapable")).not.toBeInTheDocument();
     await userEvent.hover(unavailable);
     expect(await screen.findByRole("tooltip")).toHaveTextContent("This model can't perform this task.");
     fireEvent.click(unavailable);
@@ -220,7 +220,7 @@ describe("model picker list", () => {
     const dialog = await openPicker();
     const unavailable = within(dialog).getByRole("button", { name: /Seedance/ });
     expect(unavailable).toBeDisabled();
-    expect(within(unavailable).getByText("Uncapable")).toBeInTheDocument();
+    expect(within(unavailable).queryByText("Uncapable")).not.toBeInTheDocument();
     fireEvent.click(unavailable);
     expect(onChange).not.toHaveBeenCalled();
   });

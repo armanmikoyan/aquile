@@ -50,6 +50,8 @@ export type StudioTaskTabsProps = StudioHeaderProps & {
 };
 
 export type StudioProps = {
+  openControls?: boolean;
+  sceneId?: string;
   initialMode: GenerationMode;
   models?: ModelOption[];
   takes?: StudioTake[];
@@ -153,6 +155,7 @@ export type GuideFrameProps = {
   guide: (typeof IMAGE_TASK_GUIDES)[StudioImageGuideProps["task"]];
 };
 export type StudioRouteProps = {
+  recreationPreset?: MediaItem;
   recreation?: ReturnType<typeof import("./recreate-selection").recreateSelection>;
   initialSelection?: ReturnType<typeof import("./studio-selection").resolveStudioSelection>;
   mode: GenerationMode;

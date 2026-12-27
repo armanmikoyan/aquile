@@ -6,7 +6,7 @@ import { publish, subscribe } from "@/infra/events";
 import { logger } from "@/infra/logger";
 import { billing } from "@/modules/billing";
 import { catalog } from "@/modules/catalog";
-import { type AssetView, type MediaKind, media, type OutputFile } from "@/modules/media";
+import { type AssetView, media, type OutputFile } from "@/modules/media";
 import { pricing } from "@/modules/pricing";
 import { conflict, isRecord, notFound, toPage, unprocessable } from "@/shared/utils";
 import { FAILURE_CODES, GENERATION_ERRORS, GENERATION_EVENTS, QUEUE } from "./constants";
@@ -23,16 +23,20 @@ import type {
 } from "./types";
 import { retryDelaySeconds, toGenerationView, toProviderJob } from "./utils";
 
-async function inputKinds(userId: string, inputs: GenerationInput[]): Promise<MediaKind[]> {
+async function generationInputs(userId: string, inputs: GenerationInput[]) {
   const assets = await media.getVisibleAssets(
     userId,
     inputs.map((input) => input.assetId),
   );
-  const kinds = new Map(assets.map((asset) => [asset.id, asset.kind]));
-  return inputs.map((input) => {
-    const kind = kinds.get(input.assetId);
-    if (!kind) throw unprocessable(GENERATION_ERRORS.inputNotReady);
-    return kind;
+  const byId = new Map(assets.map((asset) => [asset.id, asset]));
+  return inputs.map(({ assetId, role }) => {
+    const asset = byId.get(assetId);
+    if (!asset) throw unprocessable(GENERATION_ERRORS.inputNotReady);
+    return {
+      role,
+      kind: asset.kind,
+      ...(role === "source_video" && asset.durationMs ? { durationMs: asset.durationMs } : {}),
+    };
   });
 }
 
@@ -128,17 +132,17 @@ export async function createGeneration(
 
   if (existing) return replay(existing);
 
-  const kinds = await inputKinds(userId, request.inputs);
+  const inputs = await generationInputs(userId, request.inputs);
 
   const quote = await pricing.calculateQuote(
     {
       kind: request.kind,
       modelId: request.modelId,
       ...(request.settings.mode === "audio" ? { prompt: request.prompt } : {}),
-      settings: { ...request.settings, inputs: kinds },
+      settings: { ...request.settings, inputs: inputs.map((input) => input.kind) },
       quantity: 1,
     },
-    request.inputs.map((input, index) => ({ role: input.role, kind: kinds[index]! })),
+    inputs,
   );
 
   if (request.maxPriceMicros !== undefined && quote.totalMicros > request.maxPriceMicros) {

@@ -29,6 +29,7 @@ export const STUDIO_TASKS: Record<GenerationMode, readonly StudioTaskTab[]> = {
   video: [
     { task: "text_to_video", label: "Create Video" },
     { task: "video_to_video", label: "Edit Video" },
+    { task: "character_swap", label: "Character Swap" },
     { task: "image_to_video", label: "Image to Video" },
     { task: "first_last_frame", label: "First & Last Frame" },
     { task: "reference_image", label: "Reference Image" },
@@ -50,6 +51,7 @@ export const TASK_ICON_KEYS: Record<GenerationTask, string> = {
   image_to_video: "image",
   first_last_frame: "camera",
   video_to_video: "clapperboard",
+  character_swap: "circle-user-round",
   reference_image: "blocks",
   text_to_image: "image",
   image_to_image: "blocks",
@@ -74,44 +76,23 @@ export type TaskFieldSet = {
   consent: boolean;
 };
 
+const VIDEO_FIELDS: TaskFieldSet = {
+  prompt: true,
+  inputs: true,
+  aspect: true,
+  duration: true,
+  resolution: true,
+  audio: true,
+  consent: false,
+};
+
 /** Each tab exposes only the controls its workflow needs, like Sume's studios. */
 export const TASK_FIELDS: Record<GenerationTask, TaskFieldSet> = {
-  text_to_video: {
-    prompt: true,
-    inputs: true,
-    aspect: true,
-    duration: true,
-    resolution: true,
-    audio: true,
-    consent: false,
-  },
-  image_to_video: {
-    prompt: true,
-    inputs: true,
-    aspect: true,
-    duration: true,
-    resolution: true,
-    audio: true,
-    consent: false,
-  },
-  first_last_frame: {
-    prompt: true,
-    inputs: true,
-    aspect: true,
-    duration: true,
-    resolution: true,
-    audio: true,
-    consent: false,
-  },
-  video_to_video: {
-    prompt: true,
-    inputs: true,
-    aspect: true,
-    duration: true,
-    resolution: true,
-    audio: true,
-    consent: false,
-  },
+  text_to_video: VIDEO_FIELDS,
+  image_to_video: VIDEO_FIELDS,
+  first_last_frame: VIDEO_FIELDS,
+  video_to_video: VIDEO_FIELDS,
+  character_swap: VIDEO_FIELDS,
   reference_image: {
     prompt: true,
     inputs: true,
@@ -174,6 +155,7 @@ export const TASK_ROLES: Record<GenerationTask, readonly InputRole[]> = {
   image_to_video: ["first_frame"],
   first_last_frame: ["first_frame", "last_frame"],
   video_to_video: ["source_video"],
+  character_swap: ["source_video", "reference_image"],
   reference_image: ["reference_image"],
   text_to_image: [],
   image_to_image: ["reference_image"],
@@ -194,6 +176,7 @@ export const STUDIO_COPY = {
   controls: {
     prompt: "Prompt",
     settings: "Studio settings",
+    settingsHint: "Tap or swipe to open and close prompt settings",
     openSettings: "Open settings",
     closeSettings: "Close settings",
     placeholders: {

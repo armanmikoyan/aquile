@@ -37,6 +37,7 @@ export function toMediaItem(asset: EngineAsset): MediaItem | null {
     title: `${asset.kind.charAt(0).toUpperCase()}${asset.kind.slice(1)} ${generated ? MEDIA_CARD_COPY.generation : MEDIA_CARD_COPY.upload}`,
     prompt: generation ? (generation.prompt ?? "") : asset.contentType,
     kind: asset.kind,
+    durationMs: asset.durationMs,
     category: UPLOAD_CATEGORY,
     src: asset.url,
     poster: asset.kind === "image" ? asset.url : undefined,

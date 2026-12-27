@@ -17,7 +17,6 @@ export const COMPOSER_COPY = {
     image: "Image model",
     audio: "Audio model",
   },
-  compareModels: "Compare models and rates",
   noModels: "No models available",
   attach: {
     ariaLabel: "Attach reference",

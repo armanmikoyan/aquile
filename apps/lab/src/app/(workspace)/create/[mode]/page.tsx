@@ -1,3 +1,5 @@
+import { getSite } from "@/lib/site/query";
+import { resolvePresetItems } from "@/lib/site/utils";
 import { recreateSelection } from "@/components/studio/recreate-selection";
 import { engineGet } from "@/lib/engine/data";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
@@ -45,26 +47,46 @@ async function RequestedStudio({ mode, searchParams }: { mode: GenerationMode; s
   const models = modelsForMode(studioModels, mode);
   const params = await searchParams;
   const query = new URLSearchParams();
-  for (const key of ["model", "task", "resolution", "prompt", "recreate", "upload", "duration", "aspect"]) {
+  for (const key of ["model", "task", "resolution", "prompt", "recreate", "source", "upload", "duration", "aspect"]) {
     const value = params[key];
     const first = Array.isArray(value) ? value[0] : value;
     if (first) query.set(key, first);
   }
   const id = query.get("recreate");
+  const sourceId = query.get("source");
+  const site = id === "example" && mode !== "audio" ? await getSite("explore") : null;
+  const seed = site?.entries.explore?.items.find(
+    (item) => item.kind === mode && (sourceId ? item.assetId === sourceId : item.prompt === query.get("prompt")),
+  );
+  const preset = seed && site ? resolvePresetItems([seed], site.assets)[0] : undefined;
   const valid = id && ASSET_ID_PATTERN.test(id);
-  const upload = query.get("upload") === "1";
+  const useAsset = mode !== "audio" || query.get("upload") === "1";
   const asset =
-    valid && upload ? (await engineGet<{ asset: EngineAsset }>(`${ENGINE_PATHS.media}/${id}`))?.asset : null;
+    valid && useAsset ? (await engineGet<{ asset: EngineAsset }>(`${ENGINE_PATHS.media}/${id}`))?.asset : null;
   const generation =
-    valid && !upload
+    valid && !useAsset
       ? (await engineGet<GenerationResponse>(`${ENGINE_PATHS.media}/${id}/generation`))?.generation
       : undefined;
   const recreation = id
-    ? recreateSelection(mode, models, query, generation, asset?.kind === mode && asset.url ? asset.id : undefined)
+    ? recreateSelection(
+        mode,
+        models,
+        query,
+        generation,
+        asset?.kind === mode && asset.url ? asset : preset && site ? site.assets[preset.id] : undefined,
+      )
     : null;
+  if (id && mode !== "audio" && !recreation?.sceneId) {
+    return (
+      <p role="alert" className="p-4 text-label text-muted-foreground">
+        This scene is unavailable or has no compatible editor. Choose another image or video.
+      </p>
+    );
+  }
   return (
     <StudioRoute
       recreation={recreation}
+      recreationPreset={preset}
       mode={mode}
       initialModels={models}
       initialSelection={recreation ?? resolveStudioSelection(mode, models, query)}

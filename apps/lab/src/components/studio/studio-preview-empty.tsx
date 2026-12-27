@@ -23,6 +23,7 @@ const TASK_ICONS: Record<GenerationTask, typeof Sparkles> = {
   image_to_video: ImageIcon,
   first_last_frame: ImageIcon,
   video_to_video: Scissors,
+  character_swap: Wand2,
   text_to_image: ImageIcon,
   image_to_image: Wand2,
   text_to_audio: AudioLines,

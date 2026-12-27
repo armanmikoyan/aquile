@@ -21,11 +21,18 @@ function invalidRequest(message: string): RunwareError {
   return new RunwareError("unsupported_settings", message, false);
 }
 
+function editFamily(job: ProviderJob) {
+  if (job.settings.task !== "video_to_video" && job.settings.task !== "character_swap") return;
+  if (SEEDANCE_MODEL.test(job.providerModelKey)) return "seedance";
+  if (job.providerModelKey.startsWith("alibaba:happywan@")) return "happywan";
+  if (job.providerModelKey.startsWith("klingai:kling-video@4.0")) return "kling";
+}
+
 /** These video models take the aspect ratio from a frame or source clip. */
 function usesInputSize(job: ProviderJob): boolean {
   return (
     job.settings.mode === "video" &&
-    (VEO_MODELS.has(job.providerModelKey) || SEEDANCE_MODEL.test(job.providerModelKey)) &&
+    (editFamily(job) || VEO_MODELS.has(job.providerModelKey) || SEEDANCE_MODEL.test(job.providerModelKey)) &&
     job.inputs.some(({ role }) => role === "first_frame" || role === "source_video")
   );
 }
@@ -114,7 +121,19 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
     if (task === "text_to_speech") throw invalidRequest(`Unsupported speech model: ${job.providerModelKey}.`);
   }
 
-  const prompt = cleanPrompt(job.prompt, seedance);
+  const edit = editFamily(job);
+  let text = job.prompt;
+  if (edit === "happywan" || (task === "image_to_image" && inputs?.referenceImages))
+    text = text?.replace(RUNWARE_PROMPT_HANDLE, "$1 $2") ?? null;
+  if (edit === "kling")
+    text =
+      text?.replace(
+        RUNWARE_PROMPT_HANDLE,
+        (_, kind: string, index: string) => `<<<${kind.toLowerCase()}_${index}>>>`,
+      ) ?? null;
+  const prompt = cleanPrompt(text, seedance);
+  if (!prompt && (edit === "kling" || (edit && inputs?.referenceImages)))
+    throw invalidRequest("Describe the video edit.");
   const length = Array.from(prompt ?? "").length;
   if (veo && (length < 2 || length > 3000)) throw invalidRequest("Veo requires a prompt of 2–3000 characters.");
   if (seedance && (prompt || !inputs) && length < 2) throw invalidRequest("Seedance requires at least 2 characters.");
@@ -133,7 +152,11 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
   if ((mode === "video" || mode === "audio") && durationSeconds !== null) request.duration = durationSeconds;
   if (mode === "video") {
     // Both default to audio on, so omission would turn a silent request into paid audio.
-    if (veo) request.providerSettings = { google: { generateAudio: audio } };
+    if (edit === "seedance" || edit === "happywan") {
+      request.duration = "auto";
+      request.settings = { operation: "edit", audio };
+    } else if (edit === "kling") request.settings = { preserveAudio: audio };
+    else if (veo) request.providerSettings = { google: { generateAudio: audio } };
     else if (seedance || audio) request.settings = { audio };
   }
 

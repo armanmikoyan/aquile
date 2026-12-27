@@ -46,7 +46,7 @@ export function taskForAttachment(model: ModelOption, mode: GenerationMode, kind
   const matches = STUDIO_TASKS[mode].filter(
     ({ task }) =>
       supportsModelTask(model, task) &&
-      inputSlotsForTask(model, task).some((slot) => slot.kind === kind && slot.max > 0),
+      inputSlotsForTask(model, task).some((slot) => slot.kind === kind && slot.max > 0 && task !== "character_swap"),
   );
   if (mode === "video" && matches.some(({ task }) => task === "reference_image")) return "reference_image";
   return matches[0]?.task;
@@ -78,6 +78,7 @@ export function outputItem(asset: EngineAssetView, prompt: string, modelName: st
     title: `${asset.kind.charAt(0).toUpperCase()}${asset.kind.slice(1)} ${MEDIA_CARD_COPY.generation}`,
     prompt,
     kind: asset.kind,
+    durationMs: asset.durationMs,
     category: "Cinematic",
     src: asset.url,
     poster: asset.kind === "image" ? asset.url : undefined,
@@ -181,6 +182,10 @@ export function slots(count: number) {
 
 const REFERENCE_NOUNS: Record<MediaKind, string> = { image: "Image", video: "Video", audio: "Audio" };
 
+export function referenceLabel(kind: MediaKind, number: number) {
+  return `@${REFERENCE_NOUNS[kind]} ${number}`;
+}
+
 /** Reused inputs may be outside the loaded library page. Keep a removable slot
  * and resolve the preview through the authenticated media route. */
 function offPageReference(input: GenerationInputRef, index: number): MediaItem {
@@ -227,7 +232,7 @@ export function referenceEntries(
       asset,
       input,
       kind: asset.kind,
-      label: `@${REFERENCE_NOUNS[asset.kind]} ${counts[asset.kind]}`,
+      label: referenceLabel(asset.kind, counts[asset.kind]),
       index: index + 1,
     };
   });
@@ -280,9 +285,11 @@ const ROLE_HINTS: Record<InputRole, string> = {
 const TASK_ROLE_HINTS: Partial<Record<GenerationTask, Partial<Record<InputRole, string>>>> = {
   reference_image: { reference_image: "Guide the look, subject or style" },
   image_to_image: { reference_image: "Guide the edit" },
+  character_swap: { reference_image: "Use a clear character photo", source_video: "Scene and movement to keep" },
 };
 
-export function slotLabel(_task: GenerationTask, role: InputRole): string {
+export function slotLabel(task: GenerationTask, role: InputRole): string {
+  if (task === "character_swap" && role === "reference_image") return "Your character";
   return ROLE_LABELS[role];
 }
 

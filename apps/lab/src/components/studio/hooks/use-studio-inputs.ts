@@ -14,6 +14,7 @@ export function useStudioInputs(
   resolvedTask: GenerationTask | null,
   presets: MediaItem[],
   { assets, favorites, assetPage, favoritePage, addAsset }: ReturnType<typeof useStudioMedia>,
+  sceneId?: string,
 ) {
   const store = useStore();
   const [inputRefs, setInputs] = useSharedState(inputsAtom);
@@ -21,6 +22,11 @@ export function useStudioInputs(
     if (!resolvedTask) return [];
 
     const slots = inputSlotsForTask(selectedModel, resolvedTask);
+
+    if (sceneId) {
+      const count = resolvedTask === "image_to_image" ? 2 : 1;
+      return slots.map((slot) => (slot.role === "reference_image" ? { ...slot, min: count, max: count } : slot));
+    }
 
     if (resolvedTask === "text_to_video" && supportsModelTask(selectedModel, "reference_image")) {
       const references = inputSlotsForTask(selectedModel, "reference_image").map((slot) => ({
@@ -32,7 +38,7 @@ export function useStudioInputs(
     }
 
     return slots;
-  }, [selectedModel, resolvedTask]);
+  }, [selectedModel, resolvedTask, sceneId]);
 
   const inputs = useMemo(
     () => inputRefs.filter((input) => taskSlots.some((slot) => slot.role === input.role)),

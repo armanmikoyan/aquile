@@ -12,7 +12,14 @@ import { useStudioInputs } from "./use-studio-inputs";
 import type { GenerationTask, StudioTake } from "@/lib/catalog/types";
 import { MAX_ACTIVE_RENDERS, STUDIO_COPY, STUDIO_TASKS, TASK_FIELDS } from "../constants";
 import { readStudioBalance, revalidateUserMedia, submitGeneration } from "../actions";
-import { availableTaskTabs, formatDuration, generationToRender, mergeRenders, resolveGenerationTask } from "../utils";
+import {
+  availableTaskTabs,
+  quoteTotalFor,
+  formatDuration,
+  generationToRender,
+  mergeRenders,
+  resolveGenerationTask,
+} from "../utils";
 import {
   aspectRatioLabel,
   aspectRatiosFor,
@@ -34,7 +41,8 @@ import {
   taskAtom,
 } from "@/lib/generations/draft";
 import { useSharedState } from "@/hooks/use-shared-state";
-import { useGenerationCost } from "./use-generation-cost";
+import { scenePrompt, supportsScene } from "../recreate-selection";
+import { useEditSource } from "./use-edit-source";
 import { syncStudioQuery } from "../studio-query";
 import { useStudioHistory } from "./use-studio-history";
 import { useGenerationPolling } from "./use-generation-polling";
@@ -48,6 +56,7 @@ const EMPTY_TAKES: StudioTake[] = [];
 
 export function useStudio({
   initialMode,
+  sceneId: initialScene,
   models: activeModels,
   selectedModel,
   takes = EMPTY_TAKES,
@@ -62,19 +71,20 @@ export function useStudio({
   initialFavoritesCursor = null,
 }: StudioWorkspaceProps) {
   const store = useStore();
+  const [sceneId, setSceneId] = useState(initialScene);
   const { signIn, user: signedInUser, loading: sessionLoading } = useLoginDraft(initialMode, activeModels);
   const refreshBalance = useRefreshBalance(readStudioBalance);
   const [task, setTaskValue] = useSharedState(taskAtom);
   const [prompt, setPrompt] = useSharedState(promptAtom);
   const [, setModel] = useSharedState(selectedModelAtom);
   const [aspect, setAspect] = useSharedState(aspectRatioAtom);
-  const [duration, setDuration] = useSharedState(durationAtom);
+  const [selectedDuration, setDuration] = useSharedState(durationAtom);
   const [resolution, setResolutionAtom] = useSharedState(resolutionAtom);
   const [audio, setAudio] = useSharedState(audioAtom);
   const caps = selectedModel.capabilities;
   const safeResolution = caps.resolutions.includes(resolution) ? resolution : (caps.resolutions[0] ?? "Original");
   const ratios = caps.aspectRatiosByResolution?.[safeResolution] ?? caps.aspectRatios;
-  const safeAspect = ratios.includes(aspect) ? aspect : (ratios[0] ?? "1:1");
+
   const setInputs = useSetAtom(inputsAtom);
   const [consent, setConsent] = useSharedState(consentAtom);
   const [submission, setSubmission] = useState<StudioSubmission>({ status: "idle" });
@@ -111,8 +121,15 @@ export function useStudio({
 
   const setTask = useCallback(
     (next: GenerationTask | null) => {
+      if (next === task) return;
+      const keepClip =
+        (task === "character_swap" && next === "video_to_video") ||
+        (task === "video_to_video" && next === "character_swap");
+      setSceneId(undefined);
+      if (next === "character_swap") setPrompt(scenePrompt("video"));
+      else if (sceneId || task === "character_swap") setPrompt("");
       setTaskValue(next);
-      setInputs([]);
+      setInputs((current) => (keepClip ? current.filter((input) => input.role === "source_video") : []));
       setConsent(false);
       setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
       setActiveId("");
@@ -134,7 +151,19 @@ export function useStudio({
         : undefined;
       syncStudioQuery(next, nextModel.slug, syncResolution);
     },
-    [activeModels, resolution, selectedModel, setActiveRenderId, setConsent, setInputs, setModel, setTaskValue],
+    [
+      sceneId,
+      task,
+      setPrompt,
+      activeModels,
+      resolution,
+      selectedModel,
+      setActiveRenderId,
+      setConsent,
+      setInputs,
+      setModel,
+      setTaskValue,
+    ],
   );
 
   const resolvedTask = useMemo(() => {
@@ -168,29 +197,49 @@ export function useStudio({
     [activeModels, resolvedTask, resolution, setModel],
   );
 
-  const { inputs, addInput, removeInput, taskSlots } = useStudioInputs(selectedModel, resolvedTask, presets, media);
+  const { inputs, addInput, removeInput, taskSlots } = useStudioInputs(
+    selectedModel,
+    resolvedTask,
+    presets,
+    media,
+    sceneId,
+  );
   const effectiveTask = resolvedTask ? resolveGenerationTask(resolvedTask, inputs) : null;
+  const sourceEdit =
+    (effectiveTask === "video_to_video" || effectiveTask === "character_swap") && caps.videoEditReferences === "source";
+  const sourceId = inputs.find((input) => input.role === "source_video")?.assetId;
+  const clip = useEditSource(sourceEdit ? sourceId : undefined, assets, favorites, presets);
+  const duration = clip.seconds ?? selectedDuration;
+  const ratio = clip.aspect ?? aspect;
+  const safeAspect = ratios.includes(ratio) ? ratio : (ratios[0] ?? "1:1");
   const durationOptions = durationsFor(selectedModel, effectiveTask);
   useEffect(() => {
-    if (durationOptions.length && !durationOptions.includes(duration) && store.get(durationAtom) === duration) {
+    if (
+      clip.seconds === undefined &&
+      durationOptions.length &&
+      !durationOptions.includes(duration) &&
+      store.get(durationAtom) === duration
+    ) {
       setDuration(durationOptions[0]);
     }
-  }, [durationOptions, duration, store, setDuration]);
+  }, [clip.seconds, durationOptions, duration, store, setDuration]);
 
   const taskFields = useMemo(
     () =>
-      resolvedTask
-        ? TASK_FIELDS[resolvedTask]
-        : {
-            prompt: true,
-            inputs: false,
-            aspect: initialMode !== "audio",
-            duration: true,
-            resolution: true,
-            audio: false,
-            consent: false,
-          },
-    [resolvedTask, initialMode],
+      sourceEdit
+        ? { ...TASK_FIELDS.video_to_video, aspect: false, duration: false }
+        : resolvedTask
+          ? TASK_FIELDS[resolvedTask]
+          : {
+              prompt: true,
+              inputs: false,
+              aspect: initialMode !== "audio",
+              duration: true,
+              resolution: true,
+              audio: false,
+              consent: false,
+            },
+    [sourceEdit, resolvedTask, initialMode],
   );
 
   const resetSubmission = useCallback(() => {
@@ -218,6 +267,7 @@ export function useStudio({
 
   const reuseRender = useCallback(
     (render: StudioRender) => {
+      setSceneId(undefined);
       setPrompt(render.prompt);
       setModel(render.modelId);
       setTaskValue(render.settings.task);
@@ -255,20 +305,34 @@ export function useStudio({
     (item) => item.status === "submitting" || item.status === "queued" || item.status === "running",
   ).length;
 
-  const promptRequired = taskFields.prompt && inputs.length === 0 && !taskSlots.some((slot) => slot.min > 0);
+  const promptRequired =
+    taskFields.prompt &&
+    (!!sceneId ||
+      effectiveTask === "character_swap" ||
+      (effectiveTask === "video_to_video" && caps.videoEditReferences === "selectable") ||
+      (inputs.length === 0 && !taskSlots.some((slot) => slot.min > 0)));
   const { checking, unavailable } = useModelAvailability(selectedModel.slug);
   const blocked = catalogPending || checking || unavailable;
-  const cost = useGenerationCost(selectedModel, prompt, safeResolution);
+  const sourceError =
+    clip.seconds !== undefined && !durationOptions.includes(clip.seconds)
+      ? clip.seconds
+        ? "This clip length is unsupported. Choose another clip or model."
+        : "Could not read the clip length. Choose another clip."
+      : null;
+  const cost = {
+    total:
+      clip.pending ||
+      sourceError ||
+      (sceneId && (!supportsScene(selectedModel, initialMode) || inputs[0]?.assetId !== sceneId))
+        ? null
+        : quoteTotalFor(selectedModel, safeResolution, duration, audio, prompt),
+    pending: clip.pending,
+  };
 
   const submit = useCallback(async () => {
     if (submission.status === "submitting" || activeRenderCount >= MAX_ACTIVE_RENDERS) return;
 
     if (sessionLoading || blocked || cost.total === null) return;
-
-    if (!signedInUser) {
-      signIn();
-      return;
-    }
 
     const text = prompt.trim();
     const missingInputs = taskSlots
@@ -277,7 +341,7 @@ export function useStudio({
     const promptMissing = promptRequired && !text;
     const consentMissing = taskFields.consent && !consent;
 
-    if (promptMissing || missingInputs.length > 0 || consentMissing) {
+    if ((signedInUser || sceneId) && (promptMissing || missingInputs.length > 0 || consentMissing)) {
       setValidation((current) => ({
         prompt: promptMissing,
         consent: consentMissing,
@@ -287,6 +351,10 @@ export function useStudio({
       return;
     }
 
+    if (!signedInUser) {
+      signIn();
+      return;
+    }
     setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
     setActiveId("");
 
@@ -337,7 +405,7 @@ export function useStudio({
           ),
         );
         setActiveRenderId((current) => (current === localId ? accepted.id : current));
-        if (store.get(studioDraftAtom) === draft) {
+        if (!sceneId && store.get(studioDraftAtom) === draft) {
           setPrompt("");
           setInputs([]);
           setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
@@ -379,6 +447,7 @@ export function useStudio({
     setRenders,
     setActiveRenderId,
     submission.status,
+    sceneId,
     activeRenderCount,
     prompt,
     initialMode,
@@ -414,6 +483,7 @@ export function useStudio({
   const cssAspect = safeAspect.replace(":", " / ");
 
   return {
+    sceneId,
     prompt,
     setPrompt,
     setModel: changeModel,
@@ -439,6 +509,7 @@ export function useStudio({
     aspect: safeAspect,
     setAspect,
     duration,
+    sourceError,
     durationLabel: formatDuration(duration),
     setDuration,
     resolution: safeResolution,
@@ -466,7 +537,7 @@ export function useStudio({
     catalogPending: blocked,
     unavailable,
     historyPending,
-    activeModels,
+    activeModels: sceneId ? activeModels.filter((model) => supportsScene(model, initialMode)) : activeModels,
     selectedModel,
     aspectOptions: aspectRatiosFor(selectedModel, safeResolution),
     durationOptions,

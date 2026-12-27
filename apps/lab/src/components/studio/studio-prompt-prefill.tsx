@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { promptAtom, resolutionAtom, selectedModelAtom, taskAtom } from "@/lib/generations/draft";
 import { syncStudioQuery } from "@/components/studio/studio-query";
 import { useSharedState } from "@/hooks/use-shared-state";
+import { scenePrompt } from "./recreate-selection";
 import { resolveStudioSelection } from "./studio-selection";
 import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
 
@@ -23,7 +24,8 @@ function PromptPrefill({ models, mode }: { models: readonly ModelOption[]; mode:
 
   useLayoutEffect(() => {
     if (prompt) setPrompt(prompt);
-  }, [prompt, setPrompt]);
+    else if (!restoring && taskSlug === "character_swap") setPrompt((current) => current || scenePrompt("video"));
+  }, [prompt, restoring, taskSlug, setPrompt]);
 
   useLayoutEffect(() => {
     if (restoring) return;

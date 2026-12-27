@@ -286,6 +286,60 @@ describe("studio generation submit", () => {
     expect(screen.queryByRole("button", { name: "Remove generation" })).not.toBeInTheDocument();
   });
 
+  it("requires a separate character and submits the scene before the character", async () => {
+    const store = createStore();
+    setSearchParams("recreate=example");
+    const scene = testMediaItems[1]!;
+    const character = testMediaItems[3]!;
+    const draft = recreateSelection(
+      "image",
+      testModels.filter((model) => model.capabilities.modes.includes("image")),
+      new URLSearchParams("recreate=example"),
+      undefined,
+      { id: scene.id, kind: "image", width: 1024, height: 1024, durationMs: null, aspectRatio: "1:1" },
+    );
+    expect(draft?.sceneId).toBe(scene.id);
+    store.set(
+      shellChromeAtom,
+      Promise.resolve({
+        studio: { ...EMPTY_APP_SHELL_CHROME.studio, models: testModels, presets: [scene, character] },
+      }),
+    );
+    await act(async () => {
+      render(
+        <Provider store={store}>
+          <TooltipProvider>
+            <Suspense fallback={null}>
+              <StudioRoute
+                mode="image"
+                initialModels={testModels}
+                recreation={draft}
+                initialSelection={draft}
+                historyPromise={Promise.resolve({ owner: "user-1", history: [], cursor: null })}
+              />
+            </Suspense>
+          </TooltipProvider>
+        </Provider>,
+      );
+    });
+    const button = screen.getByRole("button", { name: GENERATE.image });
+    await userEvent.click(button);
+    expect(submitGenerationMock).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: /Add reference: Your character/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByRole("button", { name: scene.title })).toBeNull();
+    await userEvent.click(within(dialog).getByRole("button", { name: character.title }));
+    await userEvent.click(button);
+    expect(submitGenerationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        prompt: draft!.prompt,
+        inputs: [
+          { assetId: scene.id, role: "reference_image" },
+          { assetId: character.id, role: "reference_image" },
+        ],
+      }),
+    );
+  });
   it("restores a saved clip into Studio without submitting or carrying consent", async () => {
     const store = createStore();
     store.set(consentAtom, true);

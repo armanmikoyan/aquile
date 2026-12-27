@@ -1,62 +1,128 @@
 import { durationsFor } from "@/lib/catalog/options";
 import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
 import type { EngineGenerationView, GenerationInputRef } from "@/lib/generations/types";
+import type { EngineAsset } from "@/lib/media/types";
+import { aspectLabel } from "@/lib/site/utils";
 import { resolveStudioSelection } from "./studio-selection";
-import { inputSlotsForTask, taskForAttachment } from "./utils";
+import { inputSlotsForTask, referenceLabel, resolveGenerationTask } from "./utils";
 
-type Source = Pick<EngineGenerationView, "prompt" | "modelId" | "settings" | "inputs">;
+type Source = Pick<EngineGenerationView, "prompt" | "modelId" | "settings" | "inputs"> &
+  Partial<Pick<EngineGenerationView, "output">>;
+type Attachment = Pick<EngineAsset, "id" | "kind" | "aspectRatio" | "width" | "height" | "durationMs">;
 
-/** Only IDs and supported settings cross into the draft. Never reuse signed URLs, consent or a previous quote. */
+function sourceResolution(asset: Attachment) {
+  if (!asset.width || !asset.height) return;
+  if (asset.kind === "video") return `${Math.min(asset.width, asset.height)}p`;
+  if (asset.kind === "image") return `${Math.round(Math.max(asset.width, asset.height) / 1024)}K`;
+}
+
+export function supportsScene(model: ModelOption, mode: GenerationMode) {
+  const task = mode === "video" ? "character_swap" : "image_to_image";
+  if (mode === "audio" || !model.capabilities.tasks.includes(task)) return false;
+  const slots = inputSlotsForTask(model, task);
+  return (
+    (mode === "image" || slots.some((slot) => slot.role === "source_video")) &&
+    slots.some((slot) => slot.role === "reference_image" && slot.max >= (mode === "video" ? 1 : 2))
+  );
+}
+
+export function scenePrompt(mode: GenerationMode) {
+  const scene = referenceLabel(mode, 1);
+  const character = referenceLabel("image", mode === "video" ? 1 : 2);
+  const details = mode === "video" ? "action, timing, camera movement" : "pose, framing";
+  return `Replace the main subject in ${scene} with the character from ${character}. Preserve the original ${details}, lighting and background. Keep the character’s face and clothing consistent.`;
+}
+
+/** Only verified media IDs enter the draft. Never copy signed URLs, consent or a previous quote. */
 export function recreateSelection(
   mode: GenerationMode,
   models: readonly ModelOption[],
   query: URLSearchParams,
   source?: Source,
-  uploadId?: string,
+  attachment?: Attachment,
 ) {
   const generation = source?.settings?.mode === mode ? source : undefined;
-  const settings = generation?.settings;
+  const settings = generation?.output?.url && mode !== "audio" ? undefined : generation?.settings;
   const example = query.get("recreate") === "example";
   const name = example ? query.get("model") : null;
-  const original = uploadId
-    ? models.find((m) => taskForAttachment(m, mode, mode))
-    : models.find((m) => (generation ? m.id === generation.modelId : m.slug === name || m.displayName === name));
+  const original = models.find((m) =>
+    generation ? m.id === generation.modelId : m.slug === name || m.displayName === name,
+  );
+  const output = generation?.output;
+  const asset =
+    attachment?.kind === mode
+      ? attachment
+      : output?.url && output.kind === mode && mode !== "audio"
+        ? output
+        : undefined;
+  const ratio = settings?.aspectRatio ?? asset?.aspectRatio ?? (example ? query.get("aspect") : null);
+  const aspectRequest = ratio ? aspectLabel(ratio) : null;
+  const seconds =
+    settings?.durationSeconds ??
+    (mode === "video" && asset?.durationMs
+      ? Math.round(asset.durationMs / 1000)
+      : example
+        ? Number(query.get("duration"))
+        : 0);
+
+  const sceneId = asset && mode !== "audio" ? asset.id : undefined;
+  const editTask = mode === "video" ? "character_swap" : "image_to_image";
+  const editors = sceneId ? models.filter((model) => supportsScene(model, mode)) : [];
+  if (sceneId && !editors.length) return null;
+  const requested = sceneId
+    ? (editors.find(
+        (model) =>
+          (!seconds || durationsFor(model, editTask).includes(seconds)) &&
+          (!aspectRequest || model.capabilities.aspectRatios.includes(aspectRequest)),
+      ) ?? editors[0])
+    : original;
+  const task = sceneId
+    ? editTask
+    : settings?.task && generation
+      ? resolveGenerationTask(settings.task, generation.inputs)
+      : undefined;
+  const resolution = settings?.resolution ?? (asset ? sourceResolution(asset) : undefined);
   const params = new URLSearchParams();
-  if (original) params.set("model", original.slug);
-  const task = uploadId && original ? taskForAttachment(original, mode, mode) : settings?.task;
+  if (requested) params.set("model", requested.slug);
   if (task) params.set("task", task);
-  const resolution = settings?.resolution;
   if (resolution) params.set("resolution", resolution);
   const base = resolveStudioSelection(mode, models, params);
   if (!base) return null;
   const model = models.find((m) => m.id === base.modelId)!;
   const caps = model.capabilities;
-  const chosenResolution = base.resolution ?? caps.resolutions[0] ?? "Original";
+  const chosenResolution =
+    base.resolution ??
+    caps.resolutions.find((value) => value.toLowerCase() === resolution?.toLowerCase()) ??
+    caps.resolutions[0] ??
+    "Original";
   const ratios = caps.aspectRatiosByResolution?.[chosenResolution] ?? caps.aspectRatios;
-  const ratio = settings?.aspectRatio ?? (example ? query.get("aspect") : null);
-  const aspect = ratio && ratios.includes(ratio) ? ratio : (ratios[0] ?? "1:1");
-  const seconds = settings?.durationSeconds ?? (example ? Number(query.get("duration")) : 0);
+  const aspect = aspectRequest && ratios.includes(aspectRequest) ? aspectRequest : (ratios[0] ?? "1:1");
   const duration = seconds && durationsFor(model, base.task).includes(seconds) ? seconds : base.duration;
   const slots = base.task ? inputSlotsForTask(model, base.task) : [];
   const inputs: GenerationInputRef[] = [];
-  if (uploadId) {
+  let prompt = generation?.prompt ?? (example ? (query.get("prompt") ?? "") : "");
+  if (asset) {
     const slot = slots.find((s) => s.kind === mode && s.max > 0);
-    if (slot) inputs.push({ assetId: uploadId, role: slot.role });
+    if (slot) {
+      inputs.push({ assetId: asset.id, role: slot.role });
+      const label = referenceLabel(mode, 1);
+      if (sceneId) prompt = scenePrompt(mode);
+      else if (!prompt.includes(label)) prompt = `${label} ${prompt}`.trimEnd();
+    }
   }
-  for (const input of generation?.inputs ?? []) {
+  for (const input of sceneId ? [] : (generation?.inputs ?? [])) {
     const slot = slots.find((s) => s.role === input.role && s.kind === input.kind);
     if (!slot || !input.url || inputs.filter((i) => i.role === slot.role).length >= slot.max) continue;
     inputs.push({ assetId: input.assetId, role: slot.role });
   }
   const audio = settings ? caps.audio && settings.audio : base.audio;
-  const missingSource = !example && !generation && !uploadId;
-  const missingInputs = inputs.length !== (uploadId ? 1 : (generation?.inputs.length ?? 0));
+  const missingSource = !generation && !asset && (!example || query.has("source"));
+  const missingInputs = inputs.length !== (asset ? 1 : (generation?.inputs.length ?? 0));
   const changed =
-    !original ||
-    original.id !== base.modelId ||
+    (!sceneId && generation && original?.id !== base.modelId) ||
     (task && task !== base.task) ||
-    (resolution && resolution !== chosenResolution) ||
-    (ratio && ratio !== aspect) ||
+    (settings?.resolution && settings.resolution.toLowerCase() !== chosenResolution.toLowerCase()) ||
+    (aspectRequest && ratios.length && aspectRequest !== aspect) ||
     (seconds && seconds !== duration) ||
     (settings && audio !== settings.audio);
   const warning = missingSource
@@ -68,6 +134,7 @@ export function recreateSelection(
         : null;
   return {
     ...base,
+    sceneId,
     key: query.toString(),
     resolution: chosenResolution,
     aspect,
@@ -75,6 +142,6 @@ export function recreateSelection(
     audio,
     inputs,
     warning,
-    prompt: generation?.prompt ?? (example ? (query.get("prompt") ?? "") : ""),
+    prompt,
   };
 }

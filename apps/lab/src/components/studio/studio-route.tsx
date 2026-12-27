@@ -76,9 +76,22 @@ function RestoreDraft({ draft }: { draft: NonNullable<StudioRouteProps["recreati
     </div>
   );
 }
-export function StudioRoute({ recreation, mode, initialModels, initialSelection, historyPromise }: StudioRouteProps) {
+export function StudioRoute({
+  recreationPreset,
+  recreation,
+  mode,
+  initialModels,
+  initialSelection,
+  historyPromise,
+}: StudioRouteProps) {
   const { hydrated, studio } = useStudioShell();
   const models = studio?.models ?? initialModels;
+  const presets = useMemo(() => {
+    const items = studio?.presets ?? [];
+    return recreationPreset && !items.some((item) => item.id === recreationPreset.id)
+      ? [recreationPreset, ...items]
+      : items;
+  }, [studio?.presets, recreationPreset]);
   const pageAtom = useMemo(() => unwrap(atom(() => historyPromise)), [historyPromise]);
   const history = useAtomValue(pageAtom);
   const page = hydrated ? history : undefined;
@@ -113,11 +126,13 @@ export function StudioRoute({ recreation, mode, initialModels, initialSelection,
       {!hydrated && initialSelection && <InitialDraft recreation={recreation} initialSelection={initialSelection} />}
       {recreation && <RestoreDraft key={recreation.key} draft={recreation} />}
       <Studio
-        key={`${mode}:${account}`}
+        key={`${mode}:${account}:${recreation?.key ?? ""}`}
+        sceneId={recreation?.sceneId}
+        openControls={!!recreation}
         initialMode={mode}
         models={models}
         takes={studio?.takes[mode]}
-        presets={studio?.presets}
+        presets={presets}
         catalogPending={!studio}
         historyPending={!page}
         initialGenerations={generations}

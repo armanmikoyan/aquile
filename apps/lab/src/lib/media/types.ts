@@ -28,6 +28,7 @@ export type MediaItem = {
   model: string;
   cost: number;
   duration?: string;
+  durationMs?: number | null;
   /** Display copy such as `12 min ago`; explore seeds carry this, not a timestamp. */
   createdAt: string;
   /** ISO upload time, set for account assets so the grid can group them by day. */

@@ -189,7 +189,7 @@ describe("studio", () => {
     const unavailableRows = within(dialog).getAllByRole("button", { name: /Text Only Image/ });
     for (const row of unavailableRows) {
       expect(row).toBeDisabled();
-      expect(within(row).getByText("Uncapable")).toBeInTheDocument();
+      expect(within(row).queryByText("Uncapable")).not.toBeInTheDocument();
     }
     expect(within(dialog).getByRole("button", { name: /Aquile Image 2/ })).toBeEnabled();
     await userEvent.hover(unavailableRows[0]);
