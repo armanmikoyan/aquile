@@ -11,6 +11,7 @@ export function ExploreToolbar({ kind, onKindChange, counts }: ExploreToolbarPro
   return (
     <div className="py-2 sm:py-3">
       <SegmentedTabs
+        compact
         value={kind}
         onValueChange={onKindChange}
         options={options}

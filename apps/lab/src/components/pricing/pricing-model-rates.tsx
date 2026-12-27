@@ -52,6 +52,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
 
       <div className="mt-3 flex flex-col gap-2 sm:mt-5 sm:flex-row sm:items-center sm:justify-between">
         <SegmentedTabs
+          compact
           value={filter}
           onValueChange={handleFilterChange}
           options={MODEL_FILTERS}
