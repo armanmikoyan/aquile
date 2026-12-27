@@ -3,17 +3,20 @@ import { describe, expect, it, vi } from "vitest";
 import { StudioPreviewEmpty } from "./studio-preview-empty";
 
 describe("StudioPreviewEmpty", () => {
-  it("pairs each image with its prompt and pauses on selection", () => {
+  it("pairs each image with its prompt and restarts rotation after selection", () => {
     vi.useFakeTimers();
     try {
       render(<StudioPreviewEmpty mode="image" task="text_to_image" />);
       expect(screen.getByText(/astronaut in orange/)).toBeVisible();
       act(() => vi.advanceTimersByTime(4000));
       expect(screen.getByText(/glass villa/)).toBeVisible();
+      act(() => vi.advanceTimersByTime(3000));
       fireEvent.click(screen.getByRole("button", { name: "Example 3" }));
-      act(() => vi.advanceTimersByTime(4000));
+      act(() => vi.advanceTimersByTime(3999));
       expect(screen.getByText(/fashion portrait/)).toBeVisible();
-      expect(screen.getByRole("button", { name: "Play walkthrough" })).toBeVisible();
+      expect(screen.getAllByRole("button")).toHaveLength(3);
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByText(/astronaut in orange/)).toBeVisible();
     } finally {
       vi.useRealTimers();
     }

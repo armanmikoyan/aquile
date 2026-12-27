@@ -19,6 +19,12 @@ export function useImageGuide(duration: number, interval = 60) {
   const [paused, setPaused] = useState(false);
   const [tick, setTick] = useState(0);
 
+  const [selection, setSelection] = useState(0);
+  function select(index: number) {
+    setTick(index);
+    setSelection((value) => value + 1);
+  }
+
   useEffect(() => {
     if (paused || reduced || !stage.current) return;
     let visible = true;
@@ -44,7 +50,7 @@ export function useImageGuide(duration: number, interval = 60) {
       observer?.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [duration, interval, paused, reduced]);
+  }, [duration, interval, paused, reduced, selection]);
 
-  return { stage, paused, reduced, setPaused, setTick, toggle: () => setPaused((value) => !value), frame: tick };
+  return { stage, paused, reduced, setPaused, select, toggle: () => setPaused((value) => !value), frame: tick };
 }

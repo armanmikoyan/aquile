@@ -27,54 +27,38 @@ function Playback({ paused, toggle }: { paused: boolean; toggle: () => void }) {
 }
 
 function Examples() {
-  const { stage, paused, reduced, toggle, frame, setTick, setPaused } = useImageGuide(examples.length, 4000);
+  const { stage, frame, select } = useImageGuide(examples.length, 4000);
   return (
     <section ref={stage}>
-      <div className="relative isolate aspect-[1.75] overflow-hidden rounded-xl bg-background @sm:aspect-[2.1]">
+      <div className="relative isolate aspect-[1.75] overflow-hidden rounded-xl @sm:aspect-[2.1]">
         {examples.map(([src, prompt], index) => {
           const side = ((index - frame + 4) % 3) - 1;
           return (
-            <Image
-              width={623}
-              height={414}
-              unoptimized
+            <button
+              type="button"
               key={src}
-              src={path + src + ".webp"}
-              alt={prompt}
-              aria-hidden={side !== 0}
-              className="absolute left-[24%] top-[9%] h-[82%] w-[52%] rounded-xl object-cover shadow-xl motion-safe:transition-[transform,filter] motion-safe:duration-700"
+              onClick={() => select(index)}
+              aria-label={"Example " + (index + 1)}
+              aria-pressed={side === 0}
+              className="absolute left-[24%] top-[9%] h-[82%] w-[52%] cursor-pointer overflow-hidden rounded-xl border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-brand motion-safe:transition-[transform,filter] motion-safe:duration-700"
               style={{
-                objectPosition: src === "astronaut" ? "center top" : "center",
                 zIndex: side ? 0 : 1,
                 transform:
                   "translateX(" + side * 43 + "%) rotate(" + side * 7 + "deg) scale(" + (side ? 0.78 : 1) + ")",
                 filter: side ? "brightness(.55)" : "none",
               }}
-            />
+            >
+              <Image
+                fill
+                unoptimized
+                src={path + src + ".webp"}
+                alt={prompt}
+                className="object-cover"
+                style={{ objectPosition: src === "astronaut" ? "center top" : "center" }}
+              />
+            </button>
           );
         })}
-        {!reduced && <Playback paused={paused} toggle={toggle} />}
-      </div>
-      <div className="flex justify-center">
-        {examples.map(([name], index) => (
-          <button
-            type="button"
-            key={name}
-            onClick={() => {
-              setTick(index);
-              setPaused(true);
-            }}
-            aria-label={"Example " + (index + 1)}
-            aria-pressed={frame === index}
-            className="grid size-9 place-items-center"
-          >
-            <span
-              className={
-                frame === index ? "h-1.5 w-5 rounded-full bg-brand" : "size-1.5 rounded-full bg-muted-foreground/50"
-              }
-            />
-          </button>
-        ))}
       </div>
       <p className="mx-auto min-h-[4.5em] max-w-md text-label text-muted-foreground">“{examples[frame][1]}”</p>
     </section>
