@@ -16,8 +16,8 @@ export function MediaCardOverlay({ item, showRecreate, loaded, favorite, onFavor
       {prompt ? (
         <Button
           asChild
-          variant="subtle"
-          className="absolute bottom-2 inset-x-2 z-10 bg-brand/75 text-brand-foreground backdrop-blur-md hover:bg-brand/90 hover:text-brand-foreground opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:none)]:hidden"
+          variant="line"
+          className="absolute bottom-2 inset-x-2 z-10 bg-brand/10 text-brand backdrop-blur-lg hover:bg-brand/20 hover:text-brand opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:none)]:hidden"
         >
           <Link href={rebuildHref(item, prompt)}>
             <ArrowCounterClockwiseIcon aria-hidden />
