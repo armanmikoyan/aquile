@@ -16,6 +16,7 @@ export function MediaCard({
   fill = false,
   priority = false,
   skeleton = true,
+  showRecreate,
   favorite,
   onFavoriteChange,
 }: MediaCardProps) {
@@ -37,7 +38,13 @@ export function MediaCard({
           onClick={() => openMedia(item, { favorite })}
           className="absolute inset-0 z-[1] cursor-zoom-in rounded-xl focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-inset focus-visible:outline-none"
         />
-        <MediaCardOverlay item={item} loaded={loaded} favorite={favorite} onFavoriteChange={onFavoriteChange} />
+        <MediaCardOverlay
+          showRecreate={showRecreate}
+          item={item}
+          loaded={loaded}
+          favorite={favorite}
+          onFavoriteChange={onFavoriteChange}
+        />
       </div>
     </article>
   );

@@ -74,6 +74,7 @@ export function ExploreResults({
                           className="h-full"
                         >
                           <MediaCard
+                            showRecreate
                             item={item}
                             fill
                             className="h-full max-lg:rounded-sm"

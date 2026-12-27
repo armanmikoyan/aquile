@@ -134,7 +134,7 @@ describe("assets", () => {
     expect(selected.lastElementChild).toHaveClass("text-brand", "ml-auto");
   });
 
-  it("offers Recreate only for assets with a real prompt", () => {
+  it("keeps Recreate off personal asset tiles", () => {
     const asset = assetItems.find((item) => item.kind === "image")!;
     render(
       <Assets
@@ -144,7 +144,7 @@ describe("assets", () => {
         ]}
       />,
     );
-    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute("href", "/create/image?prompt=sun+%26+sea");
+    expect(screen.queryByRole("link", { name: "Recreate" })).not.toBeInTheDocument();
   });
 
   it("keeps the favorite button hidden until the media is ready", () => {

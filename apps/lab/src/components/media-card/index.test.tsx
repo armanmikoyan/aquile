@@ -10,6 +10,12 @@ import { MediaViewerProvider } from "@/components/media-viewer";
 const item = testMediaItems.find((entry) => entry.kind === "image")!;
 
 describe("media card", () => {
+  it("links the Explore action to the original prompt", () => {
+    render(<MediaCard item={{ ...item, prompt: "sun & sea" }} showRecreate />);
+    fireEvent.load(screen.getByRole("img", { name: item.title }));
+    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute("href", "/create/image?prompt=sun+%26+sea");
+  });
+
   it("keeps the card to one skeleton until the media is ready", () => {
     const { container } = render(<MediaCard item={item} />);
 

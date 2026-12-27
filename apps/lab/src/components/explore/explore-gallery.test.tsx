@@ -70,7 +70,7 @@ describe("explore gallery", () => {
     expect(counter()).toHaveTextContent(/\(image\)/);
   });
 
-  it("opens the image tab directly from the homepage link", () => {
+  it("opens the image tab and updates the URL on switch", async () => {
     setSearchParams("kind=image");
     try {
       render(
@@ -79,6 +79,8 @@ describe("explore gallery", () => {
         </ExploreKindProvider>,
       );
       expect(screen.getByRole("tab", { name: /^Image/ })).toHaveAttribute("aria-selected", "true");
+      await userEvent.click(screen.getByRole("tab", { name: /^Video/ }));
+      expect(new URLSearchParams(location.search).get("kind")).toBe("video");
     } finally {
       setSearchParams("");
     }

@@ -1,10 +1,5 @@
 "use client";
 
-import { Link } from "@/components/link";
-import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/ssr";
-import { cleanPrompt, rebuildHref } from "@/components/media-viewer/recreate";
-import { MEDIA_VIEWER_COPY } from "@/components/media-viewer/constants";
-import { Button } from "@/ui/button";
 import { assetKey } from "@/lib/media/utils";
 import { useState } from "react";
 import { cn } from "cn";
@@ -15,7 +10,6 @@ import { useMediaLoaded } from "@/components/media-cache";
 import type { AssetTileProps } from "./types";
 
 export function AssetTile({ asset, favorite, onFavoriteChange, onSelect }: AssetTileProps) {
-  const prompt = cleanPrompt(asset.prompt).trim();
   const remembered = useMediaLoaded(assetKey(asset));
 
   const { openMedia } = useMediaViewer();
@@ -52,14 +46,6 @@ export function AssetTile({ asset, favorite, onFavoriteChange, onSelect }: Asset
           </div>
         ) : null}
       </div>
-      {!onSelect && prompt ? (
-        <Button asChild variant="subtle" className="mt-1.5 w-full">
-          <Link href={rebuildHref(asset, prompt)}>
-            <ArrowCounterClockwiseIcon aria-hidden />
-            {MEDIA_VIEWER_COPY.recreate}
-          </Link>
-        </Button>
-      ) : null}
     </div>
   );
 }

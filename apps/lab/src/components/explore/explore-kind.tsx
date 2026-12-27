@@ -23,5 +23,11 @@ export function useExploreKind(defaultKind: MediaFilter) {
   const shared = useContext(ExploreKind);
   const local = useState(defaultKind);
   const [kind, setKind] = shared ?? local;
-  return [kind ?? defaultKind, setKind] as const;
+  function select(next: MediaFilter) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("kind", next);
+    window.history.replaceState(null, "", url);
+    setKind(next);
+  }
+  return [kind ?? defaultKind, select] as const;
 }

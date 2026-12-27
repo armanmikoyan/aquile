@@ -45,7 +45,7 @@ export function HomeMediaTile({ item, sizes = HOME_POSTER_SIZES, className, rati
       onClick={() => openMedia(item)}
       style={tileAspect ? { aspectRatio: tileAspect } : undefined}
       className={cn(
-        "group relative block cursor-zoom-in focus-visible:ring-2 focus-visible:ring-brand w-full overflow-hidden rounded-sm sm:rounded-xl",
+        "group relative block cursor-pointer focus-visible:ring-2 focus-visible:ring-brand w-full overflow-hidden rounded-sm sm:rounded-xl",
         className,
       )}
     >
