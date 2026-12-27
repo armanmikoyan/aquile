@@ -1,3 +1,4 @@
+import { collectionItems } from "../collection";
 import type { SiteEntries } from "../types";
 import { SHOWCASE_ITEMS } from "../showcase";
 
@@ -10,6 +11,7 @@ export const home = {
     [SHOWCASE_ITEMS.cashOut, SHOWCASE_ITEMS.orangeRoom, SHOWCASE_ITEMS.sunsetRider],
   ],
   imageItems: [
+    ...collectionItems,
     SHOWCASE_ITEMS.astronautOrbit,
     SHOWCASE_ITEMS.tigerCityRun,
     SHOWCASE_ITEMS.nuclearSelfie,

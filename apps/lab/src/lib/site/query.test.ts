@@ -58,3 +58,16 @@ it("distinguishes permanent media, signed URLs and failed reads", async () => {
   await getSite("home");
   expect(cacheLife).toHaveBeenLastCalledWith("seconds");
 });
+
+it("publishes the ten home stills in Explore with matching image metadata", () => {
+  const ids = SITE_ENTRIES.home!.imageItems.slice(0, 10).map((item) => item.assetId);
+  expect(new Set(ids).size).toBe(10);
+  const publicMedia = publicAssets("media.example.com");
+  for (const id of ids) {
+    expect(SITE_ENTRIES.explore!.items.some((item) => item.assetId === id && item.kind === "image")).toBe(true);
+    const asset = publicMedia[id];
+    expect(asset.kind).toBe("image");
+    const [w, h] = asset.aspectRatio!.split(":").map(Number);
+    expect(asset.width! / asset.height!).toBeCloseTo(w / h, 2);
+  }
+});

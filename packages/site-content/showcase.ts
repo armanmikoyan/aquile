@@ -1,3 +1,4 @@
+import { collectionItems } from "./collection";
 import { ASSET_IDS } from "./assets/ids";
 
 export const SHOWCASE_ITEMS = {
@@ -435,6 +436,7 @@ const EXPLORE_VIDEO_ITEMS = [
 ];
 
 const EXPLORE_IMAGE_ITEMS = [
+  ...collectionItems,
   SHOWCASE_ITEMS.freediver,
   SHOWCASE_ITEMS.shibuya,
   SHOWCASE_ITEMS.marcoValdez,
