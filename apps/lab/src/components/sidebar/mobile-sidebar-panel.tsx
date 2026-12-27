@@ -14,7 +14,7 @@ export function MobileSidebarPanel({ panelRef, overlayRef, onClose, config, bala
         aria-hidden="true"
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 size-full cursor-default bg-background/55 backdrop-blur-sm"
+        className="absolute inset-0 size-full bg-background/55 backdrop-blur-sm"
       />
 
       <div
