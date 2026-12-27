@@ -134,16 +134,29 @@ describe("assets", () => {
     expect(selected.lastElementChild).toHaveClass("text-brand", "ml-auto");
   });
 
-  it("keeps the kind badge hidden until the media is ready", () => {
+  it("offers Recreate only for assets with a real prompt", () => {
+    const asset = assetItems.find((item) => item.kind === "image")!;
+    render(
+      <Assets
+        assets={[
+          { ...asset, prompt: "sun & sea" },
+          { ...asset, id: "upload", prompt: "image/png" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute("href", "/create/image?prompt=sun+%26+sea");
+  });
+
+  it("keeps the favorite button hidden until the media is ready", () => {
     const asset = assetItems.find((item) => item.kind === "image")!;
     const { container } = render(<Assets assets={[asset]} />);
 
     expect(container.querySelector("[data-media-skeleton]")).not.toBeNull();
-    expect(screen.queryByRole("img", { name: "Image" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add to favorites" })).not.toBeInTheDocument();
 
     fireEvent.load(screen.getByRole("img", { name: asset.title }));
 
-    expect(screen.getByRole("img", { name: "Image" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add to favorites" })).toBeInTheDocument();
   });
 
   it("keeps an asset loaded after leaving and returning to its filter", async () => {
@@ -152,20 +165,19 @@ describe("assets", () => {
       origin: index % 2 === 0 ? ("generated" as const) : ("uploaded" as const),
     }));
     const asset = origins.find((item) => item.origin === "generated")!;
-    const label = asset.kind === "video" ? "Video" : "Image";
 
     render(<Assets assets={origins} />);
     fireEvent.load(screen.getByRole("img", { name: asset.title }));
 
     const card = screen.getByRole("img", { name: asset.title }).closest(".group")!;
-    expect(within(card as HTMLElement).getByRole("img", { name: label })).toBeInTheDocument();
+    expect(within(card as HTMLElement).getByRole("button", { name: "Add to favorites" })).toBeInTheDocument();
 
     await chooseSource("Uploaded");
     expect(screen.queryByRole("img", { name: asset.title })).not.toBeInTheDocument();
 
     await chooseSource("Generated");
     const restored = screen.getByRole("img", { name: asset.title }).closest(".group")!;
-    expect(within(restored as HTMLElement).getByRole("img", { name: label })).toBeInTheDocument();
+    expect(within(restored as HTMLElement).getByRole("button", { name: "Add to favorites" })).toBeInTheDocument();
   });
 
   it("keeps an asset loaded after the page unmounts and remounts", () => {
@@ -173,21 +185,21 @@ describe("assets", () => {
     const first = render(<Assets assets={[asset]} />);
 
     fireEvent.load(screen.getByRole("img", { name: asset.title }));
-    expect(screen.getByRole("img", { name: "Image" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add to favorites" })).toBeInTheDocument();
 
     first.unmount();
     render(<Assets assets={[asset]} />);
 
-    expect(screen.getByRole("img", { name: "Image" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add to favorites" })).toBeInTheDocument();
   });
 
-  it("reveals the kind badge when the media cannot load", () => {
+  it("reveals the favorite button when the media cannot load", () => {
     const asset = assetItems.find((item) => item.kind === "image")!;
 
     render(<Assets assets={[asset]} />);
     fireEvent.error(screen.getByRole("img", { name: asset.title }));
 
-    expect(screen.getByRole("img", { name: "Image" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add to favorites" })).toBeInTheDocument();
   });
 
   it("renders a matching loading skeleton", () => {
@@ -206,10 +218,9 @@ describe("assets", () => {
     expect(screen.getByText("No assets yet")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Generate a video/ })).toHaveAttribute("href", "/create/video");
     expect(screen.getByRole("link", { name: /Generate an image/ })).toHaveAttribute("href", "/create/image");
-    for (const image of screen.getAllByRole("img")) fireEvent.load(image);
 
     expect(screen.getByText("Trending now")).toBeInTheDocument();
-    expect(screen.getAllByRole("img", { name: "Video" })).toHaveLength(3);
+    expect(screen.queryByRole("img", { name: "Video" })).not.toBeInTheDocument();
     expect(screen.getAllByRole("link").filter((link) => link.getAttribute("href")?.includes("prompt="))).toHaveLength(
       3,
     );

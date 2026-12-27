@@ -30,13 +30,7 @@ export function MediaCard({
         className={cn("relative w-full overflow-hidden", fill ? "h-full" : "aspect-3/4")}
         style={!fill && aspect ? { aspectRatio: aspect } : undefined}
       >
-        <MediaCardMedia
-          item={item}
-          priority={priority}
-          skeleton={skeleton}
-          loaded={loaded}
-          onError={() => setFailed(true)}
-        />
+        <MediaCardMedia item={item} priority={priority} skeleton={skeleton} onError={() => setFailed(true)} />
         <button
           type="button"
           aria-label={`View ${item.title}`}

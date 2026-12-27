@@ -30,7 +30,7 @@ describe("media card", () => {
     expect(screen.queryByText(item.model)).not.toBeInTheDocument();
     expect(screen.queryByText("Remix")).not.toBeInTheDocument();
     expect(screen.queryByText("Details")).not.toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Image" })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "Image" })).not.toBeInTheDocument();
   });
 
   it("reveals the card when the media fails", () => {

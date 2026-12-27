@@ -33,11 +33,11 @@ import { DialogDescription, DialogTitle } from "@/ui/dialog";
 import { getAssetGeneration } from "@/lib/media/client";
 import { removeAsset } from "./actions";
 import { useMarkAssetRemoved } from "./removed";
+import { cleanPrompt, rebuildHref } from "./recreate";
 import { MEDIA_VIEWER_COPY } from "./constants";
 import type { AssetGeneration, MediaInfoProps } from "./types";
 import type { MediaItem, MediaKind } from "@/lib/media/types";
 
-const MIME_TYPE = /^[\w.+-]+\/[\w.+-]+$/;
 const KIND_NOUNS: Record<MediaKind, string> = { image: "Image", video: "Video", audio: "Audio" };
 
 type ViewerReference = {
@@ -70,12 +70,6 @@ function ReferenceThumb({ reference }: { reference: ViewerReference }) {
       ) : null}
     </div>
   );
-}
-
-function cleanPrompt(prompt: string): string {
-  const trimmed = prompt.trim();
-
-  return MIME_TYPE.test(trimmed) ? "" : prompt;
 }
 
 function referenceItem(input: AssetGeneration["inputs"][number], label: string): MediaItem {
@@ -114,16 +108,6 @@ function buildReferences(generation: AssetGeneration | null): ViewerReference[] 
 
     return [{ label, role: input.role, asset: referenceItem(input, label) }];
   });
-}
-
-function rebuildHref(item: MediaInfoProps["item"], prompt: string) {
-  const params = new URLSearchParams();
-
-  if (prompt.trim()) params.set("prompt", prompt.trim());
-
-  const query = params.toString();
-
-  return `/create/${item.kind}${query ? `?${query}` : ""}`;
 }
 
 function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {

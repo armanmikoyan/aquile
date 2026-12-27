@@ -3,7 +3,6 @@
 import { ArrowUpRightIcon as ArrowUpRight, FilmSlateIcon as Clapperboard, ImageIcon } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
-import { MediaKindBadge } from "@/components/media-card/media-kind-badge";
 import type { MediaItem } from "@/lib/media/types";
 import { Button } from "@/ui/button";
 import { EmptyState, MediaIllustration } from "@/ui/empty-state";
@@ -26,7 +25,6 @@ function TrendingMedia({ item }: { item: MediaItem }) {
         className="motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
       />
       <div className="absolute inset-0 bg-linear-to-t from-background via-background/65 to-transparent" />
-      <MediaKindBadge kind={item.kind} className="absolute right-3 top-3" />
     </div>
   );
 }

@@ -20,7 +20,6 @@ export type MediaCardItemProps = {
 export type MediaCardMediaProps = MediaCardItemProps & {
   priority: boolean;
   skeleton?: boolean;
-  loaded: boolean;
   onError: () => void;
 };
 

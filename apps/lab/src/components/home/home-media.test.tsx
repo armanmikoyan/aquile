@@ -1,3 +1,5 @@
+const openMedia = vi.hoisted(() => vi.fn());
+vi.mock("@/components/media-viewer", () => ({ useMediaViewer: () => ({ openMedia }) }));
 import { Home } from "./index";
 import { IMAGE_GRID_CELLS, VIDEO_GRID_CELLS } from "./constants";
 import "@/test/setup/media";
@@ -5,7 +7,7 @@ import "@/test/mocks/session";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createStore, Provider } from "jotai";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { EMPTY_APP_SHELL_CHROME, shellChromeAtom, type AppShellChrome } from "@/components/shell/state";
 import { studioModels } from "@/lib/catalog/snapshot";
 import { EMPTY_SITE } from "@/lib/site/constants";
@@ -27,18 +29,20 @@ describe("home media tile", () => {
     expect(container.querySelector("video")).toBeNull();
   });
 
-  it("links video and image tiles to their studios", () => {
+  it("opens video and image tiles in the viewer", async () => {
     const { rerender } = render(<HomeMediaTile item={videoItem} />);
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/create/video");
+    await userEvent.click(screen.getByRole("button"));
+    expect(openMedia).toHaveBeenLastCalledWith(videoItem);
 
     rerender(<HomeMediaTile item={imageItem} />);
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/create/image");
+    await userEvent.click(screen.getByRole("button"));
+    expect(openMedia).toHaveBeenLastCalledWith(imageItem);
   });
 
   it("keeps every tile in a section on one forced ratio", () => {
     render(<HomeMediaTile item={videoItem} ratio="3 / 4" />);
 
-    expect(screen.getByRole("link")).toHaveStyle({ aspectRatio: "3 / 4" });
+    expect(screen.getByRole("button")).toHaveStyle({ aspectRatio: "3 / 4" });
     expect(screen.queryByText("3:4")).not.toBeInTheDocument();
   });
 });

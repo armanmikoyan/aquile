@@ -53,7 +53,7 @@ export function HomeVideos({ loading, items = [] }: HomeSectionProps) {
               )}
             </div>
           </div>
-          <SectionMore href="/explore" label={HOME_COPY.videos.action} />
+          <SectionMore href="/explore?kind=video" label={HOME_COPY.videos.action} />
         </div>
       </div>
     </section>

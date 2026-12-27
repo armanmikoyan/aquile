@@ -47,7 +47,7 @@ export function HomeImages({ loading, items = [] }: HomeSectionProps) {
               )}
             </div>
           </div>
-          <SectionMore href="/explore" label={HOME_COPY.images.action} />
+          <SectionMore href="/explore?kind=image" label={HOME_COPY.images.action} />
         </div>
       </div>
     </section>

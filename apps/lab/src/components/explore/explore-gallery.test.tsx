@@ -1,3 +1,4 @@
+import { setSearchParams } from "@/test/mocks/navigation";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
@@ -67,6 +68,20 @@ describe("explore gallery", () => {
     );
     expect(screen.getByRole("tab", { name: /^Image/ })).toHaveAttribute("aria-selected", "true");
     expect(counter()).toHaveTextContent(/\(image\)/);
+  });
+
+  it("opens the image tab directly from the homepage link", () => {
+    setSearchParams("kind=image");
+    try {
+      render(
+        <ExploreKindProvider>
+          <ExploreGallery items={catalogue} />
+        </ExploreKindProvider>,
+      );
+      expect(screen.getByRole("tab", { name: /^Image/ })).toHaveAttribute("aria-selected", "true");
+    } finally {
+      setSearchParams("");
+    }
   });
 
   it("filters by kind", async () => {
