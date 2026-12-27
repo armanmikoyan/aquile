@@ -203,15 +203,15 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
       <div className="flex justify-end lg:px-4 lg:py-2">
         <DialogTitle className="sr-only">{item.title || MEDIA_VIEWER_COPY.untitled}</DialogTitle>
         <DialogDescription className="sr-only">{prompt}</DialogDescription>
-        <div className="flex shrink-0 items-center gap-1 max-lg:absolute max-lg:top-0.5 max-lg:right-3 max-lg:z-20">
+        <div className="flex shrink-0 items-center gap-1 max-lg:absolute max-lg:top-2 max-lg:right-4 max-lg:z-20">
           <Button
             variant="ghost"
             size="icon"
             aria-label={MEDIA_VIEWER_COPY.close}
             onClick={onClose}
-            className="max-lg:size-8 bg-transparent text-muted-foreground hover:bg-transparent hover:text-foreground"
+            className="max-lg:size-10 rounded-full bg-foreground/10 text-foreground hover:bg-foreground/15"
           >
-            <X weight="bold" className="size-4 lg:size-5" />
+            <X weight="regular" className="size-5" />
           </Button>
         </div>
       </div>

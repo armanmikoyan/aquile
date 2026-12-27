@@ -201,7 +201,7 @@ export function AssetPickerBody({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="hidden lg:grid size-11 lg:size-7 pointer-coarse:size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
+          className="hidden lg:grid size-11 lg:size-7 pointer-coarse:size-11 shrink-0 place-items-center rounded-full bg-foreground/10 text-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
         >
           <X weight="regular" className="size-4" />
         </button>

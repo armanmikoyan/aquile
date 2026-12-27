@@ -431,12 +431,12 @@
   ) {
     width: 100% !important;
     max-width: none;
-    max-height: 85dvh !important;
+    max-height: 90dvh !important;
     border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
     background-color: var(--color-surface-raised);
     box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-background) 68%, transparent);
     padding-top: 0;
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
     overscroll-behavior: contain;
     /* Desktop duration utilities otherwise tween every drag position. */
     transition: none;
@@ -449,13 +449,17 @@
     z-index: 110;
   }
   [data-studio-picker] {
-    height: 80dvh !important;
+    height: 85dvh !important;
   }
   [data-slot="popover-content"] {
     overflow-y: auto;
+    padding-inline: 1rem;
+  }
+  [data-slot="popover-content"][data-studio-picker] {
+    padding-inline: 0;
   }
   [data-slot="dropdown-menu-content"] {
-    padding-inline: 0.625rem;
+    padding-inline: 1rem;
     padding-top: 0;
   }
 }
@@ -483,7 +487,7 @@
   [data-slot="dropdown-menu-content"] [role^="menuitem"],
   [data-slot="popover-content"] :is(button, a),
   [data-reference-picker] [role="option"] {
-    min-height: var(--spacing-control);
+    min-height: 2.75rem;
   }
 
   input:is([type="text"], [type="email"]) {

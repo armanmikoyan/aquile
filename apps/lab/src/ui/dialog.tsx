@@ -66,7 +66,10 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className={cn("absolute top-2 right-2 z-20", !("data-fullscreen" in props) && "max-md:hidden")}
+              className={cn(
+                "absolute top-2 right-2 z-20 rounded-full bg-foreground/10 hover:bg-foreground/15 max-lg:size-10",
+                !("data-fullscreen" in props) && "max-md:hidden",
+              )}
               size="icon-sm"
             >
               <XIcon weight="regular" className="size-4" />

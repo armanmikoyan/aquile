@@ -40,7 +40,7 @@ export function SheetHandle({
       aria-label="Dismiss sheet"
       aria-expanded={expanded}
       className={cn(
-        "sticky top-0 z-10 flex h-11 w-full shrink-0 touch-none select-none items-center justify-center bg-inherit lg:hidden",
+        "sticky top-0 z-10 flex h-14 w-full shrink-0 touch-none select-none items-center justify-center bg-inherit lg:hidden",
         className,
       )}
       {...props}
@@ -48,7 +48,13 @@ export function SheetHandle({
       onClick={onExpandedChange ? () => onExpandedChange(!expanded) : props.onClick}
     >
       <span className="h-1 w-14 rounded-full bg-muted-foreground/60" />
-      {showClose && <XIcon weight="regular" aria-hidden className="absolute right-4 size-4 text-muted-foreground" />}
+      {showClose && (
+        <XIcon
+          weight="regular"
+          aria-hidden
+          className="absolute right-4 size-10 rounded-full bg-foreground/10 p-2.5 text-foreground"
+        />
+      )}
     </button>
   );
 }
