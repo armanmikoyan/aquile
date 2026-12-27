@@ -210,18 +210,18 @@ export function AssetPickerBody({
       <Tabs
         value={source}
         onValueChange={(value) => setSource(value as MediaSourceFilter)}
-        className="min-h-0 flex-1 gap-3"
+        className="min-h-0 flex-1 gap-2"
       >
         <TabsList
           activeValue={source}
           aria-label={ASSETS_COPY.sourceFilterLabel}
-          className="no-scrollbar w-full shrink-0 justify-start overflow-x-auto bg-transparent px-2 sm:px-4 [&>[data-slot=tab-indicator]]:inset-y-2 max-lg:[&>[data-slot=tab-indicator]]:inset-y-1.5"
+          className="no-scrollbar mx-4 w-auto self-stretch shrink-0 justify-start overflow-x-auto bg-transparent px-0 max-lg:px-0"
         >
           {PICKER_SOURCE_FILTERS.map(({ value, label: tabLabel }) => (
             <TabsTrigger
               key={value}
               value={value}
-              className="h-control-sm lg:h-9 flex-auto rounded-lg border-0 px-1 max-lg:text-label text-xs text-muted-foreground transition-colors max-[23rem]:px-0.5 sm:px-2"
+              className="h-8 lg:h-7 min-h-0! flex-auto rounded-lg border-0 px-1 max-lg:text-label text-xs text-muted-foreground transition-colors max-[23rem]:px-0.5 sm:px-2"
             >
               {tabLabel}
             </TabsTrigger>
@@ -295,14 +295,14 @@ export function AssetPickerBody({
         }}
       />
 
-      <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-2 lg:pb-3">
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-1.5 lg:pb-2">
         <span className="text-2xs text-muted-foreground">
           {selectedIds.size} {STUDIO_COPY.controls.selected}
         </span>
         <Button
           type="button"
           size="sm"
-          className="h-control px-5 text-(length:--text-label) leading-4.5"
+          className="min-h-0! h-8 max-lg:h-8 px-3.5 text-(length:--text-label) leading-4.5"
           onClick={onClose}
         >
           {STUDIO_COPY.controls.done}
