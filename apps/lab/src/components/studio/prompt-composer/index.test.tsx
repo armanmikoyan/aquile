@@ -1,4 +1,4 @@
-import { homePromptAtom, promptAtom } from "@/lib/generations/draft";
+import { inputsAtom, homePromptAtom, promptAtom } from "@/lib/generations/draft";
 import { createStore, Provider } from "jotai";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -187,6 +187,37 @@ describe("home prompt composer", () => {
     expect(uploadAssetFileMock).not.toHaveBeenCalled();
   });
 
+  it("mentions multiple thumbnails and passes their order to Studio", async () => {
+    const store = createStore();
+    render(
+      <Provider store={store}>
+        <TooltipProvider>
+          <PromptComposer
+            models={testModels.map((model) => ({
+              ...model,
+              capabilities: {
+                ...model.capabilities,
+                inputSlots: model.capabilities.inputSlots.map((slot) => ({ ...slot, max: Math.min(2, slot.max) })),
+              },
+            }))}
+          />
+        </TooltipProvider>
+      </Provider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Attach reference" }));
+    for (const item of [testMediaItems[1]!, testMediaItems[3]!]) {
+      await userEvent.click(await screen.findByRole("button", { name: item.title }));
+    }
+    expect(screen.getByRole("button", { name: testMediaItems[5]!.title })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.getAllByRole("button", { name: "Remove attachment" })).toHaveLength(2);
+    await userEvent.type(prompt(), "@");
+    await userEvent.click(await screen.findByRole("option", { name: /@Image 2/ }));
+    expect(prompt()).toHaveValue("@Image 2 ");
+    await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
+    expect(store.get(inputsAtom)).toEqual(["02", "04"].map((assetId) => ({ assetId, role: "reference_image" })));
+    expect(store.get(promptAtom)).toBe("@Image 2 ");
+  });
   it("opens the shared picker from plus without navigating", async () => {
     renderComposer();
     await userEvent.click(screen.getByRole("button", { name: "Attach reference" }));

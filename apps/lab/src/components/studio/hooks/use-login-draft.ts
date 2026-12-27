@@ -17,7 +17,7 @@ import {
   durationAtom,
   inputsAtom,
   modeAtom,
-  homeAttachmentAtom,
+  homeAttachmentsAtom,
   homePromptAtom,
   promptAtom,
   resolutionAtom,
@@ -43,7 +43,7 @@ export function useLoginDraft(destination: GenerationMode | "home", models: read
     if (previous && previous !== owner) {
       store.set(promptAtom, "");
       store.set(homePromptAtom, "");
-      store.set(homeAttachmentAtom, null);
+      store.set(homeAttachmentsAtom, []);
       store.set(inputsAtom, []);
       store.set(attachmentAtom, null);
       store.set(consentAtom, false);

@@ -19,7 +19,7 @@ vi.mock("@/components/auth/hooks", () => ({
   useLoginHref: () => "/login",
 }));
 
-import { homeAttachmentAtom } from "@/lib/generations/draft";
+import { homeAttachmentsAtom } from "@/lib/generations/draft";
 import { Assets } from ".";
 import { AssetsSkeleton } from "./assets-skeleton";
 import { routerMock, setSearchParams } from "@/test/mocks/navigation";
@@ -48,9 +48,9 @@ class InViewObserver {
 }
 
 function AttachmentProbe() {
-  const attachment = useAtomValue(homeAttachmentAtom);
+  const attachment = useAtomValue(homeAttachmentsAtom);
 
-  return <span data-testid="attachment">{attachment?.asset?.id ?? ""}</span>;
+  return <span data-testid="attachment">{attachment[0]?.id ?? ""}</span>;
 }
 
 describe("assets", () => {

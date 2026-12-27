@@ -13,7 +13,7 @@ export const resolutionAtom = atom("1080p");
 export const audioAtom = atom(true);
 export const inputsAtom = atom<GenerationInputRef[]>([]);
 export const consentAtom = atom(false);
-export const homeAttachmentAtom = atom<ComposerAttachment | null>(null);
+export const homeAttachmentsAtom = atom<import("@/lib/media/types").MediaItem[]>([]);
 export const attachmentAtom = atom<ComposerAttachment | null>(null);
 export const draftOwnerAtom = atom<string | null>(null);
 

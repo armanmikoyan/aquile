@@ -41,11 +41,17 @@ export function ComposerAttachMenu({ composer }: ComposerProps) {
       >
         <AssetPickerBody
           studio={{ ...media, presets: studio?.presets ?? [], signIn: composer.signIn }}
-          max={1}
+          max={composer.max}
+          selectedIds={new Set(composer.attachments.map((a) => a.id))}
+          onRemove={composer.removeAttachment}
+          autoSelectUpload
           kinds={kinds}
           label={COMPOSER_COPY.attach.addReference}
           wrongType={COMPOSER_COPY.attach.wrongType}
-          onPick={(asset, name) => composer.setAttachment({ asset, name: name ?? asset.title })}
+          onPick={(asset, name) => {
+            composer.addAttachment(asset, name);
+            if (composer.limitFor(asset.kind) === 1) close();
+          }}
           onClose={close}
         />
       </PopoverContent>

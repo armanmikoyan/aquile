@@ -1,7 +1,7 @@
 "use client";
 import { SheetHandle } from "@/ui/sheet-handle";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MediaPoster } from "@/components/media-poster";
 import { useMobile } from "@/hooks/use-mobile";
@@ -72,6 +72,33 @@ export function StudioPromptField({
 >) {
   const required = studio.promptRequired;
   const invalid = studio.validation.prompt && !studio.prompt.trim() && required;
+  return (
+    <PromptEditor
+      studio={studio}
+      required={required}
+      invalid={invalid}
+      version={studio.validation.version}
+      hasReferences={studio.taskFields.inputs && studio.taskSlots.length > 0}
+    />
+  );
+}
+
+export function PromptEditor({
+  studio,
+  required = false,
+  invalid = false,
+  version = 0,
+  hasReferences,
+  compactLabel,
+  onSubmit,
+}: StudioScopedProps<"assets" | "inputs" | "mode" | "presets" | "prompt" | "setPrompt" | "task"> & {
+  required?: boolean;
+  invalid?: boolean;
+  version?: number;
+  hasReferences: boolean;
+  compactLabel?: string;
+  onSubmit?: () => void;
+}) {
   const mobile = useMobile();
   const overlayRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -85,7 +112,10 @@ export function StudioPromptField({
   const referenceByLabel = new Map(references.map((reference) => [reference.label, reference]));
   const previousReferences = useRef(references);
   const { assets, inputs, presets, prompt: promptText, setPrompt } = studio;
-  const hasReferences = studio.taskFields.inputs && studio.taskSlots.length > 0;
+  useLayoutEffect(() => {
+    const input = textareaRef.current;
+    if (compactLabel && input && input.value !== input.defaultValue) setPrompt(input.value);
+  }, [compactLabel, setPrompt]);
   const needle = mention?.query.trim().toLowerCase() ?? "";
   const options = mention
     ? references.filter((reference) =>
@@ -95,7 +125,9 @@ export function StudioPromptField({
   const placeholder = hasReferences
     ? `${STUDIO_COPY.controls.placeholders[studio.mode]}\n${STUDIO_COPY.controls.referenceOrder}`
     : STUDIO_COPY.controls.placeholders[studio.mode];
-  const promptStyle = "px-3 py-2.5 max-lg:pr-20 text-label! leading-relaxed";
+  const promptStyle = compactLabel
+    ? "px-3 py-2 max-lg:py-1 text-xs! leading-relaxed"
+    : "px-3 py-2.5 max-lg:pr-20 text-label! leading-relaxed";
   const open = mention !== null && hasReferences;
 
   useEffect(() => {
@@ -277,6 +309,11 @@ export function StudioPromptField({
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (onSubmit && (event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      onSubmit();
+      return;
+    }
     if (!open) return;
 
     if (options.length === 0) {
@@ -310,25 +347,28 @@ export function StudioPromptField({
   }
 
   return (
-    <div key={`prompt-${studio.validation.version}`} className={cn("relative", invalid && "field-shake")}>
-      <div className="lg:flex lg:items-center lg:justify-between lg:gap-2">
-        <label htmlFor="studio-prompt" className="max-lg:sr-only text-2xs font-medium text-muted-foreground">
-          {STUDIO_COPY.controls.prompt}
-        </label>
-        <StudioFieldBadge
-          required={required}
-          missing={invalid}
-          className={cn(
-            "max-lg:pointer-events-none max-lg:absolute max-lg:top-3 max-lg:right-2 max-lg:z-20",
-            !invalid && "max-lg:bg-surface-raised",
-          )}
-        />
-      </div>
+    <div key={`prompt-${version}`} className={cn("relative", invalid && "field-shake")}>
+      {!compactLabel && (
+        <div className="lg:flex lg:items-center lg:justify-between lg:gap-2">
+          <label htmlFor="studio-prompt" className="max-lg:sr-only text-2xs font-medium text-muted-foreground">
+            {STUDIO_COPY.controls.prompt}
+          </label>
+          <StudioFieldBadge
+            required={required}
+            missing={invalid}
+            className={cn(
+              "max-lg:pointer-events-none max-lg:absolute max-lg:top-3 max-lg:right-2 max-lg:z-20",
+              !invalid && "max-lg:bg-surface-raised",
+            )}
+          />
+        </div>
+      )}
       <div
-        className={cn(
-          "relative lg:mt-2 overflow-hidden rounded-lg bg-surface-inset",
-          hasReferences && "pb-8 max-lg:pb-11",
-        )}
+        className={
+          compactLabel
+            ? "relative"
+            : cn("relative lg:mt-2 overflow-hidden rounded-lg bg-surface-inset", hasReferences && "pb-8 max-lg:pb-11")
+        }
       >
         <div className="relative">
           <div
@@ -372,7 +412,8 @@ export function StudioPromptField({
             onScroll={({ currentTarget }) => {
               if (overlayRef.current) overlayRef.current.scrollTop = currentTarget.scrollTop;
             }}
-            id="studio-prompt"
+            id={compactLabel ? "home-prompt" : "studio-prompt"}
+            aria-label={compactLabel}
             value={studio.prompt}
             onChange={(event) => editPrompt(event.currentTarget)}
             onSelect={(event) => {
@@ -390,13 +431,17 @@ export function StudioPromptField({
             aria-expanded={open}
             aria-controls={open ? "studio-prompt-references" : undefined}
             className={cn(
-              "relative z-10 no-scrollbar overflow-y-auto overscroll-contain max-lg:h-28 scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
-              hasReferences ? "lg:min-h-[clamp(6rem,calc(22dvh_-_2rem),14rem)]" : "lg:min-h-[clamp(8rem,22dvh,16rem)]",
+              "relative z-10 no-scrollbar overflow-y-auto overscroll-contain scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
+              compactLabel
+                ? "min-h-11 h-16 @lg:lg:h-19.5 field-sizing-fixed"
+                : hasReferences
+                  ? "max-lg:h-28 lg:min-h-[clamp(6rem,calc(22dvh_-_2rem),14rem)]"
+                  : "max-lg:h-28 lg:min-h-[clamp(8rem,22dvh,16rem)]",
               promptStyle,
             )}
           />
         </div>
-        {hasReferences ? (
+        {hasReferences && !compactLabel ? (
           <button
             type="button"
             data-reference-trigger

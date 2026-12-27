@@ -43,6 +43,7 @@ type PickerProps = {
   label: string;
   summary?: string;
   kinds: readonly MediaItem["kind"][];
+  autoSelectUpload?: boolean;
   max: number;
   selectedIds?: ReadonlySet<string>;
   outputs?: MediaItem[];
@@ -80,6 +81,7 @@ export function AssetPickerBody({
   label,
   summary,
   kinds,
+  autoSelectUpload,
   max,
   selectedIds = new Set<string>(),
   outputs = [],
@@ -165,7 +167,7 @@ export function AssetPickerBody({
     setUploads((current) => [result.item, ...current]);
     if (max > 1) setSource("uploaded");
 
-    if (max === 1) {
+    if (max === 1 || autoSelectUpload) {
       onPick(result.item, file.name);
       onClose();
     }
@@ -177,7 +179,7 @@ export function AssetPickerBody({
     <button
       type="button"
       onClick={() => fileInputRef.current?.click()}
-      disabled={uploading}
+      disabled={uploading || (autoSelectUpload && full)}
       className={cn(
         "flex aspect-square shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dotted border-border bg-surface-inset text-foreground transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-wait disabled:opacity-60",
         emptyUploads && "size-22",
@@ -215,13 +217,13 @@ export function AssetPickerBody({
           aria-label={ASSETS_COPY.sourceFilterLabel}
           className="no-scrollbar w-full shrink-0 justify-start overflow-x-auto bg-transparent px-2 sm:px-4"
         >
-          {PICKER_SOURCE_FILTERS.map(({ value, label }) => (
+          {PICKER_SOURCE_FILTERS.map(({ value, label: tabLabel }) => (
             <TabsTrigger
               key={value}
               value={value}
               className="h-control-sm lg:h-9 flex-auto rounded-lg border-0 px-1 max-lg:text-label text-xs text-muted-foreground transition-colors max-[23rem]:px-0.5 sm:px-2"
             >
-              {label}
+              {tabLabel}
             </TabsTrigger>
           ))}
         </TabsList>

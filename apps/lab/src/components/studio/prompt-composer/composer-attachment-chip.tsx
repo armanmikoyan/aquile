@@ -1,33 +1,38 @@
-"use client";
-
-import { PaperclipIcon as Paperclip, XIcon as X } from "@phosphor-icons/react/ssr";
+import { XIcon } from "@phosphor-icons/react/ssr";
+import { MediaPoster } from "@/components/media-poster";
 import { COMPOSER_COPY } from "./constants";
 import type { ComposerProps } from "./types";
 
-export function ComposerAttachmentChip({ composer: { attachment, setAttachment, attachError } }: ComposerProps) {
-  if (!attachment && !attachError) return null;
-
+export function ComposerAttachmentChip({ composer: { attachments, removeAttachment, inputs } }: ComposerProps) {
+  if (!attachments.length) return null;
   return (
     <>
-      {attachment ? (
-        <div className="mx-2 mb-1.5 flex w-fit max-w-[calc(100%-1rem)] items-center gap-2 rounded-lg border border-transparent bg-surface-inset px-2 py-1.5">
-          <Paperclip weight="bold" className="size-3 shrink-0 text-muted-foreground" />
-          <span className="truncate text-xs text-foreground">{attachment.name}</span>
-          <button
-            type="button"
-            onClick={() => setAttachment(null)}
-            className="text-muted-foreground transition-colors hover:text-foreground"
-            aria-label={COMPOSER_COPY.attach.remove}
+      <div className="flex gap-2 overflow-x-auto px-2 py-1.5">
+        {attachments.map((asset) => (
+          <div
+            key={asset.id}
+            title={asset.title}
+            className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-surface-inset"
           >
-            <X weight="bold" className="size-3" />
-          </button>
-        </div>
-      ) : null}
-      {attachError ? (
-        <p role="alert" className="mx-2 mb-1.5 text-xs leading-relaxed text-danger">
-          {attachError}
+            <MediaPoster item={asset} alt="" sizes="56px" />
+            <span className="sr-only">{asset.title}</span>
+            <button
+              type="button"
+              aria-label={COMPOSER_COPY.attach.remove}
+              title={asset.title}
+              onClick={() => removeAttachment(asset.id)}
+              className="absolute top-0.5 right-0.5 grid size-6 cursor-pointer place-items-center rounded-full bg-black/65 text-white"
+            >
+              <XIcon className="size-3.5" />
+            </button>
+          </div>
+        ))}
+      </div>
+      {inputs.length !== attachments.length && (
+        <p role="alert" className="px-2 text-xs text-danger">
+          {COMPOSER_COPY.attach.wrongType}
         </p>
-      ) : null}
+      )}
     </>
   );
 }
