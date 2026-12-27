@@ -20,7 +20,7 @@ export function MediaCardOverlay({ item, showRecreate, loaded, favorite, onFavor
           className="absolute bottom-2 inset-x-2 z-10 bg-brand/10 text-brand backdrop-blur-lg hover:bg-brand/20 hover:text-brand opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:none)]:hidden"
         >
           <Link href={rebuildHref(item, prompt)}>
-            <ArrowCounterClockwiseIcon aria-hidden />
+            <ArrowCounterClockwiseIcon weight="bold" aria-hidden />
             {MEDIA_VIEWER_COPY.recreate}
           </Link>
         </Button>
