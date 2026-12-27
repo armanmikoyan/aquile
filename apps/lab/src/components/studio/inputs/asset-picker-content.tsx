@@ -215,7 +215,7 @@ export function AssetPickerBody({
         <TabsList
           activeValue={source}
           aria-label={ASSETS_COPY.sourceFilterLabel}
-          className="no-scrollbar w-full shrink-0 justify-start overflow-x-auto bg-transparent px-2 sm:px-4"
+          className="no-scrollbar w-full shrink-0 justify-start overflow-x-auto bg-transparent px-2 sm:px-4 [&>[data-slot=tab-indicator]]:inset-y-2 max-lg:[&>[data-slot=tab-indicator]]:inset-y-1.5"
         >
           {PICKER_SOURCE_FILTERS.map(({ value, label: tabLabel }) => (
             <TabsTrigger
