@@ -27,24 +27,23 @@ function Playback({ paused, toggle }: { paused: boolean; toggle: () => void }) {
 }
 
 function Examples() {
-  const { stage, frame, select } = useImageGuide(examples.length, 4000);
+  const { stage, frame, tick, select } = useImageGuide(examples.length, 4000);
   return (
     <section ref={stage}>
-      <div className="relative isolate aspect-[1.75] overflow-hidden rounded-xl @sm:aspect-[2.1]">
+      <div className="relative aspect-[1.75] [transform-style:preserve-3d] [perspective:130cqw] @sm:aspect-[2.1]">
         {examples.map(([src, prompt], index) => {
           const side = ((index - frame + 4) % 3) - 1;
+          const angle = (index - tick) * 120;
           return (
             <button
               type="button"
               key={src}
-              onClick={() => select(index)}
+              onClick={() => select(tick + side)}
               aria-label={"Example " + (index + 1)}
               aria-pressed={side === 0}
               className="absolute left-[24%] top-[9%] h-[82%] w-[52%] cursor-pointer overflow-hidden rounded-xl border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-brand motion-safe:transition-[transform,filter] motion-safe:duration-700"
               style={{
-                zIndex: side ? 0 : 1,
-                transform:
-                  "translateX(" + side * 43 + "%) rotate(" + side * 7 + "deg) scale(" + (side ? 0.78 : 1) + ")",
+                transform: `translateZ(-24cqw) rotateY(${angle}deg) translateZ(24cqw) rotateY(${-angle}deg)`,
                 filter: side ? "brightness(.55)" : "none",
               }}
             >
@@ -138,9 +137,9 @@ export const StudioImageGuide = memo(function StudioImageGuide({
         <h2 className="text-base font-medium">{title}</h2>
         <p className="mb-4 mt-1 text-label text-muted-foreground">
           {task === "text_to_image"
-            ? "See how each prompt shapes the result."
+            ? "Describe your subject, the setting, and the lighting. Add a style to guide the look."
             : task === "image_to_image"
-              ? "Select a detail to add or remove it. Use the magnifier to zoom."
+              ? "Upload an image and describe what to change and what to keep. Try adding details to this room."
               : "Drag to compare the original photo with the anime illustration."}
         </p>
         {task === "text_to_image" ? <Examples /> : task === "image_to_image" ? <RoomGuide /> : <Reference />}

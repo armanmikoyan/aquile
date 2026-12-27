@@ -21,6 +21,25 @@ describe("StudioPreviewEmpty", () => {
       vi.useRealTimers();
     }
   });
+  it("places one detail per drag and yields to manual selection", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<StudioPreviewEmpty mode="image" task="image_to_image" />);
+      const images = container.querySelectorAll("img");
+      images.forEach((image) => fireEvent.load(image));
+      const button = (name: string) => screen.getByRole("button", { name });
+      act(() => vi.advanceTimersByTime(1200));
+      expect(container.querySelectorAll("img")).toHaveLength(images.length + 1);
+      act(() => vi.advanceTimersByTime(1200));
+      expect(button("Pendant")).toHaveAttribute("aria-pressed", "true");
+      fireEvent.click(button("Chair"));
+      act(() => vi.advanceTimersByTime(6000));
+      expect(button("Olive tree")).toHaveAttribute("aria-pressed", "false");
+      expect(button("Chair")).toHaveAttribute("aria-pressed", "true");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("keeps room details independent of zoom and reset", () => {
     render(<StudioPreviewEmpty mode="image" task="image_to_image" />);
     const button = (name: string) => screen.getByRole("button", { name });

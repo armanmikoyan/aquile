@@ -9,7 +9,7 @@ function subscribe(change: () => void) {
   return () => media?.removeEventListener?.("change", change);
 }
 
-export function useImageGuide(duration: number, interval = 60) {
+export function useImageGuide(duration: number, interval = 60, enabled = true) {
   const stage = useRef<HTMLElement>(null);
   const reduced = useSyncExternalStore(
     subscribe,
@@ -26,13 +26,13 @@ export function useImageGuide(duration: number, interval = 60) {
   }
 
   useEffect(() => {
-    if (paused || reduced || !stage.current) return;
+    if (!enabled || paused || reduced || !stage.current) return;
     let visible = true;
     let timer: ReturnType<typeof setInterval> | undefined;
     function sync() {
       clearInterval(timer);
       if (visible && !document.hidden) {
-        timer = setInterval(() => setTick((value) => (value + 1) % duration), interval);
+        timer = setInterval(() => setTick((value) => value + 1), interval);
       }
     }
     const observer =
@@ -50,7 +50,16 @@ export function useImageGuide(duration: number, interval = 60) {
       observer?.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [duration, interval, paused, reduced, selection]);
+  }, [enabled, interval, paused, reduced, selection]);
 
-  return { stage, paused, reduced, setPaused, select, toggle: () => setPaused((value) => !value), frame: tick };
+  return {
+    stage,
+    paused,
+    reduced,
+    setPaused,
+    select,
+    toggle: () => setPaused((value) => !value),
+    tick,
+    frame: ((tick % duration) + duration) % duration,
+  };
 }
