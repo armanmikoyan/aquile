@@ -1,0 +1,31 @@
+.pickup {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  width: 18%;
+  transform: translate(-50%, -50%);
+  animation: place 1.2s ease-in-out both;
+}
+
+@keyframes place {
+  0% {
+    opacity: 0;
+    scale: 0.8;
+  }
+  16% {
+    opacity: 1;
+    scale: 1;
+  }
+  80% {
+    left: var(--drop-x);
+    top: var(--drop-y);
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    left: var(--drop-x);
+    top: var(--drop-y);
+    opacity: 0;
+    scale: 0.65;
+  }
+}

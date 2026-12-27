@@ -9,7 +9,7 @@ function subscribe(change: () => void) {
   return () => media?.removeEventListener?.("change", change);
 }
 
-export function useImageGuide(duration: number) {
+export function useImageGuide(duration: number, interval = 60, enabled = true) {
   const stage = useRef<HTMLElement>(null);
   const reduced = useSyncExternalStore(
     subscribe,
@@ -19,14 +19,20 @@ export function useImageGuide(duration: number) {
   const [paused, setPaused] = useState(false);
   const [tick, setTick] = useState(0);
 
+  const [selection, setSelection] = useState(0);
+  function select(index: number) {
+    setTick(index);
+    setSelection((value) => value + 1);
+  }
+
   useEffect(() => {
-    if (paused || reduced || !stage.current) return;
+    if (!enabled || paused || reduced || !stage.current) return;
     let visible = true;
     let timer: ReturnType<typeof setInterval> | undefined;
     function sync() {
       clearInterval(timer);
       if (visible && !document.hidden) {
-        timer = setInterval(() => setTick((value) => (value + 1) % duration), 60);
+        timer = setInterval(() => setTick((value) => value + 1), interval);
       }
     }
     const observer =
@@ -44,7 +50,16 @@ export function useImageGuide(duration: number) {
       observer?.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [duration, paused, reduced]);
+  }, [enabled, interval, paused, reduced, selection]);
 
-  return { stage, paused, reduced, toggle: () => setPaused((value) => !value), frame: reduced ? duration - 30 : tick };
+  return {
+    stage,
+    paused,
+    reduced,
+    setPaused,
+    select,
+    toggle: () => setPaused((value) => !value),
+    tick,
+    frame: ((tick % duration) + duration) % duration,
+  };
 }

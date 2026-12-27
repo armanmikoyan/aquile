@@ -33,12 +33,7 @@ export function StudioPreview({ studio, onCreate }: StudioPreviewProps) {
         <div className={cn("flex-1 px-2 pt-2 sm:px-4 sm:pt-3", empty && "flex flex-col")}>
           {visibleTab === "guide" ? (
             <>
-              <StudioPreviewEmpty
-                mode={studio.mode}
-                task={studio.task}
-                taskLabel={studio.taskLabel}
-                settings={[studio.selectedModel?.displayName, studio.aspect, studio.resolution]}
-              />
+              <StudioPreviewEmpty mode={studio.mode} task={studio.task} taskLabel={studio.taskLabel} />
               {failed ? <StudioOutputStatus studio={studio} /> : null}
             </>
           ) : studio.historyPending && !hasGenerations ? (

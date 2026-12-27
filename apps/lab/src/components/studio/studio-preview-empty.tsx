@@ -11,7 +11,6 @@ import {
   SparkleIcon as Sparkles,
   MagicWandIcon as Wand2,
 } from "@phosphor-icons/react/ssr";
-import type { GuideSettings } from "./types";
 import { cn } from "cn";
 import { AUDIO_GUIDE, GUIDE_CLIPS, TASK_GUIDES } from "./guides/guide-constants";
 import { StudioImageGuide } from "./guides/studio-image-guide";
@@ -35,18 +34,16 @@ export function StudioPreviewEmpty({
   mode,
   task,
   taskLabel,
-  settings,
 }: {
   mode: GenerationMode;
   task: GenerationTask | null;
   taskLabel?: string;
-  settings?: GuideSettings;
 }) {
   const title = taskLabel ?? (mode === "audio" ? "Text to Speech" : "Start creating");
   const Icon = task ? TASK_ICONS[task] : AudioLines;
 
   if (task === "text_to_image" || task === "image_to_image" || (mode === "image" && task === "reference_image"))
-    return <StudioImageGuide settings={settings} key={task} title={title} task={task} />;
+    return <StudioImageGuide key={task} title={title} task={task} />;
 
   const guide = task ? TASK_GUIDES[task] : AUDIO_GUIDE;
   const showIcon = mode === "audio";

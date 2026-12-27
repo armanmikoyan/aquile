@@ -11,7 +11,6 @@ import type { MediaItem } from "@/lib/media/types";
 import type { FieldProps } from "@/components/settings/types";
 import type { useStudio } from "./hooks/use-studio";
 import type { StudioTaskTab } from "./constants";
-import type { IMAGE_TASK_GUIDES } from "./guides/guide-constants";
 
 export type StudioPreviewTab = "guide" | "generations";
 
@@ -146,14 +145,6 @@ export type StudioValidation = {
   version: number;
 };
 
-export type GuideSettings = readonly [string | undefined, string, string];
-export type StudioImageGuideProps = { settings?: GuideSettings; title: string; task: keyof typeof IMAGE_TASK_GUIDES };
-
-export type GuideFrameProps = {
-  settings?: GuideSettings;
-  frame: number;
-  guide: (typeof IMAGE_TASK_GUIDES)[StudioImageGuideProps["task"]];
-};
 export type StudioRouteProps = {
   recreationPreset?: MediaItem;
   recreation?: ReturnType<typeof import("./recreate-selection").recreateSelection>;
