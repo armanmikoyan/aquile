@@ -200,13 +200,9 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between gap-3 px-3 pb-1 max-lg:pr-10 lg:items-start lg:p-6 lg:pb-4">
-        <div className="min-w-0 lg:space-y-2">
-          <DialogTitle className="line-clamp-1 lg:line-clamp-2 text-lg max-lg:text-base max-lg:leading-5 leading-snug font-medium text-foreground">
-            {item.title || MEDIA_VIEWER_COPY.untitled}
-          </DialogTitle>
-          <DialogDescription className="sr-only">{prompt}</DialogDescription>
-        </div>
+      <div className="flex justify-end lg:px-4 lg:py-2">
+        <DialogTitle className="sr-only">{item.title || MEDIA_VIEWER_COPY.untitled}</DialogTitle>
+        <DialogDescription className="sr-only">{prompt}</DialogDescription>
         <div className="flex shrink-0 items-center gap-1 max-lg:absolute max-lg:top-0.5 max-lg:right-3 max-lg:z-20">
           <Button
             variant="ghost"
