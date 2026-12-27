@@ -10,7 +10,7 @@ import { GenerateEmptyState } from "@/components/generate-empty-state";
 import { assetKey, appendUniqueMedia } from "@/lib/media/utils";
 import { useMediaGrid } from "@/lib/media/use-media-pages";
 import { useRemovedAssetIds } from "@/components/media-viewer/removed";
-import { attachmentAtom } from "@/lib/generations/draft";
+import { homeAttachmentAtom } from "@/lib/generations/draft";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { PageShell } from "@/ui/page-shell";
@@ -38,7 +38,7 @@ export function Assets({
   const searchParams = useSearchParams();
   const picking = searchParams.has("pick");
   const kindsParam = searchParams.get("kinds");
-  const setAttachment = useSetAtom(attachmentAtom);
+  const setAttachment = useSetAtom(homeAttachmentAtom);
   const removed = useRemovedAssetIds();
   const [source, setSource] = useState<MediaSourceFilter>("all");
 

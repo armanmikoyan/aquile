@@ -4,10 +4,8 @@ import { PaperclipIcon as Paperclip, XIcon as X } from "@phosphor-icons/react/ss
 import { COMPOSER_COPY } from "./constants";
 import type { ComposerProps } from "./types";
 
-export function ComposerAttachmentChip({
-  composer: { attachment, setAttachment, attaching, attachError },
-}: ComposerProps) {
-  if (!attachment && !attaching && !attachError) return null;
+export function ComposerAttachmentChip({ composer: { attachment, setAttachment, attachError } }: ComposerProps) {
+  if (!attachment && !attachError) return null;
 
   return (
     <>
@@ -24,11 +22,6 @@ export function ComposerAttachmentChip({
             <X weight="bold" className="size-3" />
           </button>
         </div>
-      ) : null}
-      {attaching ? (
-        <p role="status" className="mx-2 mb-1.5 text-xs text-muted-foreground">
-          {COMPOSER_COPY.attach.uploading}
-        </p>
       ) : null}
       {attachError ? (
         <p role="alert" className="mx-2 mb-1.5 text-xs leading-relaxed text-danger">

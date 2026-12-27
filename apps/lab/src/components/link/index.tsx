@@ -50,6 +50,8 @@ function handleLinkClick(event: MouseEvent<HTMLAnchorElement>) {
     return;
   }
 
+  // Recreate needs the server to resolve the signed-in user's original generation.
+  if (new URL(link.href).searchParams.has("recreate")) return;
   if (link.search === window.location.search) return;
   if (!link.pathname.startsWith("/create/") && link.pathname !== "/assets") return;
 

@@ -1,7 +1,11 @@
 "use client";
-import { useEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
+  inputsAtom,
+  attachmentAtom,
+  aspectRatioAtom,
+  consentAtom,
   audioAtom,
   durationAtom,
   selectedModelAtom,
@@ -10,7 +14,8 @@ import {
   promptAtom,
 } from "@/lib/generations/draft";
 import { useHydrateAtoms, unwrap } from "jotai/utils";
-import { atom, useAtomValue } from "jotai";
+import { previewTabAtom } from "./state";
+import { useStore, atom, useAtomValue } from "jotai";
 import { useSessionUser } from "@/components/auth/hooks";
 import { useStudioShell } from "@/components/shell/state";
 import { STUDIO_LABELS } from "./constants";
@@ -19,7 +24,13 @@ import type { StudioRouteProps } from "./types";
 import { generationToRender } from "./utils";
 
 // Only seed a fresh document. In-app navigation must retain unsaved draft edits.
-function InitialDraft({ initialSelection }: { initialSelection: NonNullable<StudioRouteProps["initialSelection"]> }) {
+function InitialDraft({
+  initialSelection,
+  recreation,
+}: {
+  recreation: StudioRouteProps["recreation"];
+  initialSelection: NonNullable<StudioRouteProps["initialSelection"]>;
+}) {
   useHydrateAtoms([
     [selectedModelAtom, initialSelection.modelId],
     [taskAtom, initialSelection.task],
@@ -27,11 +38,45 @@ function InitialDraft({ initialSelection }: { initialSelection: NonNullable<Stud
     [audioAtom, initialSelection.audio],
     [resolutionAtom, initialSelection.resolution ?? "1080p"],
     [promptAtom, initialSelection.prompt],
+    [aspectRatioAtom, recreation?.aspect ?? "16:9"],
+    [inputsAtom, recreation?.inputs ?? []],
   ]);
   return null;
 }
 
-export function StudioRoute({ mode, initialModels, initialSelection, historyPromise }: StudioRouteProps) {
+function RestoreDraft({ draft }: { draft: NonNullable<StudioRouteProps["recreation"]> }) {
+  const store = useStore();
+  const applied = useRef(false);
+  const [dismissed, setDismissed] = useState(false);
+  useLayoutEffect(() => {
+    if (applied.current) return;
+    applied.current = true;
+    store.set(selectedModelAtom, draft.modelId);
+    store.set(taskAtom, draft.task);
+    store.set(promptAtom, draft.prompt);
+    store.set(aspectRatioAtom, draft.aspect);
+    store.set(resolutionAtom, draft.resolution);
+    store.set(audioAtom, draft.audio);
+    store.set(durationAtom, draft.duration);
+    store.set(attachmentAtom, null);
+    store.set(inputsAtom, draft.inputs);
+    store.set(consentAtom, false);
+    store.set(previewTabAtom, "guide");
+  }, [draft, store]);
+  if (!draft.warning || dismissed) return null;
+  return (
+    <div
+      role="status"
+      className="fixed bottom-28 inset-x-4 z-40 mx-auto flex max-w-md items-center gap-3 rounded-lg bg-surface-raised p-3 text-xs shadow-overlay"
+    >
+      {draft.warning}
+      <button type="button" className="text-brand" onClick={() => setDismissed(true)}>
+        Dismiss
+      </button>
+    </div>
+  );
+}
+export function StudioRoute({ recreation, mode, initialModels, initialSelection, historyPromise }: StudioRouteProps) {
   const { hydrated, studio } = useStudioShell();
   const models = studio?.models ?? initialModels;
   const pageAtom = useMemo(() => unwrap(atom(() => historyPromise)), [historyPromise]);
@@ -65,7 +110,8 @@ export function StudioRoute({ mode, initialModels, initialSelection, historyProm
   return (
     <>
       <title>{`${STUDIO_LABELS[mode]} — Aquile.ai`}</title>
-      {!hydrated && initialSelection && <InitialDraft initialSelection={initialSelection} />}
+      {!hydrated && initialSelection && <InitialDraft recreation={recreation} initialSelection={initialSelection} />}
+      {recreation && <RestoreDraft key={recreation.key} draft={recreation} />}
       <Studio
         key={`${mode}:${account}`}
         initialMode={mode}

@@ -19,6 +19,7 @@ const getAssetGenerationMock = vi.hoisted(() => vi.fn());
 vi.mock("./actions", () => ({ removeAsset: removeAssetMock }));
 vi.mock("@/lib/media/client", () => ({ getAssetGeneration: getAssetGenerationMock }));
 
+import { MediaVideo } from "./media-video";
 import { MediaViewerProvider, useMediaViewer } from ".";
 import type { MediaItem } from "@/lib/media/types";
 
@@ -86,7 +87,7 @@ describe("media viewer", () => {
     expect(screen.getByRole("heading", { name: owned.title })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute(
       "href",
-      `/create/${owned.kind}?${new URLSearchParams({ prompt: owned.prompt }).toString()}`,
+      `/create/${owned.kind}?recreate=${owned.assetId}`,
     );
     const download = await screen.findByRole("link", { name: "Download" });
     expect(download).toHaveAttribute("href", `/api/media/${owned.assetId}?download=1`);
@@ -203,7 +204,10 @@ describe("media viewer", () => {
     await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
 
     expect(screen.getByRole("heading", { name: "Untitled frame" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute("href", `/create/${uploaded.kind}`);
+    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute(
+      "href",
+      `/create/${uploaded.kind}?recreate=${uploaded.assetId}&upload=1`,
+    );
     expect(screen.getByText("Free")).toBeInTheDocument();
     expect(screen.getByText("No prompt was saved for this frame.")).toBeInTheDocument();
   });
@@ -327,4 +331,12 @@ describe("media viewer", () => {
 
     expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
   });
+});
+
+it("uses native video fullscreen when element fullscreen is unavailable", () => {
+  const { container } = render(<MediaVideo item={{ ...owned, kind: "video" }} />);
+  const enter = vi.fn();
+  Object.assign(container.querySelector("video")!, { webkitEnterFullscreen: enter });
+  fireEvent.click(screen.getByLabelText("Fullscreen"));
+  expect(enter).toHaveBeenCalledOnce();
 });

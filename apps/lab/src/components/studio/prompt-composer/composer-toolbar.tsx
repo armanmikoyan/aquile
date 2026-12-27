@@ -12,10 +12,7 @@ import type { ComposerProps } from "./types";
 export function ComposerToolbar({ composer }: ComposerProps) {
   return (
     <div className="flex items-center lg:flex-wrap gap-1 @lg:px-0.5 @lg:pb-0.5">
-      <div className="hidden lg:@lg:contents">
-        <ComposerAttachMenu composer={composer} />
-        <span className="h-3.5 w-px shrink-0 bg-surface-hover" />
-      </div>
+      <ComposerAttachMenu key={composer.user?.id ?? "guest"} composer={composer} />
       <ComposerModeMenu mode={composer.mode} onSwitch={composer.switchMode} />
       <span aria-hidden className="h-3.5 w-px shrink-0 bg-surface-hover lg:hidden" />
       <ComposerModelMenu composer={composer} />

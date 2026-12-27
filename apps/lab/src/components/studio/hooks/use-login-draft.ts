@@ -17,6 +17,8 @@ import {
   durationAtom,
   inputsAtom,
   modeAtom,
+  homeAttachmentAtom,
+  homePromptAtom,
   promptAtom,
   resolutionAtom,
   selectedModelAtom,
@@ -40,6 +42,8 @@ export function useLoginDraft(destination: GenerationMode | "home", models: read
     const previous = store.get(draftOwnerAtom);
     if (previous && previous !== owner) {
       store.set(promptAtom, "");
+      store.set(homePromptAtom, "");
+      store.set(homeAttachmentAtom, null);
       store.set(inputsAtom, []);
       store.set(attachmentAtom, null);
       store.set(consentAtom, false);
@@ -59,7 +63,7 @@ export function useLoginDraft(destination: GenerationMode | "home", models: read
     const caps = model.capabilities;
     store.set(modeAtom, mode);
     store.set(selectedModelAtom, model.id);
-    store.set(promptAtom, saved.prompt);
+    store.set(destination === "home" ? homePromptAtom : promptAtom, saved.prompt);
     if (caps.aspectRatios.includes(saved.aspect)) store.set(aspectRatioAtom, saved.aspect);
     if (caps.resolutions.includes(saved.resolution)) store.set(resolutionAtom, saved.resolution);
     if (caps.durationsSeconds.includes(saved.duration)) store.set(durationAtom, saved.duration);
@@ -92,7 +96,14 @@ export function useLoginDraft(destination: GenerationMode | "home", models: read
     const draft = store.get(studioDraftAtom);
     const available = models.filter((model) => model.capabilities.modes.includes(mode));
     const modelId = available.find((model) => model.id === draft.modelId)?.id ?? available[0]?.id;
-    saveLoginDraft({ ...draft, modelId, destination, mode, owner });
+    saveLoginDraft({
+      ...draft,
+      ...(destination === "home" ? { prompt: store.get(homePromptAtom), inputs: [] } : {}),
+      modelId,
+      destination,
+      mode,
+      owner,
+    });
     window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
     router.push(loginHref);
   }, [destination, loginHref, models, owner, router, store]);

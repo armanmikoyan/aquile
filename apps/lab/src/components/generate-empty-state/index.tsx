@@ -1,4 +1,5 @@
 "use client";
+import { rebuildHref } from "@/components/media-viewer/recreate";
 
 import { ArrowUpRightIcon as ArrowUpRight, FilmSlateIcon as Clapperboard, ImageIcon } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
@@ -78,7 +79,7 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
             {trending.map((item) => (
               <Link
                 key={item.id}
-                href={`/create/${item.kind}?prompt=${encodeURIComponent(item.prompt)}`}
+                href={rebuildHref(item, item.prompt)}
                 className="group relative flex min-h-36 flex-col justify-end overflow-hidden rounded-xl bg-surface-raised p-4 focus-visible:ring-2 focus-visible:ring-foreground sm:min-h-52"
               >
                 <TrendingMedia item={item} />

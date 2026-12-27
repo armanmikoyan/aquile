@@ -35,11 +35,59 @@ const PICKER_SOURCE_FILTERS: { value: MediaSourceFilter; label: string }[] = [
   { value: "uploaded", label: ASSETS_COPY.sources.uploaded },
 ];
 
+type PickerLibrary = StudioScopedProps<
+  "assets" | "favorites" | "assetPage" | "favoritePage" | "addAsset" | "presets" | "signIn"
+>["studio"];
+type PickerProps = {
+  studio: PickerLibrary;
+  label: string;
+  summary?: string;
+  kinds: readonly MediaItem["kind"][];
+  max: number;
+  selectedIds?: ReadonlySet<string>;
+  outputs?: MediaItem[];
+  wrongType: string;
+  onPick: (item: MediaItem, name?: string) => void;
+  onRemove?: (id: string) => void;
+  onClose: () => void;
+};
+
 export function AssetPickerContent({
   studio,
   slot,
   onClose,
 }: StudioScopedProps & { slot: InputSlot; onClose: () => void }) {
+  if (!studio.task) return null;
+  return (
+    <AssetPickerBody
+      studio={studio}
+      label={slotLabel(studio.task, slot.role)}
+      summary={slotSummary(studio.task, slot)}
+      kinds={[slot.kind]}
+      max={slot.max}
+      selectedIds={new Set(studio.inputs.filter((input) => input.role === slot.role).map((input) => input.assetId))}
+      outputs={studio.renders.flatMap((render) => (render.output ? [render.output] : []))}
+      wrongType={STUDIO_COPY.controls.uploadWrongTypeByKind[slot.kind]}
+      onPick={(item) => studio.addInput(item.id, slot.role)}
+      onRemove={studio.removeInput}
+      onClose={onClose}
+    />
+  );
+}
+
+export function AssetPickerBody({
+  studio,
+  label,
+  summary,
+  kinds,
+  max,
+  selectedIds = new Set<string>(),
+  outputs = [],
+  wrongType,
+  onPick,
+  onRemove,
+  onClose,
+}: PickerProps) {
   const { user, loading: sessionLoading } = useSessionUser();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<MediaSourceFilter>("all");
@@ -59,22 +107,15 @@ export function AssetPickerContent({
     enabled: hasMore && !loadingMore && !retry,
     rearmOn: `${page?.cursor}:${source}`,
   });
-  const task = studio.task;
-  if (!task) return null;
-
-  const selectedIds = new Set(studio.inputs.filter((input) => input.role === slot.role).map((input) => input.assetId));
   const favoriteIds = new Set(studio.favorites.map((asset) => asset.id));
   const uploadedIds = new Set(uploads.map((asset) => asset.id));
   const seeded =
     uploads.length > 0 ? [...uploads, ...studio.assets.filter((asset) => !uploadedIds.has(asset.id))] : studio.assets;
-  // A generation that just finished lives in this studio's renders before the
-  // refreshed server lists catch up, so surface it in the picker right away.
-  const outputs = studio.renders.flatMap((render) => (render.output ? [render.output] : []));
   const seededIds = new Set(seeded.map((asset) => asset.id));
   const allAssets = [...outputs.filter((asset) => !seededIds.has(asset.id)), ...seeded];
-  const kindAssets = allAssets.filter((asset) => asset.kind === slot.kind);
-  const kindFavorites = studio.favorites.filter((asset) => asset.kind === slot.kind);
-  const kindPresets = studio.presets.filter((asset) => asset.kind === slot.kind);
+  const kindAssets = allAssets.filter((asset) => kinds.includes(asset.kind));
+  const kindFavorites = studio.favorites.filter((asset) => kinds.includes(asset.kind));
+  const kindPresets = studio.presets.filter((asset) => kinds.includes(asset.kind));
   const assetIds = new Set(kindAssets.map((asset) => asset.id));
   const kindAll = [...kindPresets.filter((asset) => !assetIds.has(asset.id)), ...kindAssets];
   const matchingKind = source === "favorites" ? kindFavorites : source === "viral" ? kindPresets : kindAll;
@@ -87,10 +128,10 @@ export function AssetPickerContent({
       ? options.length + 4
       : Math.max(MEDIA_PAGE_SIZE, options.length)
     : options.length;
-  const full = selectedIds.size >= slot.max;
+  const full = selectedIds.size >= max;
 
   async function upload(file: File | undefined) {
-    if (!file) return;
+    if (!file || uploading) return;
 
     if (sessionLoading) return;
 
@@ -101,13 +142,18 @@ export function AssetPickerContent({
 
     setUploadError(null);
 
-    if (!file.type.startsWith(`${slot.kind}/`)) {
-      setUploadError(STUDIO_COPY.controls.uploadWrongTypeByKind[slot.kind]);
+    if (!kinds.some((kind) => file.type.startsWith(kind + "/"))) {
+      setUploadError(wrongType);
       return;
     }
 
+    const input = fileInputRef.current;
     setUploading(true);
-    const result = await uploadAssetFile(file);
+    const result = await uploadAssetFile(file).catch(() => ({
+      ok: false as const,
+      message: STUDIO_COPY.controls.uploadFailed,
+    }));
+    if (!input?.isConnected) return;
     setUploading(false);
 
     if (!result.ok) {
@@ -117,15 +163,16 @@ export function AssetPickerContent({
 
     studio.addAsset(result.item);
     setUploads((current) => [result.item, ...current]);
-    setSource("uploaded");
+    if (max > 1) setSource("uploaded");
 
-    if (slot.max === 1) {
-      studio.addInput(result.item.id, slot.role);
+    if (max === 1) {
+      onPick(result.item, file.name);
       onClose();
     }
   }
 
-  const emptyUploads = source === "uploaded" && !options.length && !hasMore && !loadingMore && !retry;
+  const onlyKind = kinds.length === 1 ? kinds[0] : undefined;
+  const emptyUploads = onlyKind && source === "uploaded" && !options.length && !hasMore && !loadingMore && !retry;
   const uploadTile = (
     <button
       type="button"
@@ -142,11 +189,11 @@ export function AssetPickerContent({
   );
 
   return (
-    <div role="region" aria-label={slotLabel(task, slot.role)} className="flex min-h-0 flex-1 flex-col">
+    <div role="region" aria-label={label} className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-start justify-between gap-3 px-4 pb-3 lg:pt-4">
         <div>
-          <p className="text-xs font-medium">{slotLabel(task, slot.role)}</p>
-          <p className="mt-0.5 text-2xs leading-relaxed text-muted-foreground">{slotSummary(task, slot)}</p>
+          <p className="text-xs font-medium">{label}</p>
+          {summary && <p className="mt-0.5 text-2xs leading-relaxed text-muted-foreground">{summary}</p>}
         </div>
         <button
           type="button"
@@ -189,19 +236,19 @@ export function AssetPickerContent({
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
               <PickerMessage
                 visual={uploadTile}
-                title={STUDIO_COPY.controls.noUploadsByKind[slot.kind]}
-                body={STUDIO_COPY.controls.noUploadsBodyByKind[slot.kind]}
+                title={STUDIO_COPY.controls.noUploadsByKind[onlyKind]}
+                body={STUDIO_COPY.controls.noUploadsBodyByKind[onlyKind]}
               >
                 <ExploreAssetsLink />
               </PickerMessage>
             </div>
-          ) : options.length > 0 || source === "uploaded" || loadingMore || retry || hasMore ? (
+          ) : options.length > 0 || source === "all" || source === "uploaded" || loadingMore || retry || hasMore ? (
             <div className="flex min-h-0 flex-1 flex-col">
               <div
                 key={source}
                 className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto px-4 pb-4 pt-1 sm:grid-cols-4"
               >
-                {source === "uploaded" ? uploadTile : null}
+                {source === "uploaded" || source === "all" ? uploadTile : null}
                 {Array.from({ length: count }, (_, index) => {
                   const asset = options[index];
                   const selected = !!asset && selectedIds.has(asset.id);
@@ -211,16 +258,16 @@ export function AssetPickerContent({
                       key={index}
                       asset={asset}
                       selected={selected}
-                      disabled={!selected && full}
+                      disabled={uploading || (!selected && full)}
                       onSelect={() => {
                         if (!asset) return;
                         if (selected) {
-                          studio.removeInput(asset.id);
+                          onRemove?.(asset.id);
                           return;
                         }
 
-                        studio.addInput(asset.id, slot.role);
-                        if (slot.max === 1) onClose();
+                        onPick(asset);
+                        if (max === 1) onClose();
                       }}
                     />
                   );
@@ -230,18 +277,14 @@ export function AssetPickerContent({
               {retry ? <MediaPageRetry onRetry={retry} /> : null}
             </div>
           ) : (
-            <PickerEmpty
-              source={source}
-              canShowAll={source !== "all" && source !== "favorites"}
-              onShowAll={() => setSource("all")}
-            />
+            <PickerEmpty source={source} canShowAll={source !== "favorites"} onShowAll={() => setSource("all")} />
           )}
         </TabsContent>
       </Tabs>
       <input
         ref={fileInputRef}
         type="file"
-        accept={UPLOAD_ACCEPT[slot.kind]}
+        accept={kinds.map((kind) => UPLOAD_ACCEPT[kind]).join(",")}
         className="hidden"
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
@@ -254,7 +297,12 @@ export function AssetPickerContent({
         <span className="text-2xs text-muted-foreground">
           {selectedIds.size} {STUDIO_COPY.controls.selected}
         </span>
-        <Button size="sm" className="h-control px-5 text-(length:--text-label) leading-4.5" onClick={onClose}>
+        <Button
+          type="button"
+          size="sm"
+          className="h-control px-5 text-(length:--text-label) leading-4.5"
+          onClick={onClose}
+        >
           {STUDIO_COPY.controls.done}
         </Button>
       </div>

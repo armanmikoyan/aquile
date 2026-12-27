@@ -1,3 +1,9 @@
+import { recreateSelection } from "@/components/studio/recreate-selection";
+import { engineGet } from "@/lib/engine/data";
+import { ENGINE_PATHS } from "@/lib/engine/constants";
+import { ASSET_ID_PATTERN } from "@/lib/media/constants";
+import type { EngineAsset } from "@/lib/media/types";
+import type { GenerationResponse } from "@/lib/generations/types";
 import { StudioSkeleton } from "@/components/studio/studio-skeleton";
 import { Suspense } from "react";
 import { resolveStudioSelection } from "@/components/studio/studio-selection";
@@ -39,16 +45,29 @@ async function RequestedStudio({ mode, searchParams }: { mode: GenerationMode; s
   const models = modelsForMode(studioModels, mode);
   const params = await searchParams;
   const query = new URLSearchParams();
-  for (const key of ["model", "task", "resolution", "prompt"]) {
+  for (const key of ["model", "task", "resolution", "prompt", "recreate", "upload", "duration", "aspect"]) {
     const value = params[key];
     const first = Array.isArray(value) ? value[0] : value;
     if (first) query.set(key, first);
   }
+  const id = query.get("recreate");
+  const valid = id && ASSET_ID_PATTERN.test(id);
+  const upload = query.get("upload") === "1";
+  const asset =
+    valid && upload ? (await engineGet<{ asset: EngineAsset }>(`${ENGINE_PATHS.media}/${id}`))?.asset : null;
+  const generation =
+    valid && !upload
+      ? (await engineGet<GenerationResponse>(`${ENGINE_PATHS.media}/${id}/generation`))?.generation
+      : undefined;
+  const recreation = id
+    ? recreateSelection(mode, models, query, generation, asset?.kind === mode && asset.url ? asset.id : undefined)
+    : null;
   return (
     <StudioRoute
+      recreation={recreation}
       mode={mode}
       initialModels={models}
-      initialSelection={resolveStudioSelection(mode, models, query)}
+      initialSelection={recreation ?? resolveStudioSelection(mode, models, query)}
       historyPromise={studioHistory(mode)}
     />
   );

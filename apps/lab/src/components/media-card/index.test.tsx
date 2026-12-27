@@ -13,7 +13,10 @@ describe("media card", () => {
   it("links the Explore action to the original prompt", () => {
     render(<MediaCard item={{ ...item, prompt: "sun & sea" }} showRecreate />);
     fireEvent.load(screen.getByRole("img", { name: item.title }));
-    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute("href", "/create/image?prompt=sun+%26+sea");
+    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute(
+      "href",
+      "/create/image?recreate=example&prompt=sun+%26+sea&model=Aquile+Image+2&aspect=9%3A16",
+    );
   });
 
   it("keeps the card to one skeleton until the media is ready", () => {

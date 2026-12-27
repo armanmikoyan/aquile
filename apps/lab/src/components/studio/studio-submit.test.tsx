@@ -14,7 +14,8 @@ import { StudioRoute } from "./studio-route";
 import { routerMock, setSearchParams } from "@/test/mocks/navigation";
 import { getLiveBalance, resetLiveBalance } from "@/lib/billing/balance-store";
 import { Studio } from ".";
-import { attachmentAtom } from "@/lib/generations/draft";
+import { recreateSelection } from "./recreate-selection";
+import { attachmentAtom, studioDraftAtom, consentAtom } from "@/lib/generations/draft";
 import type { ComposerAttachment } from "@/lib/generations/types";
 import type { EngineAssetView, EngineGenerationView } from "@/lib/generations/types";
 import { generationToRender } from "./utils";
@@ -285,6 +286,56 @@ describe("studio generation submit", () => {
     expect(screen.queryByRole("button", { name: "Remove generation" })).not.toBeInTheDocument();
   });
 
+  it("restores a saved clip into Studio without submitting or carrying consent", async () => {
+    const store = createStore();
+    store.set(consentAtom, true);
+    store.set(shellChromeAtom, Promise.resolve({ studio: { ...EMPTY_APP_SHELL_CHROME.studio, models: testModels } }));
+    const q = new URLSearchParams("recreate=clip");
+    setSearchParams(q.toString());
+    const model = testModels.find((m) => m.slug === "seedance")!;
+    const draft = recreateSelection("video", [model], q, {
+      modelId: model.id,
+      prompt: "A sunset",
+      settings: {
+        mode: "video",
+        task: "image_to_video",
+        durationSeconds: 10,
+        aspectRatio: "9:16",
+        resolution: "1080p",
+        audio: false,
+      },
+      inputs: [{ role: "first_frame", assetId: testMediaItems[1]!.id, kind: "image", url: "https://test/image" }],
+    });
+    await act(async () => {
+      render(
+        <Provider store={store}>
+          <TooltipProvider>
+            <Suspense fallback={null}>
+              <StudioRoute
+                mode="video"
+                initialModels={testModels}
+                recreation={draft}
+                initialSelection={draft}
+                historyPromise={Promise.resolve({ owner: "user-1", history: [], cursor: null })}
+              />
+            </Suspense>
+          </TooltipProvider>
+        </Provider>,
+      );
+    });
+    expect(store.get(studioDraftAtom)).toMatchObject({
+      prompt: "A sunset",
+      modelId: model.id,
+      task: "image_to_video",
+      duration: 10,
+      aspect: "9:16",
+      resolution: "1080p",
+      audio: false,
+      inputs: [{ assetId: testMediaItems[1]!.id, role: "first_frame" }],
+      consent: false,
+    });
+    expect(submitGenerationMock).not.toHaveBeenCalled();
+  });
   it("does not display or poll a previously signed-in account's history", async () => {
     const store = createStore();
     store.set(shellChromeAtom, Promise.resolve({ studio: { ...EMPTY_APP_SHELL_CHROME.studio, models: testModels } }));
@@ -535,7 +586,7 @@ describe("studio generation submit", () => {
 
   it("carries the chosen model and opens a task that accepts the uploaded clip", async () => {
     uploadAssetFileMock.mockResolvedValue({ ok: true, item: testMediaItems[0] });
-    const { container } = render(
+    render(
       <Provider>
         <TooltipProvider>
           <TransitionHarness mode="video" />
@@ -545,7 +596,8 @@ describe("studio generation submit", () => {
     await userEvent.click(screen.getByRole("button", { name: "Aquile Motion 2" }));
     const dialog = await screen.findByRole("dialog", { name: "Choose a model" });
     await userEvent.click(within(dialog).getByRole("button", { name: /Seedance/ }));
-    fireEvent.change(container.querySelector('input[type="file"]')!, {
+    await userEvent.click(screen.getByRole("button", { name: "Attach reference" }));
+    fireEvent.change(document.querySelector('input[type="file"]')!, {
       target: { files: [new File(["clip"], "clip.mp4", { type: "video/mp4" })] },
     });
     await screen.findByText("clip.mp4");

@@ -13,6 +13,7 @@ type MediaVideoProps = {
 };
 
 export function MediaVideo({ item, autoPlay = true, durationLabel }: MediaVideoProps) {
+  const [fullscreenError, setFullscreenError] = useState(false);
   const [src, setSrc] = useState(item.src);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -61,16 +62,19 @@ export function MediaVideo({ item, autoPlay = true, durationLabel }: MediaVideoP
     setCurrentTime(seconds);
   }
 
-  function fullscreen() {
+  async function fullscreen() {
     const frame = frameRef.current;
-    if (!frame) return;
-
-    if (document.fullscreenElement) {
-      void document.exitFullscreen?.();
-      return;
+    const video = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!frame || !video) return;
+    setFullscreenError(false);
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (frame.requestFullscreen && document.fullscreenEnabled !== false) await frame.requestFullscreen();
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      else setFullscreenError(true);
+    } catch {
+      setFullscreenError(true);
     }
-
-    void frame.requestFullscreen?.()?.catch(() => {});
   }
 
   return (
@@ -122,6 +126,11 @@ export function MediaVideo({ item, autoPlay = true, durationLabel }: MediaVideoP
 
       {failed ? null : (
         <div className="mt-auto w-full shrink-0 px-2 pb-2 sm:px-3 sm:pb-3 lg:px-5">
+          {fullscreenError && (
+            <p role="status" className="text-center text-xs">
+              Fullscreen is unavailable in this browser.
+            </p>
+          )}
           <MediaControls
             compact
             playing={playing}
