@@ -20,6 +20,24 @@
 - [ ] Exercise sign-in, funding, uploads, generation, history and deletion in
       a seeded browser session. Check slow networks, expired sessions, empty
       results, responsive layouts, accessibility and reduced motion.
+- [ ] Repeat the full visual UI audit on the release candidate.
+  - [ ] Confirm every screen and component consistently follows the shared
+        design system in `apps/lab/src/app/globals.css`. Resolve all remaining
+        inconsistencies and one-off style overrides before launch. The only
+        exception is the approved Pricing pack colors, gradients, borders
+        and selection glow.
+  - [ ] Review every public and signed-in screen on phones (including 320px),
+        tablets and desktop. Check loading, empty, populated and error states
+        with a seeded account, including Assets, history, settings and billing.
+  - [ ] Compare typography, colors, contrast, spacing, alignment, icons,
+        badges, media overlays and control sizes against the design system.
+        Check touch targets, clipped text, wrapping and layout shifts.
+  - [ ] Verify the Studio switcher stays full width on phones and tablets
+        and keeps its height when changing tabs. Preserve cyan Home section
+        headings, colorful Pricing packs and bold, slanted model badges.
+  - [ ] Fix issues in priority order, then recheck each affected viewport.
+        Capture matched before-and-after screenshots with an independent
+        comparison toggle for each changed component.
 - [ ] Verify owner isolation and rate limits. Monitor request latency, queue
       depth, settlement failures and cleanup retries.
 
