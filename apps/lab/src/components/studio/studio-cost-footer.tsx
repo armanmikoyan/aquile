@@ -22,6 +22,7 @@ export function StudioCostFooter({
   | "promptRequired"
   | "submission"
   | "submit"
+  | "task"
   | "taskFields"
   | "taskSlots"
   | "validation"
@@ -90,7 +91,9 @@ export function StudioCostFooter({
       >
         {studio.submission.status === "submitting"
           ? STUDIO_COPY.controls.queuing
-          : STUDIO_COPY.controls.generate[studio.mode]}
+          : studio.task === "upscale"
+            ? "Upscale image"
+            : STUDIO_COPY.controls.generate[studio.mode]}
         <span aria-hidden>·</span>
         <span className="inline-flex shrink-0 justify-center">
           <StudioCost cost={studio.cost} />

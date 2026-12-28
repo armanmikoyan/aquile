@@ -75,13 +75,19 @@ describe("explore gallery", () => {
   it("opens the image tab and updates the URL on switch", async () => {
     setSearchParams("kind=image");
     try {
-      render(
+      const gallery = () => (
         <ExploreKindProvider>
           <ExploreGallery items={catalogue} />
-        </ExploreKindProvider>,
+        </ExploreKindProvider>
       );
+      const view = render(gallery());
       expect(screen.getByRole("tab", { name: /^Image/ })).toHaveAttribute("aria-selected", "true");
-      await userEvent.click(screen.getByRole("tab", { name: /^Video/ }));
+      const video = screen.getByRole("tab", { name: /^Video/ });
+      await userEvent.click(video);
+      setSearchParams("kind=video");
+      view.rerender(gallery());
+      expect(screen.getByRole("tab", { name: /^Video/ })).toBe(video);
+      expect(video).toHaveAttribute("aria-selected", "true");
       expect(new URLSearchParams(location.search).get("kind")).toBe("video");
     } finally {
       setSearchParams("");

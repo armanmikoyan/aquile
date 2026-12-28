@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/ui/tooltip";
 import { useMobile } from "@/hooks/use-mobile";
 import { testMediaItems } from "@/test/fixtures/media";
+import { studioModels } from "@/lib/catalog/snapshot";
 import { testModels } from "@/test/fixtures/catalog";
 import type { MediaItem } from "@/lib/media/types";
 import { PromptComposer } from "@/components/studio/prompt-composer";
@@ -981,6 +982,32 @@ describe("studio generation submit", () => {
     );
   });
 
+  it("submits one source image for a priced 4× Real-ESRGAN upscale", async () => {
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+    const upscaler = studioModels.find((model) => model.slug === "real-esrgan")!;
+    renderStudio("image", testMediaItems, [...testModels, upscaler]);
+    await selectTask("Upscale");
+    expect(screen.queryByRole("textbox", { name: "Prompt" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Image" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    expect(screen.queryByText("Resolution scale")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText("WebP"));
+    await userEvent.click(screen.getByRole("button", { name: /Upscale image/ }));
+    expect(submitGenerationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        modelId: upscaler.id,
+        prompt: "",
+        maxPriceMicros: 3000,
+        inputs: [{ assetId: "02", role: "reference_image" }],
+        settings: expect.objectContaining({
+          task: "upscale",
+          resolution: "4x",
+          aspectRatio: "Original",
+          outputFormat: "WEBP",
+        }),
+      }),
+    );
+  });
   it("submits Reference Image with its attached image", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
 

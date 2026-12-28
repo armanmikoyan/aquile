@@ -164,6 +164,24 @@ export function toCapabilities(
   const task = schema.components.schemas.RequestBody.items;
   const properties = task.properties ?? {};
   const tags = schema.info["x-capabilities"];
+  if (
+    providerModelKey === "runware:504@1" &&
+    properties.taskType?.const === "upscale" &&
+    properties.inputs?.properties?.image
+  ) {
+    const factors = properties.upscaleFactor?.enum ?? [];
+    return {
+      modes: ["image"],
+      inputs: ["image"],
+      tasks: ["upscale"],
+      resolutions: factors.includes(4) ? ["4x"] : [],
+      aspectRatios: ["Original"],
+      durationsSeconds: [],
+      audio: false,
+      presets: [],
+      inputSlots: [{ role: "reference_image", kind: "image", min: 1, max: 1 }],
+    };
+  }
   const resolutionEnum = properties.resolution?.enum?.filter((value): value is string => typeof value === "string");
   // Keep the enum's spelling (pricing uses it), even when the title says "4K" and the enum says "4k".
   const presets = sizePresets(task.allOf ?? []).map((preset) => ({

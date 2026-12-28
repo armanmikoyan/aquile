@@ -22,6 +22,7 @@ export interface ProviderJob {
   settings: {
     mode: string;
     resolution: string;
+    outputFormat?: "PNG" | "JPG" | "WEBP";
     aspectRatio: string;
     durationSeconds: number | null;
     audio: boolean;

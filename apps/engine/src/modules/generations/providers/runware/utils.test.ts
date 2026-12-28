@@ -280,3 +280,21 @@ it("keeps the scene and character distinguishable in two-image edits", () => {
     inputs: { referenceImages: [reference.url, character.url] },
   });
 });
+
+it("uses Real-ESRGAN at 4x without a generation prompt or preset dimensions", () => {
+  const input = job({ task: "upscale", resolution: "4x", aspectRatio: "Original", outputFormat: "WEBP" }, [reference]);
+  input.providerModelKey = "runware:504@1";
+  expect(buildRunwareTask(input, "task_1")).toEqual({
+    taskUUID: "task_1",
+    taskType: "upscale",
+    model: "runware:504@1",
+    deliveryMethod: "async",
+    inputs: { image: reference.url },
+    upscaleFactor: 4,
+    outputFormat: "WEBP",
+  });
+  expect(() => buildRunwareTask({ ...input, settings: { ...input.settings, resolution: "2x" } }, "task_1")).toThrow();
+  expect(() => buildRunwareTask({ ...input, inputs: [] }, "task_1")).toThrow();
+  expect(() => buildRunwareTask({ ...input, inputs: [reference, reference] }, "task_1")).toThrow();
+  expect(toOutputFile(input, new Response(), Buffer.from("image")).contentType).toBe("image/webp");
+});

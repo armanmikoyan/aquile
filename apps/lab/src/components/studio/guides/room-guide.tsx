@@ -5,7 +5,7 @@ import {
   MagnifyingGlassPlusIcon,
   MagnifyingGlassMinusIcon,
   CheckIcon,
-  PlusIcon,
+  ArrowCounterClockwiseIcon,
   HandGrabbingIcon,
 } from "@phosphor-icons/react/ssr";
 const details = [
@@ -32,7 +32,7 @@ export function RoomGuide() {
         if (!manual) setSelected(selected);
       }}
     >
-      <div className="relative">
+      <div className="@container relative">
         <button
           type="button"
           aria-label={target ? "Zoom out" : "Zoom into room"}
@@ -76,7 +76,8 @@ export function RoomGuide() {
                 className="absolute inset-0 size-full motion-safe:transition-opacity motion-safe:duration-500"
                 style={{
                   mask: "url(" + root + id + ".png) center / 100% 100% no-repeat",
-                  opacity: selected.includes(id) ? 0 : 1,
+                  opacity: selected.includes(id) || moving?.id === id ? 0 : 1,
+                  transitionDelay: moving?.id === id ? "840ms" : undefined,
                 }}
               />
             ))}
@@ -109,6 +110,19 @@ export function RoomGuide() {
             </span>
           )}
         </button>
+        <button
+          type="button"
+          aria-label="Reset room"
+          title="Reset room"
+          className="absolute right-2 top-2 grid size-9 place-items-center rounded-lg bg-media-scrim/65 text-media-foreground hover:bg-media-scrim/80 disabled:invisible"
+          disabled={!target && !selected.length}
+          onClick={() => {
+            setSelected([]);
+            setZoom(null);
+          }}
+        >
+          <ArrowCounterClockwiseIcon className="size-5" />
+        </button>
         {moving && (
           <span
             key={moving.id}
@@ -117,7 +131,7 @@ export function RoomGuide() {
             style={
               {
                 left: Math.floor(frame / 2) * 25 + 12.5 + "%",
-                top: "calc(100% + 3.5rem)",
+                top: "calc(100% + 0.75rem + 7cqw)",
                 "--drop-x": moving.x + "%",
                 "--drop-y": moving.y + "%",
               } as React.CSSProperties
@@ -129,7 +143,7 @@ export function RoomGuide() {
               unoptimized
               alt=""
               src={root + moving.id + ".webp"}
-              className="w-full rounded-lg ring-2 ring-brand shadow-xl"
+              className="w-full rounded-lg shadow-xl"
             />
             <HandGrabbingIcon
               weight="fill"
@@ -141,15 +155,14 @@ export function RoomGuide() {
       <div className="mt-3 grid grid-cols-4 gap-1.5 sm:gap-3">
         {details.map(({ id, label }, index) => {
           const on = selected.includes(id),
-            Zoom = zoom === index ? MagnifyingGlassMinusIcon : MagnifyingGlassPlusIcon,
-            Mark = on ? CheckIcon : PlusIcon;
+            Zoom = zoom === index ? MagnifyingGlassMinusIcon : MagnifyingGlassPlusIcon;
           return (
             <div key={id} className="relative">
               <button
                 type="button"
                 aria-label={label}
                 aria-pressed={on}
-                className="block w-full rounded-lg border border-transparent bg-surface-inset p-1 text-2xs text-muted-foreground hover:bg-surface-hover aria-pressed:border-brand aria-pressed:text-brand"
+                className="block w-full rounded-lg text-label font-medium text-muted-foreground hover:text-foreground aria-pressed:text-foreground @sm:text-xs"
                 onClick={() => {
                   setSelected(on ? selected.filter((item) => item !== id) : [...selected, id]);
                   if (target) setZoom(index);
@@ -160,13 +173,16 @@ export function RoomGuide() {
                   height={180}
                   unoptimized
                   alt=""
-                  className="h-14 w-full rounded-md object-cover sm:h-20"
+                  className="h-16 w-full rounded-lg object-cover @sm:h-24"
                   src={root + id + ".webp"}
                 />
-                <span className="flex min-h-7 items-center justify-center gap-1">
-                  {label}
-                  <Mark className="hidden size-3 @sm:block" />
-                </span>
+                {on && (
+                  <CheckIcon
+                    weight="bold"
+                    className="absolute left-1.5 top-1.5 size-5 rounded-full bg-media-foreground p-1 text-media-scrim"
+                  />
+                )}
+                <span className="mt-1.5 block">{label}</span>
               </button>
               <button
                 type="button"
@@ -181,17 +197,6 @@ export function RoomGuide() {
           );
         })}
       </div>
-      <button
-        type="button"
-        className="mt-2 h-9 rounded-lg px-3 text-label text-muted-foreground hover:bg-surface-hover disabled:opacity-50"
-        disabled={!target && !selected.length}
-        onClick={() => {
-          setSelected([]);
-          setZoom(null);
-        }}
-      >
-        Reset room
-      </button>
     </section>
   );
 }

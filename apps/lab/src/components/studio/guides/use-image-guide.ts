@@ -9,7 +9,7 @@ function subscribe(change: () => void) {
   return () => media?.removeEventListener?.("change", change);
 }
 
-export function useImageGuide(duration: number, interval = 60, enabled = true) {
+export function useImageGuide(duration: number, interval: number | "continuous" = 60, enabled = true) {
   const stage = useRef<HTMLElement>(null);
   const reduced = useSyncExternalStore(
     subscribe,
@@ -29,9 +29,26 @@ export function useImageGuide(duration: number, interval = 60, enabled = true) {
     if (!enabled || paused || reduced || !stage.current) return;
     let visible = true;
     let timer: ReturnType<typeof setInterval> | undefined;
-    function sync() {
+    let animation: number | undefined;
+    function stop() {
       clearInterval(timer);
+      if (animation !== undefined) cancelAnimationFrame(animation);
+    }
+    function sync() {
+      stop();
       if (visible && !document.hidden) {
+        if (interval === "continuous") {
+          // Continuous guides count visible milliseconds instead of discrete slides.
+          let last = performance.now();
+          function advance(now: number) {
+            const delta = Math.max(0, now - last);
+            last = now;
+            setTick((value) => value + delta);
+            animation = requestAnimationFrame(advance);
+          }
+          animation = requestAnimationFrame(advance);
+          return;
+        }
         timer = setInterval(() => setTick((value) => value + 1), interval);
       }
     }
@@ -46,7 +63,7 @@ export function useImageGuide(duration: number, interval = 60, enabled = true) {
     document.addEventListener("visibilitychange", sync);
     sync();
     return () => {
-      clearInterval(timer);
+      stop();
       observer?.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };

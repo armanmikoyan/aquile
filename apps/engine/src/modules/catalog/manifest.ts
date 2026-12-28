@@ -20,7 +20,7 @@ export const pinnedModels = data.models.map((entry): CatalogModelWithCost => {
     !capabilities.tasks.length ||
     capabilities.tasks.length !== entry.capabilities.tasks.length ||
     capabilities.inputSlots.length !== entry.capabilities.inputSlots.length ||
-    (capabilities.modes[0] !== "audio" && !presets.length) ||
+    (capabilities.modes[0] !== "audio" && !capabilities.tasks.includes("upscale") && !presets.length) ||
     !presets.every(
       (p) =>
         Number.isInteger(p.width) &&

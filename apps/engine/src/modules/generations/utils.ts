@@ -85,7 +85,18 @@ function parseSettings(value: unknown): GenerationSettings | null {
   if (typeof audio !== "boolean") return null;
   if (task !== null && !catalog.isGenerationTask(task)) return null;
 
-  return { mode, resolution, aspectRatio, durationSeconds: durationSeconds as number | null, audio, task };
+  const format = value.outputFormat;
+  if (format !== undefined && (task !== "upscale" || (format !== "PNG" && format !== "JPG" && format !== "WEBP")))
+    return null;
+  return {
+    mode,
+    resolution,
+    aspectRatio,
+    durationSeconds: durationSeconds as number | null,
+    audio,
+    task,
+    ...(format ? { outputFormat: format } : {}),
+  };
 }
 
 function parseInput(value: unknown): GenerationInput | null {

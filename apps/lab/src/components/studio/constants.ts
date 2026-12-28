@@ -37,7 +37,7 @@ export const STUDIO_TASKS: Record<GenerationMode, readonly StudioTaskTab[]> = {
   image: [
     { task: "text_to_image", label: "Text to image" },
     { task: "image_to_image", label: "Image to image" },
-    { task: "reference_image", label: "Reference image" },
+    { task: "upscale", label: "Upscale" },
   ],
   audio: [
     { task: "text_to_speech", label: "Text to Speech" },
@@ -55,6 +55,7 @@ export const TASK_ICON_KEYS: Record<GenerationTask, string> = {
   reference_image: "blocks",
   text_to_image: "image",
   image_to_image: "blocks",
+  upscale: "arrows-out",
   text_to_audio: "mic",
   text_to_speech: "mic",
   text_to_music: "music",
@@ -111,6 +112,15 @@ export const TASK_FIELDS: Record<GenerationTask, TaskFieldSet> = {
     audio: false,
     consent: false,
   },
+  upscale: {
+    prompt: false,
+    inputs: true,
+    aspect: false,
+    duration: false,
+    resolution: false,
+    audio: false,
+    consent: false,
+  },
   image_to_image: {
     prompt: true,
     inputs: true,
@@ -159,6 +169,7 @@ export const TASK_ROLES: Record<GenerationTask, readonly InputRole[]> = {
   reference_image: ["reference_image"],
   text_to_image: [],
   image_to_image: ["reference_image"],
+  upscale: ["reference_image"],
   text_to_audio: [],
   text_to_speech: [],
   text_to_music: [],

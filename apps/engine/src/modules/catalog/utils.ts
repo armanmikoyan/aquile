@@ -235,7 +235,8 @@ export function validateModelCapabilities(
   }
 
   if (
-    (model.presets?.length || (model.provider === RUNWARE_PROVIDER && settings.mode !== "audio")) &&
+    (model.presets?.length ||
+      (model.provider === RUNWARE_PROVIDER && settings.mode !== "audio" && settings.task !== "upscale")) &&
     !model.presets?.some(
       ({ resolution, aspectRatio }) =>
         resolution.toLowerCase() === settings.resolution.toLowerCase() && aspectRatio === settings.aspectRatio,

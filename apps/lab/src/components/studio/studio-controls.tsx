@@ -13,6 +13,7 @@ import { StudioCostFooter } from "./studio-cost-footer";
 import { StudioDurationField } from "./studio-duration-field";
 import { StudioTaskSelect } from "./studio-header";
 import { StudioInputsField } from "./inputs/studio-inputs-field";
+import { UpscaleControls } from "./upscale-controls";
 import { StudioModelField } from "./studio-model-field";
 import { StudioPromptField } from "./studio-prompt-field";
 import { StudioResolutionField } from "./studio-resolution-field";
@@ -100,71 +101,75 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
           inert={compact && !expanded}
           className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface lg:rounded-lg"
         >
-          <div className="relative isolate min-h-0 flex-1 px-3 sm:px-4 lg:p-4 lg:space-y-4 overflow-y-auto">
-            {!compact && (
-              <div className="hidden lg:block">
-                <StudioModelField studio={studio} />
-              </div>
-            )}
-            {inlineInputs && (
-              <div className="max-lg:mb-3">
-                <StudioInputsField studio={studio} />
-              </div>
-            )}
-            {taskFields.prompt ? <StudioPromptField studio={studio} /> : null}
-            <div className="flex items-center gap-2 pt-2 lg:hidden">
-              <dl className="flex min-w-0 flex-1 items-center gap-1.5 text-2xs tabular-nums text-foreground [&>div]:rounded-md [&>div]:bg-surface-inset [&>div]:px-2 [&>div]:py-1">
-                <div className="min-w-0">
-                  <dt className="sr-only">{STUDIO_COPY.controls.model}</dt>
-                  <dd className="truncate" title={studio.selectedModel.displayName}>
-                    {studio.selectedModel.displayName}
-                  </dd>
+          {studio.task === "upscale" ? (
+            <UpscaleControls studio={studio} />
+          ) : (
+            <div className="relative isolate min-h-0 flex-1 px-3 sm:px-4 lg:p-4 lg:space-y-4 overflow-y-auto">
+              {!compact && (
+                <div className="hidden lg:block">
+                  <StudioModelField studio={studio} />
                 </div>
-                {showDuration && (
-                  <div className="shrink-0">
-                    <dt className="sr-only">{STUDIO_COPY.controls.duration}</dt>
-                    <dd>{formatDuration(studio.duration)}</dd>
+              )}
+              {inlineInputs && (
+                <div className="max-lg:mb-3">
+                  <StudioInputsField studio={studio} />
+                </div>
+              )}
+              {taskFields.prompt ? <StudioPromptField studio={studio} /> : null}
+              <div className="flex items-center gap-2 pt-2 lg:hidden">
+                <dl className="flex min-w-0 flex-1 items-center gap-1.5 text-2xs tabular-nums text-foreground [&>div]:rounded-md [&>div]:bg-surface-inset [&>div]:px-2 [&>div]:py-1">
+                  <div className="min-w-0">
+                    <dt className="sr-only">{STUDIO_COPY.controls.model}</dt>
+                    <dd className="truncate" title={studio.selectedModel.displayName}>
+                      {studio.selectedModel.displayName}
+                    </dd>
                   </div>
-                )}
-                {showResolution && (
-                  <div className="shrink-0">
-                    <dt className="sr-only">{studio.resolutionLabel}</dt>
-                    <dd>{studio.resolution}</dd>
-                  </div>
-                )}
-              </dl>
-              <Popover
-                key={`${compact}-${studio.validation.version}`}
-                defaultOpen={compact && !inlineInputs && studio.validation.inputs.length > 0}
-              >
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    className="relative size-9 shrink-0 after:absolute after:-inset-1"
-                    aria-label={STUDIO_COPY.controls.settings}
-                  >
-                    <SlidersHorizontalIcon className="size-4" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  aria-label={STUDIO_COPY.controls.settings}
-                  className="max-h-[80dvh] overflow-y-auto p-4"
+                  {showDuration && (
+                    <div className="shrink-0">
+                      <dt className="sr-only">{STUDIO_COPY.controls.duration}</dt>
+                      <dd>{formatDuration(studio.duration)}</dd>
+                    </div>
+                  )}
+                  {showResolution && (
+                    <div className="shrink-0">
+                      <dt className="sr-only">{studio.resolutionLabel}</dt>
+                      <dd>{studio.resolution}</dd>
+                    </div>
+                  )}
+                </dl>
+                <Popover
+                  key={`${compact}-${studio.validation.version}`}
+                  defaultOpen={compact && !inlineInputs && studio.validation.inputs.length > 0}
                 >
-                  <h2 className="mb-3 text-xs font-medium">{STUDIO_COPY.controls.settings}</h2>
-                  <StudioModelField studio={studio} compact />
-                  <div className="mt-4 empty:hidden">{!inlineInputs && <StudioInputsField studio={studio} />}</div>
-                  {settings}
-                </PopoverContent>
-              </Popover>
-            </div>
-            {!compact && (
-              <div className="hidden lg:block space-y-4 empty:hidden">
-                {!inlineInputs && <StudioInputsField studio={studio} />}
-                {settings}
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="secondary"
+                      size="icon"
+                      className="relative size-9 shrink-0 after:absolute after:-inset-1"
+                      aria-label={STUDIO_COPY.controls.settings}
+                    >
+                      <SlidersHorizontalIcon className="size-4" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    aria-label={STUDIO_COPY.controls.settings}
+                    className="max-h-[80dvh] overflow-y-auto p-4"
+                  >
+                    <h2 className="mb-3 text-xs font-medium">{STUDIO_COPY.controls.settings}</h2>
+                    <StudioModelField studio={studio} compact />
+                    <div className="mt-4 empty:hidden">{!inlineInputs && <StudioInputsField studio={studio} />}</div>
+                    {settings}
+                  </PopoverContent>
+                </Popover>
               </div>
-            )}
-          </div>
+              {!compact && (
+                <div className="hidden lg:block space-y-4 empty:hidden">
+                  {!inlineInputs && <StudioInputsField studio={studio} />}
+                  {settings}
+                </div>
+              )}
+            </div>
+          )}
           <StudioCostFooter studio={studio} />
         </aside>
       </div>

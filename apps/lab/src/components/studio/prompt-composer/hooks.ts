@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useSetAtom } from "jotai";
 import { NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
@@ -47,7 +47,12 @@ function plan(model: ModelOption | null | undefined, mode: GenerationMode, kind:
   }
   return { task: preferred, roles };
 }
-export function usePromptComposer(models: readonly ModelOption[]) {
+export function usePromptComposer(catalog: readonly ModelOption[]) {
+  // Upscale only accepts an image, so it belongs in Studio's dedicated tool.
+  const models = useMemo(
+    () => catalog.filter((model) => !model.capabilities.tasks.every((task) => task === "upscale")),
+    [catalog],
+  );
   const router = useRouter();
   const { signIn, user, loading: sessionLoading } = useLoginDraft("home", models);
   const setInputs = useSetAtom(inputsAtom);

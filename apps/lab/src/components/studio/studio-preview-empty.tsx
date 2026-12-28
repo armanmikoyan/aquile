@@ -25,6 +25,7 @@ const TASK_ICONS: Record<GenerationTask, typeof Sparkles> = {
   character_swap: Wand2,
   text_to_image: ImageIcon,
   image_to_image: Wand2,
+  upscale: Wand2,
   text_to_audio: AudioLines,
   text_to_speech: Microphone,
   text_to_music: MusicNote,
@@ -42,7 +43,7 @@ export function StudioPreviewEmpty({
   const title = taskLabel ?? (mode === "audio" ? "Text to Speech" : "Start creating");
   const Icon = task ? TASK_ICONS[task] : AudioLines;
 
-  if (task === "text_to_image" || task === "image_to_image" || (mode === "image" && task === "reference_image"))
+  if (task === "text_to_image" || task === "image_to_image" || task === "upscale")
     return <StudioImageGuide key={task} title={title} task={task} />;
 
   const guide = task ? TASK_GUIDES[task] : AUDIO_GUIDE;

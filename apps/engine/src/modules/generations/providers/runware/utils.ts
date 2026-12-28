@@ -103,6 +103,25 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
     model: job.providerModelKey,
     deliveryMethod: "async",
   };
+  if (task === "upscale") {
+    const [source] = job.inputs;
+    if (
+      mode !== "image" ||
+      job.providerModelKey !== "runware:504@1" ||
+      job.inputs.length !== 1 ||
+      source?.role !== "reference_image" ||
+      !source.url ||
+      resolution !== "4x"
+    )
+      throw invalidRequest("Invalid Real-ESRGAN input or output size.");
+    return {
+      ...request,
+      taskType: "upscale",
+      inputs: { image: source.url },
+      upscaleFactor: 4,
+      outputFormat: job.settings.outputFormat ?? "PNG",
+    };
+  }
   const veo = VEO_MODELS.has(job.providerModelKey);
   const seedance = SEEDANCE_MODEL.test(job.providerModelKey);
   const inputs = providerInputs(job);
@@ -185,6 +204,10 @@ function fallbackContentType(job: ProviderJob): string {
     return RUNWARE_VIDEO_TYPES[format] ?? RUNWARE_FALLBACK_TYPES.video;
   }
 
+  if (job.settings.task === "upscale") {
+    if (job.settings.outputFormat === "JPG") return "image/jpeg";
+    if (job.settings.outputFormat === "WEBP") return "image/webp";
+  }
   return RUNWARE_FALLBACK_TYPES.image;
 }
 

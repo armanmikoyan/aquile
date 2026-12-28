@@ -38,6 +38,23 @@ afterEach(() => {
 });
 
 describe("Runware submission and recovery", () => {
+  it.each(["PNG", "JPG", "WEBP"] as const)(
+    "stores the exact %s bytes returned by Real-ESRGAN",
+    async (outputFormat) => {
+      const bytes = new Uint8Array([1, 0, 255, 17]);
+      fetchMock.mockResolvedValueOnce(Response.json({ data: [completed] })).mockResolvedValueOnce(new Response(bytes));
+      const result = await provider.run({
+        ...job,
+        providerModelKey: "runware:504@1",
+        prompt: null,
+        settings: { ...job.settings, task: "upscale", resolution: "4x", aspectRatio: "Original", outputFormat },
+        inputs: [{ assetId: "source", role: "reference_image", url: "https://media.test/input.png" }],
+      });
+      expect(requests()).toEqual([[expect.objectContaining({ upscaleFactor: 4, outputFormat })]]);
+      expect(result).toMatchObject({ ok: true, output: { body: Buffer.from(bytes) } });
+    },
+  );
+
   it("awaits the checkpoint before sending inference and polls with the generation ID", async () => {
     fetchMock
       .mockResolvedValueOnce(Response.json({ data: [{ taskUUID }] }))

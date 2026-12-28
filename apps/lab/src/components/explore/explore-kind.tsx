@@ -8,16 +8,15 @@ const ExploreKind = createContext<[MediaFilter | null, (kind: MediaFilter) => vo
 // Keep selections made in the loading toolbar when the gallery streams in.
 export function ExploreKindProvider({ children }: { children: ReactNode }) {
   const value = useSearchParams()?.get("kind");
-  const initial = value === "image" || value === "video" ? value : null;
-  return (
-    <KindSelection key={initial ?? "default"} initial={initial}>
-      {children}
-    </KindSelection>
-  );
-}
-function KindSelection({ children, initial }: { children: ReactNode; initial: MediaFilter | null }) {
-  const selection = useState<MediaFilter | null>(initial);
-  return <ExploreKind value={selection}>{children}</ExploreKind>;
+  const initial: MediaFilter | null = value === "image" || value === "video" ? value : null;
+  // Sync URL navigation without remounting the toolbar mid-transition.
+  const [previous, setPrevious] = useState(initial);
+  const [kind, setKind] = useState<MediaFilter | null>(initial);
+  if (previous !== initial) {
+    setPrevious(initial);
+    setKind(initial);
+  }
+  return <ExploreKind value={[kind, setKind]}>{children}</ExploreKind>;
 }
 export function useExploreKind(defaultKind: MediaFilter) {
   const shared = useContext(ExploreKind);

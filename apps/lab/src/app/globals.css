@@ -45,23 +45,25 @@
   @keyframes room-pickup {
     0% {
       opacity: 0;
-      scale: 0.8;
+      scale: 0.9;
     }
-    16% {
+    14% {
       opacity: 1;
-      scale: 1;
+      scale: 1.05;
+      rotate: -3deg;
     }
-    80% {
+    70% {
       left: var(--drop-x);
       top: var(--drop-y);
       opacity: 1;
       scale: 1;
+      rotate: 0deg;
     }
     100% {
       left: var(--drop-x);
       top: var(--drop-y);
       opacity: 0;
-      scale: 0.65;
+      scale: 0.8;
     }
   }
 

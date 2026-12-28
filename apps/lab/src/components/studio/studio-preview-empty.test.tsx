@@ -9,7 +9,7 @@ describe("StudioPreviewEmpty", () => {
       render(<StudioPreviewEmpty mode="image" task="text_to_image" />);
       expect(screen.getByText(/astronaut in orange/)).toBeVisible();
       act(() => vi.advanceTimersByTime(2500));
-      expect(screen.getByText(/glass villa/)).toBeVisible();
+      expect(screen.getByText(/Bengal tiger/)).toBeVisible();
       act(() => vi.advanceTimersByTime(2000));
       fireEvent.click(screen.getByRole("button", { name: "Example 3" }));
       act(() => vi.advanceTimersByTime(2499));
@@ -70,10 +70,18 @@ describe("StudioPreviewEmpty", () => {
     expect(button("Table")).toHaveAttribute("aria-pressed", "false");
   });
   it("allows comparing the portrait only in Image Studio", () => {
-    const { container, rerender } = render(<StudioPreviewEmpty mode="image" task="reference_image" />);
-    const slider = screen.getByRole("slider");
+    const { container, rerender } = render(<StudioPreviewEmpty mode="image" task="upscale" />);
+    const slider = screen.getByRole("slider", { name: "Compare original and AI-enhanced example" });
     fireEvent.change(slider, { target: { value: "71" } });
     expect(slider).toHaveValue("71");
+    expect(screen.queryByRole("button", { name: /walkthrough/i })).toBeNull();
+    const divider = slider.previousElementSibling?.firstElementChild;
+    expect(divider).toHaveStyle({ opacity: "1" });
+    for (const value of ["0", "100"]) {
+      fireEvent.change(slider, { target: { value } });
+      expect(divider).toHaveStyle({ opacity: "0" });
+      expect(divider?.nextElementSibling).toBeVisible();
+    }
     rerender(<StudioPreviewEmpty mode="video" task="reference_image" />);
     expect(container.querySelectorAll("video")).toHaveLength(3);
   });

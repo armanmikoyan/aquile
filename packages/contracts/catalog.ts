@@ -12,6 +12,7 @@ export type GenerationTask =
   | "reference_image"
   | "text_to_image"
   | "image_to_image"
+  | "upscale"
   | "text_to_audio"
   | "text_to_speech"
   | "text_to_music";

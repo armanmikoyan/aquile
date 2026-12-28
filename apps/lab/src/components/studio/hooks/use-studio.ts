@@ -224,6 +224,7 @@ export function useStudio({
     }
   }, [clip.seconds, durationOptions, duration, store, setDuration]);
 
+  const [outputFormat, setOutputFormat] = useState<"PNG" | "JPG" | "WEBP">("PNG");
   const taskFields = useMemo(
     () =>
       sourceEdit
@@ -271,6 +272,7 @@ export function useStudio({
       setPrompt(render.prompt);
       setModel(render.modelId);
       setTaskValue(render.settings.task);
+      setOutputFormat(render.settings.outputFormat ?? "PNG");
       setAspect(render.settings.aspectRatio || "1:1");
       setResolution(render.settings.resolution);
       if (render.settings.durationSeconds !== null) setDuration(render.settings.durationSeconds);
@@ -334,7 +336,7 @@ export function useStudio({
 
     if (sessionLoading || blocked || cost.total === null) return;
 
-    const text = prompt.trim();
+    const text = effectiveTask === "upscale" ? "" : prompt.trim();
     const missingInputs = taskSlots
       .filter((slot) => inputs.filter((input) => input.role === slot.role).length < slot.min)
       .map((slot) => slot.role);
@@ -378,6 +380,7 @@ export function useStudio({
               : duration,
           audio,
           task: effectiveTask,
+          ...(effectiveTask === "upscale" ? { outputFormat } : {}),
         },
       },
       selectedModel.displayName,
@@ -457,6 +460,7 @@ export function useStudio({
     duration,
     audio,
     effectiveTask,
+    outputFormat,
     taskSlots,
     taskFields,
     promptRequired,
@@ -488,6 +492,8 @@ export function useStudio({
     setPrompt,
     setModel: changeModel,
     task: resolvedTask,
+    outputFormat,
+    setOutputFormat,
     setTask,
     taskTabs,
     taskSlots,

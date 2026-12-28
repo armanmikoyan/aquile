@@ -79,7 +79,7 @@ describe("menuFeaturesFromOfferings", () => {
         ...offering.model,
         capabilities: {
           ...offering.model.capabilities,
-          tasks: ["text_to_image" as const, "image_to_image" as const, "reference_image" as const],
+          tasks: ["text_to_image" as const, "image_to_image" as const, "reference_image" as const, "upscale" as const],
         },
       },
     }));
@@ -87,7 +87,7 @@ describe("menuFeaturesFromOfferings", () => {
     expect(menuFeaturesFromOfferings(offerings, "image").map((feature) => feature.href)).toEqual([
       "/create/image?task=text_to_image&model=aquile-image-2",
       "/create/image?task=image_to_image&model=aquile-image-2",
-      "/create/image?task=reference_image&model=aquile-image-2",
+      "/create/image?task=upscale&model=aquile-image-2",
     ]);
     expect(menuFeaturesFromOfferings(offerings, "unknown")).toEqual([]);
     expect(menuMode("audio")).toBe("audio");

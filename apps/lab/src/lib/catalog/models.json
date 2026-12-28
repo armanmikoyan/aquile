@@ -2749,5 +2749,46 @@
       },
       "currency": "USD"
     }
+  },
+  {
+    "model": {
+      "id": "cc04115d-c2a5-4cd9-b135-2478423a67bb",
+      "slug": "real-esrgan",
+      "name": "Real-ESRGAN",
+      "summary": "Enlarge an image by 4× with AI detail enhancement.",
+      "vendor": null,
+      "capabilities": {
+        "modes": ["image"],
+        "inputs": ["image"],
+        "resolutions": ["4x"],
+        "durationsSeconds": [],
+        "aspectRatios": ["Original"],
+        "audio": false,
+        "tasks": ["upscale"],
+        "inputSlots": [
+          {
+            "max": 1,
+            "min": 1,
+            "kind": "image",
+            "role": "reference_image"
+          }
+        ]
+      }
+    },
+    "price": {
+      "unit": "per_image",
+      "unitPriceMicros": 3000,
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "example": {
+        "units": 1,
+        "totalMicros": 3000
+      },
+      "currency": "USD"
+    }
   }
 ]

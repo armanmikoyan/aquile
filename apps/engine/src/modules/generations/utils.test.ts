@@ -141,3 +141,15 @@ describe("retryDelaySeconds", () => {
     expect(retryDelaySeconds(9)).toBe(120);
   });
 });
+
+it("accepts a single image without a prompt and validates the upscale output format", () => {
+  const settings = { mode: "image", resolution: "4x", aspectRatio: "Original", task: "upscale", outputFormat: "JPG" };
+  const request = {
+    kind: "create",
+    modelId: "real-esrgan",
+    settings,
+    inputs: [{ assetId: ASSET, role: "reference_image" }],
+  };
+  expect(parseCreateRequest(request)).toMatchObject({ ok: true, value: { settings, prompt: null } });
+  expect(parseCreateRequest({ ...request, settings: { ...settings, outputFormat: "SVG" } }).ok).toBe(false);
+});

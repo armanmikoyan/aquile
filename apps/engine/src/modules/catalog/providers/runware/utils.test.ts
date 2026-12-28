@@ -247,3 +247,24 @@ describe("runware utils", () => {
     expect(toSyncUpdate("vendor:model@1", seedance).active).toBe(true);
   });
 });
+
+it("syncs the supported Real-ESRGAN factors without fixed size presets", () => {
+  const model = schema(
+    { "x-capabilities": ["image-to-image", "upscale"] },
+    {
+      properties: {
+        taskType: { const: "upscale" },
+        inputs: { properties: { image: {} } },
+        upscaleFactor: { enum: [2, 4, 8] },
+      },
+    },
+  );
+  expect(toSyncUpdate("runware:504@1", model)).toMatchObject({
+    active: true,
+    capabilities: {
+      tasks: ["upscale"],
+      resolutions: ["4x"],
+      inputSlots: [{ role: "reference_image", min: 1, max: 1 }],
+    },
+  });
+});

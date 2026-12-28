@@ -3,6 +3,7 @@ import type { GenerationMode, GenerationTask } from "./catalog";
 export interface GenerationSettings {
   mode: GenerationMode;
   resolution: string;
+  outputFormat?: "PNG" | "JPG" | "WEBP";
   aspectRatio: string;
   durationSeconds: number | null;
   audio: boolean;

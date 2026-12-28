@@ -284,11 +284,13 @@ const ROLE_HINTS: Record<InputRole, string> = {
 
 const TASK_ROLE_HINTS: Partial<Record<GenerationTask, Partial<Record<InputRole, string>>>> = {
   reference_image: { reference_image: "Guide the look, subject or style" },
+  upscale: { reference_image: "Enhance detail and preserve framing" },
   image_to_image: { reference_image: "Guide the edit" },
   character_swap: { reference_image: "Use a clear character photo", source_video: "Scene and movement to keep" },
 };
 
 export function slotLabel(task: GenerationTask, role: InputRole): string {
+  if (task === "upscale") return "Image";
   if (task === "character_swap" && role === "reference_image") return "Your character";
   return ROLE_LABELS[role];
 }
