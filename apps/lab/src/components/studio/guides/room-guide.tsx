@@ -8,17 +8,17 @@ import {
   MagnifyingGlassMinusIcon,
   ArrowCounterClockwiseIcon,
 } from "@phosphor-icons/react/ssr";
-// Reveal each object together with its cast shadows and reflected light.
+// Keep the bonsai fade within the left 30%. The hologram starts at 31% so their shadows never overlap.
 const details = [
   { id: "halo", label: "Halo", x: 50, y: 16, mask: "linear-gradient(black 26%, transparent 32%)" },
-  { id: "bonsai", label: "Bonsai", x: 13, y: 56, mask: "linear-gradient(to right, black 25%, transparent 35%)" },
+  { id: "bonsai", label: "Bonsai", x: 13, y: 56, mask: "linear-gradient(to right, black 25%, transparent 30%)" },
   { id: "pod", label: "Pod", x: 84, y: 60, mask: "linear-gradient(to left, black 27%, transparent 30%)" },
   {
     id: "hologram",
     label: "Hologram",
     x: 50,
     y: 64,
-    mask: "radial-gradient(ellipse 22% 48% at 50% 79%, black 80%, transparent)",
+    mask: "radial-gradient(ellipse 19% 48% at 50% 79%, black 79%, transparent)",
   },
 ] as const;
 const root = "/studio/guides/";
