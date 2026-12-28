@@ -16,11 +16,11 @@ export type Notification = {
   createdAt: string;
 };
 
-type ImagePreview = "text_to_image" | "image_to_image" | "upscale";
-export type MenuFeatureSeed = SiteNavFeatureSeed & { preview?: ImagePreview };
+type GuidePreview = "text_to_video" | "text_to_image" | "image_to_image" | "upscale";
+export type MenuFeatureSeed = SiteNavFeatureSeed & { preview?: GuidePreview };
 
 export type MenuFeature = {
-  preview?: ImagePreview;
+  preview?: GuidePreview;
   name: string;
   description: string;
   href: string;

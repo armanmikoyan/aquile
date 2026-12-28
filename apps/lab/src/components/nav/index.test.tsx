@@ -129,10 +129,10 @@ describe("top nav", () => {
     }
   });
 
-  it("renders the video previews from the hydrated menus", () => {
+  it("pairs the Create Video guide with the remaining hydrated video previews", () => {
     const menus = menusFromOfferings().map((menu) => ({
       ...menu,
-      previews: [testMediaItems[0]],
+      previews: [testMediaItems[2], testMediaItems[0]],
     }));
 
     render(
@@ -142,6 +142,9 @@ describe("top nav", () => {
     );
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Video" }).parentElement as HTMLElement);
 
+    const preview = screen.getByRole("link", { name: "Create video" });
+    expect(preview.querySelector("video")).toHaveAttribute("src", "/studio/guides/create-preview.mp4");
+    expect(preview.querySelector("button")).toBeNull();
     expect(screen.getAllByRole("link", { name: /Motion Clip 01/ })).toHaveLength(1);
   });
 

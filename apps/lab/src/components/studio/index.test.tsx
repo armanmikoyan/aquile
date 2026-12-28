@@ -16,6 +16,8 @@ import { TooltipProvider } from "@/ui/tooltip";
 import { fetchMock } from "@/test/mocks/fetch";
 import { setPathname, setSearchParams } from "@/test/mocks/navigation";
 
+vi.unmock("motion/react");
+
 const GENERATE_LABEL: Record<GenerationMode, RegExp> = {
   video: /^Generate video/,
   image: /^Generate image/,

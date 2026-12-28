@@ -132,7 +132,21 @@ describe("StudioPreviewEmpty", () => {
     const { container } = render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
 
     expect(screen.getByText("Start creating")).toBeInTheDocument();
-    expect(container.querySelector("svg")).toBeNull();
+    expect(container.querySelectorAll("video")).toHaveLength(1);
+    const clip = () => container.querySelector("video")!;
+    expect(clip()).toHaveAttribute("src", "/studio/guides/portal.mp4");
+    expect(clip().muted).toBe(true);
+    expect(clip().loop).toBe(false);
+    fireEvent.ended(clip());
+    expect(clip()).toHaveAttribute("src", "/studio/guides/flyby.mp4");
+    expect(screen.getByText(/white starship from behind/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Pause video examples" }));
+    fireEvent.click(screen.getByRole("button", { name: "Neon example" }));
+    expect(clip()).toHaveAttribute("src", "/studio/guides/neon.mp4");
+    expect(screen.getByText(/android turns its head/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Play video examples" }));
+    fireEvent.ended(clip());
+    expect(screen.getByRole("button", { name: "Portal example" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("prefers an explicit task label", () => {

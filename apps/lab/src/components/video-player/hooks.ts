@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 
-export function useVideoPlayer() {
+export function useVideoPlayer(paused?: boolean) {
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   // Wait for the observer before playing. Starting `true` made every tile on
@@ -50,7 +50,7 @@ export function useVideoPlayer() {
 
     const style = getComputedStyle(video);
     const hidden = style.display === "none" || style.visibility === "hidden";
-    const allowed = !reduceMotion && document.visibilityState !== "hidden" && inView && !hidden;
+    const allowed = !(paused ?? reduceMotion) && document.visibilityState !== "hidden" && inView && !hidden;
 
     if (!allowed) {
       video.pause();
@@ -60,7 +60,7 @@ export function useVideoPlayer() {
     // `preload="none"` means nothing has loaded yet: play() is what starts the
     // fetch, and `loadeddata` then reveals the clip over its poster.
     if (video.paused) void video.play()?.catch(() => {});
-  }, [inView, reduceMotion]);
+  }, [inView, paused, reduceMotion]);
 
   useEffect(() => {
     sync();

@@ -4,9 +4,9 @@ import { cn } from "cn";
 import { useVideoPlayer } from "./hooks";
 import type { VideoPlayerProps } from "./types";
 
-/** A muted loop that stays hidden over its poster until it has a frame, then shows at once. */
-export function VideoPlayer({ src, poster, className, preload = "none" }: VideoPlayerProps) {
-  const { videoRef, failed, setFailed, ready } = useVideoPlayer();
+/** A muted video that stays hidden over its poster until it has a frame, then shows at once. */
+export function VideoPlayer({ src, poster, className, paused, onEnded, preload = "none" }: VideoPlayerProps) {
+  const { videoRef, failed, setFailed, ready } = useVideoPlayer(paused);
 
   if (failed) return null;
 
@@ -18,7 +18,8 @@ export function VideoPlayer({ src, poster, className, preload = "none" }: VideoP
       aria-hidden
       tabIndex={-1}
       muted
-      loop
+      loop={!onEnded}
+      onEnded={onEnded}
       playsInline
       disablePictureInPicture
       preload={preload}

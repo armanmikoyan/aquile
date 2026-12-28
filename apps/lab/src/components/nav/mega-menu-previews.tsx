@@ -12,7 +12,9 @@ const ACTION_LABEL: Record<MediaItem["kind"], string> = {
 };
 
 export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMenuPreviewsProps) {
-  const cards = features.flatMap(({ href, name, preview }) => (preview ? [{ href, name, preview }] : []));
+  const cards = features.flatMap(({ href, name, preview }) =>
+    preview && preview !== "text_to_video" ? [{ href, name, preview }] : [],
+  );
   if (cards.length) {
     return (
       <div className="grid auto-cols-fr grid-flow-col gap-2 p-4">
@@ -43,6 +45,7 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
     <div className="grid grid-cols-4 gap-2 p-4">
       {previews.map((item, index) => {
         const feature = features[index];
+        const createVideo = feature?.preview === "text_to_video";
         const label = index === 0 ? ACTION_LABEL[item.kind] : (feature?.name ?? ACTION_LABEL[item.kind]);
 
         return (
@@ -53,15 +56,27 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
             className="group block"
           >
             <div className="relative aspect-[16/10] overflow-hidden rounded-xl transition-[scale] duration-300 ease-out group-hover:scale-[1.03]">
-              <MediaPoster
-                item={item}
-                alt={item.title}
-                className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
-              />
-              {active && item.kind === "video" ? (
-                <VideoPlayer src={item.wallSrc ?? item.src} className="absolute inset-0 size-full object-cover" />
-              ) : null}
-              <div className="absolute inset-0 bg-background/40 opacity-70" />
+              {createVideo ? (
+                active && (
+                  <VideoPlayer
+                    src="/studio/guides/create-preview.mp4"
+                    poster="/studio/guides/portal.webp"
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                )
+              ) : (
+                <>
+                  <MediaPoster
+                    item={item}
+                    alt={item.title}
+                    className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
+                  />
+                  {active && item.kind === "video" ? (
+                    <VideoPlayer src={item.wallSrc ?? item.src} className="absolute inset-0 size-full object-cover" />
+                  ) : null}
+                  <div className="absolute inset-0 bg-background/40 opacity-70" />
+                </>
+              )}
             </div>
             <p className="mt-2 truncate px-0.5 text-center text-xs font-medium text-foreground">{label}</p>
           </Link>
