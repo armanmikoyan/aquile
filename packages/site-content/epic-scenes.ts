@@ -210,6 +210,7 @@ export const epicScenes = [
   },
   {
     id: "skyfall-basin",
+    fileName: "skyfall-basin-v2.webp",
     title: "Skyfall Basin",
     category: "Cinematic",
     prompt:

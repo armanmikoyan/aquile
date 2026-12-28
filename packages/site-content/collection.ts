@@ -221,17 +221,21 @@ const previousCollection = [
 
 const allImages = [...epicScenes, ...worldMotion, ...streetMotion, ...gallery, ...collection, ...previousCollection];
 
-export const collectionAssets: SeedAsset[] = allImages.map(({ id, assetId, width, height, aspectRatio }) => ({
-  id: assetId,
-  localPath: `images/collection/${id}.webp`,
-  storageKey: `site/images/collection/${id}.webp`,
-  kind: "image",
-  contentType: "image/webp",
-  width,
-  height,
-  aspectRatio,
-  durationMs: null,
-}));
+export const collectionAssets: SeedAsset[] = allImages.map((image) => {
+  const { id, assetId, width, height, aspectRatio } = image;
+  const fileName = "fileName" in image ? image.fileName : `${id}.webp`;
+  return {
+    id: assetId,
+    localPath: `images/collection/${fileName}`,
+    storageKey: `site/images/collection/${fileName}`,
+    kind: "image",
+    contentType: "image/webp",
+    width,
+    height,
+    aspectRatio,
+    durationMs: null,
+  };
+});
 
 export const collectionItems: SiteMediaSeed[] = allImages.map(({ id, title, prompt, category, assetId }) => ({
   id,
