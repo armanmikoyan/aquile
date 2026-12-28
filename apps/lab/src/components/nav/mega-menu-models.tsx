@@ -43,14 +43,18 @@ const HIGHLIGHTS: Record<string, { icon: PhosphorIcon; label: string }[]> = {
   ],
 };
 
-function ModelMark({ model }: { model: MenuModel }) {
+function ModelMark({ model, size = 18 }: { model: MenuModel; size?: 18 | 28 }) {
+  const sizeClass = size === 28 ? "size-7" : "size-4.5";
   const src = modelLogoSource(model.vendor, model.logo);
 
   if (!src) {
     return (
       <SparkleIcon
         weight="bold"
-        className="size-4.5 shrink-0 text-muted-foreground transition-[color,scale] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-hover:text-brand-secondary group-focus-visible:scale-115 group-focus-visible:text-brand-secondary motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
+        className={cn(
+          sizeClass,
+          "shrink-0 text-muted-foreground transition-[color,scale] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-hover:text-brand-secondary group-focus-visible:scale-115 group-focus-visible:text-brand-secondary motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100",
+        )}
       />
     );
   }
@@ -58,9 +62,12 @@ function ModelMark({ model }: { model: MenuModel }) {
   return (
     <ModelImage
       src={src}
-      size={18}
-      fallback={<SparkleIcon className="size-4.5 shrink-0 text-muted-foreground" />}
-      className="size-4.5 shrink-0 object-contain transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-focus-visible:scale-115 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100"
+      size={size}
+      fallback={<SparkleIcon className={cn(sizeClass, "shrink-0 text-muted-foreground")} />}
+      className={cn(
+        sizeClass,
+        "shrink-0 object-contain transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-115 group-focus-visible:scale-115 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100",
+      )}
     />
   );
 }
@@ -71,7 +78,7 @@ export function MegaMenuModelCard({ model, mode }: { model: MenuModel; mode: str
   return (
     <>
       <div className="flex items-center gap-1.5 text-lg leading-tight font-medium text-foreground">
-        <ModelMark model={model} />
+        <ModelMark model={model} size={28} />
         <span>{model.name}</span>
         {model.badge ? <ModelBadge label={model.badge} /> : null}
       </div>
