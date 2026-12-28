@@ -6,7 +6,7 @@ export function HelpGuides() {
   return (
     <nav
       aria-label="Help guides"
-      className="mt-5 grid gap-3 max-sm:no-scrollbar max-sm:auto-cols-[88%] max-sm:grid-flow-col max-sm:snap-x max-sm:snap-mandatory max-sm:overflow-x-auto max-sm:overscroll-x-contain sm:grid-cols-3"
+      className="mt-5 grid gap-3 no-scrollbar max-sm:auto-cols-[88%] max-sm:grid-flow-col max-sm:snap-x max-sm:snap-mandatory max-sm:overflow-x-auto max-sm:overscroll-x-contain sm:grid-cols-3"
     >
       {HELP_GUIDES.map((guide) => (
         <Link
