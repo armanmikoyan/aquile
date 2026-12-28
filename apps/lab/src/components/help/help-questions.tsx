@@ -6,18 +6,17 @@ import { HELP_TOPICS } from "./constants";
 export function HelpQuestions() {
   return (
     <div className="space-y-6">
-      {HELP_TOPICS.map(({ title, link, href, items }) => (
-        <section key={title} className="px-4">
-          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-sans text-sm font-medium">{title}</h3>
+      {HELP_TOPICS.map(({ title, href, items }) => (
+        <section key={title}>
+          <h3 className="mb-1 font-sans text-sm font-medium">
             <Link
               href={href}
-              className="inline-flex min-h-9 shrink-0 items-center gap-1 text-xs text-brand hover:underline"
+              className="inline-flex min-h-9 items-center gap-1.5 transition-colors hover:text-brand focus-visible:text-brand"
             >
-              {link}
-              <ArrowUpRightIcon aria-hidden className="size-3" />
+              {title}
+              <ArrowUpRightIcon aria-hidden className="size-3 text-muted-foreground" />
             </Link>
-          </div>
+          </h3>
           <Faq items={items} />
         </section>
       ))}

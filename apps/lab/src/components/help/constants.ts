@@ -21,7 +21,6 @@ export const HELP_GUIDES = [
 export const HELP_TOPICS = [
   {
     title: "Getting started",
-    link: "Open Studio",
     href: "/create/video",
     items: [
       {
@@ -48,7 +47,6 @@ export const HELP_TOPICS = [
   },
   {
     title: "Assets and generations",
-    link: "View assets",
     href: "/assets",
     items: [
       {
@@ -80,7 +78,6 @@ export const HELP_TOPICS = [
   },
   {
     title: "Billing and payments",
-    link: "View pricing",
     href: "/pricing",
     items: [
       {
