@@ -40,14 +40,16 @@
 }
 
 @theme {
-  --animate-upscale-preview: upscale-preview 2.1s ease-in-out infinite alternate;
+  --animate-upscale-preview: upscale-preview 2.8s ease-in-out infinite alternate;
 
   @keyframes upscale-preview {
-    from {
-      width: 24%;
+    0%,
+    10% {
+      width: 12%;
     }
-    to {
-      width: 76%;
+    90%,
+    100% {
+      width: 88%;
     }
   }
 
