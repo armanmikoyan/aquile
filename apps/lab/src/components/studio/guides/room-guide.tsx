@@ -1,3 +1,4 @@
+import furnishedRoom from "~/public/studio/guides/orbital-furnished.webp";
 import { useImageGuide } from "./use-image-guide";
 import Image from "next/image";
 import { motion, useMotionValue, animate } from "motion/react";
@@ -275,7 +276,7 @@ function RoomLayers({
               sizes={sizes}
               draggable={false}
               alt=""
-              src={root + "orbital-furnished.webp"}
+              src={furnishedRoom}
               onLoad={index === 0 ? onReady : undefined}
             />
           </span>
