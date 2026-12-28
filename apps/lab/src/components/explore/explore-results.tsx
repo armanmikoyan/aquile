@@ -28,7 +28,7 @@ export function ExploreResults({
 }: ExploreGalleryProps) {
   const reduceMotion = useReducedMotion();
   const { liked, setFavorite } = useFavoriteIds(favoriteIds);
-  const pages = chunkPages(visible, EXPLORE_PAGE_SIZE);
+  const pages = kind === "image" ? [visible] : chunkPages(visible, EXPLORE_PAGE_SIZE);
   const sentinelRef = useInfiniteScroll(loadMore, { enabled: hasMore, rearmOn: visible.length });
 
   return (
