@@ -3,7 +3,7 @@ import type React from "react";
 type WithChildrenProps = {
   children?: React.ReactNode;
 };
-vi.mock("motion/react", async () => {
+vi.mock("motion/react", async (importOriginal) => {
   const ReactModule = await import("react");
 
   // One component per tag: a fresh identity on every `motion.x` access would
@@ -54,6 +54,7 @@ vi.mock("motion/react", async () => {
     ReactModule.createElement(ReactModule.Fragment, null, children);
 
   return {
+    ...(await importOriginal<typeof import("motion/react")>()),
     motion,
     AnimatePresence,
     LayoutGroup: ({ children }: WithChildrenProps) => ReactModule.createElement(ReactModule.Fragment, null, children),

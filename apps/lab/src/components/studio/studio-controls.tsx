@@ -83,7 +83,7 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
     >
       <div
         className={cn(
-          "flex w-full flex-col bg-surface max-lg:rounded-t-3xl max-lg:overflow-hidden max-lg:absolute max-lg:bottom-0 max-lg:max-h-[65dvh] max-lg:motion-safe:transition-transform data-dragging:transition-none! max-lg:duration-300 max-lg:ease-out lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-2 lg:mb-4 lg:ml-4 lg:w-88 lg:min-h-0 xl:w-92 lg:bg-transparent",
+          "flex w-full flex-col bg-surface max-lg:bg-surface-raised max-lg:rounded-t-3xl max-lg:overflow-hidden max-lg:absolute max-lg:bottom-0 max-lg:max-h-[65dvh] max-lg:motion-safe:transition-transform data-dragging:transition-none! max-lg:duration-300 max-lg:ease-out lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-2 lg:mb-4 lg:ml-4 lg:w-88 lg:min-h-0 lg:bg-transparent",
           !expanded && "max-lg:translate-y-[calc(100%_-_var(--handle-height))]",
         )}
       >
@@ -99,12 +99,12 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
         <aside
           id="studio-generation-controls"
           inert={compact && !expanded}
-          className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface lg:rounded-lg"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface max-lg:bg-surface-raised lg:rounded-lg"
         >
           {studio.task === "upscale" ? (
             <UpscaleControls studio={studio} />
           ) : (
-            <div className="relative isolate min-h-0 flex-1 px-3 sm:px-4 lg:p-4 lg:space-y-4 overflow-y-auto">
+            <div className="relative isolate min-h-0 flex-1 px-3 sm:px-4 lg:p-4 lg:space-y-4 overflow-visible">
               {!compact && (
                 <div className="hidden lg:block">
                   <StudioModelField studio={studio} />
@@ -151,10 +151,7 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
                       <SlidersHorizontalIcon className="size-4" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent
-                    aria-label={STUDIO_COPY.controls.settings}
-                    className="max-h-[80dvh] overflow-y-auto p-4"
-                  >
+                  <PopoverContent aria-label={STUDIO_COPY.controls.settings} className="p-4">
                     <h2 className="mb-3 text-xs font-medium">{STUDIO_COPY.controls.settings}</h2>
                     <StudioModelField studio={studio} compact />
                     <div className="mt-4 empty:hidden">{!inlineInputs && <StudioInputsField studio={studio} />}</div>
