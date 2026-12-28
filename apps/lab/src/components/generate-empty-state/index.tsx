@@ -59,7 +59,7 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
       />
 
       {trending.length ? (
-        <div className="mx-auto mt-6 w-full max-w-5xl">
+        <div className="mt-6 w-full">
           <div className="flex items-center justify-between gap-3">
             <h2 className="section-title">{GENERATE_EMPTY_ACTIONS.trendingLabel}</h2>
             <Link

@@ -48,14 +48,12 @@ export function EmptyState({
       )}
     >
       {Icon ? <Icon aria-hidden weight="duotone" className="size-12 text-brand" /> : illustration}
-      <h2 className={cn("mt-3 text-balance font-medium tracking-tight", compact ? "text-base" : "text-lg sm:text-xl")}>
-        {title}
-      </h2>
+      <h2 className={cn("mt-3 text-balance", compact ? "text-base tracking-tight" : "section-title")}>{title}</h2>
       {description && (
         <p
           className={cn(
             "mt-1.5 max-w-md text-balance leading-relaxed text-muted-foreground",
-            compact ? "text-2xs" : "text-xs sm:text-sm",
+            compact ? "text-label" : "text-xs sm:text-sm",
           )}
         >
           {description}

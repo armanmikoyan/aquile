@@ -21,7 +21,7 @@ export function ComposerAttachmentChip({ composer: { attachments, removeAttachme
               aria-label={COMPOSER_COPY.attach.remove}
               title={asset.title}
               onClick={() => removeAttachment(asset.id)}
-              className="absolute top-0.5 right-0.5 grid size-6 cursor-pointer place-items-center rounded-full bg-black/65 text-white"
+              className="absolute top-0.5 right-0.5 grid size-6 cursor-pointer place-items-center rounded-full bg-media-scrim/65 text-media-foreground"
             >
               <XIcon className="size-3.5" />
             </button>

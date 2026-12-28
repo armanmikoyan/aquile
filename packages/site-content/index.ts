@@ -1,3 +1,4 @@
+export { collectionAssets, featuredImages } from "./collection";
 import { SEED_ASSETS } from "./assets";
 import type { SiteEntries } from "./types";
 import { validateContent } from "./validation";

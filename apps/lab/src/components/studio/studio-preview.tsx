@@ -30,7 +30,7 @@ export function StudioPreview({ studio, onCreate }: StudioPreviewProps) {
   return (
     <section className="relative flex min-w-0 flex-auto flex-col lg:min-h-0 lg:flex-1 lg:col-start-2 lg:row-start-2">
       <div className="flex flex-1 flex-col pb-4 lg:min-h-0 lg:overflow-x-hidden lg:overflow-y-auto">
-        <div className={cn("flex-1 px-2 pt-2 sm:px-4 sm:pt-3", empty && "flex flex-col")}>
+        <div className={cn("flex-1 px-2 pt-2 sm:px-4 sm:pt-3", (empty || visibleTab === "guide") && "flex flex-col")}>
           {visibleTab === "guide" ? (
             <>
               <StudioPreviewEmpty mode={studio.mode} task={studio.task} taskLabel={studio.taskLabel} />

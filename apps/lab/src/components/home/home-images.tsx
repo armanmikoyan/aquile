@@ -1,3 +1,4 @@
+import { ImageRows } from "../image-rows";
 import { MediaSkeleton } from "@/components/media-skeleton";
 import { SectionHeader } from "@/components/section-header";
 import { SectionMore } from "@/components/section-more";
@@ -25,31 +26,20 @@ export function HomeImages({ loading, items = [] }: HomeSectionProps) {
         />
 
         <div className="relative">
-          <div className="-mx-[calc(.75rem-var(--spacing-gallery))] overflow-hidden sm:mx-0 lg:aspect-[14/5] lg:max-h-[60rem] lg:w-full">
-            <div className="grid grid-cols-2 auto-rows-[12rem] gap-gallery sm:gap-2 md:auto-rows-[16rem] lg:h-full lg:auto-rows-auto lg:grid-cols-14 lg:grid-rows-2">
-              {cells.map((item, index) =>
-                item ? (
-                  <HomeMediaTile
-                    key={`${item.id}-${index}`}
-                    item={item}
-                    sizes={
-                      index % 5 === 1 || index % 5 === 3
-                        ? "(min-width: 1024px) 29vw, 50vw"
-                        : "(min-width: 1024px) 15vw, 50vw"
-                    }
-                    ratio={null}
-                    className={`h-full ${IMAGE_GRID_CELLS[index]}`}
-                  />
+          <div className="-mx-[calc(.75rem-var(--spacing-gallery))] sm:mx-0">
+            <ImageRows
+              cells={cells.map((item, index) => ({
+                id: item?.id ?? String(index),
+                aspect: item?.aspect ?? IMAGE_GRID_CELLS[index],
+                content: item ? (
+                  <HomeMediaTile item={item} ratio={null} className="h-full" />
                 ) : (
-                  <div
-                    key={index}
-                    className={`relative h-full overflow-hidden rounded-sm sm:rounded-xl ${IMAGE_GRID_CELLS[index]}`}
-                  >
+                  <div className="relative h-full overflow-hidden rounded-sm sm:rounded-xl">
                     <MediaSkeleton />
                   </div>
                 ),
-              )}
-            </div>
+              }))}
+            />
           </div>
           <SectionMore href="/explore?kind=image" label={HOME_COPY.images.action} />
         </div>

@@ -104,7 +104,9 @@ export function RoomGuide() {
             />
           </span>
           {target && (
-            <span className="absolute left-2 top-2 rounded-md bg-black/65 px-2 py-1 text-xs text-white">Zoom out</span>
+            <span className="absolute left-2 top-2 rounded-md bg-media-scrim/65 px-2 py-1 text-xs text-media-foreground">
+              Zoom out
+            </span>
           )}
         </button>
         {moving && (
@@ -129,7 +131,10 @@ export function RoomGuide() {
               src={root + moving.id + ".webp"}
               className="w-full rounded-lg ring-2 ring-brand shadow-xl"
             />
-            <HandGrabbingIcon weight="fill" className="absolute left-1/2 top-1/2 size-7 text-white drop-shadow-lg" />
+            <HandGrabbingIcon
+              weight="fill"
+              className="absolute left-1/2 top-1/2 size-7 text-media-foreground drop-shadow-lg"
+            />
           </span>
         )}
       </div>
@@ -170,7 +175,7 @@ export function RoomGuide() {
                 className="absolute right-0 top-0 grid size-9 place-items-center"
                 onClick={() => setZoom(zoom === index ? null : index)}
               >
-                <Zoom className="size-6 rounded-md bg-black/65 p-1 text-white" />
+                <Zoom className="size-6 rounded-md bg-media-scrim/65 p-1 text-media-foreground" />
               </button>
             </div>
           );

@@ -13,7 +13,7 @@ export function StudioFieldBadge({
   return (
     <span
       className={cn(
-        "rounded-md px-1.5 py-0.5 text-(length:--text-caption) font-medium leading-4",
+        "status-badge",
         missing ? "bg-danger/15 text-danger" : "bg-surface-inset text-muted-foreground",
         className,
       )}

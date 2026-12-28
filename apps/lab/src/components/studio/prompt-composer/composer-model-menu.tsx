@@ -16,10 +16,13 @@ export function ComposerModelMenu({ composer: { modelLabel, selectedModel, setMo
           type="button"
           variant="ghost"
           size="lg"
-          className={cn(COMPOSER_PICKER_CLASS, "max-w-full lg:gap-1.5 h-auto min-h-control py-1")}
+          className={cn(
+            COMPOSER_PICKER_CLASS,
+            "max-w-full lg:gap-1.5 @max-xs:px-1 @max-xs:[&>span:first-child]:hidden",
+          )}
         >
           <ModelLogo vendor={selectedModel?.vendor ?? null} />
-          <span className="min-w-0 whitespace-normal wrap-anywhere text-left" title={modelLabel}>
+          <span className="min-w-0 truncate text-left" title={modelLabel}>
             {modelLabel}
           </span>
           <ChevronDown weight="bold" className="size-3 shrink-0 text-muted-foreground" />

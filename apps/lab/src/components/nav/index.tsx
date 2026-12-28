@@ -21,11 +21,7 @@ const studioHref = "/create/video";
 function GetStarted() {
   const { user } = useSessionUser();
   return (
-    <Button
-      asChild
-      size="compact"
-      className={cn(mobileBrandHeight, "justify-self-end px-2 max-lg:text-2xs sm:px-2.5 lg:hidden")}
-    >
+    <Button asChild size="compact" className="justify-self-end lg:hidden">
       <Link href={user ? studioHref : loginHref(studioHref, "")}>{NAV_COPY.getStarted}</Link>
     </Button>
   );

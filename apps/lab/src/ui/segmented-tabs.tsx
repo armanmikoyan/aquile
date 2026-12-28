@@ -63,7 +63,7 @@ export function SegmentedTabs<T extends string>({
             {Icon ? <Icon weight="bold" aria-hidden className="size-3.5 shrink-0" /> : null}
             <span className="relative z-10">{option.label}</span>
             {option.count !== undefined ? (
-              <span className="max-md:hidden relative z-10 inline-flex min-w-[2ch] items-center tabular-nums text-2xs text-muted-foreground/60">
+              <span className="max-md:hidden relative z-10 inline-flex min-w-[2ch] items-center tabular-nums text-2xs text-muted-foreground">
                 {option.count ?? <Skeleton className="h-3 w-[2ch] rounded" />}
               </span>
             ) : null}

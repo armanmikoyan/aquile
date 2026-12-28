@@ -5,20 +5,12 @@ export function SectionHeader({ title, description, action, size = "default", cl
   return (
     <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
       <hgroup className="max-w-170">
-        <h2
-          className={cn(
-            "font-semibold leading-tight tracking-tight",
-            size === "display" ? "text-2xl text-brand sm:text-3xl lg:text-4xl" : "section-title",
-          )}
-        >
-          {title}
-        </h2>
+        <h2 className={size === "display" ? "page-title text-brand" : "section-title"}>{title}</h2>
         {description ? (
           <p
             className={cn(
-              "mt-2 text-muted-foreground",
-              size === "display" ? "text-xs sm:text-sm lg:text-base" : "max-w-140 text-xs sm:text-sm",
-              "leading-relaxed",
+              "mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm",
+              size !== "display" && "max-w-140",
             )}
           >
             {description}

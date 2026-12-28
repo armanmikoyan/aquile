@@ -354,7 +354,7 @@ export function PromptEditor({
     <div key={`prompt-${version}`} className={cn("relative", invalid && "field-shake")}>
       {!compactLabel && (
         <div className="lg:flex lg:items-center lg:justify-between lg:gap-2">
-          <label htmlFor="studio-prompt" className="max-lg:sr-only text-2xs font-medium text-muted-foreground">
+          <label htmlFor="studio-prompt" className="max-lg:sr-only text-label font-medium text-muted-foreground">
             {STUDIO_COPY.controls.prompt}
           </label>
           <StudioFieldBadge
@@ -435,9 +435,9 @@ export function PromptEditor({
             aria-expanded={open}
             aria-controls={open ? "studio-prompt-references" : undefined}
             className={cn(
-              "relative z-10 no-scrollbar overflow-y-auto overscroll-contain scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
+              "relative z-10 no-scrollbar overflow-y-auto overscroll-contain scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
               compactLabel
-                ? "min-h-11 h-16 @lg:lg:h-19.5 field-sizing-fixed"
+                ? "h-16 @max-xs:h-26 @lg:lg:h-19.5 field-sizing-fixed"
                 : hasReferences
                   ? "max-lg:h-28 lg:min-h-[clamp(6rem,calc(22dvh_-_2rem),14rem)]"
                   : "max-lg:h-28 lg:min-h-[clamp(8rem,22dvh,16rem)]",

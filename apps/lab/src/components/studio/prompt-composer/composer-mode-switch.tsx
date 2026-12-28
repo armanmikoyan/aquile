@@ -36,7 +36,7 @@ export function ComposerModeMenu({ mode, onSwitch }: ComposerModeSwitchProps) {
           aria-label={`${COMPOSER_COPY.modeLabel}, ${COMPOSER_COPY.modeLabels[mode]}`}
           className={cn(COMPOSER_PICKER_CLASS, "lg:hidden")}
         >
-          <ModeIcon aria-hidden className="size-4" />
+          <ModeIcon aria-hidden className="size-4 @max-xs:hidden" />
           {COMPOSER_COPY.modeLabels[mode]}
           <CaretDownIcon aria-hidden weight="bold" className="size-3 text-muted-foreground" />
         </Button>

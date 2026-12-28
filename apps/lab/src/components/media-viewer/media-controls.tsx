@@ -10,7 +10,7 @@ import {
 import { cn } from "cn";
 
 const ICON_BUTTON =
-  "grid size-8 shrink-0 place-items-center rounded-lg text-foreground/65 transition-colors hover:bg-surface-hover hover:text-brand hover:backdrop-blur-xl";
+  "grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-brand hover:backdrop-blur-xl";
 
 function formatClock(seconds: number) {
   const total = Math.max(0, Math.floor(seconds || 0));
@@ -126,7 +126,7 @@ export function MediaControls({
           />
         </div>
 
-        <span className="hidden w-9 shrink-0 text-right tabular-nums text-2xs text-foreground/55 sm:inline">
+        <span className="hidden w-9 shrink-0 text-right tabular-nums text-2xs text-muted-foreground sm:inline">
           {formatClock(currentTime)}
         </span>
 
@@ -138,7 +138,7 @@ export function MediaControls({
           className={cn("min-w-0 flex-1", compact && "h-8")}
         />
 
-        <span className="shrink-0 tabular-nums text-2xs text-foreground/55">
+        <span className="shrink-0 tabular-nums text-2xs text-muted-foreground">
           {duration > 0 ? formatClock(duration) : durationLabel}
         </span>
 

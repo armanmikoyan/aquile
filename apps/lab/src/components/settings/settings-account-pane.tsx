@@ -25,18 +25,18 @@ export function SettingsAccountPane({ user = null }: { user?: User | null }) {
             type="email"
             value={user?.email ?? ""}
             readOnly
-            className="mt-1.5 h-9 cursor-default rounded-lg bg-surface-inset"
+            className="mt-1.5 h-action lg:h-control cursor-default rounded-lg bg-surface-inset"
           />
         </SettingsField>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <SettingsField label={SETTINGS_COPY.account.userId}>
-            <div className="mt-1.5 flex h-9 items-center rounded-lg bg-surface-inset px-3 tabular-nums text-muted-foreground">
+            <div className="mt-1.5 flex min-h-action lg:min-h-control items-center rounded-lg bg-surface-inset px-3 py-1.5 text-xs wrap-anywhere tabular-nums text-muted-foreground">
               {user?.id ?? "—"}
             </div>
           </SettingsField>
           <SettingsField label={SETTINGS_COPY.account.createdAt}>
-            <div className="mt-1.5 flex h-9 items-center rounded-lg bg-surface-inset px-3 text-muted-foreground">
+            <div className="mt-1.5 flex min-h-action lg:min-h-control items-center rounded-lg bg-surface-inset px-3 py-1.5 text-xs text-muted-foreground">
               {created}
             </div>
           </SettingsField>

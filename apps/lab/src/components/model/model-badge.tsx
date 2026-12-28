@@ -10,7 +10,7 @@ export function ModelBadge({ label }: { label: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-3.5 shrink-0 -translate-y-1 -skew-x-12 items-center rounded-sm px-1.5 text-3xs font-bold leading-none uppercase",
+        "status-badge h-3.5 -translate-y-1 -skew-x-12 rounded-sm py-0 font-bold leading-none",
         badgeColors[label] ?? badgeColors.New,
       )}
     >

@@ -17,15 +17,15 @@ export function SettingsAccountSkeleton() {
           hint={SETTINGS_COPY.account.emailHint}
           htmlFor="account-email"
         >
-          <Skeleton className="mt-1.5 h-11 md:h-9 w-full rounded-lg" />
+          <Skeleton className="mt-1.5 h-action lg:h-control w-full rounded-lg" />
         </SettingsField>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <SettingsField label={SETTINGS_COPY.account.userId}>
-            <Skeleton className="mt-1.5 h-11 md:h-9 w-full rounded-lg" />
+            <Skeleton className="mt-1.5 h-action lg:h-control w-full rounded-lg" />
           </SettingsField>
           <SettingsField label={SETTINGS_COPY.account.createdAt}>
-            <Skeleton className="mt-1.5 h-11 md:h-9 w-full rounded-lg" />
+            <Skeleton className="mt-1.5 h-action lg:h-control w-full rounded-lg" />
           </SettingsField>
         </div>
       </div>

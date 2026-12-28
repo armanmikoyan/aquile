@@ -1,4 +1,4 @@
-import { collectionItems } from "../collection";
+import { featuredImages } from "../collection";
 import type { SiteEntries } from "../types";
 import { SHOWCASE_ITEMS } from "../showcase";
 
@@ -10,15 +10,7 @@ export const home = {
     [SHOWCASE_ITEMS.nightDrive, SHOWCASE_ITEMS.seaDog, SHOWCASE_ITEMS.extraTime],
     [SHOWCASE_ITEMS.cashOut, SHOWCASE_ITEMS.orangeRoom, SHOWCASE_ITEMS.sunsetRider],
   ],
-  imageItems: [
-    ...collectionItems,
-    SHOWCASE_ITEMS.astronautOrbit,
-    SHOWCASE_ITEMS.tigerCityRun,
-    SHOWCASE_ITEMS.nuclearSelfie,
-    SHOWCASE_ITEMS.shibuya,
-    SHOWCASE_ITEMS.freediver,
-    SHOWCASE_ITEMS.marcoValdez,
-  ],
+  imageItems: featuredImages,
   videoItems: [
     SHOWCASE_ITEMS.extraTime,
     SHOWCASE_ITEMS.crosswalk,

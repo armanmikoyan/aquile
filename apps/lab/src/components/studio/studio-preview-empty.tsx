@@ -49,14 +49,14 @@ export function StudioPreviewEmpty({
   const showIcon = mode === "audio";
 
   return (
-    <div className="relative overflow-hidden lg:min-h-full lg:flex lg:flex-col lg:justify-center rounded-lg bg-surface px-3 py-4 text-center sm:px-6 sm:py-6">
+    <div className="relative overflow-hidden flex flex-1 flex-col justify-center rounded-lg bg-surface px-3 py-4 text-center sm:px-6 sm:py-6">
       {showIcon ? (
         <div className="relative mx-auto grid size-12 place-items-center rounded-lg bg-surface-hover text-foreground/90">
           <Icon weight="bold" className="size-5" strokeWidth={1.6} />
         </div>
       ) : null}
-      <p className={cn("relative text-base font-medium tracking-[-0.01em]", showIcon && "mt-3")}>{title}</p>
-      <p className="relative mx-auto mt-1 max-w-md text-2xs leading-relaxed text-muted-foreground">{guide.body}</p>
+      <h2 className={cn("relative section-title", showIcon && "mt-3")}>{title}</h2>
+      <p className="relative mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">{guide.body}</p>
       <div className="relative mx-auto mt-4 sm:mt-6 grid w-full max-w-3xl sm:grid-cols-3 gap-2 sm:gap-3">
         {guide.steps.map((step, index) => {
           const clip = GUIDE_CLIPS[step.clip];
@@ -73,8 +73,8 @@ export function StudioPreviewEmpty({
                 <span className="grid size-4.5 place-items-center rounded-md bg-surface-hover tabular-nums text-2xs text-muted-foreground">
                   {index + 1}
                 </span>
-                <p className="mt-2 text-label font-medium leading-tight text-foreground/90">{step.title}</p>
-                <p className="mt-1 text-2xs leading-snug text-muted-foreground">{step.detail}</p>
+                <p className="mt-2 text-xs font-medium text-foreground">{step.title}</p>
+                <p className="mt-1 text-label text-muted-foreground">{step.detail}</p>
               </div>
             </div>
           );

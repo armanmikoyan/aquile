@@ -339,7 +339,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
                   <Skeleton className="h-2.5 w-3/5 rounded-full" />
                 </div>
               ) : (
-                <p className="text-xs leading-relaxed text-foreground/70 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                <p className="text-xs leading-relaxed text-muted-foreground whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                   {prompt
                     ? promptParts.map(({ part, reference }, index) =>
                         reference ? (

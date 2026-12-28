@@ -1,9 +1,9 @@
 import { FEATURED_MODEL_SLUGS } from "@/lib/catalog/constants";
 
-// Two rows of alternating portrait and landscape tiles.
-export const IMAGE_GRID_CELLS = Array.from({ length: 10 }, (_, index) =>
-  index % 5 === 1 || index % 5 === 3 ? "lg:col-span-4" : "lg:col-span-2",
-);
+import { collectionAssets, featuredImages } from "@aquile/site-content";
+export const IMAGE_GRID_CELLS = collectionAssets
+  .slice(0, featuredImages.length)
+  .map((asset) => asset.aspectRatio.replace(":", " / "));
 
 /**
  * Nine-cell video mosaic, mirror-symmetric about the centre column. The

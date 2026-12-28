@@ -22,7 +22,7 @@ export function UsageTransactionRow({ transaction }: UsageTransactionRowProps) {
         <p
           className={cn(
             "tabular-nums text-xs",
-            transaction.amount.startsWith("+") ? "text-foreground" : "text-foreground/75",
+            transaction.amount.startsWith("+") ? "text-foreground" : "text-muted-foreground",
           )}
         >
           <span className="tabular-nums font-normal">{transaction.amount}</span>

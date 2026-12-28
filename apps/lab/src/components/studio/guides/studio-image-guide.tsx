@@ -19,7 +19,7 @@ function Playback({ paused, toggle }: { paused: boolean; toggle: () => void }) {
       type="button"
       aria-label={paused ? "Play walkthrough" : "Pause walkthrough"}
       onClick={toggle}
-      className="absolute right-2 top-2 z-20 grid size-10 place-items-center rounded-lg bg-black/55 text-white hover:bg-black/80"
+      className="absolute right-2 top-2 z-20 grid size-10 place-items-center rounded-lg bg-media-scrim/65 text-media-foreground hover:bg-media-scrim/80"
     >
       <Icon weight="fill" className="size-4" />
     </button>
@@ -89,10 +89,10 @@ function Reference() {
           style={{ clipPath: "inset(0 " + (100 - split) + "% 0 0)" }}
         />
         <div
-          className="pointer-events-none absolute inset-y-0 motion-safe:transition-[left] motion-safe:duration-[60ms] ease-linear w-px bg-white"
+          className="pointer-events-none absolute inset-y-0 motion-safe:transition-[left] motion-safe:duration-[60ms] ease-linear w-px bg-media-foreground"
           style={{ left: split + "%" }}
         >
-          <span className="absolute top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-black">
+          <span className="absolute top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-media-foreground text-media-scrim">
             <ArrowsHorizontalIcon />
           </span>
         </div>
@@ -132,10 +132,10 @@ export const StudioImageGuide = memo(function StudioImageGuide({
   task: "text_to_image" | "image_to_image" | "reference_image";
 }) {
   return (
-    <section className="@container mx-auto flex flex-col justify-center rounded-lg bg-surface px-3 py-4 text-center sm:p-6 lg:min-h-full">
+    <section className="@container mx-auto flex w-full flex-1 flex-col justify-center rounded-lg bg-surface px-3 py-4 text-center sm:p-6">
       <div className="mx-auto w-full max-w-2xl">
-        <h2 className="text-base font-medium">{title}</h2>
-        <p className="mb-4 mt-1 text-label text-muted-foreground">
+        <h2 className="section-title">{title}</h2>
+        <p className="mb-4 mt-1 text-xs leading-relaxed text-muted-foreground">
           {task === "text_to_image"
             ? "Describe your subject, the setting, and the lighting. Add a style to guide the look."
             : task === "image_to_image"

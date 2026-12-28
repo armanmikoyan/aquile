@@ -1,6 +1,6 @@
 import type { GenerationMode } from "@/lib/catalog/types";
 
-export const COMPOSER_PICKER_CLASS = "gap-1 max-lg:px-2 text-foreground/80";
+export const COMPOSER_PICKER_CLASS = "gap-1 max-lg:px-2 text-foreground";
 
 export const COMPOSER_COPY = {
   promptLabel: "Describe your generation",

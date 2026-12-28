@@ -7,7 +7,7 @@ export const STUDIO_FIELD_TRIGGER =
 export function StudioField({ label, icon, children }: StudioFieldProps) {
   return (
     <div className="min-w-0 space-y-2">
-      <p className="flex items-center gap-1.5 text-2xs font-medium text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-label font-medium text-muted-foreground">
         {icon}
         {label}
       </p>

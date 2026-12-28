@@ -19,6 +19,8 @@
   --text-page: 1.5rem;
   --text-section: 1.125rem;
   --spacing-gallery: 0.12rem;
+  --color-media-scrim: #000;
+  --color-media-foreground: #fff;
   --color-background: #0b0d10;
   --color-surface: #12151a;
   --color-surface-inset: #191d24;
@@ -189,6 +191,10 @@
 
   .section-title {
     @apply text-section leading-tight tracking-tight text-foreground;
+  }
+
+  .status-badge {
+    @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-caption font-medium leading-4;
   }
 
   .amount-value {
