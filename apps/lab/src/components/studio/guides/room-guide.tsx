@@ -11,14 +11,15 @@ import {
 // Reveal each object together with its cast shadows and reflected light.
 const details = [
   { id: "halo", label: "Halo", x: 50, y: 16, mask: "linear-gradient(black 26%, transparent 32%)" },
-  { id: "bonsai", label: "Bonsai", x: 13, y: 56, mask: "linear-gradient(to right, black 33%, transparent 36%)" },
+  { id: "bonsai", label: "Bonsai", x: 13, y: 56, mask: "linear-gradient(to right, black 25%, transparent 35%)" },
   { id: "pod", label: "Pod", x: 84, y: 60, mask: "linear-gradient(to left, black 27%, transparent 30%)" },
   {
     id: "hologram",
     label: "Hologram",
     x: 50,
     y: 64,
-    mask: "linear-gradient(to right, transparent 34%, black 36% 70%, transparent 73%), linear-gradient(transparent 31%, black 41%)",
+    // Follow the sloped pedestal edge to keep the bonsai shadow out of the reflection.
+    mask: "linear-gradient(72deg, transparent 33.6%, black 34.8%), linear-gradient(to left, transparent 27%, black 30%), linear-gradient(transparent 31%, black 41%)",
   },
 ] as const;
 const root = "/studio/guides/";
