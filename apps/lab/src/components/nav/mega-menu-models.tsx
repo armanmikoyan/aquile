@@ -43,8 +43,8 @@ const HIGHLIGHTS: Record<string, { icon: PhosphorIcon; label: string }[]> = {
   ],
 };
 
-function ModelMark({ model, size = 18 }: { model: MenuModel; size?: 18 | 28 }) {
-  const sizeClass = size === 28 ? "size-7" : "size-4.5";
+function ModelMark({ model, size = 18 }: { model: MenuModel; size?: 18 | 32 }) {
+  const sizeClass = size === 32 ? "size-8" : "size-4.5";
   const src = modelLogoSource(model.vendor, model.logo);
 
   if (!src) {
@@ -78,7 +78,7 @@ export function MegaMenuModelCard({ model, mode }: { model: MenuModel; mode: str
   return (
     <>
       <div className="flex items-center gap-1.5 text-lg leading-tight font-medium text-foreground">
-        <ModelMark model={model} size={28} />
+        <ModelMark model={model} size={32} />
         <span>{model.name}</span>
         {model.badge ? <ModelBadge label={model.badge} /> : null}
       </div>
