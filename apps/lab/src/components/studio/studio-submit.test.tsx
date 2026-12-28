@@ -1225,6 +1225,17 @@ describe("studio generation submit", () => {
     expect(prompt).toHaveValue("@Image 1 ");
   });
 
+  it("switches feature lists with tabs in the mobile Studio popover", async () => {
+    vi.mocked(useMobile).mockReturnValue(true);
+    renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: /Switch studio/ }));
+    const picker = within(await screen.findByRole("dialog", { name: "Switch studio" }));
+    expect(picker.getByRole("tab", { name: "Video" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(picker.getByRole("tab", { name: "Image" }));
+    expect(picker.getByRole("tab", { name: "Image" })).toHaveAttribute("aria-selected", "true");
+    expect(picker.getAllByRole("link")[0]).toHaveAttribute("href", expect.stringMatching(/^\/create\/image\?task=/));
+  });
+
   it("keeps the keyboard closed when opening @ references on mobile", async () => {
     vi.mocked(useMobile).mockReturnValue(true);
     renderStudio();

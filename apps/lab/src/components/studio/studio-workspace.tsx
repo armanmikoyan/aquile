@@ -8,13 +8,8 @@ import { StudioFrame } from "./studio-frame";
 import { Button } from "@/ui/button";
 import { Link } from "@/components/link";
 import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/ui/dropdown-menu";
+import { SegmentedTabs } from "@/ui/segmented-tabs";
+import { COMPOSER_COPY } from "./prompt-composer/constants";
 import { modelsForMode } from "@/lib/catalog/options";
 import { availableTaskTabs } from "./utils";
 import { StudioTaskIcon } from "./studio-header";
@@ -111,33 +106,19 @@ function StudioFeatures({
     tasks: availableTaskTabs(candidate, modelsForMode(catalog, candidate)),
   })).filter((group) => group.tasks.length);
   const tasks = groups.find((group) => group.mode === mode)?.tasks ?? [];
+  const featureSlots = Math.max(0, ...groups.map((group) => group.tasks.length));
   return (
     <>
       <h2 className="mb-1.5 px-2.5 text-label font-medium text-muted-foreground">Studio</h2>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="secondary"
-            size="lg"
-            className="mb-2 w-full justify-between"
-            aria-label={`Studio mode: ${STUDIO_LABELS[mode]}`}
-          >
-            {STUDIO_LABELS[mode]}
-            <CaretUpDownIcon aria-hidden className="text-muted-foreground" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent aria-label="Studio mode">
-          <DropdownMenuRadioGroup value={mode}>
-            {groups.map((group) => (
-              <DropdownMenuRadioItem key={group.mode} value={group.mode} onSelect={() => setMode(group.mode)}>
-                {STUDIO_LABELS[group.mode]}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <SegmentedTabs
+        ariaLabel="Studio mode"
+        value={mode}
+        onValueChange={setMode}
+        options={groups.map(({ mode: value }) => ({ value, label: COMPOSER_COPY.modeLabels[value] }))}
+        fullWidth
+      />
       <h2 className="mb-1.5 mt-2 px-2.5 text-label font-medium text-muted-foreground">Features</h2>
-      <div className="grid gap-1 sm:grid-cols-2">
+      <div className="grid auto-rows-fr gap-1 sm:grid-cols-2">
         {tasks.map(({ task, label }) => {
           const active = mode === studio.mode && task === studio.task;
           const select = () => {
@@ -165,6 +146,10 @@ function StudioFeatures({
             </Button>
           );
         })}
+        {/* Reserve the tallest tab's grid rows at both column counts. */}
+        {Array.from({ length: featureSlots - tasks.length }, (_, index) => (
+          <div key={index} aria-hidden />
+        ))}
       </div>
     </>
   );

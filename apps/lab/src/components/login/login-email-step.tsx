@@ -41,12 +41,12 @@ export function LoginEmailStep({
         onChange={onEmailChange}
         required
         disabled={pending !== null}
-        className="mt-2 h-12 w-full rounded-lg border-transparent bg-surface-inset text-base placeholder:text-muted-foreground lg:text-xs [@container_login_(height<38rem)]:mt-1.5 [@container_login_(height<38rem)]:h-11"
+        className="mt-2 h-action w-full rounded-lg border-transparent bg-surface-inset text-base placeholder:text-muted-foreground lg:text-xs [@container_login_(height<38rem)]:mt-1.5"
       />
       <Button
         type="submit"
         size="cta"
-        className="mt-3 h-12 w-full text-xs font-medium [@container_login_(height<38rem)]:mt-1.5 [@container_login_(height<38rem)]:h-11"
+        className="mt-3 w-full [@container_login_(height<38rem)]:mt-1.5"
         disabled={!emailValid || pending !== null || cooldown > 0 || emailBlocked}
         aria-busy={pending === "email"}
       >
