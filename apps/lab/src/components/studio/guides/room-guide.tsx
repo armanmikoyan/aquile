@@ -3,6 +3,7 @@ import Image from "next/image";
 import { motion, useMotionValue, animate } from "motion/react";
 import { useRef, useState } from "react";
 import {
+  CheckIcon,
   MagnifyingGlassPlusIcon,
   MagnifyingGlassMinusIcon,
   ArrowCounterClockwiseIcon,
@@ -82,7 +83,7 @@ export function RoomGuide() {
             setZoom(null);
           }}
         >
-          <ArrowCounterClockwiseIcon className="size-5" />
+          <ArrowCounterClockwiseIcon weight="bold" className="size-5" />
         </button>
         {moving && <Pickup moving={moving} index={Math.floor(frame / 2)} />}
       </div>
@@ -181,7 +182,10 @@ export function RoomGuide() {
                     />
                   )}
                 </span>
-                <span className="mt-1.5 block">{label}</span>
+                <span className="mt-1.5 flex items-center justify-center gap-1">
+                  {label}
+                  {on && <CheckIcon aria-hidden weight="bold" className="size-3 shrink-0" />}
+                </span>
               </button>
               <button
                 type="button"
