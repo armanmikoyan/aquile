@@ -73,6 +73,17 @@ function Examples() {
   const label = paused ? "Resume carousel" : "Pause carousel";
   return (
     <section ref={stage}>
+      {!reduced && (
+        <button
+          type="button"
+          aria-label={label}
+          title={label}
+          onClick={toggle}
+          className="absolute right-0 top-0 grid size-9 cursor-pointer place-items-center rounded-lg bg-surface-raised text-foreground hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-brand"
+        >
+          <Control aria-hidden weight="fill" className="size-4" />
+        </button>
+      )}
       <div className="pointer-events-none relative aspect-[1.75] [transform-style:preserve-3d] [perspective:130cqw] @sm:aspect-[2.1]">
         {examples.map(([src, prompt], index) => {
           const side = ((index - frame + 4) % 3) - 1;
@@ -101,17 +112,6 @@ function Examples() {
             </button>
           );
         })}
-        {!reduced && (
-          <button
-            type="button"
-            aria-label={label}
-            title={label}
-            onClick={toggle}
-            className="pointer-events-auto absolute right-[24%] top-[9%] z-10 m-2 grid size-9 cursor-pointer place-items-center rounded-lg bg-media-scrim/65 text-media-foreground hover:bg-media-scrim/80 focus-visible:outline-2 focus-visible:outline-brand"
-          >
-            <Control aria-hidden weight="fill" className="size-4" />
-          </button>
-        )}
       </div>
       <p className="mx-auto min-h-[4.5em] max-w-md text-balance text-sm font-semibold text-foreground">
         “{examples[frame][1]}”
@@ -186,15 +186,17 @@ function Upscale() {
 export const StudioImageGuide = memo(function StudioImageGuide({ title, task }: { title: string; task: ImageTask }) {
   return (
     <section className="@container mx-auto flex w-full flex-1 flex-col justify-center rounded-lg bg-surface px-3 py-4 text-center sm:p-6">
-      <div className="mx-auto w-full max-w-2xl">
-        <h2 className="section-title">{title}</h2>
-        <p className="mb-4 mt-1 text-xs leading-relaxed text-muted-foreground">
-          {task === "text_to_image"
-            ? "Describe your subject, the setting, and the lighting. Add a style to guide the look."
-            : task === "image_to_image"
-              ? "Upload an image and describe what to change and what to keep. Try adding objects to the orbital lounge."
-              : "Enhance detail and enlarge your image by 4× while keeping its aspect ratio."}
-        </p>
+      <div className="relative mx-auto w-full max-w-2xl">
+        <header className={task === "text_to_image" ? "px-10" : undefined}>
+          <h2 className="section-title">{title}</h2>
+          <p className="mb-4 mt-1 text-xs leading-relaxed text-muted-foreground">
+            {task === "text_to_image"
+              ? "Describe your subject, the setting, and the lighting. Add a style to guide the look."
+              : task === "image_to_image"
+                ? "Upload an image and describe what to change and what to keep. Try adding objects to the orbital lounge."
+                : "Enhance detail and enlarge your image by 4× while keeping its aspect ratio."}
+          </p>
+        </header>
         {task === "text_to_image" ? <Examples /> : task === "image_to_image" ? <RoomGuide /> : <Upscale />}
       </div>
     </section>
