@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "cn";
+
 import { Skeleton } from "@/ui/skeleton";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -131,6 +133,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
   const [generation, setGeneration] = useState<AssetGeneration | null>(inlineGeneration);
   const [generationLoading, setGenerationLoading] = useState(generated && !inlineGeneration);
   const [confirming, setConfirming] = useState(false);
+  const compactHeader = item.kind === "image" && !confirming;
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const owned = Boolean(item.assetId && item.origin);
@@ -196,7 +199,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex justify-end lg:px-4 lg:py-2">
+      <div className={cn("flex justify-end lg:px-4 lg:py-2", compactHeader && "lg:absolute lg:right-0 lg:top-2")}>
         <DialogTitle className="sr-only">{item.title || MEDIA_VIEWER_COPY.untitled}</DialogTitle>
         <DialogDescription className="sr-only">{prompt}</DialogDescription>
         <div className="flex shrink-0 items-center gap-1 max-lg:absolute max-lg:top-2 max-lg:right-4 max-lg:z-20">
@@ -212,7 +215,12 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         </div>
       </div>
 
-      <div className="px-3 pb-2 lg:px-6 lg:pb-5 max-lg:[&_button]:h-control max-lg:[&_a]:h-control max-lg:[&_[data-size=icon]]:w-control">
+      <div
+        className={cn(
+          "px-3 pb-2 lg:px-6 lg:pb-5 max-lg:[&_button]:h-control max-lg:[&_a]:h-control max-lg:[&_[data-size=icon]]:w-control",
+          compactHeader && "lg:pt-4 lg:pr-16",
+        )}
+      >
         {confirming ? (
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
