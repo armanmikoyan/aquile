@@ -1,3 +1,4 @@
+import { neonLegends } from "./neon-legends";
 import { epicScenes } from "./epic-scenes";
 import { worldMotion } from "./world-motion";
 import { streetMotion } from "./street-motion";
@@ -219,7 +220,15 @@ const previousCollection = [
   },
 ] as const;
 
-const allImages = [...epicScenes, ...worldMotion, ...streetMotion, ...gallery, ...collection, ...previousCollection];
+const allImages = [
+  ...neonLegends,
+  ...epicScenes,
+  ...worldMotion,
+  ...streetMotion,
+  ...gallery,
+  ...collection,
+  ...previousCollection,
+];
 
 export const collectionAssets: SeedAsset[] = allImages.map((image) => {
   const { id, assetId, width, height, aspectRatio } = image;

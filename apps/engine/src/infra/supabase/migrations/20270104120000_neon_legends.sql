@@ -1,0 +1,61 @@
+insert into public.media_assets (
+  id, owner_user_id, kind, origin, content_type, size_bytes, storage_key, width, height, aspect_ratio, completed_at
+) values
+  ('f75776b9-6f71-5d88-931f-79ca07dd6cb7', null, 'image', 'generated', 'image/webp', 594742, 'site/images/collection/ion-sentinel.webp', 1024, 1536, '2:3', now()),
+  ('70d3543f-9fed-51bc-98d1-0fd051627ba5', null, 'image', 'generated', 'image/webp', 324704, 'site/images/collection/ghost-wing.webp', 1536, 1024, '3:2', now()),
+  ('cbb0a531-30f0-52d3-a8ba-48e052236c88', null, 'image', 'generated', 'image/webp', 805178, 'site/images/collection/jade-guardian.webp', 1254, 1254, '1:1', now()),
+  ('80ca8088-eb61-50d5-a922-5240897da669', null, 'image', 'generated', 'image/webp', 701632, 'site/images/collection/ararat-dawn.webp', 941, 1672, '9:16', now()),
+  ('901afc40-9b89-57fd-ba42-36f4d949a860', null, 'image', 'generated', 'image/webp', 711174, 'site/images/collection/voltage-clash.webp', 1672, 941, '16:9', now()),
+  ('fdc1def5-aa1a-5bce-a410-6ed8b161fb97', null, 'image', 'generated', 'image/webp', 650498, 'site/images/collection/polar-armor.webp', 1024, 1536, '2:3', now()),
+  ('f9ee2edc-b99c-5709-abff-ca623ff790c3', null, 'image', 'generated', 'image/webp', 722516, 'site/images/collection/deck-thunder.webp', 1536, 1024, '3:2', now()),
+  ('0a4ba192-9629-57c7-96f0-8e35ea672d4e', null, 'image', 'generated', 'image/webp', 496988, 'site/images/collection/chrome-talon.webp', 1254, 1254, '1:1', now()),
+  ('9b088d6c-52fe-5aba-89af-e3a73ee38130', null, 'image', 'generated', 'image/webp', 728688, 'site/images/collection/lantern-heights.webp', 941, 1672, '9:16', now()),
+  ('b856dc10-f335-5cff-a710-35473f6893c2', null, 'image', 'generated', 'image/webp', 494134, 'site/images/collection/blacktop-nova.webp', 1672, 941, '16:9', now()),
+  ('2e3a9484-ca42-5f73-a11a-09e16b0a816a', null, 'image', 'generated', 'image/webp', 676250, 'site/images/collection/aragats-passage.webp', 1024, 1536, '2:3', now()),
+  ('967cdef0-9e3d-502e-907f-5a5726d59977', null, 'image', 'generated', 'image/webp', 653470, 'site/images/collection/blue-hour-steel.webp', 1536, 1024, '3:2', now()),
+  ('4c58aa3b-975c-541a-b122-4d1689061b3e', null, 'image', 'generated', 'image/webp', 521572, 'site/images/collection/plasma-crossing.webp', 1254, 1254, '1:1', now()),
+  ('b926847f-9b22-59f9-8716-de281a96ffcb', null, 'image', 'generated', 'image/webp', 585668, 'site/images/collection/taiga-monarch.webp', 941, 1672, '9:16', now()),
+  ('8699ca7f-caf9-53b0-a8a2-33a78eefa843', null, 'image', 'generated', 'image/webp', 585788, 'site/images/collection/cloud-fleet.webp', 1672, 941, '16:9', now()),
+  ('106f53ce-80d7-52a1-a273-ad9f2adb52f3', null, 'image', 'generated', 'image/webp', 671702, 'site/images/collection/vermilion-gate.webp', 1024, 1536, '2:3', now()),
+  ('a4b15a2e-bbca-5a76-8701-ee668afaf54c', null, 'image', 'generated', 'image/webp', 421062, 'site/images/collection/pulse-breaker.webp', 1536, 1024, '3:2', now()),
+  ('a4bd3516-aa3c-52ed-ab15-102a11ead58d', null, 'image', 'generated', 'image/webp', 799876, 'site/images/collection/basalt-cathedral.webp', 1254, 1254, '1:1', now()),
+  ('ebefdcc7-39b0-5065-be05-3a5e13553d82', null, 'image', 'generated', 'image/webp', 538420, 'site/images/collection/photon-hound.webp', 941, 1672, '9:16', now()),
+  ('eb9a1f3d-fd39-5248-9e99-b74366d0d0ad', null, 'image', 'generated', 'image/webp', 348454, 'site/images/collection/sunset-intercept.webp', 1672, 941, '16:9', now())
+on conflict (id) do nothing;
+
+-- Prepend the new stills on signed-URL installations while preserving all existing entries.
+with collection as (
+  select $items$[
+    {"id": "ion-sentinel", "title": "Ion Sentinel", "category": "Cinematic", "prompt": "A solitary masked space knight in brushed titanium armor raising a single perfectly straight cyan lightsaber vertically beside their helmet, rain evaporates against the continuous blade, tight cinematic portrait.", "assetId": "f75776b9-6f71-5d88-931f-79ca07dd6cb7", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "ghost-wing", "title": "Ghost Wing", "category": "Cinematic", "prompt": "Photoreal aerial photograph of a single American B-2 Spirit stealth bomber banking over sunlit thunderheads, accurate tailless flying wing silhouette and sawtooth trailing edge, seen from above.", "assetId": "70d3543f-9fed-51bc-98d1-0fd051627ba5", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "jade-guardian", "title": "Jade Guardian", "category": "Cinematic", "prompt": "A long emerald Chinese dragon curling around traditional timber houses with sweeping tiled eaves on misty cliffs, gold whiskers, intricate fantasy gouache.", "assetId": "cbb0a531-30f0-52d3-a8ba-48e052236c88", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "ararat-dawn", "title": "Ararat Dawn", "category": "Cinematic", "prompt": "Snow capped Mount Ararat and Little Ararat towering behind Khor Virap monastery seen from Armenia across flowering apricot orchards in rose dawn light, telephoto landscape photography.", "assetId": "80ca8088-eb61-50d5-a922-5240897da669", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "voltage-clash", "title": "Voltage Clash", "category": "Cinematic", "prompt": "Original hand drawn anime battle, two adult martial artists collide fists in midair in a flooded neon arena, electric blue against molten orange, clear silhouettes and dramatic foreshortening.", "assetId": "901afc40-9b89-57fd-ba42-36f4d949a860", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "polar-armor", "title": "Polar Armor", "category": "Cinematic", "prompt": "A massive Russian brown bear strides through fresh snow beside a stationary weathered T-90 tank in the Siberian taiga, winter breath in golden light, realistic low angle.", "assetId": "fdc1def5-aa1a-5bce-a410-6ed8b161fb97", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "deck-thunder", "title": "Deck Thunder", "category": "Cinematic", "prompt": "American aircraft carrier cutting a tight turn through deep blue Pacific swells, planes neatly parked along its flight deck, swirling white wake from a steep aerial view.", "assetId": "f9ee2edc-b99c-5709-abff-ca623ff790c3", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "chrome-talon", "title": "Chrome Talon", "category": "Cinematic", "prompt": "American bald eagle in profile with striking amber eye, fine white feathers transitioning to polished titanium and tiny cyan circuits on a nearly black studio background.", "assetId": "0a4ba192-9629-57c7-96f0-8e35ea672d4e", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "lantern-heights", "title": "Lantern Heights", "category": "Cinematic", "prompt": "Looking up between stacked Chinese courtyard houses on a vertical cyberpunk hillside, glowing red lanterns, narrow stone stairs, turquoise steam and flying taxis, photographic night scene.", "assetId": "9b088d6c-52fe-5aba-89af-e3a73ee38130", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "blacktop-nova", "title": "Blacktop Nova", "category": "Cinematic", "prompt": "A black American classic fastback with neon magenta underglow racing across a wet elevated expressway above a futuristic city, low rear tracking shot.", "assetId": "b856dc10-f335-5cff-a710-35473f6893c2", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "aragats-passage", "title": "Aragats Passage", "category": "Cinematic", "prompt": "A solitary rider on horseback crossing a high wildflower meadow beneath the four snow-dusted peaks of Mount Aragats in Armenia, late afternoon sun and rolling cloud shadows, film photograph.", "assetId": "2e3a9484-ca42-5f73-a11a-09e16b0a816a", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "blue-hour-steel", "title": "Blue Hour Steel", "category": "Cinematic", "prompt": "American western still life of an antique engraved silver revolver resting on a worn leather saddle next to a weathered cowboy hat, turquoise rim light and warm sun, tactile detail.", "assetId": "967cdef0-9e3d-502e-907f-5a5726d59977", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "plasma-crossing", "title": "Plasma Crossing", "category": "Cinematic", "prompt": "Two rival adult space warriors locking one violet and one gold lightsaber in a clean X, bright sparks at the crossing, dynamic original anime keyframe in a lunar hangar.", "assetId": "4c58aa3b-975c-541a-b122-4d1689061b3e", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "taiga-monarch", "title": "Taiga Monarch", "category": "Cinematic", "prompt": "A gigantic bear made of translucent northern lights walking above a tiny cabin in the Russian pine wilderness, deep indigo, luminous mint stars, epic painted fantasy.", "assetId": "b926847f-9b22-59f9-8716-de281a96ffcb", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "cloud-fleet", "title": "Cloud Fleet", "category": "Cinematic", "prompt": "A futuristic aircraft carrier floating above a canyon of clouds at sunrise, immense layered hangars lit in cyan, tiny escort ships for scale, photoreal science fiction.", "assetId": "8699ca7f-caf9-53b0-a8a2-33a78eefa843", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "vermilion-gate", "title": "Vermilion Gate", "category": "Cinematic", "prompt": "A magnificent crimson and pearl Chinese dragon head rising through a circular moon gate in an ancient garden, rain on jade scales, soft cherry blossoms, cinematic closeup.", "assetId": "106f53ce-80d7-52a1-a273-ad9f2adb52f3", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "pulse-breaker", "title": "Pulse Breaker", "category": "Cinematic", "prompt": "Original anime adult female boxer punching toward camera in a neon underground fight ring, red glove in sharp foreground, sweat droplets and teal speed lines, intense expression.", "assetId": "a4b15a2e-bbca-5a76-8701-ee668afaf54c", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "basalt-cathedral", "title": "Basalt Cathedral", "category": "Cinematic", "prompt": "The Symphony of Stones in Garni Gorge Armenia beneath a ribbon of Milky Way, soaring basalt columns illuminated by amber lantern light, fine art night photography.", "assetId": "a4bd3516-aa3c-52ed-ab15-102a11ead58d", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "photon-hound", "title": "Photon Hound", "category": "Cinematic", "prompt": "A sleek robotic greyhound sprinting beside a neon train in a Tokyo night street, translucent limbs revealing luminous mechanisms, sharp panning photograph.", "assetId": "ebefdcc7-39b0-5065-be05-3a5e13553d82", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"},
+    {"id": "sunset-intercept", "title": "Sunset Intercept", "category": "Cinematic", "prompt": "An American bald eagle soaring above red sandstone mesas in the foreground with a distant B-2 flying wing silhouetted against a copper sunset, layered telephoto composition.", "assetId": "eb9a1f3d-fd39-5248-9e99-b74366d0d0ad", "kind": "image", "model": "OpenAI Image", "cost": 0, "createdAt": "Aquile collection"}
+  ]$items$::jsonb as items
+)
+update public.site_entries as site
+set data = jsonb_set(site.data, '{items}', collection.items || coalesce((
+  select jsonb_agg(entry order by pos)
+  from jsonb_array_elements(site.data -> 'items') with ordinality as existing(entry, pos)
+  where not exists (
+    select 1 from jsonb_array_elements(collection.items) as added(item)
+    where added.item ->> 'assetId' = existing.entry ->> 'assetId'
+  )
+), '[]'::jsonb)), updated_at = now()
+from collection
+where site.key = 'explore';
