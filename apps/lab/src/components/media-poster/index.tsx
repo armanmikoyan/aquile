@@ -113,7 +113,7 @@ export function MediaPoster({
             ref={imageRef}
             src={imageSrc!}
             alt={alt ?? (item.kind === "video" ? "" : item.title)}
-            fill
+            {...(item.posterSize ?? { fill: true })}
             priority={priority}
             fetchPriority={fetchPriority}
             sizes={showcase ? "(min-width: 1024px) 30vw, (min-width: 640px) 70vw, 50vw" : sizes}
@@ -124,7 +124,7 @@ export function MediaPoster({
               if (publicStill && directKey !== key) setDirectKey(key);
               else markFailed();
             }}
-            className={cn("object-cover", className)}
+            className={cn("size-full object-cover", className)}
           />
         </span>
         {!immediate && placeholder}

@@ -118,7 +118,7 @@ export function ExploreResults({
         <EmptyState className="flex-1" icon={ImagesIcon} title={EXPLORE_RESULTS_COPY.emptyTitle} />
       )}
 
-      {filtered.length ? <div ref={sentinelRef} aria-hidden className="h-4 w-full" /> : null}
+      {hasMore ? <div ref={sentinelRef} aria-hidden className="h-4 w-full" /> : null}
     </div>
   );
 }

@@ -101,7 +101,7 @@ describe("explore gallery", () => {
     await userEvent.click(screen.getByRole("tab", { name: /^Image/ }));
 
     expect(screen.getByText("Image results")).toBeInTheDocument();
-    expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
+    expect(frames()).toHaveLength(catalogue.filter((item) => item.kind === "image").length);
   });
 
   it("keeps the tabs available on an empty filter", async () => {
@@ -144,8 +144,8 @@ describe("explore gallery", () => {
     expect(after.slice(0, before.length).map((frame) => frame.textContent)).toEqual(before);
   });
 
-  it("pages through the entire system image catalog once without changing Home", async () => {
-    globalThis.IntersectionObserver = InViewObserver as never;
+  it("renders every system image without waiting for scroll events", () => {
+    globalThis.IntersectionObserver = FakeObserver as never;
     const images = SITE_ENTRIES.explore!.items.filter((item) => item.kind === "image");
     const ids = new Set(images.map((item) => item.assetId));
     expect(ids.size).toBe(images.length);
@@ -156,7 +156,7 @@ describe("explore gallery", () => {
     for (const asset of originals) expect(ids.has(asset.id)).toBe(true);
     expect(SITE_ENTRIES.home!.imageItems).toHaveLength(10);
     render(<ExploreGallery items={resolveMediaItems(images, publicAssets("media.example.com"))} />);
-    await waitFor(() => expect(frames()).toHaveLength(images.length), { timeout: 3000 });
+    expect(frames()).toHaveLength(images.length);
   });
 
   it("keeps paging while the sentinel stays in view", async () => {

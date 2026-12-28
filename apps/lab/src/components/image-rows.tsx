@@ -37,7 +37,7 @@ export function ImageRows({ cells }: { cells: Cell[] }) {
             className="absolute w-(--tile) inset-(--mobile) sm:inset-(--tablet) lg:inset-(--desktop)"
             style={
               {
-                aspectRatio: aspect,
+                height: `calc(var(--tile) / ${aspectRatioNumber(aspect)})`,
                 "--mobile": mobile.positions[index],
                 "--tablet": tablet.positions[index],
                 "--desktop": desktop.positions[index],

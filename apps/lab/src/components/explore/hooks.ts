@@ -21,7 +21,11 @@ export function useExploreGallery(items: readonly MediaItem[] = []) {
   const filtered = groups[kind];
 
   const pages = paging.filter === kind ? paging.pages : 1;
-  const visible = useMemo(() => filtered.slice(0, pages * EXPLORE_PAGE_SIZE), [filtered, pages]);
+  // Reserve the whole masonry layout. Native lazy loading fetches stills near the viewport.
+  const visible = useMemo(
+    () => (kind === "image" ? filtered : filtered.slice(0, pages * EXPLORE_PAGE_SIZE)),
+    [filtered, kind, pages],
+  );
   const hasMore = visible.length < filtered.length;
 
   const loadMore = () => {

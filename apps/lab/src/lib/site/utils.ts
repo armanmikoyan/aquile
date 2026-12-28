@@ -56,6 +56,7 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
 
   const wall = seed.wallAssetId ? assets[seed.wallAssetId] : undefined;
   const poster = seed.posterAssetId ? assets[seed.posterAssetId] : undefined;
+  const still = poster ?? (seed.kind === "image" ? main : undefined);
 
   return {
     id: seed.id,
@@ -66,7 +67,8 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
     category: seed.category,
     src: main.url,
     wallSrc: wall?.url,
-    poster: poster?.url ?? (seed.kind === "image" ? main.url : undefined),
+    poster: still?.url,
+    posterSize: still?.width && still.height ? { width: still.width, height: still.height } : undefined,
     aspect: cssAspectFor(main),
     model: seed.kind === "image" ? suggestedEditor(main.id) : seed.model,
     cost: seed.cost,

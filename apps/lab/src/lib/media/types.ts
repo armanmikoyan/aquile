@@ -22,6 +22,7 @@ export type MediaItem = {
   wallSrc?: string;
   /** A poster of the first frame; a video without one shows the frame itself. */
   poster?: string;
+  posterSize?: { width: number; height: number };
   /** Stable app URL that trades an expired signed URL for a fresh one on error. */
   fallbackSrc?: string;
   aspect: string;
