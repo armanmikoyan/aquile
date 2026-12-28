@@ -176,7 +176,7 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task }: 
           {task === "text_to_image"
             ? "Describe your subject, the setting, and the lighting. Add a style to guide the look."
             : task === "image_to_image"
-              ? "Upload an image and describe what to change and what to keep. Try adding details to this room."
+              ? "Upload an image and describe what to change and what to keep. Try adding objects to the orbital lounge."
               : "Enhance detail and enlarge your image by 4× while keeping its aspect ratio."}
         </p>
         {task === "text_to_image" ? <Examples /> : task === "image_to_image" ? <RoomGuide /> : <Upscale />}

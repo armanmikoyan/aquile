@@ -117,7 +117,7 @@ describe("top nav", () => {
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement!);
     for (const [name, image] of [
       ["Text to image", "astronaut"],
-      ["Image to image", "room"],
+      ["Image to image", "orbital"],
       ["Upscale", "portrait-hd"],
     ]) {
       const card = screen.getByRole("link", { name: "Open " + name + " preview" });

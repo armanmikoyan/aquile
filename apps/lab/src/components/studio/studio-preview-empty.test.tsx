@@ -48,11 +48,11 @@ describe("StudioPreviewEmpty", () => {
       act(() => vi.advanceTimersByTime(1200));
       expect(container.querySelectorAll("img")).toHaveLength(images.length + 1);
       act(() => vi.advanceTimersByTime(1200));
-      expect(button("Pendant")).toHaveAttribute("aria-pressed", "true");
-      fireEvent.click(button("Chair"));
+      expect(button("Halo")).toHaveAttribute("aria-pressed", "true");
+      fireEvent.click(button("Pod"));
       act(() => vi.advanceTimersByTime(6000));
-      expect(button("Olive tree")).toHaveAttribute("aria-pressed", "false");
-      expect(button("Chair")).toHaveAttribute("aria-pressed", "true");
+      expect(button("Bonsai")).toHaveAttribute("aria-pressed", "false");
+      expect(button("Pod")).toHaveAttribute("aria-pressed", "true");
     } finally {
       vi.useRealTimers();
     }
@@ -64,7 +64,7 @@ describe("StudioPreviewEmpty", () => {
       container.querySelectorAll("img").forEach((image) => fireEvent.load(image));
       act(() => vi.advanceTimersByTime(1200 * 8));
       act(() => vi.advanceTimersByTime(1200 * 4));
-      for (const name of ["Pendant", "Olive tree", "Chair", "Table"]) {
+      for (const name of ["Halo", "Bonsai", "Pod", "Hologram"]) {
         expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
       }
     } finally {
@@ -75,16 +75,16 @@ describe("StudioPreviewEmpty", () => {
   it("keeps room details independent of zoom and reset", () => {
     render(<StudioPreviewEmpty mode="image" task="image_to_image" />);
     const button = (name: string) => screen.getByRole("button", { name });
-    fireEvent.click(button("Chair"));
-    fireEvent.click(button("Zoom Table"));
-    expect(button("Table")).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(button("Table"));
+    fireEvent.click(button("Pod"));
+    fireEvent.click(button("Zoom Hologram"));
+    expect(button("Hologram")).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(button("Hologram"));
     fireEvent.click(button("Zoom out"));
-    fireEvent.click(button("Chair"));
-    expect(button("Chair")).toHaveAttribute("aria-pressed", "false");
-    expect(button("Table")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Pod"));
+    expect(button("Pod")).toHaveAttribute("aria-pressed", "false");
+    expect(button("Hologram")).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(button("Reset room"));
-    expect(button("Table")).toHaveAttribute("aria-pressed", "false");
+    expect(button("Hologram")).toHaveAttribute("aria-pressed", "false");
   });
   it("allows comparing the portrait only in Image Studio", () => {
     const { container, rerender } = render(<StudioPreviewEmpty mode="image" task="upscale" />);

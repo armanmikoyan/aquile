@@ -9,10 +9,10 @@ import {
   ArrowCounterClockwiseIcon,
 } from "@phosphor-icons/react/ssr";
 const details = [
-  { id: "pendant", label: "Pendant", x: 50, y: 12 },
-  { id: "tree", label: "Olive tree", x: 18, y: 45 },
-  { id: "chair", label: "Chair", x: 87, y: 70 },
-  { id: "table", label: "Table", x: 53, y: 72 },
+  { id: "halo", label: "Halo", x: 50, y: 13, width: 36, bottom: 78, w: 559, h: 292 },
+  { id: "bonsai", label: "Bonsai", x: 13, y: 50, width: 25, bottom: 19, w: 409, h: 528 },
+  { id: "pod", label: "Pod", x: 89, y: 60, width: 19, bottom: 18, w: 405, h: 527 },
+  { id: "hologram", label: "Hologram", x: 50, y: 64, width: 27, bottom: 16, w: 545, h: 466 },
 ] as const;
 const root = "/studio/guides/";
 const shift = (point: number) => 50 - Math.max(25, Math.min(75, point));
@@ -29,7 +29,7 @@ export function RoomGuide() {
   const y = useMotionValue(0);
   const opacity = useMotionValue(0);
   const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, 1200, ready && manual === null, false);
-  const selected = manual ?? details.slice(0, Math.floor(frame / 2)).map((item) => item.id);
+  const selected = manual ?? details.slice(0, reduced ? details.length : Math.floor(frame / 2)).map((item) => item.id);
   const moving = manual === null && frame % 2 ? details[Math.floor(frame / 2)] : null;
   const target = zoom === null ? null : details[zoom];
   return (
@@ -64,7 +64,7 @@ export function RoomGuide() {
               transform: target ? "scale(2) translate(" + shift(target.x) + "%," + shift(target.y) + "%)" : "none",
             }}
           >
-            <RoomLayers selected={selected} moving={moving} ready={ready} onReady={() => setReady(true)} />
+            <RoomLayers selected={selected} moving={moving} onReady={() => setReady(true)} />
           </span>
           {target && (
             <span className="absolute left-2 top-2 rounded-md bg-media-scrim/65 px-2 py-1 text-xs text-media-foreground">
@@ -168,7 +168,7 @@ export function RoomGuide() {
                     unoptimized
                     draggable={false}
                     alt=""
-                    className="pointer-events-none h-16 w-full rounded-lg bg-foreground/90 object-contain p-1.5 motion-safe:transition-opacity @sm:h-24"
+                    className="pointer-events-none h-16 w-full rounded-lg bg-surface-hover object-contain p-1.5 motion-safe:transition-opacity @sm:h-24"
                     src={root + id + ".webp"}
                   />
                   {dragging === id && (
@@ -239,66 +239,66 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
 function RoomLayers({
   selected,
   moving,
-  ready,
   onReady,
   mini = false,
 }: {
   selected: string[];
   moving?: Detail | null;
-  ready: boolean;
   onReady: () => void;
   mini?: boolean;
 }) {
   return (
     <>
-      {" "}
       <Image
-        width={3840}
-        height={2160}
+        width={1672}
+        height={941}
         sizes={mini ? "270px" : "(max-width: 700px) 180vw, 1344px"}
-        src={root + "room.webp"}
-        alt=""
-        className="absolute inset-0 size-full"
-      />
-      {/* Reveal the original photographed shadows by fading out the matching empty-room regions. */}
-      {details.map(({ id }) => (
-        <Image
-          width={3840}
-          height={2160}
-          sizes={mini ? "270px" : "(max-width: 700px) 180vw, 1344px"}
-          key={id}
-          src={root + "empty-room.webp"}
-          alt=""
-          className="absolute inset-0 size-full motion-safe:transition-opacity motion-safe:duration-500"
-          style={{
-            mask: "url(" + root + id + ".png) center / 100% 100% no-repeat",
-            opacity: selected.includes(id) || moving?.id === id ? 0 : 1,
-            transitionDelay: moving?.id === id ? "760ms" : undefined,
-          }}
-        />
-      ))}
-      <Image
-        width={3840}
-        height={2160}
-        sizes={mini ? "270px" : "(max-width: 700px) 180vw, 1344px"}
-        src={root + "empty-room.webp"}
-        alt=""
-        className="absolute inset-0 size-full"
-        style={{
-          mask: "radial-gradient(ellipse 11% 8% at 75% 82%,black 53%,transparent 100%)",
-          clipPath: "polygon(65% 76%,78.8% 76%,78.8% 80%,84.5% 80%,84.5% 92%,65% 92%)",
-        }}
-      />
-      <Image
-        width={3840}
-        height={2160}
-        sizes={mini ? "270px" : "(max-width: 700px) 180vw, 1344px"}
-        src={root + "empty-room.webp"}
+        src={root + "orbital.webp"}
         alt=""
         className="absolute inset-0 size-full"
         onLoad={onReady}
-        style={{ opacity: ready ? 0 : 1 }}
       />
+      {details.map(({ id, x, width, bottom, w, h }) => {
+        const active = selected.includes(id) || moving?.id === id;
+        const powered = id === "halo" || id === "hologram";
+        return (
+          <span
+            key={id}
+            className="absolute -translate-x-1/2 motion-safe:transition-[opacity,filter] motion-safe:duration-500"
+            style={{
+              left: x + "%",
+              bottom: bottom + "%",
+              width: width + "%",
+              opacity: active ? 1 : 0,
+              filter: powered && !active ? "brightness(0.35)" : "none",
+              transitionDelay: moving?.id === id ? "760ms" : undefined,
+            }}
+          >
+            {id !== "halo" && (
+              <span
+                aria-hidden
+                className="absolute bottom-0 left-1/2 h-[10%] -translate-x-1/2 translate-y-1/4 rounded-full bg-media-scrim/70 blur-sm"
+                style={{ width: id === "bonsai" ? "65%" : "98%" }}
+              />
+            )}
+            {id === "hologram" && (
+              <span
+                aria-hidden
+                className="absolute -bottom-[7%] left-1/4 h-[12%] w-1/2 rounded-full bg-brand/40 blur-md"
+              />
+            )}
+            <Image
+              width={w}
+              height={h}
+              unoptimized
+              draggable={false}
+              alt=""
+              src={root + id + ".webp"}
+              className="relative block h-auto w-full"
+            />
+          </span>
+        );
+      })}
     </>
   );
 }
@@ -306,13 +306,13 @@ function RoomLayers({
 export function RoomPreview() {
   const [ready, setReady] = useState(false);
   const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, 1200, ready, false);
-  const index = Math.floor(frame / 2);
-  if (reduced) return <Image fill sizes="270px" src={root + "room.webp"} alt="" className="object-cover" />;
+  const index = reduced ? details.length : Math.floor(frame / 2);
+
   const moving = frame % 2 ? details[index] : null;
   const selected = details.slice(0, index).map((item) => item.id);
   return (
     <section ref={stage} className="@container absolute inset-y-0 left-1/2 aspect-video -translate-x-1/2">
-      <RoomLayers mini selected={selected} moving={moving} ready={ready} onReady={() => setReady(true)} />
+      <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
       {moving && <Pickup mini moving={moving} index={index} />}
     </section>
   );
