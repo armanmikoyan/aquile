@@ -294,7 +294,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
           <dl className="grid gap-y-px rounded-xl bg-surface-inset px-3 py-1">
             <Detail
               icon={<Cpu className="size-3.5" />}
-              label={!item.origin && item.kind === "image" ? MEDIA_VIEWER_COPY.suggestedModel : MEDIA_VIEWER_COPY.model}
+              label={MEDIA_VIEWER_COPY.model}
               value={generation?.modelName ?? item.model}
             />
             {item.kind !== "audio" && (

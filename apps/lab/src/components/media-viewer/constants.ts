@@ -10,7 +10,6 @@ export const MEDIA_VIEWER_COPY = {
   model: "Model",
   aspect: "Aspect",
   duration: "Duration",
-  suggestedModel: "Suggested model",
   origin: "Source",
   generated: "Generated",
   uploaded: "Uploaded",
