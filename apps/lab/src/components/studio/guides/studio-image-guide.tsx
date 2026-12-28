@@ -1,4 +1,5 @@
 "use client";
+import { PauseIcon, PlayIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import { memo, useState } from "react";
 import { useImageGuide } from "./use-image-guide";
@@ -67,7 +68,9 @@ export function ImageGuidePreview({ task }: { task: ImageTask }) {
 }
 
 function Examples() {
-  const { stage, frame, tick, select } = useImageGuide(examples.length, exampleInterval);
+  const { stage, frame, tick, select, paused, reduced, toggle } = useImageGuide(examples.length, exampleInterval);
+  const Control = paused ? PlayIcon : PauseIcon;
+  const label = paused ? "Resume carousel" : "Pause carousel";
   return (
     <section ref={stage}>
       <div className="pointer-events-none relative aspect-[1.75] [transform-style:preserve-3d] [perspective:130cqw] @sm:aspect-[2.1]">
@@ -98,8 +101,21 @@ function Examples() {
             </button>
           );
         })}
+        {!reduced && (
+          <button
+            type="button"
+            aria-label={label}
+            title={label}
+            onClick={toggle}
+            className="pointer-events-auto absolute right-[24%] top-[9%] z-10 m-2 grid size-9 cursor-pointer place-items-center rounded-lg bg-media-scrim/65 text-media-foreground hover:bg-media-scrim/80 focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            <Control aria-hidden weight="fill" className="size-4" />
+          </button>
+        )}
       </div>
-      <p className="mx-auto min-h-[4.5em] max-w-md text-label text-muted-foreground">“{examples[frame][1]}”</p>
+      <p className="mx-auto min-h-[4.5em] max-w-md text-balance text-sm font-semibold text-foreground">
+        “{examples[frame][1]}”
+      </p>
     </section>
   );
 }

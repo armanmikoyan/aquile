@@ -16,13 +16,32 @@ describe("StudioPreviewEmpty", () => {
       fireEvent.click(screen.getByRole("button", { name: "Example 3" }));
       act(() => vi.advanceTimersByTime(1799));
       expect(screen.getByText(/white android/)).toBeVisible();
-      expect(screen.getAllByRole("button")).toHaveLength(3);
+      expect(screen.getAllByRole("button", { name: /^Example / })).toHaveLength(3);
       act(() => vi.advanceTimersByTime(1));
       expect(screen.getByText(/astronaut in orange/)).toBeVisible();
     } finally {
       vi.useRealTimers();
     }
   });
+
+  it("keeps manual selections paused until the carousel resumes", () => {
+    vi.useFakeTimers();
+    try {
+      render(<StudioPreviewEmpty mode="image" task="text_to_image" />);
+      fireEvent.click(screen.getByRole("button", { name: "Pause carousel" }));
+      act(() => vi.advanceTimersByTime(3000));
+      expect(screen.getByText(/astronaut in orange/)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Example 2" }));
+      act(() => vi.advanceTimersByTime(2500));
+      expect(screen.getByText(/white starship/)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Resume carousel" }));
+      act(() => vi.advanceTimersByTime(1800));
+      expect(screen.getByText(/white android/)).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("centers either side image and advances when the center is clicked", () => {
     render(<StudioPreviewEmpty mode="image" task="text_to_image" />);
     const example = (number: number) => screen.getByRole("button", { name: `Example ${number}` });
