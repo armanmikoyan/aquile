@@ -28,6 +28,7 @@ export function HomeImages({ loading, items = [] }: HomeSectionProps) {
         <div className="relative">
           <div className="-mx-[calc(.75rem-var(--spacing-gallery))] sm:mx-0">
             <ImageRows
+              balance
               cells={cells.map((item, index) => ({
                 id: item?.id ?? String(index),
                 aspect: item?.aspect ?? IMAGE_GRID_CELLS[index],
