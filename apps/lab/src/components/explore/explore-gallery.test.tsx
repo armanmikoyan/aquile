@@ -144,7 +144,7 @@ describe("explore gallery", () => {
     const ids = new Set(images.map((item) => item.assetId));
     expect(ids.size).toBe(images.length);
     const originals = SEED_ASSETS.filter((asset) => asset.storageKey.startsWith("site/images/"));
-    expect(originals.length).toBeGreaterThanOrEqual(50);
+    expect(originals.length).toBeGreaterThanOrEqual(60);
     for (const asset of originals) expect(ids.has(asset.id)).toBe(true);
     expect(SITE_ENTRIES.home!.imageItems).toHaveLength(10);
     render(<ExploreGallery items={resolveMediaItems(images, publicAssets("media.example.com"))} />);
