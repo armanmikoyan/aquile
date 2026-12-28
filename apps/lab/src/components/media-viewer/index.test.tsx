@@ -85,10 +85,7 @@ describe("media viewer", () => {
     expect(screen.getByText(owned.model)).toBe(model);
     expect(screen.getByRole("button", { name: "Collapse asset details" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("heading", { name: owned.title })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute(
-      "href",
-      `/create/${owned.kind}?recreate=${owned.assetId}`,
-    );
+    expect(screen.queryByRole("link", { name: "Recreate" })).not.toBeInTheDocument();
     const download = await screen.findByRole("link", { name: "Download" });
     expect(download).toHaveAttribute("href", `/api/media/${owned.assetId}?download=1`);
     expect(download).toHaveAttribute("download");
@@ -153,6 +150,20 @@ describe("media viewer", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("keeps Recreate for videos", async () => {
+    const video = { ...owned, kind: "video" as const };
+    render(
+      <MediaViewerProvider>
+        <Trigger item={video} />
+      </MediaViewerProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute(
+      "href",
+      `/create/video?recreate=${video.assetId}`,
+    );
+  });
+
   it("can cancel a removal", async () => {
     render(
       <MediaViewerProvider>
@@ -164,7 +175,7 @@ describe("media viewer", () => {
     await userEvent.click(screen.getByRole("button", { name: "Remove" }));
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
-    expect(screen.getByRole("link", { name: "Recreate" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
     expect(removeAssetMock).not.toHaveBeenCalled();
   });
 
@@ -204,10 +215,7 @@ describe("media viewer", () => {
     await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
 
     expect(screen.getByRole("heading", { name: "Untitled frame" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute(
-      "href",
-      `/create/${uploaded.kind}?recreate=${uploaded.assetId}&upload=1`,
-    );
+    expect(screen.queryByRole("link", { name: "Recreate" })).not.toBeInTheDocument();
     expect(screen.queryByText("Cost")).not.toBeInTheDocument();
     expect(screen.queryByText("Added")).not.toBeInTheDocument();
     expect(screen.getByText("No prompt was saved for this frame.")).toBeInTheDocument();

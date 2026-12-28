@@ -5,6 +5,6 @@ export const FAVORITES_COPY = {
   like: "Add to favorites",
   unlike: "Remove from favorites",
   emptyTitle: "No favorites yet",
-  emptyDescription: "Tap the heart on a frame in Explore or Assets and it will wait here so you can recreate it later.",
+  emptyDescription: "Tap the heart on a frame in Explore or Assets to save it here for later.",
   browseExplore: "Browse Explore",
 };

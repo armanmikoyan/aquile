@@ -228,12 +228,14 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <Button asChild className="flex-1">
-              <Link href={rebuildHref(item, prompt)} onClick={onClose}>
-                <RotateCcw weight="bold" className="size-5 lg:size-4" />
-                {MEDIA_VIEWER_COPY.recreate}
-              </Link>
-            </Button>
+            {item.kind !== "image" ? (
+              <Button asChild className="flex-1">
+                <Link href={rebuildHref(item, prompt)} onClick={onClose}>
+                  <RotateCcw weight="bold" className="size-5 lg:size-4" />
+                  {MEDIA_VIEWER_COPY.recreate}
+                </Link>
+              </Button>
+            ) : null}
             <FavoriteButton
               assetId={assetKey(item)}
               item={item}

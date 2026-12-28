@@ -39,7 +39,7 @@ export function MediaCard({
           className="absolute inset-0 z-[1] rounded-xl focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-inset focus-visible:outline-none"
         />
         <MediaCardOverlay
-          showRecreate={showRecreate}
+          showRecreate={showRecreate && item.kind !== "image"}
           item={item}
           loaded={loaded}
           favorite={favorite}

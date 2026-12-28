@@ -12,7 +12,7 @@ import { resolveStudioSelection } from "@/components/studio/studio-selection";
 import type { GenerationMode } from "@/lib/catalog/types";
 import { studioModels } from "@/lib/catalog/snapshot";
 import { modelsForMode } from "@/lib/catalog/options";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { StudioRoute } from "@/components/studio/studio-route";
 import { GENERATION_MODES } from "@/components/studio/constants";
 import { studioHistory } from "@/components/studio/query";
@@ -46,6 +46,7 @@ export default async function Page({
 async function RequestedStudio({ mode, searchParams }: { mode: GenerationMode; searchParams: Search }) {
   const models = modelsForMode(studioModels, mode);
   const params = await searchParams;
+  if (mode === "image" && params.recreate !== undefined) redirect("/create/image");
   const query = new URLSearchParams();
   for (const key of ["model", "task", "resolution", "prompt", "recreate", "source", "upload", "duration", "aspect"]) {
     const value = params[key];
