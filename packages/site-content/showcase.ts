@@ -368,5 +368,6 @@ export const EXPLORE_ITEMS = [
     ...item,
     id: `${item.id}-${String(index * 2 + 1).padStart(3, "0")}`,
   })),
-  ...exploreImages,
+  // Asset UUIDs give a stable mix across releases without reshuffling on refresh.
+  ...exploreImages.sort((a, b) => a.assetId.localeCompare(b.assetId)),
 ];

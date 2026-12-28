@@ -258,6 +258,21 @@ export const collectionItems: SiteMediaSeed[] = allImages.map(({ id, title, prom
   createdAt: "Aquile collection",
 }));
 
-const featuredIds = new Set<string>(collection.map((item) => item.assetId));
-export const featuredImages = collectionItems.filter((item) => featuredIds.has(item.assetId));
-export const featuredAspects = collection.map((item) => item.aspectRatio.replace(":", " / "));
+// Adjacent pairs share a ratio on phones. Each desktop row has the same mix.
+const featuredIds = [
+  "kyoto-koi",
+  "ghost-ridge",
+  "cloud-break",
+  "crimson-transit",
+  "chrome-talon",
+  "citrus",
+  "moss-crown",
+  "brooklyn-air",
+  "raven-guard",
+  "canopy-acrobat",
+] as const;
+
+export const featuredImages = featuredIds.map((id) => collectionItems.find((image) => image.id === id)!);
+export const featuredAspects = featuredIds.map((id) =>
+  allImages.find((image) => image.id === id)!.aspectRatio.replace(":", " / "),
+);
