@@ -10,7 +10,10 @@ export function syncStudioQuery(task: GenerationTask | null, modelSlug: string |
 
   const current = new URLSearchParams(window.location.search);
   for (const [key, value] of current) {
-    if (current.has("recreate") && ["recreate", "source", "aspect", "duration", "upload", "prompt"].includes(key))
+    if (
+      current.has("recreate") &&
+      ["recreate", "scene", "source", "aspect", "duration", "upload", "prompt"].includes(key)
+    )
       continue;
     if (key === "task" || key === "model") continue;
     if (key === "resolution" && resolution !== undefined) continue;

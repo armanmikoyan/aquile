@@ -85,7 +85,12 @@ it("restores each Explore example with its source and a matching prompt referenc
     const item = resolveMediaItem(seed, assets)!;
     const mode = item.kind;
     const query = new URL(rebuildHref(item, seed.prompt ?? ""), "https://example.test").searchParams;
-    expect(query.get("source")).toBe(seed.assetId);
+    expect(query.has("source")).toBe(false);
+    expect(query.toString()).not.toContain(seed.assetId);
+    const match = SITE_ENTRIES.explore!.items.find(
+      (entry) => entry.kind === mode && entry.title === query.get("scene"),
+    );
+    expect(match?.assetId).toBe(seed.assetId);
     const draft = recreateSelection(mode, modelsForMode(studioModels, mode), query, undefined, assets[seed.assetId]);
     expect(draft, seed.assetId).toMatchObject({
       warning: null,

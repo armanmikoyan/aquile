@@ -120,7 +120,7 @@ export function recreateSelection(
     inputs.push({ assetId: input.assetId, role: slot.role });
   }
   const audio = settings ? caps.audio && settings.audio : base.audio;
-  const missingSource = !generation && !asset && (!example || query.has("source"));
+  const missingSource = !generation && !asset && (!example || query.has("scene") || query.has("source"));
   const missingInputs = inputs.length !== (asset ? 1 : (generation?.inputs.length ?? 0));
   const changed =
     (!sceneId && generation && original?.id !== base.modelId) ||

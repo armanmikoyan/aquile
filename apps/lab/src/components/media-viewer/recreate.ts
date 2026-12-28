@@ -16,7 +16,7 @@ export function rebuildHref(item: MediaItem, prompt: string) {
   } else {
     params.set("recreate", "example");
     if (item.assetId && item.kind !== "audio") {
-      params.set("source", item.assetId);
+      params.set("scene", item.title);
       return `/create/${item.kind}?${params}`;
     }
     if (prompt.trim()) params.set("prompt", prompt.trim());
