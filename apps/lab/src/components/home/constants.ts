@@ -1,7 +1,9 @@
 import { FEATURED_MODEL_SLUGS } from "@/lib/catalog/constants";
 
-import { collectionAssets } from "@aquile/site-content";
-export const IMAGE_GRID_CELLS = collectionAssets.map((asset) => asset.aspectRatio.replace(":", " / "));
+import { collectionAssets, featuredImages } from "@aquile/site-content";
+export const IMAGE_GRID_CELLS = collectionAssets
+  .slice(0, featuredImages.length)
+  .map((asset) => asset.aspectRatio.replace(":", " / "));
 
 /**
  * Nine-cell video mosaic, mirror-symmetric about the centre column. The

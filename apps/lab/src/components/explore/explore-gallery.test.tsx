@@ -2,6 +2,8 @@ import { setSearchParams } from "@/test/mocks/navigation";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
+import { SITE_ENTRIES, publicAssets, SEED_ASSETS } from "@aquile/site-content";
+import { resolveMediaItems } from "@/lib/site/utils";
 import { testMediaItems } from "@/test/fixtures/media";
 import { EXPLORE_PAGE_SIZE } from "./constants";
 import { ExploreKindProvider } from "./explore-kind";
@@ -134,6 +136,19 @@ describe("explore gallery", () => {
 
     expect(after).toHaveLength(EXPLORE_PAGE_SIZE * 2);
     expect(after.slice(0, before.length).map((frame) => frame.textContent)).toEqual(before);
+  });
+
+  it("pages through the entire system image catalog once without changing Home", async () => {
+    globalThis.IntersectionObserver = InViewObserver as never;
+    const images = SITE_ENTRIES.explore!.items.filter((item) => item.kind === "image");
+    const ids = new Set(images.map((item) => item.assetId));
+    expect(ids.size).toBe(images.length);
+    const originals = SEED_ASSETS.filter((asset) => asset.storageKey.startsWith("site/images/"));
+    expect(originals.length).toBeGreaterThanOrEqual(30);
+    for (const asset of originals) expect(ids.has(asset.id)).toBe(true);
+    expect(SITE_ENTRIES.home!.imageItems).toHaveLength(10);
+    render(<ExploreGallery items={resolveMediaItems(images, publicAssets("media.example.com"))} />);
+    await waitFor(() => expect(frames()).toHaveLength(images.length));
   });
 
   it("keeps paging while the sentinel stays in view", async () => {

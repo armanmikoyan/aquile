@@ -435,11 +435,17 @@ const EXPLORE_VIDEO_ITEMS = [
   SHOWCASE_ITEMS.jetSet,
 ];
 
+// Alternate showcase labels can refer to the same asset. Keep its first listing.
+const stills = Object.values(SHOWCASE_ITEMS).filter((item) => item.kind === "image");
+const exploreImages = [...collectionItems, ...stills].filter(
+  (item, index, items) => items.findIndex((other) => other.assetId === item.assetId) === index,
+);
+
 // Keep the existing video identifiers for saved links.
 export const EXPLORE_ITEMS = [
   ...EXPLORE_VIDEO_ITEMS.map((item, index) => ({
     ...item,
     id: `${item.id}-${String(index * 2 + 1).padStart(3, "0")}`,
   })),
-  ...collectionItems,
+  ...exploreImages,
 ];

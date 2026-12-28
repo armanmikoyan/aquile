@@ -7,12 +7,12 @@ type Cell = { id: string; aspect: string; content: ReactNode };
 // into two shorter rows so the portraits stay readable.
 export function ImageRows({ cells }: { cells: Cell[] }) {
   return (
-    <div className="grid grid-cols-2 gap-gallery sm:flex sm:flex-col sm:gap-2">
+    <div className="columns-2 gap-gallery sm:flex sm:flex-col sm:gap-2">
       {Array.from({ length: Math.ceil(cells.length / 5) }, (_, i) => {
         const group = cells.slice(i * 5, i * 5 + 5);
         const split = group.length === 5 ? 2 : 3;
         return (
-          <div key={group[0].id} className="flex flex-col gap-gallery sm:gap-2 lg:flex-row">
+          <div key={group[0].id} className="contents sm:flex sm:flex-col sm:gap-2 lg:flex-row">
             {[group.slice(0, split), group.slice(split)]
               .filter((row) => row.length)
               .map((row) => (
@@ -20,7 +20,7 @@ export function ImageRows({ cells }: { cells: Cell[] }) {
                   {row.map(({ id, aspect, content }) => (
                     <div
                       key={id}
-                      className="relative min-w-0 max-sm:flex-none! sm:basis-0"
+                      className="relative min-w-0 max-sm:mb-gallery break-inside-avoid sm:basis-0"
                       style={{ flexGrow: aspectRatioNumber(aspect), aspectRatio: aspect }}
                     >
                       {content}
