@@ -223,21 +223,23 @@ export function AssetPickerBody({
         onValueChange={(value) => setSource(value as MediaSourceFilter)}
         className="min-h-0 flex-1 gap-2"
       >
-        <TabsList
-          activeValue={source}
-          aria-label={ASSETS_COPY.sourceFilterLabel}
-          className="no-scrollbar mx-4 w-auto shrink-0 self-stretch justify-start overflow-x-auto bg-transparent px-0 max-lg:px-0"
-        >
-          {PICKER_SOURCE_FILTERS.map(({ value, label: tabLabel }) => (
-            <TabsTrigger
-              key={value}
-              value={value}
-              className="h-8 lg:h-7 min-h-0! flex-auto rounded-lg border-0 px-1 max-lg:text-label text-xs text-muted-foreground transition-colors max-[23rem]:px-0.5 sm:px-2"
-            >
-              {tabLabel}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <div className="no-scrollbar mx-4 shrink-0 overflow-x-auto max-lg:-my-0.5 max-lg:py-0.5">
+          <TabsList
+            activeValue={source}
+            aria-label={ASSETS_COPY.sourceFilterLabel}
+            className="flex w-full justify-start"
+          >
+            {PICKER_SOURCE_FILTERS.map(({ value, label: tabLabel }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="flex-auto px-1 text-muted-foreground transition-colors max-[23rem]:px-0.5 sm:px-2"
+              >
+                {tabLabel}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
         <TabsContent value={source} className="flex min-h-0 flex-col text-inherit">
           {uploadError ? (
             <p role="alert" className="px-4 pt-3 text-2xs leading-relaxed text-danger">
@@ -310,12 +312,7 @@ export function AssetPickerBody({
         <span className="text-2xs text-muted-foreground">
           {selectedIds.size} {STUDIO_COPY.controls.selected}
         </span>
-        <Button
-          type="button"
-          size="sm"
-          className="min-h-0! h-8 max-lg:h-8 px-3.5 text-(length:--text-label) leading-4.5"
-          onClick={onClose}
-        >
+        <Button type="button" size="lg" onClick={onClose}>
           {STUDIO_COPY.controls.done}
         </Button>
       </div>

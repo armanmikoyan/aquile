@@ -20,9 +20,7 @@ type SegmentedTabsProps<T extends string> = {
   options: readonly SegmentedTabsOption<T>[];
   ariaLabel: string;
   className?: string;
-  /** Background for the tab rail; defaults to the container surface. */
   listClassName?: string;
-  compact?: boolean;
   fullWidth?: boolean;
   scrollable?: boolean;
 };
@@ -34,7 +32,6 @@ export function SegmentedTabs<T extends string>({
   ariaLabel,
   className,
   listClassName,
-  compact = false,
   fullWidth = false,
   scrollable = false,
 }: SegmentedTabsProps<T>) {
@@ -57,10 +54,9 @@ export function SegmentedTabs<T extends string>({
             // `aria-controls` would point at a node that never renders.
             aria-controls={undefined}
             className={cn(
-              "flex h-9 flex-none items-center gap-1.5 rounded-lg px-3 py-0 text-xs font-medium whitespace-nowrap lg:px-3.5",
+              "flex flex-none items-center gap-1.5 rounded-lg px-3 py-0 text-xs font-medium whitespace-nowrap lg:px-3.5",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground [&_svg]:opacity-70",
-              "max-lg:h-control-sm max-lg:min-w-0 max-lg:gap-1 max-lg:rounded-md max-lg:text-label max-lg:flex-1 max-sm:px-1",
-              compact && "lg:h-7 lg:px-2.5 lg:gap-1",
+              "max-lg:min-w-0 max-lg:gap-1 max-lg:flex-1 max-sm:px-1",
               fullWidth && "flex-1",
             )}
           >

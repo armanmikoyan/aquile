@@ -2,6 +2,7 @@
 
 import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react/ssr";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/ui/dropdown-menu";
+import { Button } from "@/ui/button";
 import { Link } from "@/components/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
@@ -17,10 +18,12 @@ export function SettingsNav() {
       className="-mx-0.5 flex gap-0.5 overflow-x-auto px-0.5 py-0.5 lg:sticky lg:top-14 lg:m-0 lg:flex-col lg:gap-1 lg:self-start lg:overflow-visible lg:p-0"
     >
       <DropdownMenu>
-        <DropdownMenuTrigger className="flex h-control w-full items-center gap-2 rounded-lg bg-surface-inset px-2.5 text-2xs font-medium md:hidden">
-          <current.icon className="size-4 text-muted-foreground" />
-          {current.label}
-          <CaretDownIcon className="ml-auto size-4" />
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary" size="filter" className="w-full md:hidden">
+            <current.icon className="size-4 text-muted-foreground" />
+            {current.label}
+            <CaretDownIcon className="ml-auto size-4" />
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent aria-label="Settings sections">
           {SETTINGS_NAV.map((item) => (
@@ -44,7 +47,7 @@ export function SettingsNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "hidden md:flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:gap-2 lg:px-2.5",
+              "hidden md:flex h-filter shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:gap-2 lg:px-2.5",
               active && "bg-surface-inset text-foreground",
             )}
           >
