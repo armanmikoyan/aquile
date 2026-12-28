@@ -260,24 +260,24 @@ export const collectionItems: SiteMediaSeed[] = allImages.map(({ id, title, prom
   createdAt: "Aquile collection",
 }));
 
-// Adjacent pairs share a ratio on phones. Each desktop row has the same mix.
+// Pair similar proportions so both cards stay readable on phones.
 const featuredIds = [
-  "kyoto-koi",
+  "raven-guard",
   "ghost-ridge",
   "cloud-break",
   "crimson-transit",
-  "chrome-talon",
-  "citrus",
+  "ember-falcon",
+  "ashen-court",
   "moss-crown",
   "brooklyn-air",
-  "raven-guard",
+  "suit-sprint",
   "canopy-acrobat",
   "ion-sentinel",
   "skyrail",
   "midair-exchange",
   "ash-cathedral",
-  "porcelain-tide",
-  "midnight-brass",
+  "wolf-oath",
+  "downhill-rush",
   "ghost-wing",
   "late-shift",
   "aragats-passage",
