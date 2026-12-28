@@ -50,9 +50,7 @@ describe("favorites", () => {
 
     expect(screen.getByText("No favorites yet")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Tap the heart on a frame in Explore or Assets and it will wait here so you can recreate it later.",
-      ),
+      screen.getByText("Tap the heart on a frame in Explore or Assets to save it here for later."),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Browse Explore" })).toHaveAttribute("href", "/explore");
   });
