@@ -14,7 +14,7 @@ import type { FavoriteButtonProps } from "./types";
 
 const POP = { duration: 0.32, ease: [0.22, 1, 0.36, 1] } as const;
 
-export function FavoriteButton({ assetId, item, favorite, className, onChange }: FavoriteButtonProps) {
+export function FavoriteButton({ assetId, item, favorite, overlay = false, className, onChange }: FavoriteButtonProps) {
   const router = useRouter();
   const loginHref = useLoginHref();
   const { user, loading } = useSessionUser();
@@ -89,12 +89,20 @@ export function FavoriteButton({ assetId, item, favorite, className, onChange }:
         void flush();
       }}
       className={cn(
-        "relative grid size-8 place-items-center overflow-visible rounded-full border border-transparent text-foreground/80 transition-colors hover:bg-background/45 hover:text-foreground pointer-coarse:size-11 pointer-coarse:-m-1.5",
+        "relative grid size-8 place-items-center overflow-visible rounded-full border border-transparent text-foreground/80 transition-colors hover:text-foreground pointer-coarse:size-11 pointer-coarse:-m-1.5",
+        overlay && "text-media-foreground",
         liked && "text-heart hover:text-heart/80",
         className,
       )}
     >
-      <motion.span className="relative grid place-items-center" initial={false} animate={controls}>
+      <motion.span
+        className={cn(
+          "relative grid place-items-center",
+          overlay && "size-8 rounded-full bg-media-scrim/55 transition-colors hover:bg-media-scrim/75",
+        )}
+        initial={false}
+        animate={controls}
+      >
         <Heart weight={liked ? "fill" : "bold"} className="size-5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
       </motion.span>
     </motion.button>

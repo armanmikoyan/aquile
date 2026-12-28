@@ -45,9 +45,9 @@ export const nav = {
       features: [],
       models: [],
       previews: [
-        SHOWCASE_ITEMS.shibuya,
-        SHOWCASE_ITEMS.marcoValdez,
-        SHOWCASE_ITEMS.freediver,
+        SHOWCASE_ITEMS.tigerCityRun,
+        SHOWCASE_ITEMS.astronautOrbit,
+        SHOWCASE_ITEMS.alpineSunrise,
         SHOWCASE_ITEMS.orangeRoom,
       ],
     },

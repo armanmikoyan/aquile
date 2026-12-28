@@ -49,7 +49,6 @@ export type StudioTaskTabsProps = StudioHeaderProps & {
 };
 
 export type StudioProps = {
-  openControls?: boolean;
   sceneId?: string;
   initialMode: GenerationMode;
   models?: ModelOption[];

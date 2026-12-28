@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { atom, useAtom } from "jotai";
+import { useEffect, useRef } from "react";
 import { SlidersHorizontalIcon } from "@phosphor-icons/react/ssr";
 import { SheetHandle } from "@/ui/sheet-handle";
 import { Button } from "@/ui/button";
@@ -19,32 +18,6 @@ import { StudioPromptField } from "./studio-prompt-field";
 import { StudioResolutionField } from "./studio-resolution-field";
 import { cn } from "cn";
 import type { StudioScopedProps } from "./types";
-
-// Stored only for this page load, including navigation between Studio modes.
-const hintSeenAtom = atom(false);
-
-function DrawerHint() {
-  const [seen, markSeen] = useAtom(hintSeenAtom);
-  const [visible, setVisible] = useState(!seen);
-
-  useEffect(() => {
-    if (!visible) return;
-    markSeen(true);
-    const timer = window.setTimeout(() => setVisible(false), 4500);
-    return () => window.clearTimeout(timer);
-  }, [visible, markSeen]);
-
-  if (!visible) return null;
-  return (
-    <span
-      role="tooltip"
-      id="studio-drawer-hint"
-      className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-[90vw] -translate-x-1/2 rounded-md bg-foreground px-3 py-1.5 text-center text-2xs text-background"
-    >
-      {STUDIO_COPY.controls.settingsHint}
-    </span>
-  );
-}
 
 type StudioControlsProps = StudioScopedProps & {
   compact: boolean;
@@ -107,7 +80,6 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
       ref={drawer}
       className="relative z-20 [--safe-bottom:env(safe-area-inset-bottom)] [--handle-height:calc(2.75rem+var(--safe-bottom))] h-(--handle-height) shrink-0 lg:contents"
     >
-      {compact && !expanded && !studio.catalogPending && <DrawerHint />}
       <div
         className={cn(
           "flex w-full flex-col bg-surface max-lg:rounded-t-3xl max-lg:overflow-hidden max-lg:absolute max-lg:bottom-0 max-lg:max-h-[65dvh] max-lg:motion-safe:transition-transform data-dragging:transition-none! max-lg:duration-300 max-lg:ease-out lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-2 lg:mb-4 lg:ml-4 lg:w-88 lg:min-h-0 xl:w-92 lg:bg-transparent",

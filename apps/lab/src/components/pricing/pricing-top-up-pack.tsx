@@ -2,6 +2,7 @@
 
 import { ArrowRightIcon as ArrowRight, CheckIcon as Check } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
+import { amountLabel } from "@/lib/billing/money";
 import { useHaptics } from "@/hooks/use-haptics";
 import { PRICING_COPY } from "./constants";
 import type { PricingTopUpPackProps } from "./types";
@@ -17,6 +18,7 @@ const restingGradient = (accent: string) =>
 
 export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackProps) {
   const { pulse } = useHaptics();
+  const price = amountLabel(pack.price);
 
   return (
     <button
@@ -26,7 +28,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
         onSelect();
       }}
       aria-pressed={selected}
-      aria-label={`${PRICING_COPY.topUps.select} ${PRICING_COPY.topUps.currency}${pack.price}`}
+      aria-label={`${PRICING_COPY.topUps.select} ${price}`}
       className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border px-2 py-3 sm:px-3 text-left transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:outline-none"
       style={{
         borderColor: selected ? selectionBorder(pack.accent) : `${pack.accent}3d`,
@@ -52,7 +54,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
           backgroundImage: `linear-gradient(160deg, ${pack.accent}33 0%, transparent 62%)`,
         }}
       />
-      <div className="relative flex flex-wrap items-start justify-between gap-1.5">
+      <div className="relative flex flex-wrap items-center justify-between gap-1.5">
         <span
           className={cn("amount-value", selected ? "text-foreground" : "bg-clip-text text-transparent")}
           style={
@@ -61,12 +63,12 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
               : { backgroundImage: `linear-gradient(160deg, var(--color-foreground) 10%, ${pack.accent} 130%)` }
           }
         >
-          {`${PRICING_COPY.topUps.currency}${pack.price}`}
+          {price}
         </span>
         {pack.popular ? (
           <span
             className={cn(
-              "shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-2xs leading-none",
+              "status-badge -translate-y-px rounded-full px-2",
               selected ? "bg-foreground/10 text-foreground" : "bg-foreground/6 text-muted-foreground",
             )}
           >

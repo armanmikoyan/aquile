@@ -29,7 +29,7 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
           </Link>
         </div>
 
-        <div className="flex flex-1 items-center justify-center px-3 sm:px-5 lg:py-2">
+        <div className="flex flex-1 items-center justify-center px-3 sm:px-5 lg:py-2 [@container_login_(height>=42rem)]:pb-[10svh]">
           <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-6 text-xs sm:px-7 lg:px-8 lg:py-8 [@container_login_(height<38rem)]:py-2">
             <h2 className="page-title lg:text-section">{loginCopy.title}</h2>
 

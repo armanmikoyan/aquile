@@ -9,7 +9,7 @@ export const DEFAULT_TOP_UP_PACKS: TopUpPack[] = [
   { id: "ten-thousand", price: 10000, note: "Billionaire era", accent: "#38bdf8" },
 ];
 
-export const PRICING_POINTS = ["No monthly fee", "Balance never expires", "Commercial use"];
+export const PRICING_POINTS = ["No monthly fee", "Balance never expires"];
 
 export const PRICING_COPY = {
   hero: {

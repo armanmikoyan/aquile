@@ -21,13 +21,13 @@ export function LoginFeedback({ error, step, pending, resending, cooldown, limit
         ) : null}
       </div>
 
-      <p className="-mx-3 text-balance text-label leading-snug text-muted-foreground sm:mx-0">
-        {loginCopy.termsBefore}
-        <Link href="/terms" className="underline underline-offset-2">
+      <p className="text-label leading-snug text-muted-foreground">
+        <span className="block">{loginCopy.termsBefore}</span>
+        <Link href="/terms" className="underline underline-offset-4">
           {loginCopy.terms}
         </Link>
         {loginCopy.termsAnd}
-        <Link href="/privacy" className="underline underline-offset-2">
+        <Link href="/privacy" className="underline underline-offset-4">
           {loginCopy.privacy}
         </Link>
         {loginCopy.termsAfter}

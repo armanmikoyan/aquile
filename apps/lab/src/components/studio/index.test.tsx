@@ -133,22 +133,21 @@ describe("studio", () => {
     expect(group.querySelector('[data-slot="tab-indicator"]')).toBeNull();
   });
 
-  it("toggles all mobile generation controls together and preserves the draft", async () => {
+  it("opens mobile controls initially and preserves the draft when toggled", async () => {
     await renderStudio("video");
-    const toggle = screen.getByRole("button", { name: "Open settings" });
+    const toggle = screen.getByRole("button", { name: "Close settings" });
     const panel = document.getElementById(toggle.getAttribute("aria-controls")!);
     const field = screen.getByRole("textbox", { name: "Prompt" });
     expect(panel).toContainElement(field);
     expect(panel).toContainElement(screen.getByRole("button", { name: "Studio settings" }));
     expect(panel).toContainElement(screen.getByRole("button", { name: GENERATE_LABEL.video }));
-    expect(toggle.parentElement?.className).toContain("max-lg:translate-y-");
-    await userEvent.click(toggle);
-    expect(toggle).toHaveAccessibleName("Close settings");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(toggle.parentElement?.className).not.toContain("max-lg:translate-y-");
     await userEvent.type(field, "Snow");
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveAccessibleName("Open settings");
+    expect(toggle.parentElement?.className).toContain("max-lg:translate-y-");
     await userEvent.click(toggle);
     expect(field).toHaveValue("Snow");
   });

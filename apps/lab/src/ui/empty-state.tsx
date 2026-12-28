@@ -10,7 +10,7 @@ export function MediaIllustration() {
       <div className="grid h-14 w-16 -rotate-12 place-items-center rounded-lg bg-surface-raised pr-2">
         <ImageIcon weight="duotone" className="size-8" />
       </div>
-      <div className="relative z-10 -mx-3 -translate-y-1 rounded-xl bg-surface-hover px-3 py-2 text-brand shadow-floating">
+      <div className="relative z-10 -mx-3 -translate-y-1 rounded-lg bg-surface-hover px-3 py-2 text-brand shadow-floating">
         <svg viewBox="0 0 64 48" className="h-12 w-16">
           <path d="M0 2h64M0 46h64" strokeWidth="4" strokeDasharray="4 6" className="stroke-surface" />
           <PlayIcon x="18" y="10" weight="fill" size={28} />

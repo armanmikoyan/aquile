@@ -128,7 +128,6 @@ export function StudioRoute({
       <Studio
         key={`${mode}:${account}:${recreation?.key ?? ""}`}
         sceneId={recreation?.sceneId}
-        openControls={!!recreation}
         initialMode={mode}
         models={models}
         takes={studio?.takes[mode]}

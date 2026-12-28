@@ -176,7 +176,6 @@ export const STUDIO_COPY = {
   controls: {
     prompt: "Prompt",
     settings: "Studio settings",
-    settingsHint: "Tap or swipe to open and close prompt settings",
     openSettings: "Open settings",
     closeSettings: "Close settings",
     placeholders: {

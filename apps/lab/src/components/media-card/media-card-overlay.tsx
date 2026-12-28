@@ -34,6 +34,7 @@ export function MediaCardOverlay({ item, showRecreate, loaded, favorite, onFavor
           }`}
         >
           <FavoriteButton
+            overlay
             assetId={assetKey(item)}
             item={item}
             favorite={Boolean(favorite)}

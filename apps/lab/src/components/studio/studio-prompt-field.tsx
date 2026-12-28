@@ -437,7 +437,7 @@ export function PromptEditor({
             className={cn(
               "relative z-10 no-scrollbar overflow-y-auto overscroll-contain scroll-mt-32 scroll-mb-20 resize-none rounded-none border-0 bg-transparent text-transparent caret-brand focus:bg-transparent hover:bg-transparent placeholder:text-muted-foreground focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
               compactLabel
-                ? "h-16 @max-xs:h-26 @lg:lg:h-19.5 field-sizing-fixed"
+                ? "h-16 @max-xs:h-[calc(3lh+0.5rem)] @lg:lg:h-19.5 field-sizing-fixed"
                 : hasReferences
                   ? "max-lg:h-28 lg:min-h-[clamp(6rem,calc(22dvh_-_2rem),14rem)]"
                   : "max-lg:h-28 lg:min-h-[clamp(8rem,22dvh,16rem)]",

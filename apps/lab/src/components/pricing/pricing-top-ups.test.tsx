@@ -19,9 +19,9 @@ describe("top-up presets", () => {
       "Select $5",
       "Select $50",
       "Select $250",
-      "Select $1000",
-      "Select $5000",
-      "Select $10000",
+      "Select $1,000",
+      "Select $5,000",
+      "Select $10,000",
     ]);
   });
 
@@ -37,10 +37,10 @@ describe("top-up presets", () => {
     renderTopUps();
     const slider = screen.getByRole("slider", { name: "Custom top-up amount" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Select $5000" }));
+    await userEvent.click(screen.getByRole("button", { name: "Select $5,000" }));
 
     expect(slider).toHaveAttribute("aria-valuenow", "5000");
-    expect(screen.getByRole("button", { name: "Select $5000" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Select $5,000" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Select $5" })).toHaveAttribute("aria-pressed", "false");
   });
 
@@ -91,13 +91,13 @@ describe("top-up presets", () => {
     renderTopUps();
     const slider = screen.getByRole("slider", { name: "Custom top-up amount" });
 
-    await userEvent.click(screen.getByRole("button", { name: "Select $5000" }));
+    await userEvent.click(screen.getByRole("button", { name: "Select $5,000" }));
     slider.focus();
     await userEvent.keyboard("{End}");
 
     expect(slider).toHaveAttribute("aria-valuenow", "10000");
-    expect(screen.getByRole("button", { name: "Select $5000" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "Select $10000" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Select $5,000" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Select $10,000" })).toHaveAttribute("aria-pressed", "true");
 
     await userEvent.keyboard("{Home}");
 

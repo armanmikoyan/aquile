@@ -57,9 +57,9 @@ test.describe("pricing", () => {
     const slider = page.getByRole("slider", { name: "Custom top-up amount" });
     await expect(slider).toHaveAttribute("aria-valuenow", "50");
 
-    await page.getByRole("button", { name: "Select $5000", exact: true }).click();
+    await page.getByRole("button", { name: "Select $5,000", exact: true }).click();
     await expect(slider).toHaveAttribute("aria-valuenow", "5000");
-    await expect(page.getByRole("button", { name: "Select $5000", exact: true })).toHaveAttribute(
+    await expect(page.getByRole("button", { name: "Select $5,000", exact: true })).toHaveAttribute(
       "aria-pressed",
       "true",
     );

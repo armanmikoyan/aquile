@@ -22,7 +22,10 @@ export function Pricing({
       <section className="flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-end">
         <div className="max-w-192">
           <h1 className="page-title text-balance">{PRICING_COPY.hero.title}</h1>
-          <CheckList items={PRICING_POINTS} className="mt-3 items-center gap-x-4 gap-y-2" />
+          <CheckList
+            items={PRICING_POINTS}
+            className="mt-3 items-center gap-x-2 sm:gap-x-4 max-[23rem]:[&>span]:text-label"
+          />
         </div>
 
         <div className="grid shrink-0 gap-2 min-[23rem]:w-fit min-[23rem]:grid-cols-2">
