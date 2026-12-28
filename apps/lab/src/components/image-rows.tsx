@@ -1,36 +1,53 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { aspectRatioNumber } from "@/lib/site/utils";
 
 type Cell = { id: string; aspect: string; content: ReactNode };
 
-// Equal-height justified rows. On narrow screens each group of five splits
-// into two shorter rows so the portraits stay readable.
+// Compute offsets in column widths plus gutters, so the browser can resize
+// without waiting for measurements or changing the placement of earlier cards.
+function layout(cells: Cell[], count: number) {
+  const columns = Array.from({ length: count }, () => ({ height: 0, items: 0 }));
+  const offset = (height: number, gaps: number) => `calc(${height} * var(--tile) + ${gaps} * var(--gutter))`;
+  const positions = cells.map(({ aspect }) => {
+    const shortest = columns.reduce((a, b) => (a.height <= b.height ? a : b));
+    const x = columns.indexOf(shortest);
+    const position = `${offset(shortest.height, shortest.items)} auto auto ${offset(x, x)}`;
+    shortest.height += 1 / aspectRatioNumber(aspect);
+    shortest.items++;
+    return position;
+  });
+  const height = columns.map((column) => offset(column.height, Math.max(0, column.items - 1)));
+  return { positions, height: `max(${height.join(", ")})` };
+}
+
 export function ImageRows({ cells }: { cells: Cell[] }) {
+  const mobile = layout(cells, 2);
+  const tablet = layout(cells, 3);
+  const desktop = layout(cells, 5);
+
   return (
-    <div className="columns-2 gap-gallery sm:flex sm:flex-col sm:gap-2">
-      {Array.from({ length: Math.ceil(cells.length / 5) }, (_, i) => {
-        const group = cells.slice(i * 5, i * 5 + 5);
-        const split = group.length === 5 ? 2 : 3;
-        return (
-          <div key={group[0].id} className="contents sm:flex sm:flex-col sm:gap-2 lg:flex-row">
-            {[group.slice(0, split), group.slice(split)]
-              .filter((row) => row.length)
-              .map((row) => (
-                <div key={row[0].id} className="contents sm:flex sm:gap-2 lg:contents">
-                  {row.map(({ id, aspect, content }) => (
-                    <div
-                      key={id}
-                      className="relative min-w-0 max-sm:mb-gallery break-inside-avoid sm:basis-0"
-                      style={{ flexGrow: aspectRatioNumber(aspect), aspectRatio: aspect }}
-                    >
-                      {content}
-                    </div>
-                  ))}
-                </div>
-              ))}
+    <div className="@container">
+      <div
+        className="relative [--gutter:var(--spacing-gallery)] sm:[--gutter:0.5rem] [--cols:2] sm:[--cols:3] lg:[--cols:5] [--tile:calc((100cqw-(var(--cols)-1)*var(--gutter))/var(--cols))] h-(--mobile) sm:h-(--tablet) lg:h-(--desktop)"
+        style={{ "--mobile": mobile.height, "--tablet": tablet.height, "--desktop": desktop.height } as CSSProperties}
+      >
+        {cells.map(({ id, aspect, content }, index) => (
+          <div
+            key={id}
+            className="absolute w-(--tile) inset-(--mobile) sm:inset-(--tablet) lg:inset-(--desktop)"
+            style={
+              {
+                aspectRatio: aspect,
+                "--mobile": mobile.positions[index],
+                "--tablet": tablet.positions[index],
+                "--desktop": desktop.positions[index],
+              } as CSSProperties
+            }
+          >
+            {content}
           </div>
-        );
-      })}
+        ))}
+      </div>
     </div>
   );
 }

@@ -8,11 +8,11 @@ describe("StudioPreviewEmpty", () => {
     try {
       render(<StudioPreviewEmpty mode="image" task="text_to_image" />);
       expect(screen.getByText(/astronaut in orange/)).toBeVisible();
-      act(() => vi.advanceTimersByTime(4000));
+      act(() => vi.advanceTimersByTime(2500));
       expect(screen.getByText(/glass villa/)).toBeVisible();
-      act(() => vi.advanceTimersByTime(3000));
+      act(() => vi.advanceTimersByTime(2000));
       fireEvent.click(screen.getByRole("button", { name: "Example 3" }));
-      act(() => vi.advanceTimersByTime(3999));
+      act(() => vi.advanceTimersByTime(2499));
       expect(screen.getByText(/fashion portrait/)).toBeVisible();
       expect(screen.getAllByRole("button")).toHaveLength(3);
       act(() => vi.advanceTimersByTime(1));
@@ -21,6 +21,21 @@ describe("StudioPreviewEmpty", () => {
       vi.useRealTimers();
     }
   });
+  it("centers either side image and advances when the center is clicked", () => {
+    render(<StudioPreviewEmpty mode="image" task="text_to_image" />);
+    const example = (number: number) => screen.getByRole("button", { name: `Example ${number}` });
+    for (const [clicked, centered] of [
+      [3, 3],
+      [1, 1],
+      [1, 2],
+    ]) {
+      fireEvent.click(example(clicked));
+      const active = example(centered);
+      expect(active).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByText(`“${active.querySelector("img")!.alt}”`)).toBeVisible();
+    }
+  });
+
   it("places one detail per drag and yields to manual selection", () => {
     vi.useFakeTimers();
     try {

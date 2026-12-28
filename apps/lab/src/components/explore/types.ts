@@ -11,7 +11,6 @@ export type ExploreGalleryProps = {
 export type ExploreToolbarProps = {
   kind: MediaFilter;
   onKindChange: (kind: MediaFilter) => void;
-  counts?: Record<MediaFilter, number>;
 };
 
 export type ExploreGalleryItemsProps = {

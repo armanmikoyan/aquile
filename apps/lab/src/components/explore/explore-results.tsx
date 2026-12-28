@@ -28,16 +28,13 @@ export function ExploreResults({
 }: ExploreGalleryProps) {
   const reduceMotion = useReducedMotion();
   const { liked, setFavorite } = useFavoriteIds(favoriteIds);
-  const pages = chunkPages(visible, EXPLORE_PAGE_SIZE);
+  const pages = kind === "image" ? [visible] : chunkPages(visible, EXPLORE_PAGE_SIZE);
   const sentinelRef = useInfiniteScroll(loadMore, { enabled: hasMore, rearmOn: visible.length });
 
   return (
     <div className="flex flex-1 flex-col pt-1">
       <div className="sr-only" role="status">
-        <p className="text-xs text-muted-foreground">
-          {filtered.length} {filtered.length === 1 ? EXPLORE_RESULTS_COPY.frame : EXPLORE_RESULTS_COPY.frames}
-          {` (${kind})`}
-        </p>
+        {kind === "image" ? "Image results" : "Video results"}
       </div>
 
       {filtered.length ? (
@@ -45,7 +42,12 @@ export function ExploreResults({
         // frame out and the arriving one in. Nothing glides between slots, so
         // a cached board is never animated back into place when the route is
         // revealed again.
-        <div className="flex flex-col gap-gallery max-sm:-mx-[calc(.75rem-var(--spacing-gallery))] lg:gap-3">
+        <div
+          className={cn(
+            "flex flex-col gap-gallery max-sm:-mx-[calc(.75rem-var(--spacing-gallery))]",
+            kind === "image" ? "sm:gap-2" : "lg:gap-3",
+          )}
+        >
           {pages.map((page, pageIndex) => {
             if (kind === "image") {
               return (

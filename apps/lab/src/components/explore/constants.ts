@@ -39,8 +39,6 @@ export const EXPLORE_BOARD_SLOTS = [
 export const EXPLORE_BOARD_ROW_ENDS = [4, 3, 3, 4, 8, 8, 7, 7, 10, 10, 10, 10, 12, 12] as const;
 
 export const EXPLORE_RESULTS_COPY = {
-  frame: "frame",
-  frames: "frames",
   emptyTitle: "No frames found",
 };
 

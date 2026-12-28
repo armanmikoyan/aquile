@@ -27,7 +27,7 @@ function Playback({ paused, toggle }: { paused: boolean; toggle: () => void }) {
 }
 
 function Examples() {
-  const { stage, frame, tick, select } = useImageGuide(examples.length, 4000);
+  const { stage, frame, tick, select } = useImageGuide(examples.length, 2500);
   return (
     <section ref={stage}>
       <div className="relative aspect-[1.75] [transform-style:preserve-3d] [perspective:130cqw] @sm:aspect-[2.1]">
@@ -38,7 +38,7 @@ function Examples() {
             <button
               type="button"
               key={src}
-              onClick={() => select(tick + side)}
+              onClick={() => select(tick + (side || 1))}
               aria-label={"Example " + (index + 1)}
               aria-pressed={side === 0}
               className="absolute left-[24%] top-[9%] h-[82%] w-[52%] cursor-pointer overflow-hidden rounded-xl border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-brand motion-safe:transition-[transform,filter] motion-safe:duration-700"

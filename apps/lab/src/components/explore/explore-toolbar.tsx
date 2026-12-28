@@ -5,15 +5,13 @@ import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { EXPLORE_TOOLBAR_COPY } from "./constants";
 import type { ExploreToolbarProps } from "./types";
 
-export function ExploreToolbar({ kind, onKindChange, counts }: ExploreToolbarProps) {
-  const options = MEDIA_FILTER_OPTIONS.map((option) => ({ ...option, count: counts?.[option.value] ?? null }));
-
+export function ExploreToolbar({ kind, onKindChange }: ExploreToolbarProps) {
   return (
     <div className="py-2 sm:py-3">
       <SegmentedTabs
         value={kind}
         onValueChange={onKindChange}
-        options={options}
+        options={MEDIA_FILTER_OPTIONS}
         ariaLabel={EXPLORE_TOOLBAR_COPY.filterLabel}
         className="w-full sm:w-auto"
       />

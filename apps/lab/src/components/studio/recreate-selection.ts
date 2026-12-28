@@ -68,6 +68,10 @@ export function recreateSelection(
   const sceneId = asset && mode !== "audio" ? asset.id : undefined;
   const editTask = mode === "video" ? "character_swap" : "image_to_image";
   const editors = sceneId ? models.filter((model) => supportsScene(model, mode)) : [];
+  if (example && mode === "image" && original && editors.includes(original)) {
+    editors.splice(editors.indexOf(original), 1);
+    editors.unshift(original);
+  }
   if (sceneId && !editors.length) return null;
   const requested = sceneId
     ? (editors.find(
