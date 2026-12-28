@@ -1,3 +1,4 @@
+import { gallery } from "./gallery";
 import type { SeedAsset, SiteMediaSeed } from "./types";
 
 const collection = [
@@ -226,7 +227,7 @@ const previousCollection = [
   },
 ] as const;
 
-const allImages = [...collection, ...previousCollection];
+const allImages = [...gallery, ...collection, ...previousCollection];
 
 export const collectionAssets: SeedAsset[] = allImages.map(({ id, assetId, width, height, aspectRatio }) => ({
   id: assetId,
@@ -252,4 +253,6 @@ export const collectionItems: SiteMediaSeed[] = allImages.map(({ id, title, prom
   createdAt: "Aquile collection",
 }));
 
-export const featuredImages = collectionItems.slice(0, collection.length);
+const featuredIds = new Set<string>(collection.map((item) => item.assetId));
+export const featuredImages = collectionItems.filter((item) => featuredIds.has(item.assetId));
+export const featuredAspects = collection.map((item) => item.aspectRatio.replace(":", " / "));
