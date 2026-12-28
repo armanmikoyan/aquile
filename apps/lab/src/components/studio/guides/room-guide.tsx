@@ -1,12 +1,11 @@
 import { useImageGuide } from "./use-image-guide";
 import Image from "next/image";
-import { useState } from "react";
+import { motion } from "motion/react";
+import { useRef, useState } from "react";
 import {
   MagnifyingGlassPlusIcon,
   MagnifyingGlassMinusIcon,
-  CheckIcon,
   ArrowCounterClockwiseIcon,
-  HandGrabbingIcon,
 } from "@phosphor-icons/react/ssr";
 const details = [
   { id: "pendant", label: "Pendant", x: 50, y: 12 },
@@ -21,7 +20,9 @@ export function RoomGuide() {
   const [manual, setSelected] = useState<string[] | null>(null);
   const [zoom, setZoom] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
-  const { stage, frame } = useImageGuide(details.length * 2 + 3, 1200, ready && manual === null);
+  const room = useRef<HTMLButtonElement>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 3, 1200, ready && manual === null);
   const selected = manual ?? details.slice(0, Math.floor(frame / 2)).map((item) => item.id);
   const moving = manual === null && frame % 2 ? details[Math.floor(frame / 2)] : null;
   const target = zoom === null ? null : details[zoom];
@@ -35,6 +36,7 @@ export function RoomGuide() {
       <div className="@container relative">
         <button
           type="button"
+          ref={room}
           aria-label={target ? "Zoom out" : "Zoom into room"}
           className="relative block aspect-video w-full overflow-hidden rounded-xl bg-background"
           style={{ cursor: target ? "zoom-out" : "zoom-in" }}
@@ -84,38 +86,64 @@ export function RoomGuide() {
           const on = selected.includes(id),
             Zoom = zoom === index ? MagnifyingGlassMinusIcon : MagnifyingGlassPlusIcon;
           return (
-            <div key={id} className="relative">
+            <div key={id} className={dragging === id ? "relative z-10" : "relative"}>
               <button
                 type="button"
                 aria-label={label}
                 aria-pressed={on}
-                className="block w-full rounded-lg text-label font-medium text-muted-foreground hover:text-foreground aria-pressed:text-foreground @sm:text-xs"
+                className="group block w-full select-none rounded-lg text-label font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-foreground @sm:text-xs"
                 onClick={() => {
                   setSelected(on ? selected.filter((item) => item !== id) : [...selected, id]);
                   if (target) setZoom(index);
                 }}
               >
-                <Image
-                  width={300}
-                  height={180}
-                  unoptimized
-                  alt=""
-                  className="h-16 w-full rounded-lg object-cover @sm:h-24"
-                  src={root + id + ".webp"}
-                />
-                {on && (
-                  <CheckIcon
-                    weight="bold"
-                    className="absolute left-1.5 top-1.5 size-5 rounded-full bg-media-foreground p-1 text-media-scrim"
+                <motion.span
+                  drag
+                  dragMomentum={false}
+                  dragSnapToOrigin
+                  dragTransition={{ bounceStiffness: 520, bounceDamping: 38 }}
+                  onDragStart={() => {
+                    setSelected(selected);
+                    setZoom(null);
+                    setDragging(id);
+                  }}
+                  onDragEnd={(event) => {
+                    setDragging(null);
+                    const box = room.current?.getBoundingClientRect();
+                    if (!box || event.type === "pointercancel") return;
+                    const { clientX: x, clientY: y } = event;
+                    if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom && !on) {
+                      setSelected([...selected, id]);
+                    }
+                  }}
+                  whileDrag={reduced ? undefined : { scale: 0.86, rotate: -2 }}
+                  className="block touch-none cursor-grab overflow-hidden rounded-lg active:cursor-grabbing"
+                  style={{ boxShadow: dragging === id ? "var(--shadow-floating)" : undefined }}
+                >
+                  <Image
+                    width={300}
+                    height={180}
+                    unoptimized
+                    draggable={false}
+                    alt=""
+                    className="pointer-events-none h-16 w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 @sm:h-24"
+                    src={root + id + ".webp"}
                   />
-                )}
-                <span className="mt-1.5 block">{label}</span>
+                </motion.span>
+                <span className="mt-1.5 inline-block">
+                  {label}
+                  <span
+                    aria-hidden
+                    className="mx-auto mt-1 block h-0.5 w-4 scale-x-0 rounded-full bg-brand opacity-0 motion-safe:transition-[scale,opacity] motion-safe:duration-300 group-aria-pressed:scale-x-100 group-aria-pressed:opacity-100"
+                  />
+                </span>
               </button>
               <button
                 type="button"
                 aria-label={"Zoom " + label}
                 aria-pressed={zoom === index}
-                className="absolute right-0 top-0 grid size-9 place-items-center"
+                className="absolute right-0 top-0 grid size-9 place-items-center transition-opacity disabled:opacity-0"
+                disabled={dragging === id}
                 onClick={() => setZoom(zoom === index ? null : index)}
               >
                 <Zoom className="size-6 rounded-md bg-media-scrim/65 p-1 text-media-foreground" />
@@ -135,13 +163,15 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
     <span
       key={moving.id}
       aria-hidden="true"
-      className="pointer-events-none absolute z-2 w-[18%] -translate-x-1/2 -translate-y-1/2 animate-room-pickup"
+      className="pointer-events-none absolute z-2 w-[18%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:2.75rem] @sm:[--pickup-offset:3.75rem]"
       style={
         {
           left: index * 25 + 12.5 + "%",
-          top: mini ? "106%" : "calc(100% + 0.75rem + 7cqw)",
-          "--drop-x": moving.x + "%",
-          "--drop-y": moving.y + "%",
+          top: mini ? "106%" : "calc(100% + var(--pickup-offset))",
+          "--drop-x": moving.x - (index * 25 + 12.5) + "cqw",
+          "--drop-y": mini
+            ? (moving.y - 106) * 0.5625 + "cqw"
+            : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
         } as React.CSSProperties
       }
     >
@@ -152,10 +182,6 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
         alt=""
         src={root + moving.id + ".webp"}
         className="w-full rounded-lg shadow-xl"
-      />
-      <HandGrabbingIcon
-        weight="fill"
-        className={"absolute left-1/2 top-1/2 text-media-foreground drop-shadow-lg " + (mini ? "size-3" : "size-7")}
       />
     </span>
   );
@@ -198,7 +224,7 @@ function RoomLayers({
           style={{
             mask: "url(" + root + id + ".png) center / 100% 100% no-repeat",
             opacity: selected.includes(id) || moving?.id === id ? 0 : 1,
-            transitionDelay: moving?.id === id ? "840ms" : undefined,
+            transitionDelay: moving?.id === id ? "760ms" : undefined,
           }}
         />
       ))}
@@ -236,7 +262,7 @@ export function RoomPreview() {
   const moving = frame % 2 ? details[index] : null;
   const selected = details.slice(0, index).map((item) => item.id);
   return (
-    <section ref={stage} className="absolute inset-y-0 left-1/2 aspect-video -translate-x-1/2">
+    <section ref={stage} className="@container absolute inset-y-0 left-1/2 aspect-video -translate-x-1/2">
       <RoomLayers mini selected={selected} moving={moving} ready={ready} onReady={() => setReady(true)} />
       {moving && <Pickup mini moving={moving} index={index} />}
     </section>

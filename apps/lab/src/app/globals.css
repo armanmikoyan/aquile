@@ -56,25 +56,20 @@
   @keyframes room-pickup {
     0% {
       opacity: 0;
-      scale: 0.9;
+      transform: translate3d(0, 0, 0) scale(1.1);
     }
-    14% {
+    15% {
       opacity: 1;
-      scale: 1.05;
-      rotate: -3deg;
+      transform: translate3d(0, -1cqw, 0) scale(1.05) rotate(-2deg);
+      animation-timing-function: cubic-bezier(0.32, 0, 0.16, 1);
     }
-    70% {
-      left: var(--drop-x);
-      top: var(--drop-y);
+    69% {
       opacity: 1;
-      scale: 1;
-      rotate: 0deg;
+      transform: translate3d(var(--drop-x), var(--drop-y), 0) scale(0.82);
     }
     100% {
-      left: var(--drop-x);
-      top: var(--drop-y);
       opacity: 0;
-      scale: 0.8;
+      transform: translate3d(var(--drop-x), var(--drop-y), 0) scale(0.68);
     }
   }
 
