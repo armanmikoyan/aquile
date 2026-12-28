@@ -42,7 +42,12 @@ export function ExploreResults({
         // frame out and the arriving one in. Nothing glides between slots, so
         // a cached board is never animated back into place when the route is
         // revealed again.
-        <div className="flex flex-col gap-gallery max-sm:-mx-[calc(.75rem-var(--spacing-gallery))] lg:gap-3">
+        <div
+          className={cn(
+            "flex flex-col gap-gallery max-sm:-mx-[calc(.75rem-var(--spacing-gallery))]",
+            kind === "image" ? "sm:gap-2" : "lg:gap-3",
+          )}
+        >
           {pages.map((page, pageIndex) => {
             if (kind === "image") {
               return (

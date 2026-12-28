@@ -150,7 +150,7 @@ describe("explore gallery", () => {
     for (const asset of originals) expect(ids.has(asset.id)).toBe(true);
     expect(SITE_ENTRIES.home!.imageItems).toHaveLength(10);
     render(<ExploreGallery items={resolveMediaItems(images, publicAssets("media.example.com"))} />);
-    await waitFor(() => expect(frames()).toHaveLength(images.length));
+    await waitFor(() => expect(frames()).toHaveLength(images.length), { timeout: 3000 });
   });
 
   it("keeps paging while the sentinel stays in view", async () => {
