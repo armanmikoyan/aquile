@@ -168,7 +168,7 @@ export function RoomGuide() {
                     unoptimized
                     draggable={false}
                     alt=""
-                    className="pointer-events-none h-16 w-full rounded-lg object-cover motion-safe:transition-opacity @sm:h-24"
+                    className="pointer-events-none h-16 w-full rounded-lg bg-foreground/90 object-contain p-1.5 motion-safe:transition-opacity @sm:h-24"
                     src={root + id + ".webp"}
                   />
                   {dragging === id && (
@@ -178,7 +178,7 @@ export function RoomGuide() {
                       initial={{ scale: 1 }}
                       animate={{ scale: reduced ? 1 : 0.78 }}
                       transition={{ duration: 0.16, ease: "easeOut" }}
-                      className="pointer-events-none absolute inset-0 rounded-lg bg-cover bg-center shadow-floating"
+                      className="pointer-events-none absolute inset-0 bg-contain bg-center bg-no-repeat drop-shadow-lg"
                     />
                   )}
                 </span>
@@ -230,7 +230,7 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
         unoptimized
         alt=""
         src={root + moving.id + ".webp"}
-        className="w-full rounded-lg shadow-xl"
+        className="aspect-5/3 w-full object-contain drop-shadow-lg"
       />
     </span>
   );
