@@ -1,4 +1,3 @@
-import styles from "./room-guide.module.css";
 import { useImageGuide } from "./use-image-guide";
 import Image from "next/image";
 import { useState } from "react";
@@ -112,7 +111,7 @@ export function RoomGuide() {
           <span
             key={moving.id}
             aria-hidden="true"
-            className={styles.pickup}
+            className="pointer-events-none absolute z-2 w-[18%] -translate-x-1/2 -translate-y-1/2 animate-room-pickup"
             style={
               {
                 left: Math.floor(frame / 2) * 25 + 12.5 + "%",

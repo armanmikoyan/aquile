@@ -37,6 +37,31 @@
 }
 
 @theme {
+  --animate-room-pickup: room-pickup 1.2s ease-in-out both;
+
+  @keyframes room-pickup {
+    0% {
+      opacity: 0;
+      scale: 0.8;
+    }
+    16% {
+      opacity: 1;
+      scale: 1;
+    }
+    80% {
+      left: var(--drop-x);
+      top: var(--drop-y);
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      left: var(--drop-x);
+      top: var(--drop-y);
+      opacity: 0;
+      scale: 0.65;
+    }
+  }
+
   --text-caption: 0.6875rem;
   --text-3xs: 0.625rem;
   --text-2xs: 0.75rem;
