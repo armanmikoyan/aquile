@@ -10,11 +10,11 @@ describe("StudioPreviewEmpty", () => {
     try {
       render(<StudioPreviewEmpty mode="image" task="text_to_image" />);
       expect(screen.getByText(/astronaut in orange/)).toBeVisible();
-      act(() => vi.advanceTimersByTime(2500));
+      act(() => vi.advanceTimersByTime(900));
       expect(screen.getByText(/Bengal tiger/)).toBeVisible();
-      act(() => vi.advanceTimersByTime(2000));
+      act(() => vi.advanceTimersByTime(1200));
       fireEvent.click(screen.getByRole("button", { name: "Example 3" }));
-      act(() => vi.advanceTimersByTime(2499));
+      act(() => vi.advanceTimersByTime(1799));
       expect(screen.getByText(/fashion portrait/)).toBeVisible();
       expect(screen.getAllByRole("button")).toHaveLength(3);
       act(() => vi.advanceTimersByTime(1));

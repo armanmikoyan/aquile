@@ -13,7 +13,7 @@ const path = "/studio/guides/";
 
 type ImageTask = "text_to_image" | "image_to_image" | "upscale";
 
-const exampleInterval = 2500;
+const exampleInterval = { first: 900, repeat: 1800 };
 
 function cardTransform(angle: number, depth: number) {
   return `translateZ(-${depth}cqw) rotateY(${angle}deg) translateZ(${depth}cqw) rotateY(${-angle}deg)`;

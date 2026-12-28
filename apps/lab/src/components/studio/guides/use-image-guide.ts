@@ -9,7 +9,12 @@ function subscribe(change: () => void) {
   return () => media?.removeEventListener?.("change", change);
 }
 
-export function useImageGuide(duration: number, interval: number | "continuous" = 60, enabled = true, loop = true) {
+export function useImageGuide(
+  duration: number,
+  interval: number | "continuous" | { first: number; repeat: number } = 60,
+  enabled = true,
+  loop = true,
+) {
   const stage = useRef<HTMLElement>(null);
   const reduced = useSyncExternalStore(
     subscribe,
@@ -21,6 +26,8 @@ export function useImageGuide(duration: number, interval: number | "continuous" 
 
   const finished = !loop && tick >= duration - 1;
   const [selection, setSelection] = useState(0);
+  const delay =
+    typeof interval === "object" ? (tick === 0 && selection === 0 ? interval.first : interval.repeat) : interval;
   function select(index: number) {
     setTick(index);
     setSelection((value) => value + 1);
@@ -38,7 +45,7 @@ export function useImageGuide(duration: number, interval: number | "continuous" 
     function sync() {
       stop();
       if (visible && !document.hidden) {
-        if (interval === "continuous") {
+        if (delay === "continuous") {
           // Continuous guides count visible milliseconds instead of discrete slides.
           let last = performance.now();
           function advance(now: number) {
@@ -50,7 +57,7 @@ export function useImageGuide(duration: number, interval: number | "continuous" 
           animation = requestAnimationFrame(advance);
           return;
         }
-        timer = setInterval(() => setTick((value) => value + 1), interval);
+        timer = setInterval(() => setTick((value) => value + 1), delay);
       }
     }
     const observer =
@@ -68,7 +75,7 @@ export function useImageGuide(duration: number, interval: number | "continuous" 
       observer?.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [enabled, finished, interval, paused, reduced, selection]);
+  }, [enabled, finished, delay, paused, reduced, selection]);
 
   return {
     stage,
