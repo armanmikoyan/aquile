@@ -215,17 +215,6 @@ const previousCollection = [
     height: 941,
     aspectRatio: "16:9",
   },
-  {
-    id: "ice-orchid",
-    title: "Ice Orchid",
-    prompt:
-      "Square luxury studio macro of a single translucent ice blue glass orchid encased in clear melting ice, caustic highlights on midnight blue, exquisite refraction.",
-    category: "Abstract",
-    assetId: "43ade39a-26cc-4402-9c05-1cecccad1d7b",
-    width: 1254,
-    height: 1254,
-    aspectRatio: "1:1",
-  },
 ] as const;
 
 const allImages = [...streetMotion, ...gallery, ...collection, ...previousCollection];
