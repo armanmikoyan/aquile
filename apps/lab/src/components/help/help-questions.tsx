@@ -11,10 +11,10 @@ export function HelpQuestions() {
           <h3 className="mb-1 font-sans text-sm font-medium">
             <Link
               href={href}
-              className="inline-flex min-h-9 items-center gap-1.5 transition-colors hover:text-brand focus-visible:text-brand"
+              className="flex w-fit min-h-9 items-center gap-1.5 leading-none underline-offset-4 transition-colors hover:text-brand hover:underline focus-visible:text-brand focus-visible:underline"
             >
               {title}
-              <ArrowUpRightIcon aria-hidden className="size-3 text-muted-foreground" />
+              <ArrowUpRightIcon aria-hidden size="1em" className="shrink-0" />
             </Link>
           </h3>
           <Faq items={items} />
