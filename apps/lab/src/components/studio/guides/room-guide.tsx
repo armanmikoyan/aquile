@@ -18,8 +18,13 @@ const details = [
     label: "Hologram",
     x: 50,
     y: 64,
-    // Follow the sloped pedestal edge to keep the bonsai shadow out of the reflection.
-    mask: "linear-gradient(72deg, transparent 33.6%, black 34.8%), linear-gradient(to left, transparent 27%, black 30%), linear-gradient(transparent 31%, black 41%)",
+    // Blend the projection, pedestal and reflected light separately so the
+    // floor fades out before reaching the bonsai's cast shadow.
+    mask: [
+      "radial-gradient(ellipse 14% 18% at 50% 55%, black 78%, transparent)",
+      "radial-gradient(ellipse 14.3% 16% at 49.8% 70.5%, black 99%, transparent 105%)",
+      "radial-gradient(ellipse 16% 50% at 56.3% 86%, black 86%, transparent 108%)",
+    ].join(", "),
   },
 ] as const;
 const root = "/studio/guides/";
@@ -267,7 +272,6 @@ function RoomLayers({
             className="absolute inset-0 motion-safe:transition-opacity motion-safe:duration-500"
             style={{
               maskImage: mask,
-              maskComposite: "intersect",
               opacity: active ? 1 : 0,
               transitionDelay: moving?.id === id ? "760ms" : undefined,
             }}
