@@ -13,27 +13,41 @@ const path = "/studio/guides/";
 
 type ImageTask = "text_to_image" | "image_to_image" | "upscale";
 
+const exampleInterval = 2500;
+
+function cardTransform(angle: number, depth: number) {
+  return `translateZ(-${depth}cqw) rotateY(${angle}deg) translateZ(${depth}cqw) rotateY(${-angle}deg)`;
+}
+
+function ExamplesPreview() {
+  const { stage, frame, tick } = useImageGuide(examples.length, exampleInterval);
+  return (
+    <section ref={stage} className="@container size-full">
+      <div className="relative size-full [transform-style:preserve-3d] [perspective:231cqw]">
+        {examples.map(([src], index) => {
+          const side = ((index - frame + 4) % 3) - 1;
+          // Project the side cards back to the original 36% width and 3% inset.
+          return (
+            <span
+              key={src}
+              className="absolute inset-y-[6%] left-[27%] w-[46%] overflow-hidden rounded-lg motion-safe:transition-[transform,filter] motion-safe:duration-700"
+              style={{
+                transform: `${cardTransform((index - tick) * 120, 42.8)} rotate(${side * 6}deg)`,
+                filter: side ? "brightness(.75)" : "none",
+              }}
+            >
+              <Image fill sizes="120px" src={path + src + ".webp"} alt="" className="object-cover" />
+            </span>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function ImageGuidePreview({ task }: { task: ImageTask }) {
   if (task === "image_to_image") return <RoomPreview />;
-  if (task === "text_to_image") {
-    return (
-      <div className="relative size-full">
-        {examples.map(([src]) => (
-          <span
-            key={src}
-            className={
-              src === "astronaut"
-                ? "absolute inset-y-[6%] left-[27%] z-10 w-[46%] overflow-hidden rounded-lg"
-                : "absolute inset-y-[14%] w-[36%] overflow-hidden rounded-lg brightness-75 " +
-                  (src === "portrait" ? "left-[3%] -rotate-6" : "right-[3%] rotate-6")
-            }
-          >
-            <Image fill sizes="120px" src={path + src + ".webp"} alt="" className="object-cover" />
-          </span>
-        ))}
-      </div>
-    );
-  }
+  if (task === "text_to_image") return <ExamplesPreview />;
   return (
     <>
       <Image fill sizes="240px" src={path + "portrait-hd.webp"} alt="" className="object-cover" />
@@ -53,7 +67,7 @@ export function ImageGuidePreview({ task }: { task: ImageTask }) {
 }
 
 function Examples() {
-  const { stage, frame, tick, select } = useImageGuide(examples.length, 2500);
+  const { stage, frame, tick, select } = useImageGuide(examples.length, exampleInterval);
   return (
     <section ref={stage}>
       <div className="pointer-events-none relative aspect-[1.75] [transform-style:preserve-3d] [perspective:130cqw] @sm:aspect-[2.1]">
@@ -69,7 +83,7 @@ function Examples() {
               aria-pressed={side === 0}
               className="pointer-events-auto absolute left-[24%] top-[9%] h-[82%] w-[52%] cursor-pointer overflow-hidden rounded-xl border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-brand motion-safe:transition-[transform,filter] motion-safe:duration-700"
               style={{
-                transform: `translateZ(-24cqw) rotateY(${angle}deg) translateZ(24cqw) rotateY(${-angle}deg)`,
+                transform: cardTransform(angle, 24),
                 filter: side ? "brightness(.55)" : "none",
               }}
             >
