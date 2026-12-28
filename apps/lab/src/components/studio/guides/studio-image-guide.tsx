@@ -6,8 +6,8 @@ import { RoomGuide, RoomPreview } from "./room-guide";
 
 const examples = [
   ["astronaut", "An astronaut in orange faces a glowing cyan portal above still water on an alien world."],
-  ["tiger", "A Bengal tiger swims through pink lotus blossoms in golden light, seen from water level."],
-  ["portrait", "An alpine fashion portrait with mirrored goggles and a scarlet ski jacket."],
+  ["starship", "A white starship with glowing cyan engines banks through a red sandstone canyon at sunset."],
+  ["android", "A white android in the rain, its dark visor reflecting the neon lights of a futuristic city."],
 ] as const;
 const path = "/studio/guides/";
 
@@ -93,7 +93,7 @@ function Examples() {
                 src={path + src + ".webp"}
                 alt={prompt}
                 className="object-cover"
-                style={{ objectPosition: src === "astronaut" ? "center top" : "center" }}
+                style={{ objectPosition: src === "starship" ? "center" : "center top" }}
               />
             </button>
           );
