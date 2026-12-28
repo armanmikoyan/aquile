@@ -56,53 +56,7 @@ export function RoomGuide() {
               transform: target ? "scale(2) translate(" + shift(target.x) + "%," + shift(target.y) + "%)" : "none",
             }}
           >
-            <Image
-              width={3840}
-              height={2160}
-              sizes="(max-width: 700px) 180vw, 1344px"
-              src={root + "room.webp"}
-              alt=""
-              className="absolute inset-0 size-full"
-            />
-            {/* Reveal the original photographed shadows by fading out the matching empty-room regions. */}
-            {details.map(({ id }) => (
-              <Image
-                width={3840}
-                height={2160}
-                sizes="(max-width: 700px) 180vw, 1344px"
-                key={id}
-                src={root + "empty-room.webp"}
-                alt=""
-                className="absolute inset-0 size-full motion-safe:transition-opacity motion-safe:duration-500"
-                style={{
-                  mask: "url(" + root + id + ".png) center / 100% 100% no-repeat",
-                  opacity: selected.includes(id) || moving?.id === id ? 0 : 1,
-                  transitionDelay: moving?.id === id ? "840ms" : undefined,
-                }}
-              />
-            ))}
-            <Image
-              width={3840}
-              height={2160}
-              sizes="(max-width: 700px) 180vw, 1344px"
-              src={root + "empty-room.webp"}
-              alt=""
-              className="absolute inset-0 size-full"
-              style={{
-                mask: "radial-gradient(ellipse 11% 8% at 75% 82%,black 53%,transparent 100%)",
-                clipPath: "polygon(65% 76%,78.8% 76%,78.8% 80%,84.5% 80%,84.5% 92%,65% 92%)",
-              }}
-            />
-            <Image
-              width={3840}
-              height={2160}
-              sizes="(max-width: 700px) 180vw, 1344px"
-              src={root + "empty-room.webp"}
-              alt=""
-              className="absolute inset-0 size-full"
-              onLoad={() => setReady(true)}
-              style={{ opacity: ready ? 0 : 1 }}
-            />
+            <RoomLayers selected={selected} moving={moving} ready={ready} onReady={() => setReady(true)} />
           </span>
           {target && (
             <span className="absolute left-2 top-2 rounded-md bg-media-scrim/65 px-2 py-1 text-xs text-media-foreground">
@@ -123,34 +77,7 @@ export function RoomGuide() {
         >
           <ArrowCounterClockwiseIcon className="size-5" />
         </button>
-        {moving && (
-          <span
-            key={moving.id}
-            aria-hidden="true"
-            className="pointer-events-none absolute z-2 w-[18%] -translate-x-1/2 -translate-y-1/2 animate-room-pickup"
-            style={
-              {
-                left: Math.floor(frame / 2) * 25 + 12.5 + "%",
-                top: "calc(100% + 0.75rem + 7cqw)",
-                "--drop-x": moving.x + "%",
-                "--drop-y": moving.y + "%",
-              } as React.CSSProperties
-            }
-          >
-            <Image
-              width={300}
-              height={180}
-              unoptimized
-              alt=""
-              src={root + moving.id + ".webp"}
-              className="w-full rounded-lg shadow-xl"
-            />
-            <HandGrabbingIcon
-              weight="fill"
-              className="absolute left-1/2 top-1/2 size-7 text-media-foreground drop-shadow-lg"
-            />
-          </span>
-        )}
+        {moving && <Pickup moving={moving} index={Math.floor(frame / 2)} />}
       </div>
       <div className="mt-3 grid grid-cols-4 gap-1.5 sm:gap-3">
         {details.map(({ id, label }, index) => {
@@ -197,6 +124,121 @@ export function RoomGuide() {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+type Detail = (typeof details)[number];
+
+function Pickup({ moving, index, mini = false }: { moving: Detail; index: number; mini?: boolean }) {
+  return (
+    <span
+      key={moving.id}
+      aria-hidden="true"
+      className="pointer-events-none absolute z-2 w-[18%] -translate-x-1/2 -translate-y-1/2 animate-room-pickup"
+      style={
+        {
+          left: index * 25 + 12.5 + "%",
+          top: mini ? "106%" : "calc(100% + 0.75rem + 7cqw)",
+          "--drop-x": moving.x + "%",
+          "--drop-y": moving.y + "%",
+        } as React.CSSProperties
+      }
+    >
+      <Image
+        width={300}
+        height={180}
+        unoptimized
+        alt=""
+        src={root + moving.id + ".webp"}
+        className="w-full rounded-lg shadow-xl"
+      />
+      <HandGrabbingIcon
+        weight="fill"
+        className={"absolute left-1/2 top-1/2 text-media-foreground drop-shadow-lg " + (mini ? "size-3" : "size-7")}
+      />
+    </span>
+  );
+}
+
+function RoomLayers({
+  selected,
+  moving,
+  ready,
+  onReady,
+  mini = false,
+}: {
+  selected: string[];
+  moving?: Detail | null;
+  ready: boolean;
+  onReady: () => void;
+  mini?: boolean;
+}) {
+  return (
+    <>
+      {" "}
+      <Image
+        width={3840}
+        height={2160}
+        sizes={mini ? "270px" : "(max-width: 700px) 180vw, 1344px"}
+        src={root + "room.webp"}
+        alt=""
+        className="absolute inset-0 size-full"
+      />
+      {/* Reveal the original photographed shadows by fading out the matching empty-room regions. */}
+      {details.map(({ id }) => (
+        <Image
+          width={3840}
+          height={2160}
+          sizes={mini ? "270px" : "(max-width: 700px) 180vw, 1344px"}
+          key={id}
+          src={root + "empty-room.webp"}
+          alt=""
+          className="absolute inset-0 size-full motion-safe:transition-opacity motion-safe:duration-500"
+          style={{
+            mask: "url(" + root + id + ".png) center / 100% 100% no-repeat",
+            opacity: selected.includes(id) || moving?.id === id ? 0 : 1,
+            transitionDelay: moving?.id === id ? "840ms" : undefined,
+          }}
+        />
+      ))}
+      <Image
+        width={3840}
+        height={2160}
+        sizes={mini ? "270px" : "(max-width: 700px) 180vw, 1344px"}
+        src={root + "empty-room.webp"}
+        alt=""
+        className="absolute inset-0 size-full"
+        style={{
+          mask: "radial-gradient(ellipse 11% 8% at 75% 82%,black 53%,transparent 100%)",
+          clipPath: "polygon(65% 76%,78.8% 76%,78.8% 80%,84.5% 80%,84.5% 92%,65% 92%)",
+        }}
+      />
+      <Image
+        width={3840}
+        height={2160}
+        sizes={mini ? "270px" : "(max-width: 700px) 180vw, 1344px"}
+        src={root + "empty-room.webp"}
+        alt=""
+        className="absolute inset-0 size-full"
+        onLoad={onReady}
+        style={{ opacity: ready ? 0 : 1 }}
+      />
+    </>
+  );
+}
+
+export function RoomPreview() {
+  const [ready, setReady] = useState(false);
+  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 3, 1200, ready);
+  const index = Math.floor(frame / 2);
+  if (reduced) return <Image fill sizes="270px" src={root + "room.webp"} alt="" className="object-cover" />;
+  const moving = frame % 2 ? details[index] : null;
+  const selected = details.slice(0, index).map((item) => item.id);
+  return (
+    <section ref={stage} className="absolute inset-y-0 left-1/2 aspect-video -translate-x-1/2">
+      <RoomLayers mini selected={selected} moving={moving} ready={ready} onReady={() => setReady(true)} />
+      {moving && <Pickup mini moving={moving} index={index} />}
     </section>
   );
 }

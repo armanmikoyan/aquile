@@ -48,7 +48,7 @@ function MegaMenuContent({
 }) {
   return (
     <>
-      {menu.pending && !(menu.key === "audio" ? menu.features : menu.previews).length ? (
+      {menu.pending && !(menu.key === "video" ? menu.previews : menu.features).length ? (
         <div className={cn("grid p-4", menu.key === "audio" ? "grow grid-cols-2 gap-4" : "grid-cols-4 gap-2")}>
           {(menu.key === "audio" ? [0, 1] : [0, 1, 2, 3]).map((slot) => (
             <div key={slot} className="flex flex-col">

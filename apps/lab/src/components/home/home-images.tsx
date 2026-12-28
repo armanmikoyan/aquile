@@ -10,12 +10,15 @@ import type { HomeSectionProps } from "./types";
 // Allocate each row by aspect ratio. Flex distributes the rounding remainder.
 function rowWidths(ratios: number[], sizes: number[]) {
   let start = 0;
-  return sizes.flatMap((size) => {
-    const row = ratios.slice(start, start + size);
-    start += size;
-    const total = row.reduce((sum, ratio) => sum + ratio, 0);
-    return row.map((ratio) => `calc((100% - ${row.length - 1} * var(--gap)) * ${ratio / total} - 0.1px)`);
-  });
+  const repeats = Math.ceil(ratios.length / sizes.reduce((sum, size) => sum + size, 0));
+  return Array.from({ length: repeats }, () => sizes)
+    .flat()
+    .flatMap((size) => {
+      const row = ratios.slice(start, start + size);
+      start += size;
+      const total = row.reduce((sum, ratio) => sum + ratio, 0);
+      return row.map((ratio) => `calc((100% - ${row.length - 1} * var(--gap)) * ${ratio / total} - 0.1px)`);
+    });
 }
 
 export function HomeImages({ loading, items = [] }: HomeSectionProps) {
@@ -23,9 +26,9 @@ export function HomeImages({ loading, items = [] }: HomeSectionProps) {
 
   const aspects = cells.map((item, index) => item?.aspect ?? IMAGE_GRID_CELLS[index]);
   const ratios = aspects.map(aspectRatioNumber);
-  const mobile = rowWidths(ratios, [2, 2, 2, 2, 2]);
+  const mobile = rowWidths(ratios, [2]);
   const tablet = rowWidths(ratios, [3, 4, 3]);
-  const desktop = rowWidths(ratios, [5, 5]);
+  const desktop = rowWidths(ratios, [5]);
 
   return (
     <section>

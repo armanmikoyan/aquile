@@ -3,7 +3,8 @@ import { TASK_GUIDES } from "@/components/studio/guides/guide-constants";
 import { availableTaskTabs } from "@/components/studio/utils";
 import { MODEL_BADGES } from "@/lib/catalog/constants";
 import { supportsModelTask } from "@/lib/catalog/options";
-import type { SiteNavFeatureSeed, SiteNavModelSeed } from "@/lib/site/types";
+import type { MenuFeatureSeed } from "./types";
+import type { SiteNavModelSeed } from "@/lib/site/types";
 import type { GenerationMode, Offering } from "@/lib/catalog/types";
 
 const MENU_MODES: Record<string, GenerationMode> = {
@@ -40,12 +41,15 @@ export function menuModelsFromOfferings(
     }));
 }
 
-function featureSeed(mode: GenerationMode, task: StudioTaskTab, modelSlug?: string): SiteNavFeatureSeed {
+function featureSeed(mode: GenerationMode, task: StudioTaskTab, modelSlug?: string): MenuFeatureSeed {
   const params = new URLSearchParams({ task: task.task });
   if (modelSlug) params.set("model", modelSlug);
 
   return {
     name: task.label,
+    ...(task.task === "text_to_image" || task.task === "image_to_image" || task.task === "upscale"
+      ? { preview: task.task }
+      : {}),
     description: TASK_GUIDES[task.task].body,
     href: `/create/${mode}?${params.toString()}`,
     icon: TASK_ICON_KEYS[task.task],
@@ -56,7 +60,7 @@ function featureSeed(mode: GenerationMode, task: StudioTaskTab, modelSlug?: stri
 export function menuFeaturesFromOfferings(
   offerings: readonly Offering[] | undefined,
   menuKey: string,
-): SiteNavFeatureSeed[] {
+): MenuFeatureSeed[] {
   const mode = menuMode(menuKey);
 
   if (!mode) return [];

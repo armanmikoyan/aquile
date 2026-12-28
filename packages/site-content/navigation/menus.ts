@@ -12,12 +12,7 @@ export const nav = {
       cta: "Open image studio",
       features: [],
       models: [],
-      previews: [
-        SHOWCASE_ITEMS.astronautRingedPlanet,
-        SHOWCASE_ITEMS.tigerCityRun,
-        SHOWCASE_ITEMS.neonBloom,
-        SHOWCASE_ITEMS.gourmetBurger,
-      ],
+      previews: [],
     },
     {
       key: "video",

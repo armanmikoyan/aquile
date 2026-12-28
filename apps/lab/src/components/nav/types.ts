@@ -16,7 +16,11 @@ export type Notification = {
   createdAt: string;
 };
 
+type ImagePreview = "text_to_image" | "image_to_image" | "upscale";
+export type MenuFeatureSeed = SiteNavFeatureSeed & { preview?: ImagePreview };
+
 export type MenuFeature = {
+  preview?: ImagePreview;
   name: string;
   description: string;
   href: string;
@@ -40,7 +44,7 @@ export type SerializedMegaMenu = {
   description: string;
   href: string;
   cta: string;
-  features: SiteNavFeatureSeed[];
+  features: MenuFeatureSeed[];
   models?: SiteNavModelSeed[];
   previews: MediaItem[];
 };

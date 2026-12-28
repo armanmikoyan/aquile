@@ -40,6 +40,17 @@
 }
 
 @theme {
+  --animate-upscale-preview: upscale-preview 2.1s ease-in-out infinite alternate;
+
+  @keyframes upscale-preview {
+    from {
+      width: 24%;
+    }
+    to {
+      width: 76%;
+    }
+  }
+
   --animate-room-pickup: room-pickup 1.2s ease-in-out both;
 
   @keyframes room-pickup {
@@ -98,6 +109,7 @@
 @theme inline {
   --font-sans: var(--font-inter);
   --font-heading: var(--font-outfit);
+  --drop-shadow-brand-glow: 0 0 2px var(--color-brand), 0 0 6px color-mix(in srgb, var(--color-brand) 45%, transparent);
   --shadow-floating: 0 12px 32px #0005, 0 2px 6px #0002;
   --shadow-overlay: 0 24px 64px #0007, 0 8px 24px #0003;
   --radius-sm: calc(var(--radius) * 0.5);

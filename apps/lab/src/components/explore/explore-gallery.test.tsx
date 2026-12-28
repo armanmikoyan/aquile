@@ -154,7 +154,7 @@ describe("explore gallery", () => {
     expect(ids.size).toBe(originals.length);
     expect(images.map((item) => item.id)).not.toContain("ice-orchid");
     for (const asset of originals) expect(ids.has(asset.id)).toBe(true);
-    expect(SITE_ENTRIES.home!.imageItems).toHaveLength(10);
+    expect(SITE_ENTRIES.home!.imageItems).toHaveLength(20);
     render(<ExploreGallery items={resolveMediaItems(images, publicAssets("media.example.com"))} />);
     const first = frames();
     expect(first).toHaveLength(EXPLORE_PAGE_SIZE);

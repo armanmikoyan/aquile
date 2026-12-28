@@ -1,3 +1,4 @@
+import { ImageGuidePreview } from "@/components/studio/guides/studio-image-guide";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
@@ -11,6 +12,31 @@ const ACTION_LABEL: Record<MediaItem["kind"], string> = {
 };
 
 export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMenuPreviewsProps) {
+  const cards = features.flatMap(({ href, name, preview }) => (preview ? [{ href, name, preview }] : []));
+  if (cards.length) {
+    return (
+      <div className="grid auto-cols-fr grid-flow-col gap-2 p-4">
+        {cards.map(({ href, name, preview }) => (
+          <Link
+            key={href}
+            href={href}
+            onClick={onClose}
+            aria-label={"Open " + name + " preview"}
+            className="group block min-w-0"
+          >
+            <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-surface-inset transition-[scale] duration-300 ease-out motion-safe:group-hover:scale-[1.03]">
+              {active && (
+                <div aria-hidden="true" className="@container pointer-events-none absolute inset-0">
+                  <ImageGuidePreview task={preview} />
+                </div>
+              )}
+            </div>
+            <p className="mt-2 truncate px-0.5 text-center text-xs font-medium text-foreground">{name}</p>
+          </Link>
+        ))}
+      </div>
+    );
+  }
   if (previews.length === 0) return null;
 
   return (

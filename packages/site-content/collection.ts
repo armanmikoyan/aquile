@@ -270,6 +270,16 @@ const featuredIds = [
   "brooklyn-air",
   "raven-guard",
   "canopy-acrobat",
+  "ion-sentinel",
+  "skyrail",
+  "midair-exchange",
+  "ash-cathedral",
+  "porcelain-tide",
+  "midnight-brass",
+  "ghost-wing",
+  "late-shift",
+  "aragats-passage",
+  "eclipse-diver",
 ] as const;
 
 export const featuredImages = featuredIds.map((id) => collectionItems.find((image) => image.id === id)!);

@@ -27,9 +27,7 @@ export function hydrateMegaMenus(menus?: SerializedMegaMenu[]): MegaMenu[] {
     ...menu,
     models: menu.models ?? [],
     features: menu.features.map((feature) => ({
-      name: feature.name,
-      description: feature.description,
-      href: feature.href,
+      ...feature,
       icon: NAV_FEATURE_ICONS[feature.icon] ?? ImageIcon,
     })),
   }));

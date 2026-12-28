@@ -1,9 +1,8 @@
 "use client";
 import Image from "next/image";
 import { memo, useState } from "react";
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react/ssr";
 import { useImageGuide } from "./use-image-guide";
-import { RoomGuide } from "./room-guide";
+import { RoomGuide, RoomPreview } from "./room-guide";
 
 const examples = [
   ["astronaut", "An astronaut in orange faces a glowing cyan portal above still water on an alien world."],
@@ -11,6 +10,47 @@ const examples = [
   ["portrait", "An alpine fashion portrait with mirrored goggles and a scarlet ski jacket."],
 ] as const;
 const path = "/studio/guides/";
+
+type ImageTask = "text_to_image" | "image_to_image" | "upscale";
+
+export function ImageGuidePreview({ task }: { task: ImageTask }) {
+  if (task === "image_to_image") return <RoomPreview />;
+  if (task === "text_to_image") {
+    return (
+      <div className="relative size-full">
+        {examples.map(([src]) => (
+          <span
+            key={src}
+            className={
+              src === "astronaut"
+                ? "absolute inset-y-[6%] left-[27%] z-10 w-[46%] overflow-hidden rounded-lg"
+                : "absolute inset-y-[14%] w-[36%] overflow-hidden rounded-lg brightness-75 " +
+                  (src === "portrait" ? "left-[3%] -rotate-6" : "right-[3%] rotate-6")
+            }
+          >
+            <Image fill sizes="120px" src={path + src + ".webp"} alt="" className="object-cover" />
+          </span>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <>
+      <Image fill sizes="240px" src={path + "portrait-hd.webp"} alt="" className="object-cover" />
+      <div className="absolute inset-y-0 left-0 w-1/2 overflow-hidden motion-safe:animate-upscale-preview">
+        <Image
+          width={623}
+          height={414}
+          sizes="160px"
+          src={path + "portrait.webp"}
+          alt=""
+          className="h-full w-[100cqw] max-w-none object-cover blur-[1px]"
+        />
+        <span className="absolute inset-y-0 right-0 w-0.5 bg-brand drop-shadow-brand-glow" />
+      </div>
+    </>
+  );
+}
 
 function Examples() {
   const { stage, frame, tick, select } = useImageGuide(examples.length, 2500);
@@ -51,10 +91,13 @@ function Examples() {
 }
 
 function Upscale() {
-  const cycle = 7200;
+  const cycle = 4800;
   const { stage, reduced, frame, setPaused } = useImageGuide(cycle, "continuous");
   const [position, setPosition] = useState<number | null>(null);
-  const split = position ?? (reduced ? 50 : 50 + 50 * Math.sin((frame * 2 * Math.PI) / cycle));
+  // Leave a moment to inspect each side before reversing the reveal.
+  const phase = (frame / cycle + 0.25) % 1;
+  const progress = Math.min(1, Math.max(0, (Math.abs(phase * 2 - 1) - 0.06) / 0.88));
+  const split = position ?? (reduced ? 50 : 12 + 76 * progress * progress * (3 - 2 * progress));
   return (
     <section ref={stage}>
       <div className="relative aspect-[3/2] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand overflow-hidden rounded-xl bg-background">
@@ -77,13 +120,21 @@ function Upscale() {
         />
         <div className="pointer-events-none absolute inset-y-0" style={{ left: split + "%" }}>
           <span
-            className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-brand"
+            className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-brand drop-shadow-brand-glow"
             style={{ opacity: Math.min(1, split / 3, (100 - split) / 3) }}
           />
-          <span className="absolute top-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand text-brand-foreground">
-            <CaretLeftIcon weight="bold" className="size-4" />
-            <CaretRightIcon weight="bold" className="size-4" />
-          </span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 52 24"
+            className="absolute top-1/2 h-6 w-13 -translate-x-1/2 -translate-y-1/2 text-brand drop-shadow-brand-glow"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M16 4 8 12l8 8M36 4l8 8-8 8" />
+          </svg>
         </div>
         <input
           className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
@@ -102,13 +153,7 @@ function Upscale() {
   );
 }
 
-export const StudioImageGuide = memo(function StudioImageGuide({
-  title,
-  task,
-}: {
-  title: string;
-  task: "text_to_image" | "image_to_image" | "upscale";
-}) {
+export const StudioImageGuide = memo(function StudioImageGuide({ title, task }: { title: string; task: ImageTask }) {
   return (
     <section className="@container mx-auto flex w-full flex-1 flex-col justify-center rounded-lg bg-surface px-3 py-4 text-center sm:p-6">
       <div className="mx-auto w-full max-w-2xl">
