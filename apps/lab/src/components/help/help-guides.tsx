@@ -4,12 +4,15 @@ import { HELP_GUIDES } from "./constants";
 
 export function HelpGuides() {
   return (
-    <div className="mt-5 grid gap-3 sm:grid-cols-3">
+    <nav
+      aria-label="Help guides"
+      className="mt-5 grid gap-3 max-sm:no-scrollbar max-sm:auto-cols-[88%] max-sm:grid-flow-col max-sm:snap-x max-sm:snap-mandatory max-sm:overflow-x-auto max-sm:overscroll-x-contain sm:grid-cols-3"
+    >
       {HELP_GUIDES.map((guide) => (
         <Link
           key={guide.title}
           href={guide.href}
-          className="group block rounded-lg bg-surface p-4 transition-colors hover:bg-surface-hover"
+          className="group block min-w-0 max-sm:snap-start rounded-lg bg-surface p-4 transition-colors hover:bg-surface-hover"
         >
           <p className="flex items-center gap-1.5 text-sm font-medium tracking-[-0.01em]">
             {guide.title}
@@ -21,6 +24,6 @@ export function HelpGuides() {
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{guide.description}</p>
         </Link>
       ))}
-    </div>
+    </nav>
   );
 }
