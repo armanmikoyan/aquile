@@ -101,7 +101,7 @@ describe("explore gallery", () => {
     await userEvent.click(screen.getByRole("tab", { name: /^Image/ }));
 
     expect(screen.getByText("Image results")).toBeInTheDocument();
-    expect(frames()).toHaveLength(catalogue.filter((item) => item.kind === "image").length);
+    expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
   });
 
   it("keeps the tabs available on an empty filter", async () => {
@@ -144,7 +144,7 @@ describe("explore gallery", () => {
     expect(after.slice(0, before.length).map((frame) => frame.textContent)).toEqual(before);
   });
 
-  it("renders every system image without waiting for scroll events", () => {
+  it("appends system images one page at a time through the final partial page", () => {
     globalThis.IntersectionObserver = FakeObserver as never;
     const images = SITE_ENTRIES.explore!.items.filter((item) => item.kind === "image");
     const ids = new Set(images.map((item) => item.assetId));
@@ -156,7 +156,16 @@ describe("explore gallery", () => {
     for (const asset of originals) expect(ids.has(asset.id)).toBe(true);
     expect(SITE_ENTRIES.home!.imageItems).toHaveLength(10);
     render(<ExploreGallery items={resolveMediaItems(images, publicAssets("media.example.com"))} />);
-    expect(frames()).toHaveLength(images.length);
+    const first = frames();
+    expect(first).toHaveLength(EXPLORE_PAGE_SIZE);
+    for (let start = EXPLORE_PAGE_SIZE; start < images.length; start += EXPLORE_PAGE_SIZE) {
+      act(() => {
+        onIntersect?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+      });
+      const current = frames();
+      expect(current).toHaveLength(Math.min(start + EXPLORE_PAGE_SIZE, images.length));
+      first.forEach((card, index) => expect(current[index]).toBe(card));
+    }
   });
 
   it("keeps paging while the sentinel stays in view", async () => {

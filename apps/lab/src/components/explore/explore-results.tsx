@@ -29,7 +29,7 @@ export function ExploreResults({
   const reduceMotion = useReducedMotion();
   const { liked, setFavorite } = useFavoriteIds(favoriteIds);
   const pages = kind === "image" ? [visible] : chunkPages(visible, EXPLORE_PAGE_SIZE);
-  const sentinelRef = useInfiniteScroll(loadMore, { enabled: hasMore, rearmOn: visible.length });
+  const sentinelRef = useInfiniteScroll(loadMore, { enabled: hasMore, rearmOn: `${kind}-${visible.length}` });
 
   return (
     <div className="flex flex-1 flex-col pt-1">
