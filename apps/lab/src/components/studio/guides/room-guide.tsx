@@ -8,11 +8,18 @@ import {
   MagnifyingGlassMinusIcon,
   ArrowCounterClockwiseIcon,
 } from "@phosphor-icons/react/ssr";
+// Reveal each object together with its cast shadows and reflected light.
 const details = [
-  { id: "halo", label: "Halo", x: 50, y: 13, width: 36, bottom: 78, w: 559, h: 292 },
-  { id: "bonsai", label: "Bonsai", x: 13, y: 50, width: 25, bottom: 19, w: 409, h: 528 },
-  { id: "pod", label: "Pod", x: 89, y: 60, width: 19, bottom: 18, w: 405, h: 527 },
-  { id: "hologram", label: "Hologram", x: 50, y: 64, width: 27, bottom: 16, w: 545, h: 466 },
+  { id: "halo", label: "Halo", x: 50, y: 16, mask: "linear-gradient(black 26%, transparent 32%)" },
+  { id: "bonsai", label: "Bonsai", x: 13, y: 56, mask: "linear-gradient(to right, black 33%, transparent 36%)" },
+  { id: "pod", label: "Pod", x: 84, y: 60, mask: "linear-gradient(to left, black 27%, transparent 30%)" },
+  {
+    id: "hologram",
+    label: "Hologram",
+    x: 50,
+    y: 64,
+    mask: "linear-gradient(to right, transparent 34%, black 36% 70%, transparent 73%), linear-gradient(transparent 31%, black 41%)",
+  },
 ] as const;
 const root = "/studio/guides/";
 const shift = (point: number) => 50 - Math.max(25, Math.min(75, point));
@@ -247,54 +254,30 @@ function RoomLayers({
   onReady: () => void;
   mini?: boolean;
 }) {
+  const sizes = mini ? "270px" : "(max-width: 700px) 180vw, 1344px";
   return (
     <>
-      <Image
-        width={1672}
-        height={941}
-        sizes={mini ? "270px" : "(max-width: 700px) 180vw, 1344px"}
-        src={root + "orbital.webp"}
-        alt=""
-        className="absolute inset-0 size-full"
-        onLoad={onReady}
-      />
-      {details.map(({ id, x, width, bottom, w, h }) => {
+      <Image fill sizes={sizes} src={root + "orbital.webp"} alt="" />
+      {details.map(({ id, mask }, index) => {
         const active = selected.includes(id) || moving?.id === id;
-        const powered = id === "halo" || id === "hologram";
         return (
           <span
             key={id}
-            className="absolute -translate-x-1/2 motion-safe:transition-[opacity,filter] motion-safe:duration-500"
+            className="absolute inset-0 motion-safe:transition-opacity motion-safe:duration-500"
             style={{
-              left: x + "%",
-              bottom: bottom + "%",
-              width: width + "%",
+              maskImage: mask,
+              maskComposite: "intersect",
               opacity: active ? 1 : 0,
-              filter: powered && !active ? "brightness(0.35)" : "none",
               transitionDelay: moving?.id === id ? "760ms" : undefined,
             }}
           >
-            {id !== "halo" && (
-              <span
-                aria-hidden
-                className="absolute bottom-0 left-1/2 h-[10%] -translate-x-1/2 translate-y-1/4 rounded-full bg-media-scrim/70 blur-sm"
-                style={{ width: id === "bonsai" ? "65%" : "98%" }}
-              />
-            )}
-            {id === "hologram" && (
-              <span
-                aria-hidden
-                className="absolute -bottom-[7%] left-1/4 h-[12%] w-1/2 rounded-full bg-brand/40 blur-md"
-              />
-            )}
             <Image
-              width={w}
-              height={h}
-              unoptimized
+              fill
+              sizes={sizes}
               draggable={false}
               alt=""
-              src={root + id + ".webp"}
-              className="relative block h-auto w-full"
+              src={root + "orbital-furnished.webp"}
+              onLoad={index === 0 ? onReady : undefined}
             />
           </span>
         );
