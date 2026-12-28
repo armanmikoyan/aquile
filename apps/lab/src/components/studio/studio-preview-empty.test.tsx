@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { StudioPreviewEmpty } from "./studio-preview-empty";
 
+vi.unmock("motion/react");
+
 describe("StudioPreviewEmpty", () => {
   it("pairs each image with its prompt and restarts rotation after selection", () => {
     vi.useFakeTimers();
@@ -55,6 +57,21 @@ describe("StudioPreviewEmpty", () => {
       vi.useRealTimers();
     }
   });
+  it("holds the completed room after one walkthrough", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<StudioPreviewEmpty mode="image" task="image_to_image" />);
+      container.querySelectorAll("img").forEach((image) => fireEvent.load(image));
+      act(() => vi.advanceTimersByTime(1200 * 8));
+      act(() => vi.advanceTimersByTime(1200 * 4));
+      for (const name of ["Pendant", "Olive tree", "Chair", "Table"]) {
+        expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps room details independent of zoom and reset", () => {
     render(<StudioPreviewEmpty mode="image" task="image_to_image" />);
     const button = (name: string) => screen.getByRole("button", { name });

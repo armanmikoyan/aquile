@@ -9,7 +9,7 @@ function subscribe(change: () => void) {
   return () => media?.removeEventListener?.("change", change);
 }
 
-export function useImageGuide(duration: number, interval: number | "continuous" = 60, enabled = true) {
+export function useImageGuide(duration: number, interval: number | "continuous" = 60, enabled = true, loop = true) {
   const stage = useRef<HTMLElement>(null);
   const reduced = useSyncExternalStore(
     subscribe,
@@ -19,6 +19,7 @@ export function useImageGuide(duration: number, interval: number | "continuous" 
   const [paused, setPaused] = useState(false);
   const [tick, setTick] = useState(0);
 
+  const finished = !loop && tick >= duration - 1;
   const [selection, setSelection] = useState(0);
   function select(index: number) {
     setTick(index);
@@ -26,7 +27,7 @@ export function useImageGuide(duration: number, interval: number | "continuous" 
   }
 
   useEffect(() => {
-    if (!enabled || paused || reduced || !stage.current) return;
+    if (!enabled || finished || paused || reduced || !stage.current) return;
     let visible = true;
     let timer: ReturnType<typeof setInterval> | undefined;
     let animation: number | undefined;
@@ -67,7 +68,7 @@ export function useImageGuide(duration: number, interval: number | "continuous" 
       observer?.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [enabled, interval, paused, reduced, selection]);
+  }, [enabled, finished, interval, paused, reduced, selection]);
 
   return {
     stage,
@@ -77,6 +78,6 @@ export function useImageGuide(duration: number, interval: number | "continuous" 
     select,
     toggle: () => setPaused((value) => !value),
     tick,
-    frame: ((tick % duration) + duration) % duration,
+    frame: finished ? duration - 1 : ((tick % duration) + duration) % duration,
   };
 }

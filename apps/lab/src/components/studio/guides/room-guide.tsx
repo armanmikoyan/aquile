@@ -1,6 +1,6 @@
 import { useImageGuide } from "./use-image-guide";
 import Image from "next/image";
-import { motion } from "motion/react";
+import { motion, useMotionValue, animate } from "motion/react";
 import { useRef, useState } from "react";
 import {
   MagnifyingGlassPlusIcon,
@@ -22,7 +22,12 @@ export function RoomGuide() {
   const [ready, setReady] = useState(false);
   const room = useRef<HTMLButtonElement>(null);
   const [dragging, setDragging] = useState<string | null>(null);
-  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 3, 1200, ready && manual === null);
+  const gesture = useRef<{ pointer: number; x: number; y: number; active: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const opacity = useMotionValue(0);
+  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, 1200, ready && manual === null, false);
   const selected = manual ?? details.slice(0, Math.floor(frame / 2)).map((item) => item.id);
   const moving = manual === null && frame % 2 ? details[Math.floor(frame / 2)] : null;
   const target = zoom === null ? null : details[zoom];
@@ -46,9 +51,9 @@ export function RoomGuide() {
               return;
             }
             const box = e.currentTarget.getBoundingClientRect();
-            const x = e.detail ? ((e.clientX - box.left) * 100) / box.width : 50,
-              y = e.detail ? ((e.clientY - box.top) * 100) / box.height : 50;
-            const distances = details.map((item) => Math.hypot(item.x - x, item.y - y));
+            const pointX = e.detail ? ((e.clientX - box.left) * 100) / box.width : 50,
+              pointY = e.detail ? ((e.clientY - box.top) * 100) / box.height : 50;
+            const distances = details.map((item) => Math.hypot(item.x - pointX, item.y - pointY));
             setZoom(distances.indexOf(Math.min(...distances)));
           }}
         >
@@ -86,39 +91,75 @@ export function RoomGuide() {
           const on = selected.includes(id),
             Zoom = zoom === index ? MagnifyingGlassMinusIcon : MagnifyingGlassPlusIcon;
           return (
-            <div key={id} className={dragging === id ? "relative z-10" : "relative"}>
+            <div key={id} className={dragging === id ? "group/tile relative z-10" : "group/tile relative"}>
               <button
                 type="button"
                 aria-label={label}
+                onPointerDownCapture={() => {
+                  suppressClick.current = false;
+                }}
                 aria-pressed={on}
                 className="group block w-full select-none rounded-lg text-label font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-foreground @sm:text-xs"
-                onClick={() => {
+                onClick={(event) => {
+                  if (event.detail && suppressClick.current) return;
                   setSelected(on ? selected.filter((item) => item !== id) : [...selected, id]);
                   if (target) setZoom(index);
                 }}
               >
-                <motion.span
-                  drag
-                  dragMomentum={false}
-                  dragSnapToOrigin
-                  dragTransition={{ bounceStiffness: 520, bounceDamping: 38 }}
-                  onDragStart={() => {
-                    setSelected(selected);
-                    setZoom(null);
-                    setDragging(id);
+                <span
+                  className="relative block cursor-pointer touch-none rounded-lg"
+                  onPointerDown={(event) => {
+                    if (!event.isPrimary || event.button !== 0) return;
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    gesture.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, active: false };
                   }}
-                  onDragEnd={(event) => {
-                    setDragging(null);
-                    const box = room.current?.getBoundingClientRect();
-                    if (!box || event.type === "pointercancel") return;
-                    const { clientX: x, clientY: y } = event;
-                    if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom && !on) {
-                      setSelected([...selected, id]);
+                  onPointerMove={(event) => {
+                    const start = gesture.current;
+                    if (!start || start.pointer !== event.pointerId) return;
+                    const dx = event.clientX - start.x,
+                      dy = event.clientY - start.y;
+                    if (!start.active) {
+                      if (Math.hypot(dx, dy) < 6) return;
+                      start.active = true;
+                      suppressClick.current = true;
+                      setSelected(selected);
+                      setZoom(null);
+                      setDragging(id);
+                      opacity.jump(1);
                     }
+                    x.jump(dx);
+                    y.jump(dy);
                   }}
-                  whileDrag={reduced ? undefined : { scale: 0.86, rotate: -2 }}
-                  className="block touch-none cursor-grab overflow-hidden rounded-lg active:cursor-grabbing"
-                  style={{ boxShadow: dragging === id ? "var(--shadow-floating)" : undefined }}
+                  onLostPointerCapture={() => {
+                    if (gesture.current?.active) setDragging(null);
+                    gesture.current = null;
+                  }}
+                  onPointerCancel={() => {
+                    gesture.current = null;
+                    setDragging(null);
+                  }}
+                  onPointerUp={(event) => {
+                    const start = gesture.current;
+                    if (!start || start.pointer !== event.pointerId) return;
+                    gesture.current = null;
+                    if (!start.active) return;
+                    const box = room.current?.getBoundingClientRect();
+                    const { clientX, clientY } = event;
+                    const drop =
+                      box && clientX >= box.left && clientX <= box.right && clientY >= box.top && clientY <= box.bottom;
+                    if (drop && !on) setSelected([...selected, id]);
+                    if (reduced) {
+                      setDragging(null);
+                      return;
+                    }
+                    const from = event.currentTarget.getBoundingClientRect();
+                    const toX = drop ? box.left + (box.width * details[index].x) / 100 - from.left - from.width / 2 : 0;
+                    const toY = drop ? box.top + (box.height * details[index].y) / 100 - from.top - from.height / 2 : 0;
+                    const transition = { duration: 0.26, ease: "easeOut" as const };
+                    animate(x, toX, transition);
+                    animate(y, toY, transition);
+                    animate(opacity, 0, { ...transition, onComplete: () => setDragging(null) });
+                  }}
                 >
                   <Image
                     width={300}
@@ -126,23 +167,31 @@ export function RoomGuide() {
                     unoptimized
                     draggable={false}
                     alt=""
-                    className="pointer-events-none h-16 w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 @sm:h-24"
+                    className="pointer-events-none h-16 w-full rounded-lg object-cover motion-safe:transition-opacity @sm:h-24"
                     src={root + id + ".webp"}
                   />
-                </motion.span>
-                <span className="mt-1.5 inline-block">
-                  {label}
                   <span
                     aria-hidden
-                    className="mx-auto mt-1 block h-0.5 w-4 scale-x-0 rounded-full bg-brand opacity-0 motion-safe:transition-[scale,opacity] motion-safe:duration-300 group-aria-pressed:scale-x-100 group-aria-pressed:opacity-100"
+                    className="pointer-events-none absolute inset-0 rounded-lg ring-inset ring-transparent transition-shadow group-aria-pressed:ring-2 group-aria-pressed:ring-brand/80"
                   />
+                  {dragging === id && (
+                    <motion.span
+                      aria-hidden
+                      style={{ x, y, opacity, backgroundImage: "url(" + root + id + ".webp)" }}
+                      initial={{ scale: 1 }}
+                      animate={{ scale: reduced ? 1 : 0.78 }}
+                      transition={{ duration: 0.16, ease: "easeOut" }}
+                      className="pointer-events-none absolute inset-0 rounded-lg bg-cover bg-center shadow-floating"
+                    />
+                  )}
                 </span>
+                <span className="mt-1.5 block">{label}</span>
               </button>
               <button
                 type="button"
                 aria-label={"Zoom " + label}
                 aria-pressed={zoom === index}
-                className="absolute right-0 top-0 grid size-9 place-items-center transition-opacity disabled:opacity-0"
+                className="absolute right-0 top-0 grid size-9 place-items-center transition-opacity pointer-fine:opacity-0 group-hover/tile:opacity-100 focus-visible:opacity-100 disabled:invisible"
                 disabled={dragging === id}
                 onClick={() => setZoom(zoom === index ? null : index)}
               >
@@ -256,7 +305,7 @@ function RoomLayers({
 
 export function RoomPreview() {
   const [ready, setReady] = useState(false);
-  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 3, 1200, ready);
+  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, 1200, ready, false);
   const index = Math.floor(frame / 2);
   if (reduced) return <Image fill sizes="270px" src={root + "room.webp"} alt="" className="object-cover" />;
   const moving = frame % 2 ? details[index] : null;
