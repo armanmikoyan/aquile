@@ -170,10 +170,6 @@ export function RoomGuide() {
                     className="pointer-events-none h-16 w-full rounded-lg object-cover motion-safe:transition-opacity @sm:h-24"
                     src={root + id + ".webp"}
                   />
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 rounded-lg ring-inset ring-transparent transition-shadow group-aria-pressed:ring-2 group-aria-pressed:ring-brand/80"
-                  />
                   {dragging === id && (
                     <motion.span
                       aria-hidden
