@@ -18,13 +18,7 @@ const details = [
     label: "Hologram",
     x: 50,
     y: 64,
-    // Blend the projection, pedestal and reflected light separately so the
-    // floor fades out before reaching the bonsai's cast shadow.
-    mask: [
-      "radial-gradient(ellipse 14% 18% at 50% 55%, black 78%, transparent)",
-      "radial-gradient(ellipse 14.3% 16% at 49.8% 70.5%, black 99%, transparent 105%)",
-      "radial-gradient(ellipse 16% 50% at 56.3% 86%, black 86%, transparent 108%)",
-    ].join(", "),
+    mask: "radial-gradient(ellipse 22% 48% at 50% 79%, black 80%, transparent)",
   },
 ] as const;
 const root = "/studio/guides/";
