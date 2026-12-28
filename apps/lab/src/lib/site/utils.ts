@@ -36,6 +36,20 @@ export function aspectLabel(cssAspect: string): string {
   return cssAspect.replace(/\s*\/\s*/, ":");
 }
 
+// Stable across Home, Explore and the server-side Recreate request.
+const IMAGE_EDITORS = ["Nano Banana Pro", "Nano Banana 3", "FLUX 3 Image"] as const;
+
+function suggestedEditor(id: string) {
+  let hash = 0;
+  for (const char of id) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
+  return IMAGE_EDITORS[hash % IMAGE_EDITORS.length]!;
+}
+
+function showcasePrompt(prompt: string) {
+  const text = prompt.replace(/^(?:(?:Wide|Landscape|Vertical|Portrait) +\d+:\d+|Square(?: 1:1)?)[.,]? +/i, "");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, SiteAsset>): MediaItem | null {
   const main = assets[seed.assetId];
   if (!main) return null;
@@ -47,14 +61,14 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
     id: seed.id,
     assetId: main.id,
     title: seed.title,
-    prompt: seed.prompt,
+    prompt: seed.kind === "image" ? showcasePrompt(seed.prompt) : seed.prompt,
     kind: seed.kind,
     category: seed.category,
     src: main.url,
     wallSrc: wall?.url,
     poster: poster?.url ?? (seed.kind === "image" ? main.url : undefined),
     aspect: cssAspectFor(main),
-    model: seed.model,
+    model: seed.kind === "image" ? suggestedEditor(main.id) : seed.model,
     cost: seed.cost,
     duration: seed.duration,
     durationMs: main.durationMs,

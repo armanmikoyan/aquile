@@ -94,7 +94,7 @@ describe("media viewer", () => {
     expect(download).toHaveAttribute("download");
     expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
     expect(screen.getByText(owned.model)).toBeInTheDocument();
-    expect(screen.getByText("$0.07")).toBeInTheDocument();
+    expect(screen.queryByText("$0.07")).not.toBeInTheDocument();
   });
 
   it("sends anonymous downloads to sign-in with a return path to Explore", async () => {
@@ -208,7 +208,8 @@ describe("media viewer", () => {
       "href",
       `/create/${uploaded.kind}?recreate=${uploaded.assetId}&upload=1`,
     );
-    expect(screen.getByText("Free")).toBeInTheDocument();
+    expect(screen.queryByText("Cost")).not.toBeInTheDocument();
+    expect(screen.queryByText("Added")).not.toBeInTheDocument();
     expect(screen.getByText("No prompt was saved for this frame.")).toBeInTheDocument();
   });
 

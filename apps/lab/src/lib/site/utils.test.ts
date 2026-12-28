@@ -72,6 +72,7 @@ describe("site utils", () => {
     const imageSeed: SiteMediaSeed = {
       ...seed,
       id: "image",
+      prompt: "Wide 16:9 cinematic portrait",
       kind: "image",
       category: "Other" as MediaCategory,
       assetId: POSTER_ASSET.id,
@@ -97,6 +98,7 @@ describe("site utils", () => {
       aspect: "9 / 16",
     });
     expect(items[1]).toMatchObject({
+      prompt: "Cinematic portrait",
       src: POSTER_ASSET.url,
       wallSrc: undefined,
       poster: POSTER_ASSET.url,

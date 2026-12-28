@@ -4,8 +4,6 @@ import { Skeleton } from "@/ui/skeleton";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowCounterClockwiseIcon as RotateCcw,
-  CalendarBlankIcon as CalendarBlank,
-  CoinsIcon as Coins,
   CpuIcon as Cpu,
   CropIcon as Crop,
   DownloadSimpleIcon as Download,
@@ -20,7 +18,6 @@ import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { assetKey, assetDownloadSource } from "@/lib/media/utils";
 import { MediaPoster } from "@/components/media-poster";
 import { ReferenceHoverVideo } from "@/components/media-reference/hover-video";
-import { formatUSD } from "@/lib/billing/money";
 import {
   REFERENCE_MENTION_CLASS,
   ReferencePreview,
@@ -130,7 +127,6 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
   const { hovered, setHovered } = useReferenceHover();
   const generated = Boolean(item.assetId && item.origin === "generated");
   // Library assets carry no generation price, so a zero placeholder isn't a free render.
-  const showCost = item.origin !== "generated" || item.cost > 0;
   const inlineGeneration = item.generation ?? null;
   const [generation, setGeneration] = useState<AssetGeneration | null>(inlineGeneration);
   const [generationLoading, setGenerationLoading] = useState(generated && !inlineGeneration);
@@ -288,7 +284,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
           <dl className="grid gap-y-px rounded-xl bg-surface-inset px-3 py-1">
             <Detail
               icon={<Cpu className="size-3.5" />}
-              label={MEDIA_VIEWER_COPY.model}
+              label={!item.origin && item.kind === "image" ? MEDIA_VIEWER_COPY.suggestedModel : MEDIA_VIEWER_COPY.model}
               value={generation?.modelName ?? item.model}
             />
             {item.kind !== "audio" && (
@@ -301,18 +297,6 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
             {item.duration ? (
               <Detail icon={<Clock className="size-3.5" />} label={MEDIA_VIEWER_COPY.duration} value={item.duration} />
             ) : null}
-            {showCost ? (
-              <Detail
-                icon={<Coins className="size-3.5" />}
-                label={MEDIA_VIEWER_COPY.cost}
-                value={item.cost > 0 ? formatUSD(item.cost) : MEDIA_VIEWER_COPY.free}
-              />
-            ) : null}
-            <Detail
-              icon={<CalendarBlank className="size-3.5" />}
-              label={MEDIA_VIEWER_COPY.added}
-              value={item.createdAt}
-            />
           </dl>
         </div>
 
