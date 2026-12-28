@@ -93,7 +93,7 @@ function bindSheetDrag({ root, panel, handle, slide, expanded, onExpandedChange 
   function begin(target: EventTarget | null, x: number, y: number, time: number) {
     if (!(target instanceof Element)) return;
     if (
-      target.closest('input, select, [contenteditable], [role="slider"]') ||
+      target.closest('input, select, [contenteditable], [role="slider"], [data-sheet-drag-ignore]') ||
       (target.closest("textarea") && (!slide || target === document.activeElement))
     ) {
       return;

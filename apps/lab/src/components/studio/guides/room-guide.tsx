@@ -3,12 +3,7 @@ import { useImageGuide } from "./use-image-guide";
 import Image from "next/image";
 import { motion, useMotionValue, animate } from "motion/react";
 import { useRef, useState } from "react";
-import {
-  CheckIcon,
-  MagnifyingGlassPlusIcon,
-  MagnifyingGlassMinusIcon,
-  ArrowCounterClockwiseIcon,
-} from "@phosphor-icons/react/ssr";
+import { CheckIcon, EyeIcon, ArrowCounterClockwiseIcon } from "@phosphor-icons/react/ssr";
 // Keep the bonsai fade within the left 30%. The hologram starts at 31% so their shadows never overlap.
 const details = [
   { id: "halo", label: "Halo", x: 50, y: 16, mask: "linear-gradient(black 26%, transparent 32%)" },
@@ -97,10 +92,9 @@ export function RoomGuide() {
       </div>
       <div className="mt-3 grid grid-cols-4 gap-1.5 sm:gap-3">
         {details.map(({ id, label }, index) => {
-          const on = selected.includes(id),
-            Zoom = zoom === index ? MagnifyingGlassMinusIcon : MagnifyingGlassPlusIcon;
+          const on = selected.includes(id);
           return (
-            <div key={id} className={dragging === id ? "group/tile relative z-10" : "group/tile relative"}>
+            <div key={id} className={dragging === id ? "relative z-10" : "relative"}>
               <button
                 type="button"
                 aria-label={label}
@@ -108,7 +102,7 @@ export function RoomGuide() {
                   suppressClick.current = false;
                 }}
                 aria-pressed={on}
-                className="group block w-full select-none rounded-lg text-label font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-foreground @sm:text-xs"
+                className="block w-full select-none rounded-lg"
                 onClick={(event) => {
                   if (event.detail && suppressClick.current) return;
                   setSelected(on ? selected.filter((item) => item !== id) : [...selected, id]);
@@ -116,6 +110,7 @@ export function RoomGuide() {
                 }}
               >
                 <span
+                  data-sheet-drag-ignore
                   className="relative block cursor-pointer touch-none rounded-lg"
                   onPointerDown={(event) => {
                     if (!event.isPrimary || event.button !== 0) return;
@@ -179,6 +174,13 @@ export function RoomGuide() {
                     className="pointer-events-none h-16 w-full rounded-lg bg-surface-hover object-contain p-1.5 motion-safe:transition-opacity @sm:h-24"
                     src={root + id + ".webp"}
                   />
+                  {on && (
+                    <CheckIcon
+                      aria-hidden
+                      weight="bold"
+                      className="pointer-events-none absolute right-1 top-1 size-4 text-success"
+                    />
+                  )}
                   {dragging === id && (
                     <motion.span
                       aria-hidden
@@ -190,20 +192,16 @@ export function RoomGuide() {
                     />
                   )}
                 </span>
-                <span className="mt-1.5 flex items-center justify-center gap-1">
-                  {label}
-                  {on && <CheckIcon aria-hidden weight="bold" className="size-3 shrink-0" />}
-                </span>
               </button>
               <button
                 type="button"
                 aria-label={"Zoom " + label}
                 aria-pressed={zoom === index}
-                className="absolute right-0 top-0 grid size-9 place-items-center transition-opacity pointer-fine:opacity-0 group-hover/tile:opacity-100 focus-visible:opacity-100 disabled:invisible"
+                className="mx-auto mt-1.5 grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground aria-pressed:text-foreground disabled:invisible"
                 disabled={dragging === id}
                 onClick={() => setZoom(zoom === index ? null : index)}
               >
-                <Zoom className="size-6 rounded-md bg-media-scrim/65 p-1 text-media-foreground" />
+                <EyeIcon aria-hidden weight="bold" className="size-5" />
               </button>
             </div>
           );

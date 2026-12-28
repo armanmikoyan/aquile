@@ -47,7 +47,7 @@ export function StudioCostFooter({
   const atLimit = studio.activeRenderCount >= studio.maxRenders;
 
   return (
-    <div className="shrink-0 bg-surface px-3 sm:px-4 pt-2 pb-[max(.75rem,var(--safe-bottom))] lg:p-4">
+    <div className="shrink-0 bg-surface max-lg:bg-surface-raised px-3 sm:px-4 pt-2 pb-[max(.75rem,var(--safe-bottom))] lg:p-4">
       {studio.sourceError ? (
         <p role="alert" className="mb-2 text-2xs text-danger">
           {studio.sourceError}

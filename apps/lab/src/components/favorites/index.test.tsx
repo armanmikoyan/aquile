@@ -17,6 +17,7 @@ vi.mock("@/components/auth/hooks", () => ({
 }));
 
 import { Favorites } from ".";
+import { FAVORITES_COPY } from "./constants";
 import { FavoriteButton } from "./favorite-button";
 import { FavoritesSkeleton } from "./favorites-skeleton";
 
@@ -49,11 +50,7 @@ describe("favorites", () => {
     render(<Favorites items={[]} />);
 
     expect(screen.getByText("No favorites yet")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Tap the heart on a frame in Explore or Assets and it will wait here so you can recreate it later.",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText(FAVORITES_COPY.emptyDescription)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Browse Explore" })).toHaveAttribute("href", "/explore");
   });
 
