@@ -1,3 +1,4 @@
+import { worldMotion } from "./world-motion";
 import { streetMotion } from "./street-motion";
 import { gallery } from "./gallery";
 import type { SeedAsset, SiteMediaSeed } from "./types";
@@ -217,7 +218,7 @@ const previousCollection = [
   },
 ] as const;
 
-const allImages = [...streetMotion, ...gallery, ...collection, ...previousCollection];
+const allImages = [...worldMotion, ...streetMotion, ...gallery, ...collection, ...previousCollection];
 
 export const collectionAssets: SeedAsset[] = allImages.map(({ id, assetId, width, height, aspectRatio }) => ({
   id: assetId,

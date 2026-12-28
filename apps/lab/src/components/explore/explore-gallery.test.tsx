@@ -46,14 +46,14 @@ const catalogue = Array.from({ length: 4 }, (_, copy) =>
 ).flat();
 
 const frames = () => screen.getAllByRole("article");
-const counter = () => screen.getByText(/\d+ frames?/);
 
 describe("explore gallery", () => {
-  it("renders one board page with the video count", () => {
+  it("renders one board page without tab totals", () => {
     render(<ExploreGallery items={catalogue} />);
 
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
-    expect(counter()).toHaveTextContent(`${catalogue.filter((item) => item.kind === "video").length} frames`);
+    expect(screen.getByRole("tab", { name: "Video" })).toHaveTextContent(/^Video$/);
+    expect(screen.getByRole("tab", { name: "Image" })).toHaveTextContent(/^Image$/);
   });
 
   it("keeps a tab selected while the gallery loads", async () => {
@@ -69,7 +69,7 @@ describe("explore gallery", () => {
       </ExploreKindProvider>,
     );
     expect(screen.getByRole("tab", { name: /^Image/ })).toHaveAttribute("aria-selected", "true");
-    expect(counter()).toHaveTextContent(/\(image\)/);
+    expect(screen.getByText("Image results")).toBeInTheDocument();
   });
 
   it("opens the image tab and updates the URL on switch", async () => {
@@ -94,7 +94,7 @@ describe("explore gallery", () => {
     expect(screen.getByRole("tab", { name: /^Video/ })).toHaveAttribute("aria-selected", "true");
     await userEvent.click(screen.getByRole("tab", { name: /^Image/ }));
 
-    expect(counter()).toHaveTextContent(/\(image\)/);
+    expect(screen.getByText("Image results")).toBeInTheDocument();
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
   });
 
@@ -144,7 +144,7 @@ describe("explore gallery", () => {
     const ids = new Set(images.map((item) => item.assetId));
     expect(ids.size).toBe(images.length);
     const originals = SEED_ASSETS.filter((asset) => asset.storageKey.startsWith("site/images/"));
-    expect(originals.length).toBeGreaterThanOrEqual(56);
+    expect(originals.length).toBeGreaterThanOrEqual(76);
     expect(ids.size).toBe(originals.length);
     expect(images.map((item) => item.id)).not.toContain("ice-orchid");
     for (const asset of originals) expect(ids.has(asset.id)).toBe(true);

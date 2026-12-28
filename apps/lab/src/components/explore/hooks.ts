@@ -19,7 +19,6 @@ export function useExploreGallery(items: readonly MediaItem[] = []) {
     };
   }, [unique]);
   const filtered = groups[kind];
-  const counts = { video: groups.video.length, image: groups.image.length };
 
   const pages = paging.filter === kind ? paging.pages : 1;
   const visible = useMemo(() => filtered.slice(0, pages * EXPLORE_PAGE_SIZE), [filtered, pages]);
@@ -32,7 +31,6 @@ export function useExploreGallery(items: readonly MediaItem[] = []) {
   return {
     kind,
     setKind,
-    counts,
     filtered,
     visible,
     pages,

@@ -34,10 +34,7 @@ export function ExploreResults({
   return (
     <div className="flex flex-1 flex-col pt-1">
       <div className="sr-only" role="status">
-        <p className="text-xs text-muted-foreground">
-          {filtered.length} {filtered.length === 1 ? EXPLORE_RESULTS_COPY.frame : EXPLORE_RESULTS_COPY.frames}
-          {` (${kind})`}
-        </p>
+        {kind === "image" ? "Image results" : "Video results"}
       </div>
 
       {filtered.length ? (
