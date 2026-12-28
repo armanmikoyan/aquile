@@ -1,3 +1,4 @@
+import { otherworlds } from "./otherworlds";
 import { neonLegends } from "./neon-legends";
 import { epicScenes } from "./epic-scenes";
 import { worldMotion } from "./world-motion";
@@ -221,6 +222,7 @@ const previousCollection = [
 ] as const;
 
 const allImages = [
+  ...otherworlds,
   ...neonLegends,
   ...epicScenes,
   ...worldMotion,

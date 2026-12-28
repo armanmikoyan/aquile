@@ -150,7 +150,7 @@ describe("explore gallery", () => {
     const ids = new Set(images.map((item) => item.assetId));
     expect(ids.size).toBe(images.length);
     const originals = SEED_ASSETS.filter((asset) => asset.storageKey.startsWith("site/images/"));
-    expect(originals.length).toBeGreaterThanOrEqual(116);
+    expect(originals.length).toBeGreaterThanOrEqual(136);
     expect(ids.size).toBe(originals.length);
     expect(images.map((item) => item.id)).not.toContain("ice-orchid");
     for (const asset of originals) expect(ids.has(asset.id)).toBe(true);
