@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
   // static bucket's public domain (r2.dev or STATIC_ASSETS_HOST); user media
   // and the fallback for shared media are signed R2 links.
   images: {
+    qualities: [75, 90],
     remotePatterns: [
       new URL("https://assets.runware.ai/**"),
       { protocol: "https", hostname: "**.r2.cloudflarestorage.com" },

@@ -1,5 +1,6 @@
 "use client";
 
+import { ImageRows } from "../image-rows";
 import { assetKey } from "@/lib/media/utils";
 import { useFavoriteIds } from "@/components/favorites/use-favorite-ids";
 import { ImagesIcon } from "@phosphor-icons/react/ssr";
@@ -46,6 +47,27 @@ export function ExploreResults({
         // revealed again.
         <div className="flex flex-col gap-gallery max-sm:-mx-[calc(.75rem-var(--spacing-gallery))] lg:gap-3">
           {pages.map((page, pageIndex) => {
+            if (kind === "image") {
+              return (
+                <ImageRows
+                  key={pageIndex}
+                  cells={page.map((item) => ({
+                    id: item.id,
+                    aspect: item.aspect,
+                    content: (
+                      <MediaCard
+                        showRecreate
+                        item={item}
+                        fill
+                        className="h-full max-lg:rounded-sm"
+                        favorite={liked.has(assetKey(item))}
+                        onFavoriteChange={(favorite) => setFavorite(assetKey(item), favorite)}
+                      />
+                    ),
+                  }))}
+                />
+              );
+            }
             // A full page spans 12 rows; a short one stops at its last frame,
             // so the footer follows the board with no empty rows between.
             const rows = Math.max(...page.map((_, slot) => EXPLORE_BOARD_ROW_ENDS[slot]));

@@ -435,25 +435,11 @@ const EXPLORE_VIDEO_ITEMS = [
   SHOWCASE_ITEMS.jetSet,
 ];
 
-const EXPLORE_IMAGE_ITEMS = [
+// Keep the existing video identifiers for saved links.
+export const EXPLORE_ITEMS = [
+  ...EXPLORE_VIDEO_ITEMS.map((item, index) => ({
+    ...item,
+    id: `${item.id}-${String(index * 2 + 1).padStart(3, "0")}`,
+  })),
   ...collectionItems,
-  SHOWCASE_ITEMS.freediver,
-  SHOWCASE_ITEMS.shibuya,
-  SHOWCASE_ITEMS.marcoValdez,
-  SHOWCASE_ITEMS.extraTimeStill,
-  SHOWCASE_ITEMS.orangeRoomStill,
-  SHOWCASE_ITEMS.ashfieldStill,
-  SHOWCASE_ITEMS.shibuyaStill,
 ];
-
-/**
- * The board pages hold fourteen frames each: three pages of video, three of
- * image, six mixed for All. Alternate the kinds so every mixed page has both,
- * and give each copy a unique id so infinite scroll keeps appending pages.
- */
-export const EXPLORE_ITEMS = Array.from({ length: 84 }, (_, index) => {
-  const pool = index % 2 === 0 ? EXPLORE_VIDEO_ITEMS : EXPLORE_IMAGE_ITEMS;
-  const base = pool[Math.floor(index / 2) % pool.length];
-
-  return { ...base, id: `${base.id}-${String(index + 1).padStart(3, "0")}` };
-});

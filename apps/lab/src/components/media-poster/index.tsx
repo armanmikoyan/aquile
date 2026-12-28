@@ -44,6 +44,7 @@ export function MediaPoster({
   const videoSrc = usingFallback ? item?.fallbackSrc : item?.src;
   const loaded = remembered || loadedKey === key;
   const failed = failedKey === key;
+  const showcase = imageSrc?.includes("/site/images/collection/");
   const publicStill = item?.kind === "image" && !item.fallbackSrc && imageSrc?.includes("/site/images/");
   const [directKey, setDirectKey] = useState<string | null>(null);
   const markLoaded = useCallback(() => {
@@ -115,7 +116,8 @@ export function MediaPoster({
             fill
             priority={priority}
             fetchPriority={fetchPriority}
-            sizes={sizes}
+            sizes={showcase ? "(min-width: 1024px) 30vw, (min-width: 640px) 70vw, 50vw" : sizes}
+            quality={showcase ? 90 : undefined}
             unoptimized={publicStill ? directKey === key : item.fallbackSrc !== undefined || isDirectOriginal(imageSrc)}
             onLoad={markLoaded}
             onError={() => {
