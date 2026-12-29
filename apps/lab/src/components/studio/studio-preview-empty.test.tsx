@@ -131,38 +131,19 @@ describe("StudioPreviewEmpty", () => {
     expect(container.querySelector("svg")).toBeInTheDocument();
   });
 
-  it("shows the fighters and gloves before playing the fight", () => {
-    vi.useFakeTimers();
-    try {
-      const { container } = render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
-      const active = (name: string) => screen.getByRole("button", { name, pressed: true });
-      expect(active("Characters").querySelectorAll("img")).toHaveLength(2);
-      expect(container.querySelector("video")).toBeNull();
-      act(() => vi.advanceTimersByTime(4000));
-      expect(active("Gloves").querySelector("img")).toBeTruthy();
-      act(() => vi.advanceTimersByTime(4000));
-      for (const shot of ["strike", "dodge", "standoff"]) {
-        const video = active("Result").querySelector<HTMLVideoElement>(`video[src$="${shot}.mp4"]`)!;
-        expect(video.muted).toBe(true);
-        fireEvent.ended(video);
-        act(() => vi.advanceTimersByTime(450));
-      }
-      expect(active("Characters")).toBeVisible();
-    } finally {
-      vi.useRealTimers();
+  it("keeps all reference assets visible under one looping fight video", () => {
+    const { container } = render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
+    expect(container.querySelectorAll("video")).toHaveLength(1);
+    const video = screen.getByLabelText("Two fighters duel on a stone bridge") as HTMLVideoElement;
+    expect(video.loop).toBe(true);
+    expect(video.muted).toBe(true);
+    expect(video.src).toContain("bridge-duel.mp4");
+    fireEvent.click(screen.getByRole("button", { name: "Pause video" }));
+    for (const alt of ["Fighter in blue", "Hooded fighter", "Violet and gold gloves"]) {
+      expect(screen.getByAltText(alt)).toBeVisible();
     }
-  });
-
-  it("keeps the video carousel paused when selecting either side shot", () => {
-    render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
-    const button = (name: string) => screen.getByRole("button", { name });
-    fireEvent.click(button("Pause carousel"));
-    fireEvent.click(button("Result"));
-    expect(button("Result")).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(button("Characters"));
-    expect(button("Characters")).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(button("Play carousel"));
-    expect(button("Pause carousel")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Play video" }));
+    expect(screen.getByRole("button", { name: "Pause video" })).toBeVisible();
   });
 
   it("prefers an explicit task label", () => {
