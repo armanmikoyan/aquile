@@ -50,17 +50,18 @@ export function CreateVideoGuide({ title }: { title: string }) {
           </button>
         )}
       </div>
-      <figure className="mt-3">
+      <figure className="mt-3 w-full max-w-[328px]">
         <figcaption className="mb-2 text-label text-muted-foreground">Reference assets</figcaption>
-        <div className="flex justify-center gap-2">
+        <div className="mx-auto grid max-w-[268px] grid-cols-3 gap-2 sm:max-w-none">
           {references.map(([id, alt]) => (
             <Image
               key={id}
               src={`/studio/guides/bridge-${id}.webp`}
-              width={80}
-              height={80}
+              width={104}
+              height={104}
+              unoptimized
               alt={alt}
-              className="size-16 rounded-lg object-cover sm:size-20"
+              className="aspect-square w-full rounded-lg object-cover"
             />
           ))}
         </div>
