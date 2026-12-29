@@ -318,7 +318,7 @@ export function RoomPreview() {
             height={180}
             unoptimized
             alt=""
-            className="mx-auto aspect-5/4 w-[96%] rounded-md bg-linear-to-br from-[#493b33] via-[#302e30] to-[#1c1d22] object-contain border border-media-foreground first:-rotate-5 nth-2:rotate-3 nth-3:-rotate-3 last:rotate-5 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className="mx-auto aspect-5/4 w-[96%] rounded-md bg-linear-to-br from-[#29231f] via-[#181719] to-[#090a0c] object-contain border border-media-foreground first:-rotate-12 nth-2:rotate-8 nth-3:-rotate-8 last:rotate-12 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
           />
         ))}
       </div>
