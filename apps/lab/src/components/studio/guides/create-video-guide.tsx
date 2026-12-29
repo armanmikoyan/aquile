@@ -18,7 +18,7 @@ export function CreateVideoPreview() {
   return (
     <div className="relative size-full">
       <video
-        className="absolute inset-x-0 top-0 h-[79%] w-full rounded-2xl object-cover"
+        className="absolute inset-x-0 top-0 h-[47.4cqw] w-full rounded-2xl object-cover"
         muted
         loop
         playsInline

@@ -374,7 +374,8 @@
    once, which read as jitter. */
 /* Include the reference row in the shared height, even for previews without assets. */
 .mega-preview-media {
-  height: calc((100cqw - 10 * var(--spacing)) * 0.2);
+  --asset-center: 54.5cqw;
+  aspect-ratio: 100 / 65;
 }
 
 .mega-layer {

@@ -50,7 +50,7 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
                 </div>
               )}
             </div>
-            <p className="mt-5 truncate px-0.5 text-center text-sm font-medium text-foreground">{name}</p>
+            <p className="mt-3 truncate px-0.5 text-center text-sm font-medium text-foreground">{name}</p>
           </Link>
         ))}
       </div>

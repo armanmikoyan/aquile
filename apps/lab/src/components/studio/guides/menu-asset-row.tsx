@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export function MenuAssetRow({ sources }: { sources: string[] }) {
   return (
-    <div className="absolute inset-x-[2%] top-[85%] grid -translate-y-1/2 grid-cols-3 gap-[2.75%] drop-shadow-lg">
+    <div className="absolute inset-x-[2%] top-(--asset-center) grid -translate-y-1/2 grid-cols-3 gap-[2.75%] drop-shadow-lg">
       {sources.map((src) => (
         <div
           key={src}
