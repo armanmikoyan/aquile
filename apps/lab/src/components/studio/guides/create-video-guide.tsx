@@ -26,7 +26,7 @@ export function CreateVideoPreview() {
         poster="/studio/guides/bridge-strike.webp"
         src="/studio/guides/bridge-duel.mp4"
       />
-      <div className="absolute inset-x-[2%] top-[84%] grid -translate-y-1/2 grid-cols-3 gap-[2.75%] drop-shadow-lg">
+      <div className="absolute inset-x-[2%] top-[82%] grid -translate-y-1/2 grid-cols-3 gap-[2.75%] drop-shadow-lg">
         {references.map(([id]) => (
           <Image
             key={id}
@@ -35,7 +35,7 @@ export function CreateVideoPreview() {
             height={60}
             unoptimized
             alt=""
-            className="pointer-events-auto aspect-[5/3] w-full translate-y-[24%] rounded-md object-cover shadow-lg shadow-black/60 hover:z-10 first:-rotate-12 nth-2:rotate-8 last:-rotate-8 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className="pointer-events-auto aspect-[5/3] w-full rounded-md object-cover shadow-lg shadow-black/60 hover:z-10 first:-rotate-12 nth-2:rotate-8 last:-rotate-8 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
           />
         ))}
       </div>
