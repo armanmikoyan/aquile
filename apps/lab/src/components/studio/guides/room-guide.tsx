@@ -232,10 +232,10 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       style={
         {
           left: index * 25 + 12.5 + "%",
-          top: mini ? "calc(80% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
+          top: mini ? "calc(84% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
           "--drop-x": moving.x - (index * 25 + 12.5) + "cqw",
           "--drop-y": mini
-            ? "calc(" + (moving.y * 0.5625 - 52.8) + "cqw - 24% - " + previewOffset(index) + ")"
+            ? "calc(" + (moving.y * 0.5625 - 55.44) + "cqw - 24% - " + previewOffset(index) + ")"
             : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
         } as React.CSSProperties
       }
@@ -310,7 +310,7 @@ export function RoomPreview() {
           <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
         </div>
       </div>
-      <div className="absolute inset-x-0 top-[80%] grid -translate-y-[26%] grid-cols-4 drop-shadow-lg">
+      <div className="absolute inset-x-0 top-[84%] grid -translate-y-[26%] grid-cols-4 drop-shadow-lg">
         {details.map(({ id }, index) => (
           <Image
             key={id}
