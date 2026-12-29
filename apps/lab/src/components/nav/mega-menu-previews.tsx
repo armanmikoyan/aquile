@@ -26,7 +26,7 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
             href={href}
             onClick={onClose}
             aria-label={"Open " + name + " preview"}
-            className={`group block min-w-0 ${hasAssets ? "flex-[1.18]" : "flex-1"}`}
+            className="group block min-w-0 flex-1"
           >
             <div
               className={`relative mega-preview-media rounded-2xl transition-[scale] duration-300 ease-out motion-safe:group-hover:scale-[1.03] ${hasAssets ? "overflow-visible" : "overflow-hidden bg-surface-inset"}`}
@@ -50,7 +50,7 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
                 </div>
               )}
             </div>
-            <p className="mt-[max(1.5rem,calc(3.5cqw+0.5rem))] truncate px-0.5 text-center text-sm font-medium text-foreground">
+            <p className="mt-[max(1.5rem,calc(5cqw+0.5rem))] truncate px-0.5 text-center text-sm font-medium text-foreground">
               {name}
             </p>
           </Link>

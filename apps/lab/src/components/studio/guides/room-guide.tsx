@@ -232,7 +232,7 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       style={
         {
           left: index * 25 + 12.5 + "%",
-          top: mini ? "calc(90% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
+          top: mini ? "calc(100% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
           "--drop-x": moving.x - (index * 25 + 12.5) + "cqw",
           "--drop-y": mini
             ? "calc(" + (moving.y - 100) * 0.5625 + "cqw - 24% - " + previewOffset(index) + ")"
@@ -305,12 +305,12 @@ export function RoomPreview() {
   const selected = details.slice(0, index).map((item) => item.id);
   return (
     <section ref={stage} className="@container relative size-full">
-      <div className="absolute inset-x-0 top-0 h-[88%] overflow-hidden rounded-2xl">
+      <div className="absolute inset-x-0 top-0 h-full overflow-hidden rounded-2xl">
         <div className="relative aspect-video w-full">
           <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
         </div>
       </div>
-      <div className="absolute inset-x-0 top-[90%] grid -translate-y-[26%] grid-cols-4 drop-shadow-lg">
+      <div className="absolute inset-x-0 top-full grid -translate-y-[26%] grid-cols-4 drop-shadow-lg">
         {details.map(({ id }, index) => (
           <Image
             key={id}

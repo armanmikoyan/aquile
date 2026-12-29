@@ -374,7 +374,7 @@
    once, which read as jitter. */
 /* Match the height of three 16:10 previews, including in the two-card Audio menu. */
 .mega-preview-media {
-  height: calc((100cqw - 10 * var(--spacing)) * 5 / 24);
+  height: calc((100cqw - 10 * var(--spacing)) * 3 / 16);
 }
 
 .mega-layer {
