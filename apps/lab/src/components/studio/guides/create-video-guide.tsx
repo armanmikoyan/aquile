@@ -7,9 +7,9 @@ import { useState } from "react";
 import { useVideoPlayer } from "@/components/video-player/hooks";
 
 const references = [
-  ["violet", "Fighter in blue"],
-  ["gloves", "Violet and gold gloves"],
-  ["gold", "Hooded fighter"],
+  ["violet", "Fighter in blue", "A stern fighter in navy robes"],
+  ["gloves", "Violet and gold gloves", "Gloves sparking violet and gold"],
+  ["gold", "Hooded fighter", "A fighter hidden beneath a sand-colored hood"],
 ] as const;
 
 export function CreateVideoGuide({ title }: { title: string }) {
@@ -50,12 +50,10 @@ export function CreateVideoGuide({ title }: { title: string }) {
           </button>
         )}
       </div>
-      <figure className="mt-3 w-full max-w-lg">
-        <figcaption className="mb-2 text-label text-muted-foreground">Reference assets</figcaption>
-        <div className="grid grid-cols-3 gap-2">
-          {references.map(([id, alt]) => (
+      <div className="mt-2 grid w-full max-w-lg grid-cols-3 gap-2">
+        {references.map(([id, alt, prompt]) => (
+          <figure key={id}>
             <Image
-              key={id}
               src={`/studio/guides/bridge-${id}.webp`}
               width={166}
               height={166}
@@ -63,9 +61,12 @@ export function CreateVideoGuide({ title }: { title: string }) {
               alt={alt}
               className="aspect-square w-full rounded-lg object-cover"
             />
-          ))}
-        </div>
-      </figure>
+            <figcaption className="mt-1.5 text-balance text-label leading-snug text-muted-foreground">
+              {prompt}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
     </section>
   );
 }
