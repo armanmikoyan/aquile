@@ -131,32 +131,23 @@ describe("StudioPreviewEmpty", () => {
     expect(container.querySelector("svg")).toBeInTheDocument();
   });
 
-  it("plays only the center shot and follows the clip through the three prompts", () => {
+  it("shows the fighters and gloves before playing the fight", () => {
     vi.useFakeTimers();
     try {
       const { container } = render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
-      const video = () => container.querySelector<HTMLVideoElement>('[aria-pressed="true"] video')!;
-      const example = (number: number) => screen.getByRole("button", { name: `Video example ${number}` });
-
-      expect(screen.getByText("Start creating")).toBeInTheDocument();
-      expect(container.querySelectorAll("video")).toHaveLength(1);
-      expect(video().muted).toBe(true);
-      expect(video().src).toContain("bridge-strike.mp4");
-      expect(screen.getByText(/Track two sorcerers/)).toBeVisible();
-      fireEvent.ended(video());
-      act(() => vi.advanceTimersByTime(449));
-      expect(example(1)).toHaveAttribute("aria-pressed", "true");
-      act(() => vi.advanceTimersByTime(1));
-      expect(example(1).querySelector("video")).not.toBeNull();
-      expect(example(2)).toHaveAttribute("aria-pressed", "true");
-      expect(video().src).toContain("bridge-dodge.mp4");
-      expect(screen.getByText(/Circle the hooded fighter/)).toBeVisible();
-      fireEvent.ended(video());
-      act(() => vi.advanceTimersByTime(450));
-      expect(screen.getByText(/Pull back as the rivals/)).toBeVisible();
-      fireEvent.ended(video());
-      act(() => vi.advanceTimersByTime(450));
-      expect(example(1)).toHaveAttribute("aria-pressed", "true");
+      const active = (name: string) => screen.getByRole("button", { name, pressed: true });
+      expect(active("Characters").querySelectorAll("img")).toHaveLength(2);
+      expect(container.querySelector("video")).toBeNull();
+      act(() => vi.advanceTimersByTime(4000));
+      expect(active("Gloves").querySelector("img")).toBeTruthy();
+      act(() => vi.advanceTimersByTime(4000));
+      for (const shot of ["strike", "dodge", "standoff"]) {
+        const video = active("Result").querySelector<HTMLVideoElement>(`video[src$="${shot}.mp4"]`)!;
+        expect(video.muted).toBe(true);
+        fireEvent.ended(video);
+        act(() => vi.advanceTimersByTime(450));
+      }
+      expect(active("Characters")).toBeVisible();
     } finally {
       vi.useRealTimers();
     }
@@ -166,10 +157,10 @@ describe("StudioPreviewEmpty", () => {
     render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
     const button = (name: string) => screen.getByRole("button", { name });
     fireEvent.click(button("Pause carousel"));
-    fireEvent.click(button("Video example 3"));
-    expect(button("Video example 3")).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(button("Video example 1"));
-    expect(button("Video example 1")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Result"));
+    expect(button("Result")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Characters"));
+    expect(button("Characters")).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(button("Play carousel"));
     expect(button("Pause carousel")).toBeVisible();
   });

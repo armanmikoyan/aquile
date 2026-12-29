@@ -1,16 +1,21 @@
 "use client";
 
 import { PauseIcon, PlayIcon } from "@phosphor-icons/react/ssr";
+import Image from "next/image";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { useVideoPlayer } from "@/components/video-player/hooks";
 import { cardTransform } from "./card-transform";
 import { TASK_GUIDES } from "./guide-constants";
 
-const shots = [
-  ["strike", "Track two sorcerers trading blows on a misty bridge, their fists trailing violet and gold sparks."],
-  ["dodge", "Circle the hooded fighter as he ducks a glowing punch and spins into a counterattack."],
-  ["standoff", "Pull back as the rivals slide apart and face off under the stone arches."],
+const shots = ["strike", "dodge", "standoff"];
+const steps = [
+  ["Characters", "Add a reference image for each fighter to guide their appearance."],
+  [
+    "Gloves",
+    "Add the gloves as a reference. Give the fighter in blue the violet pair and the hooded fighter the gold pair.",
+  ],
+  ["Result", "“Track the fighters as they trade punches on a misty bridge, then pull back as they slide apart.”"],
 ] as const;
 
 function Shot({ src, paused, onEnd }: { src: string; paused: boolean; onEnd: () => void }) {
@@ -27,10 +32,10 @@ function Shot({ src, paused, onEnd }: { src: string; paused: boolean; onEnd: () 
 
   // Let the action settle, then carry the final frame out with the card.
   useEffect(() => {
-    if (!ended || paused || !present) return;
+    if ((!ended && !failed) || paused || !present) return;
     const timer = setTimeout(onEnd, 450);
     return () => clearTimeout(timer);
-  }, [ended, paused, present, onEnd]);
+  }, [ended, failed, paused, present, onEnd]);
   if (failed) return null;
 
   return (
@@ -52,13 +57,26 @@ function Shot({ src, paused, onEnd }: { src: string; paused: boolean; onEnd: () 
 
 export function CreateVideoGuide({ title }: { title: string }) {
   const [tick, setTick] = useState(0);
-  const advance = useCallback(() => setTick((value) => value + 1), []);
+  const [clip, setClip] = useState(0);
+  const advance = useCallback(() => {
+    setClip(0);
+    setTick((value) => value + 1);
+  }, []);
+  const nextClip = useCallback(() => {
+    if (clip === shots.length - 1) advance();
+    else setClip(clip + 1);
+  }, [clip, advance]);
   const [paused, setPaused] = useState<boolean>();
   const reduced = useReducedMotion();
   const stopped = paused ?? !!reduced;
   const Control = stopped ? PlayIcon : PauseIcon;
   const label = stopped ? "Play carousel" : "Pause carousel";
-  const frame = ((tick % shots.length) + shots.length) % shots.length;
+  const frame = ((tick % steps.length) + steps.length) % steps.length;
+  useEffect(() => {
+    if (stopped || frame === 2) return;
+    const timer = setTimeout(advance, 4000);
+    return () => clearTimeout(timer);
+  }, [advance, frame, stopped]);
 
   return (
     <section className="mx-auto flex w-full flex-1 flex-col justify-center overflow-clip rounded-lg bg-surface px-3 py-4 text-center sm:p-6">
@@ -77,33 +95,63 @@ export function CreateVideoGuide({ title }: { title: string }) {
           </button>
         </header>
         <div className="pointer-events-none my-5 grid justify-items-center [transform-style:preserve-3d] [perspective:185cqw]">
-          {shots.map(([id], index) => {
+          {steps.map(([id], index) => {
             const side = ((index - frame + 4) % 3) - 1;
-            const path = "/studio/guides/bridge-" + id;
+            const path = "/studio/guides/bridge-" + shots[clip];
             return (
               <button
                 key={id}
                 type="button"
-                aria-label={"Video example " + (index + 1)}
+                aria-label={id}
                 aria-pressed={side === 0}
-                onClick={() => setTick(tick + (side || 1))}
+                onClick={() => {
+                  setClip(0);
+                  setTick(tick + (side || 1));
+                }}
                 className="pointer-events-auto relative col-start-1 row-start-1 aspect-video w-[57%] cursor-pointer overflow-hidden rounded-xl bg-cover bg-center focus-visible:outline-2 focus-visible:outline-brand motion-safe:transition-[transform,filter] motion-safe:duration-700"
                 style={{
-                  backgroundImage: `url(${path}.webp)`,
+                  backgroundImage: index === 2 ? `url(${path}.webp)` : undefined,
                   // A shallow arc keeps the outer edges inside the guide throughout the slide.
                   transform: `translateX(${side * 32}cqw) ${cardTransform((index - tick) * 120, 8)} scale(${side ? 0.48 : 1})`,
                   filter: side ? "brightness(.65)" : "none",
                 }}
               >
+                {index === 0 && (
+                  <span className="absolute inset-0 grid grid-cols-2 gap-1">
+                    {["violet", "gold"].map((name) => (
+                      <span key={name} className="relative overflow-hidden rounded-lg">
+                        <Image
+                          fill
+                          sizes="192px"
+                          className="object-cover"
+                          src={`/studio/guides/bridge-${name}.webp`}
+                          alt=""
+                        />
+                      </span>
+                    ))}
+                  </span>
+                )}
+                {index === 1 && (
+                  <Image
+                    fill
+                    sizes="384px"
+                    className="object-cover object-[center_58%]"
+                    src="/studio/guides/bridge-gloves.webp"
+                    alt=""
+                  />
+                )}
                 <AnimatePresence>
-                  {side === 0 && <Shot key={tick} src={path + ".mp4"} paused={stopped} onEnd={advance} />}
+                  {index === 2 && side === 0 && (
+                    <Shot key={path} src={path + ".mp4"} paused={stopped} onEnd={nextClip} />
+                  )}
                 </AnimatePresence>
               </button>
             );
           })}
         </div>
         <p className="mx-auto min-h-[4.5em] max-w-md text-balance text-sm font-semibold text-foreground">
-          “{shots[frame][1]}”
+          <span className="mb-1 block text-xs font-medium text-muted-foreground">{steps[frame][0]}</span>
+          {steps[frame][1]}
         </p>
       </div>
     </section>
