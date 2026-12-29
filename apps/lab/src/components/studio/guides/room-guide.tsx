@@ -316,12 +316,12 @@ export function RoomPreview() {
           <Image
             key={id}
             style={{ translate: "0 " + previewOffset(index) }}
-            src={root + id + ".webp"}
-            width={300}
-            height={180}
+            src={root + "menu-" + id + ".webp"}
+            width={320}
+            height={256}
             unoptimized
             alt=""
-            className="mx-auto aspect-5/4 w-[96%] rounded-md bg-radial-[at_50%_60%] from-[#27445a] via-[#142637] to-[#09111c] object-contain pt-[1.5cqw] border border-media-foreground first:-rotate-12 nth-2:rotate-8 nth-3:-rotate-8 last:rotate-12 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className="mx-auto aspect-5/4 w-[96%] rounded-md object-cover border border-media-foreground first:-rotate-12 nth-2:rotate-8 nth-3:-rotate-8 last:rotate-12 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
           />
         ))}
       </div>
