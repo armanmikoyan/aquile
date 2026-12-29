@@ -16,8 +16,7 @@ export function MediaCardOverlay({ item, showRecreate, loaded, favorite, onFavor
       {showRecreate && (prompt || (item.kind !== "audio" && item.assetId)) ? (
         <Button
           asChild
-          variant="line"
-          className="absolute bottom-2 inset-x-2 z-10 bg-brand/65 text-brand-foreground backdrop-blur-lg hover:bg-brand/75 hover:text-brand-foreground opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:none)]:hidden"
+          className="absolute bottom-2 inset-x-2 z-10 opacity-0 transition-none group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:none)]:hidden"
         >
           <Link href={rebuildHref(item, prompt)}>
             <ArrowCounterClockwiseIcon weight="bold" aria-hidden />
