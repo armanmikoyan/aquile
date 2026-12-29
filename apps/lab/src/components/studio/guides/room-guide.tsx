@@ -1,6 +1,6 @@
 import furnishedRoom from "~/public/studio/guides/orbital-furnished.webp";
 import { useImageGuide } from "./use-image-guide";
-import { MENU_ASSET_TILT } from "./guide-constants";
+import { MenuAssetRow, menuAssetOffset } from "./menu-asset-row";
 import Image from "next/image";
 import { motion, useMotionValue, animate } from "motion/react";
 import { useRef, useState } from "react";
@@ -224,8 +224,6 @@ export function RoomGuide() {
 
 type Detail = (typeof details)[number];
 
-const previewOffset = (index: number) => (index === 1 ? "3cqw" : index === 2 ? "1cqw" : "2cqw");
-
 function Pickup({ moving, index, mini = false }: { moving: Detail; index: number; mini?: boolean }) {
   const origin = ((index + 0.5) * 100) / (mini ? previewDetails.length : details.length);
   return (
@@ -237,10 +235,10 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       style={
         {
           left: origin + "%",
-          top: mini ? "calc(87% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
+          top: mini ? "calc(87% + " + menuAssetOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
           "--drop-x": moving.x - origin + "cqw",
           "--drop-y": mini
-            ? "calc(" + (moving.y * 0.5625 - 52.2) + "cqw - " + previewOffset(index) + ")"
+            ? "calc(" + (moving.y * 0.5625 - 52.2) + "cqw - " + menuAssetOffset(index) + ")"
             : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
         } as React.CSSProperties
       }
@@ -315,20 +313,7 @@ export function RoomPreview() {
           <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
         </div>
       </div>
-      <div className="absolute inset-x-0 top-[87%] grid -translate-y-1/2 grid-cols-3 drop-shadow-lg">
-        {previewDetails.map(({ id }, index) => (
-          <Image
-            key={id}
-            style={{ translate: "0 " + previewOffset(index) }}
-            src={roomThumbnail(id)}
-            width={320}
-            height={256}
-            unoptimized
-            alt=""
-            className={`justify-self-center aspect-[11/6] w-[92%] rounded-md object-cover shadow-lg shadow-black/60 ${MENU_ASSET_TILT}`}
-          />
-        ))}
-      </div>
+      <MenuAssetRow sources={previewDetails.map(({ id }) => roomThumbnail(id))} />
       {moving && <Pickup mini moving={moving} index={index} />}
     </section>
   );

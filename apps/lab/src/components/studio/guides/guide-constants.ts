@@ -1,7 +1,5 @@
 import type { GenerationTask } from "@/lib/catalog/types";
 
-export const MENU_ASSET_TILT = "first:-rotate-12 nth-2:rotate-8 last:-rotate-8";
-
 export type GuideClip = "prompt" | "references" | "generate";
 
 export type TaskGuideStep = {
