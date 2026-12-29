@@ -228,7 +228,7 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       key={moving.id}
       data-mini={mini || undefined}
       aria-hidden="true"
-      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[24%] data-mini:-translate-y-[21%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.525rem)] sm:[--pickup-offset:calc(10cqw+0.3rem)]"
+      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[30%] data-mini:-translate-y-[21%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.525rem)] sm:[--pickup-offset:calc(10cqw+0.3rem)]"
       style={
         {
           left: index * 25 + 12.5 + "%",
@@ -246,9 +246,7 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
         unoptimized
         alt=""
         src={root + moving.id + ".webp"}
-        className={
-          mini ? "aspect-5/4 w-full object-contain drop-shadow-lg" : "aspect-5/3 w-full object-contain drop-shadow-lg"
-        }
+        className={"aspect-5/3 w-full object-contain drop-shadow-lg"}
       />
     </span>
   );
@@ -322,7 +320,7 @@ export function RoomPreview() {
             height={256}
             unoptimized
             alt=""
-            className="mx-auto aspect-5/4 w-[96%] rounded-md object-cover border border-media-foreground first:-rotate-12 nth-2:rotate-8 nth-3:-rotate-8 last:rotate-12 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className="justify-self-center aspect-5/3 w-[120%] max-w-none rounded-md object-cover border border-media-foreground first:-rotate-12 nth-2:rotate-8 nth-3:-rotate-8 last:rotate-12 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
           />
         ))}
       </div>
