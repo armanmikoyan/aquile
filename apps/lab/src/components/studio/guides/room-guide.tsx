@@ -230,7 +230,7 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       key={moving.id}
       data-mini={mini || undefined}
       aria-hidden="true"
-      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[25.5%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.775rem)] sm:[--pickup-offset:calc(10cqw+0.55rem)]"
+      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[28%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.775rem)] sm:[--pickup-offset:calc(10cqw+0.55rem)]"
       style={
         {
           left: index * 25 + 12.5 + "%",
@@ -322,7 +322,7 @@ export function RoomPreview() {
             height={256}
             unoptimized
             alt=""
-            className="justify-self-center aspect-5/3 w-[102%] max-w-none rounded-md object-cover shadow-lg shadow-black/60 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className="justify-self-center aspect-5/3 w-[112%] max-w-none rounded-md object-cover shadow-lg shadow-black/60 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
           />
         ))}
       </div>
