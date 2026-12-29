@@ -225,14 +225,14 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       key={moving.id}
       data-mini={mini || undefined}
       aria-hidden="true"
-      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[23.5%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:2.75rem] @sm:[--pickup-offset:3.75rem]"
+      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[23.5%] data-mini:-translate-y-[21%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:2.75rem] @sm:[--pickup-offset:3.75rem]"
       style={
         {
           left: index * 25 + 12.5 + "%",
           top: mini ? "90%" : "calc(100% + var(--pickup-offset))",
           "--drop-x": moving.x - (index * 25 + 12.5) + "cqw",
           "--drop-y": mini
-            ? (moving.y - 100) * 0.5625 + "cqw"
+            ? "calc(" + (moving.y - 100) * 0.5625 + "cqw - 29%)"
             : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
         } as React.CSSProperties
       }
@@ -309,7 +309,7 @@ export function RoomPreview() {
           <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
         </div>
       </div>
-      <div className="absolute inset-x-0 top-[90%] grid -translate-y-1/2 grid-cols-4 drop-shadow-lg">
+      <div className="absolute inset-x-0 top-[90%] grid -translate-y-[21%] grid-cols-4 drop-shadow-lg">
         {details.map(({ id }) => (
           <Image
             key={id}
