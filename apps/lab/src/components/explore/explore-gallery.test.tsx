@@ -144,6 +144,33 @@ describe("explore gallery", () => {
     expect(after.slice(0, before.length).map((frame) => frame.textContent)).toEqual(before);
   });
 
+  it("leads with Home’s wide videos and loads the remaining clips without moving them", () => {
+    globalThis.IntersectionObserver = FakeObserver as never;
+    const assets = publicAssets("media.example.com");
+    const videos = resolveMediaItems(SITE_ENTRIES.explore!.items, assets).filter((item) => item.kind === "video");
+    const featured = resolveMediaItems(SITE_ENTRIES.home!.videoItems, assets);
+    expect(featured).toHaveLength(10);
+    expect(videos.slice(0, featured.length)).toEqual(featured);
+    expect(new Set(videos.map((item) => item.assetId)).size).toBe(videos.length);
+    expect(videos.some((item) => item.id === "extra-time-001")).toBe(true);
+    render(<ExploreGallery items={videos} />);
+    expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
+    featured.forEach((item, index) => {
+      expect(assets[item.assetId!].width).toBeGreaterThanOrEqual(3840);
+      expect(item.src).toMatch(/\/preview\.mp4$/);
+      expect(item.previewSrc).toMatch(/\/preview-wall\.mp4$/);
+      expect(frames()[index].parentElement).toHaveClass("aspect-video");
+      expect(screen.getByRole("button", { name: `View ${item.title}` })).toBeInTheDocument();
+    });
+    const first = frames();
+    act(() => {
+      onIntersect?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+    });
+    const all = frames();
+    expect(all).toHaveLength(videos.length);
+    first.forEach((card, index) => expect(all[index]).toBe(card));
+  });
+
   it("appends system images one page at a time through the final partial page", () => {
     globalThis.IntersectionObserver = FakeObserver as never;
     const images = SITE_ENTRIES.explore!.items.filter((item) => item.kind === "image");

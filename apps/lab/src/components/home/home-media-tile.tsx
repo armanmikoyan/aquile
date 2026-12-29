@@ -51,7 +51,7 @@ export function HomeMediaTile({ item, sizes = HOME_POSTER_SIZES, className, rati
     >
       <MediaPoster item={item} sizes={sizes} immediate fetchPriority="low" />
       {item.kind === "video" && nearby ? (
-        <VideoPlayer src={item.src} className="absolute inset-0 size-full object-cover" />
+        <VideoPlayer src={item.previewSrc ?? item.src} className="absolute inset-0 size-full object-cover" />
       ) : null}
     </button>
   );

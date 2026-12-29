@@ -7,7 +7,7 @@ export function MediaCardMedia({ item, priority, skeleton, onError }: MediaCardM
     <>
       <MediaPoster item={item} priority={priority} skeleton={skeleton} onError={onError} />
       {item.kind === "video" ? (
-        <VideoPlayer src={item.src} className="absolute inset-0 size-full object-cover" />
+        <VideoPlayer src={item.previewSrc ?? item.src} className="absolute inset-0 size-full object-cover" />
       ) : null}
     </>
   );

@@ -67,6 +67,7 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
     category: seed.category,
     src: main.url,
     wallSrc: wall?.url,
+    previewSrc: wall && cssAspectFor(wall) === cssAspectFor(main) ? wall.url : undefined,
     poster: still?.url,
     posterSize: still?.width && still.height ? { width: still.width, height: still.height } : undefined,
     aspect: cssAspectFor(main),

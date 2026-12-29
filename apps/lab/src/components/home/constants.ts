@@ -3,24 +3,6 @@ import { FEATURED_MODEL_SLUGS } from "@/lib/catalog/constants";
 import { featuredAspects } from "@aquile/site-content";
 export const IMAGE_GRID_CELLS = featuredAspects;
 
-/**
- * Nine-cell video mosaic, mirror-symmetric about the centre column. The
- * library is almost entirely 9:16, so every slot is portrait except one wide
- * centre (2.14:1) that gives the landscape clips a home: a five-up band with a
- * 2-2-4-2-2 rhythm, then a four-up portrait base.
- */
-export const VIDEO_GRID_CELLS = [
-  "lg:col-start-1 lg:row-start-1 lg:col-span-2 lg:row-span-5",
-  "lg:col-start-3 lg:row-start-1 lg:col-span-2 lg:row-span-5",
-  "lg:col-start-5 lg:row-start-1 lg:col-span-4 lg:row-span-5",
-  "lg:col-start-9 lg:row-start-1 lg:col-span-2 lg:row-span-5",
-  "lg:col-start-11 lg:row-start-1 lg:col-span-2 lg:row-span-5",
-  "lg:col-start-1 lg:row-start-6 lg:col-span-3 lg:row-span-7",
-  "lg:col-start-4 lg:row-start-6 lg:col-span-3 lg:row-span-7",
-  "lg:col-start-7 lg:row-start-6 lg:col-span-3 lg:row-span-7",
-  "lg:col-start-10 lg:row-start-6 lg:col-span-3 lg:row-span-7",
-];
-
 export const HOME_COPY = {
   images: {
     titleBefore: "",

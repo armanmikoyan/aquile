@@ -1,7 +1,8 @@
 const openMedia = vi.hoisted(() => vi.fn());
 vi.mock("@/components/media-viewer", () => ({ useMediaViewer: () => ({ openMedia }) }));
 import { Home } from "./index";
-import { IMAGE_GRID_CELLS, VIDEO_GRID_CELLS } from "./constants";
+import { VIDEO_GRID_CELLS } from "../video-grid";
+import { IMAGE_GRID_CELLS } from "./constants";
 import "@/test/setup/media";
 import "@/test/mocks/session";
 import { act, render, screen } from "@testing-library/react";

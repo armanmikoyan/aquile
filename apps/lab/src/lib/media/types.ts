@@ -18,8 +18,10 @@ export type MediaItem = {
   kind: MediaKind;
   category: MediaCategory;
   src: string;
-  /** Lower-bitrate encode for small decorative tiles; same resolution. */
+  /** Low-bitrate wall video, potentially cropped for decorative tiles. */
   wallSrc?: string;
+  /** Lower-bitrate video with the same framing as the full-size source. */
+  previewSrc?: string;
   /** A poster of the first frame; a video without one shows the frame itself. */
   poster?: string;
   posterSize?: { width: number; height: number };

@@ -1,3 +1,4 @@
+import { videoDrops } from "./video-drops";
 import { collectionItems } from "./collection";
 import { ASSET_IDS } from "./assets/ids";
 
@@ -506,6 +507,7 @@ const rank = (id: string) => exploreRank.get(id) ?? exploreOrder.length;
 
 // Keep the existing video identifiers for saved links.
 export const EXPLORE_ITEMS = [
+  ...videoDrops,
   ...EXPLORE_VIDEO_ITEMS.map((item, index) => ({
     ...item,
     id: `${item.id}-${String(index * 2 + 1).padStart(3, "0")}`,

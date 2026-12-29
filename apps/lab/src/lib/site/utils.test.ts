@@ -94,9 +94,13 @@ describe("site utils", () => {
     expect(items[0]).toMatchObject({
       src: VIDEO_ASSET.url,
       wallSrc: WALL_ASSET.url,
+      previewSrc: WALL_ASSET.url,
       poster: POSTER_ASSET.url,
       aspect: "9 / 16",
     });
+    const [cropped] = resolveMediaItems([seed], { a1: VIDEO_ASSET, a3: { ...WALL_ASSET, aspectRatio: "4:5" } });
+    expect(cropped.wallSrc).toBe(WALL_ASSET.url);
+    expect(cropped.previewSrc).toBeUndefined();
     expect(items[1]).toMatchObject({
       prompt: "Cinematic portrait",
       src: POSTER_ASSET.url,

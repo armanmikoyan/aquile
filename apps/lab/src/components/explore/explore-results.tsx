@@ -1,6 +1,8 @@
 "use client";
 
+import { VIDEO_GRID_CELLS, VIDEO_GRID_CLASS } from "../video-grid";
 import { ImageRows } from "../image-rows";
+import type { MediaItem } from "@/lib/media/types";
 import { assetKey } from "@/lib/media/utils";
 import { useFavoriteIds } from "@/components/favorites/use-favorite-ids";
 import { ImagesIcon } from "@phosphor-icons/react/ssr";
@@ -13,8 +15,8 @@ import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { INSTANT_TRANSITION, LAYOUT_SPRING } from "@/motion/constants";
 import { ITEM_HIDDEN, ITEM_SHOWN } from "@/motion/presence-list/constants";
 import {
+  FEATURED_VIDEO_SLOTS,
   EXPLORE_BOARD_CLASS,
-  EXPLORE_BOARD_ROW_ENDS,
   EXPLORE_BOARD_SLOTS,
   EXPLORE_PAGE_SIZE,
   EXPLORE_RESULTS_COPY,
@@ -30,6 +32,17 @@ export function ExploreResults({
   const { liked, setFavorite } = useFavoriteIds(favoriteIds);
   const pages = kind === "image" ? [visible] : chunkPages(visible, EXPLORE_PAGE_SIZE);
   const sentinelRef = useInfiniteScroll(loadMore, { enabled: hasMore, rearmOn: `${kind}-${visible.length}` });
+
+  const card = (item: MediaItem) => (
+    <MediaCard
+      showRecreate
+      item={item}
+      fill
+      className="h-full max-lg:rounded-sm"
+      favorite={liked.has(assetKey(item))}
+      onFavoriteChange={(favorite) => setFavorite(assetKey(item), favorite)}
+    />
+  );
 
   return (
     <div className="flex flex-1 flex-col pt-1">
@@ -49,36 +62,31 @@ export function ExploreResults({
           )}
         >
           {pages.map((page, pageIndex) => {
-            if (kind === "image") {
+            // A partial final page has no matching mosaic. Keep its clips at their own ratios.
+            if (kind === "image" || page.length < EXPLORE_PAGE_SIZE) {
               return (
                 <ImageRows
                   key={pageIndex}
-                  cells={page.map((item) => ({
-                    id: item.id,
-                    aspect: item.aspect,
-                    content: (
-                      <MediaCard
-                        showRecreate
-                        item={item}
-                        fill
-                        className="h-full max-lg:rounded-sm"
-                        favorite={liked.has(assetKey(item))}
-                        onFavoriteChange={(favorite) => setFavorite(assetKey(item), favorite)}
-                      />
-                    ),
-                  }))}
+                  cells={page.map((item) => ({ id: item.id, aspect: item.aspect, content: card(item) }))}
                 />
               );
             }
-            // A full page spans 12 rows; a short one stops at its last frame,
-            // so the footer follows the board with no empty rows between.
-            const rows = Math.max(...page.map((_, slot) => EXPLORE_BOARD_ROW_ENDS[slot]));
-
+            if (VIDEO_GRID_CELLS.every((_, index) => page[index]?.aspect === "16 / 9")) {
+              return (
+                <div key={pageIndex} className={VIDEO_GRID_CLASS}>
+                  {page.map((item, index) => (
+                    <div key={item.id} className={FEATURED_VIDEO_SLOTS[index]}>
+                      {card(item)}
+                    </div>
+                  ))}
+                </div>
+              );
+            }
             return (
               <div
                 key={pageIndex}
                 className={EXPLORE_BOARD_CLASS}
-                style={{ aspectRatio: `12 / ${rows}`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
+                style={{ aspectRatio: "12 / 12", gridTemplateRows: "repeat(12, minmax(0, 1fr))" }}
               >
                 <AnimatePresence initial={false} mode="popLayout">
                   {page.map((item, slot) => (
@@ -97,14 +105,7 @@ export function ExploreResults({
                           transition={reduceMotion ? INSTANT_TRANSITION : LAYOUT_SPRING}
                           className="h-full"
                         >
-                          <MediaCard
-                            showRecreate
-                            item={item}
-                            fill
-                            className="h-full max-lg:rounded-sm"
-                            favorite={liked.has(assetKey(item))}
-                            onFavoriteChange={(favorite) => setFavorite(assetKey(item), favorite)}
-                          />
+                          {card(item)}
                         </motion.div>
                       </AnimatePresence>
                     </motion.div>
