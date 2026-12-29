@@ -80,5 +80,5 @@ export function useVideoPlayer(paused?: boolean) {
     };
   }, [sync]);
 
-  return { videoRef, failed, setFailed, ready, stopped };
+  return { videoRef, failed, setFailed, ready };
 }

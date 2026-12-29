@@ -128,26 +128,36 @@ describe("StudioPreviewEmpty", () => {
     expect(container.querySelector("svg")).toBeInTheDocument();
   });
 
-  it("shows a single muted Create Video walkthrough with selectable chapters", () => {
+  it("plays only the center shot and follows the clip through the three prompts", () => {
     const { container } = render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
+    const video = () => container.querySelector("video")!;
+    const example = (number: number) => screen.getByRole("button", { name: `Video example ${number}` });
 
     expect(screen.getByText("Start creating")).toBeInTheDocument();
-    const video = screen.getByLabelText("Create Video walkthrough") as HTMLVideoElement;
-    const button = (name: string) => screen.getByRole("button", { name });
     expect(container.querySelectorAll("video")).toHaveLength(1);
-    expect(video.muted).toBe(true);
-    expect(video.loop).toBe(true);
-    expect(button("Describe")).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(button("Set up"));
-    expect(video.currentTime).toBe(4.5);
-    expect(button("Set up")).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(button("Pause walkthrough"));
-    fireEvent.click(button("Result"));
-    expect(video.currentTime).toBe(11.6);
-    expect(button("Play walkthrough")).toBeVisible();
-    fireEvent.click(button("Play walkthrough"));
-    fireEvent.timeUpdate(video, { target: { currentTime: 0.1 } });
-    expect(button("Describe")).toHaveAttribute("aria-pressed", "true");
+    expect(video().muted).toBe(true);
+    expect(video().src).toContain("bridge-strike.mp4");
+    expect(screen.getByText(/Track two sorcerers/)).toBeVisible();
+    fireEvent.ended(video());
+    expect(example(2)).toHaveAttribute("aria-pressed", "true");
+    expect(video().src).toContain("bridge-dodge.mp4");
+    expect(screen.getByText(/Circle the hooded fighter/)).toBeVisible();
+    fireEvent.ended(video());
+    expect(screen.getByText(/Pull back as the rivals/)).toBeVisible();
+    fireEvent.ended(video());
+    expect(example(1)).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("keeps the video carousel paused when selecting either side shot", () => {
+    render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
+    const button = (name: string) => screen.getByRole("button", { name });
+    fireEvent.click(button("Pause carousel"));
+    fireEvent.click(button("Video example 3"));
+    expect(button("Video example 3")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Video example 1"));
+    expect(button("Video example 1")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Play carousel"));
+    expect(button("Pause carousel")).toBeVisible();
   });
 
   it("prefers an explicit task label", () => {
