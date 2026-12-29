@@ -228,10 +228,10 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       style={
         {
           left: index * 25 + 12.5 + "%",
-          top: mini ? "106%" : "calc(100% + var(--pickup-offset))",
+          top: mini ? "100%" : "calc(100% + var(--pickup-offset))",
           "--drop-x": moving.x - (index * 25 + 12.5) + "cqw",
           "--drop-y": mini
-            ? (moving.y - 106) * 0.5625 + "cqw"
+            ? (moving.y - 100) * 0.5625 + "cqw"
             : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
         } as React.CSSProperties
       }
@@ -300,8 +300,23 @@ export function RoomPreview() {
   const moving = frame % 2 ? details[index] : null;
   const selected = details.slice(0, index).map((item) => item.id);
   return (
-    <section ref={stage} className="@container absolute inset-y-0 left-1/2 aspect-video -translate-x-1/2">
-      <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
+    <section ref={stage} className="@container relative aspect-video w-full">
+      <div className="absolute inset-0 overflow-hidden rounded-2xl">
+        <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
+      </div>
+      <div className="absolute inset-x-0 top-full grid -translate-y-1/2 grid-cols-4 drop-shadow-lg">
+        {details.map(({ id }) => (
+          <Image
+            key={id}
+            src={root + id + ".webp"}
+            width={300}
+            height={180}
+            unoptimized
+            alt=""
+            className="mx-auto aspect-5/3 w-[88%] rounded-md bg-surface-hover object-contain p-1 ring-1 ring-white/25 odd:-rotate-5 even:rotate-3"
+          />
+        ))}
+      </div>
       {moving && <Pickup mini moving={moving} index={index} />}
     </section>
   );

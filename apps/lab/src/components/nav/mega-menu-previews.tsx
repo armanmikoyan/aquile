@@ -27,7 +27,7 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
             className="group block min-w-0"
           >
             <div
-              className={`relative mega-preview-media rounded-2xl transition-[scale] duration-300 ease-out motion-safe:group-hover:scale-[1.03] ${preview === "text_to_video" ? "overflow-visible" : "overflow-hidden bg-surface-inset"}`}
+              className={`relative mega-preview-media rounded-2xl transition-[scale] duration-300 ease-out motion-safe:group-hover:scale-[1.03] ${preview === "text_to_video" || preview === "image_to_image" ? "overflow-visible" : "overflow-hidden bg-surface-inset"}`}
             >
               {active && (
                 <div aria-hidden="true" className="@container pointer-events-none absolute inset-0">
