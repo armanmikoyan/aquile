@@ -15,10 +15,10 @@ const path = "/studio/guides/";
 
 type ImageTask = "text_to_image" | "image_to_image" | "upscale";
 
-const exampleInterval = { first: 900, repeat: 1800 };
+const exampleInterval = { first: 150, repeat: 1800 };
 
 function ExamplesPreview() {
-  const { stage, frame, tick } = useImageGuide(examples.length, { first: 150, repeat: exampleInterval.repeat });
+  const { stage, frame, tick } = useImageGuide(examples.length, exampleInterval);
   return (
     <section ref={stage} className="@container size-full">
       <div className="relative size-full [transform-style:preserve-3d] [perspective:231cqw]">

@@ -31,7 +31,12 @@ export function RoomGuide() {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const opacity = useMotionValue(0);
-  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, 1200, ready && manual === null, false);
+  const { stage, frame, reduced } = useImageGuide(
+    details.length * 2 + 1,
+    roomInterval,
+    ready && manual === null,
+    false,
+  );
   const selected = manual ?? details.slice(0, reduced ? details.length : Math.floor(frame / 2)).map((item) => item.id);
   const moving = manual === null && frame % 2 ? details[Math.floor(frame / 2)] : null;
   const target = zoom === null ? null : details[zoom];
@@ -285,9 +290,11 @@ function RoomLayers({
   );
 }
 
+const roomInterval = { first: 100, repeat: 1200 };
+
 export function RoomPreview() {
   const [ready, setReady] = useState(false);
-  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, { first: 100, repeat: 1200 }, ready, false);
+  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, roomInterval, ready, false);
   const index = reduced ? details.length : Math.floor(frame / 2);
 
   const moving = frame % 2 ? details[index] : null;

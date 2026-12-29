@@ -10,7 +10,7 @@ describe("StudioPreviewEmpty", () => {
     try {
       render(<StudioPreviewEmpty mode="image" task="text_to_image" />);
       expect(screen.getByText(/astronaut in orange/)).toBeVisible();
-      act(() => vi.advanceTimersByTime(900));
+      act(() => vi.advanceTimersByTime(150));
       expect(screen.getByText(/white starship/)).toBeVisible();
       act(() => vi.advanceTimersByTime(1200));
       fireEvent.click(screen.getByRole("button", { name: "Example 3" }));
@@ -64,7 +64,7 @@ describe("StudioPreviewEmpty", () => {
       const images = container.querySelectorAll("img");
       images.forEach((image) => fireEvent.load(image));
       const button = (name: string) => screen.getByRole("button", { name });
-      act(() => vi.advanceTimersByTime(1200));
+      act(() => vi.advanceTimersByTime(100));
       expect(container.querySelectorAll("img")).toHaveLength(images.length + 1);
       act(() => vi.advanceTimersByTime(1200));
       expect(button("Halo")).toHaveAttribute("aria-pressed", "true");
@@ -81,7 +81,8 @@ describe("StudioPreviewEmpty", () => {
     try {
       const { container } = render(<StudioPreviewEmpty mode="image" task="image_to_image" />);
       container.querySelectorAll("img").forEach((image) => fireEvent.load(image));
-      act(() => vi.advanceTimersByTime(1200 * 8));
+      act(() => vi.advanceTimersByTime(100));
+      act(() => vi.advanceTimersByTime(1200 * 7));
       act(() => vi.advanceTimersByTime(1200 * 4));
       for (const name of ["Halo", "Bonsai", "Pod", "Hologram"]) {
         expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
