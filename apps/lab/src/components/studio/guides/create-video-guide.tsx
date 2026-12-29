@@ -73,7 +73,10 @@ export function CreateVideoGuide({ title }: { title: string }) {
       </div>
       <div className="mt-4 grid w-full max-w-lg grid-cols-3 gap-x-[5%] px-3 pb-6 lg:mt-5 lg:max-w-[clamp(32rem,72dvh,46rem)] lg:pb-10">
         {references.map(([id, alt]) => (
-          <figure key={id} className="min-w-0 first:-rotate-6 last:rotate-6">
+          <figure
+            key={id}
+            className="min-w-0 first:translate-y-[5.5%] first:-rotate-6 last:translate-y-[5.5%] last:rotate-6"
+          >
             <Image
               src={`/studio/guides/bridge-${id}.webp`}
               width={166}
