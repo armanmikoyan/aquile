@@ -25,7 +25,7 @@ it("discards invalid selections and uses a supported duration", () => {
 });
 
 it.each(["image_to_video", "first_last_frame", "reference_image"])(
-  "opens old %s links in Create Video with a compatible model",
+  "opens old %s links in Generate Video with a compatible model",
   (task) => {
     const model = video[0]!;
     const textOnly = {

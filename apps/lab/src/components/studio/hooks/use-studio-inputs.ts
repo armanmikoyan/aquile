@@ -31,7 +31,7 @@ export function useStudioInputs(
     return slots;
   }, [selectedModel, resolvedTask, sceneId, inputRefs]);
 
-  // Create Video shows both groups, but the engine accepts only one per request.
+  // Generate Video shows both groups, but the engine accepts only one per request.
   const taskSlots = useMemo(() => {
     if (resolvedTask !== "text_to_video") return slotsForModel;
     const selected = inputRefs.find((input) => slotsForModel.some((slot) => slot.role === input.role));

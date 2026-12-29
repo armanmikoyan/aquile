@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { useVideoPlayer } from "@/components/video-player/hooks";
+import { MENU_ASSET_TILT } from "./guide-constants";
 
 const references = [
   ["violet", "Fighter in blue"],
@@ -35,7 +36,7 @@ export function CreateVideoPreview() {
             height={60}
             unoptimized
             alt=""
-            className="pointer-events-auto aspect-[11/6] w-full rounded-md object-cover shadow-lg shadow-black/60 hover:z-10 first:-rotate-12 nth-2:rotate-8 last:-rotate-8 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className={`aspect-[11/6] w-full rounded-md object-cover shadow-lg shadow-black/60 ${MENU_ASSET_TILT}`}
           />
         ))}
       </div>

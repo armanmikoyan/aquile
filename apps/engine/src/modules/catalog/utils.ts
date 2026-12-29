@@ -338,6 +338,7 @@ export function validateModelInputs(
 
   const byRole = new Map<string, InputSlot>(slots.map((slot) => [slot.role, slot]));
   const allowed = chosen ? new Set<InputRole>(TASK_INPUT_ROLES[chosen]) : null;
+  if (chosen === "video_to_video" && videoEditReferences(model)) allowed?.add("reference_image");
   const counts = new Map<string, number>();
 
   for (const input of inputs) {

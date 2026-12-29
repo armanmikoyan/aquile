@@ -26,7 +26,8 @@ const TASK_SLOT_BOUNDS: Partial<Record<GenerationTask, Partial<Record<InputRole,
 };
 
 export function inputSlotsForTask(model: ModelOption, task: GenerationTask): InputSlot[] {
-  const roles = TASK_ROLES[task];
+  const edit = task === "video_to_video";
+  const roles = edit && model.capabilities.videoEditReferences ? TASK_ROLES.character_swap : TASK_ROLES[task];
   const bounds = TASK_SLOT_BOUNDS[task];
 
   return roles.flatMap((role) =>
@@ -35,7 +36,7 @@ export function inputSlotsForTask(model: ModelOption, task: GenerationTask): Inp
       .map((slot) => {
         const limit = bounds?.[role];
         const max = Math.min(slot.max, limit?.max ?? slot.max);
-        const min = Math.min(Math.max(slot.min, limit?.min ?? 0), max);
+        const min = edit && role === "reference_image" ? 0 : Math.min(Math.max(slot.min, limit?.min ?? 0), max);
         return { ...slot, min, max };
       }),
   );
@@ -56,7 +57,7 @@ export function taskForAttachment(model: ModelOption, mode: GenerationMode, kind
   )?.task;
 }
 
-/** All image controls offered by Create Video. References and frames are mutually exclusive. */
+/** All image controls offered by Generate Video. References and frames are mutually exclusive. */
 export function createVideoSlots(model: ModelOption, inputs: readonly GenerationInputRef[]): InputSlot[] {
   const supported = (task: GenerationTask) =>
     supportsModelTask(model, task) ? inputSlotsForTask(model, task).filter((slot) => slot.max > 0) : [];

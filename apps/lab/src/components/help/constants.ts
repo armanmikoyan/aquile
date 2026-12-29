@@ -26,12 +26,12 @@ export const HELP_TOPICS = [
       {
         question: "How do I make my first video?",
         answer:
-          "In Video Studio, choose Create Video. Describe the subject, what moves and how the camera follows it. Try “A fox crosses a snowy field as the camera slowly pulls back.” Choose a duration and check the price on Generate video before you click.",
+          "In Video Studio, choose Generate Video. Describe the subject, what moves and how the camera follows it. Try “A fox crosses a snowy field as the camera slowly pulls back.” Choose a duration and check the price on Generate video before you click.",
       },
       {
         question: "How do I animate a photo?",
         answer:
-          "In Create Video, add your photo as the first frame. You can add a last frame to guide the ending. The prompt is optional. To guide the motion, describe what changes, for example “The curtains sway gently while the camera stays still.”",
+          "In Generate Video, add your photo as the first frame. You can add a last frame to guide the ending. The prompt is optional. To guide the motion, describe what changes, for example “The curtains sway gently while the camera stays still.”",
       },
       {
         question: "How do I edit a video?",

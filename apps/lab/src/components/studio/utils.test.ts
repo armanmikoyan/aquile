@@ -164,6 +164,16 @@ describe("supportsModelTask", () => {
     expect(inputSlotsForTask(basicImage, "text_to_video")).toEqual([]);
   });
 
+  it("keeps the clip required and offers optional images only for compatible video editors", () => {
+    const clip = { role: "source_video", kind: "video", min: 1, max: 1 } as const;
+    const image = { role: "reference_image", kind: "image", min: 1, max: 3 } as const;
+    const capabilities = { ...model().capabilities, inputSlots: [clip, image], videoEditReferences: undefined };
+    expect(inputSlotsForTask(model({ capabilities }), "video_to_video")).toEqual([clip]);
+    const editor = model({ capabilities: { ...capabilities, videoEditReferences: "source" } });
+    expect(inputSlotsForTask(editor, "video_to_video")).toEqual([clip, { ...image, min: 0 }]);
+    expect(inputSlotsForTask(editor, "character_swap")).toEqual([clip, image]);
+  });
+
   it("returns only the catalog slots a task reads", () => {
     const audio = audioModel([]);
     expect(inputSlotsForTask(audio, "text_to_speech")).toEqual([]);

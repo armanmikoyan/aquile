@@ -8,8 +8,8 @@ import type { MediaItem } from "@/lib/media/types";
 import type { MegaMenuPreviewsProps } from "./types";
 
 const ACTION_LABEL: Record<MediaItem["kind"], string> = {
-  image: "Create image",
-  video: "Create video",
+  image: "Generate Image",
+  video: "Generate Video",
   audio: "Create audio",
 };
 

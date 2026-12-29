@@ -1,5 +1,6 @@
 import furnishedRoom from "~/public/studio/guides/orbital-furnished.webp";
 import { useImageGuide } from "./use-image-guide";
+import { MENU_ASSET_TILT } from "./guide-constants";
 import Image from "next/image";
 import { motion, useMotionValue, animate } from "motion/react";
 import { useRef, useState } from "react";
@@ -19,7 +20,7 @@ const details = [
 ] as const;
 const root = "/studio/guides/";
 const thumbnailTilts = ["-12deg", "8deg", "-8deg", "12deg"] as const;
-const previewTilts = ["12deg", "-8deg", "8deg", "12deg"] as const;
+const previewDetails = details.filter(({ id }) => id !== "pod");
 const roomThumbnail = (id: string) => root + "menu-" + id + ".webp";
 const shift = (point: number) => 50 - Math.max(25, Math.min(75, point));
 
@@ -226,6 +227,7 @@ type Detail = (typeof details)[number];
 const previewOffset = (index: number) => (index === 1 ? "3cqw" : index === 2 ? "1cqw" : "2cqw");
 
 function Pickup({ moving, index, mini = false }: { moving: Detail; index: number; mini?: boolean }) {
+  const origin = ((index + 0.5) * 100) / (mini ? previewDetails.length : details.length);
   return (
     <span
       key={moving.id}
@@ -234,9 +236,9 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[28%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.775rem)] sm:[--pickup-offset:calc(10cqw+0.55rem)]"
       style={
         {
-          left: index * 25 + 12.5 + "%",
+          left: origin + "%",
           top: mini ? "calc(87% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
-          "--drop-x": moving.x - (index * 25 + 12.5) + "cqw",
+          "--drop-x": moving.x - origin + "cqw",
           "--drop-y": mini
             ? "calc(" + (moving.y * 0.5625 - 52.2) + "cqw - " + previewOffset(index) + ")"
             : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
@@ -301,11 +303,11 @@ const roomInterval = { first: 100, repeat: 1200 };
 
 export function RoomPreview() {
   const [ready, setReady] = useState(false);
-  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, roomInterval, ready, false);
-  const index = reduced ? details.length : Math.floor(frame / 2);
+  const { stage, frame, reduced } = useImageGuide(previewDetails.length * 2 + 1, roomInterval, ready, false);
+  const index = reduced ? previewDetails.length : Math.floor(frame / 2);
 
-  const moving = frame % 2 ? details[index] : null;
-  const selected = details.slice(0, index).map((item) => item.id);
+  const moving = frame % 2 ? previewDetails[index] : null;
+  const selected = ["pod", ...previewDetails.slice(0, index).map((item) => item.id)];
   return (
     <section ref={stage} className="@container relative size-full">
       <div className="absolute inset-x-0 top-0 h-[79%] overflow-hidden rounded-2xl">
@@ -313,17 +315,17 @@ export function RoomPreview() {
           <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
         </div>
       </div>
-      <div className="absolute inset-x-0 top-[87%] grid -translate-y-1/2 grid-cols-4 drop-shadow-lg">
-        {details.map(({ id }, index) => (
+      <div className="absolute inset-x-0 top-[87%] grid -translate-y-1/2 grid-cols-3 drop-shadow-lg">
+        {previewDetails.map(({ id }, index) => (
           <Image
             key={id}
-            style={{ rotate: previewTilts[index], translate: "0 " + previewOffset(index) }}
+            style={{ translate: "0 " + previewOffset(index) }}
             src={roomThumbnail(id)}
             width={320}
             height={256}
             unoptimized
             alt=""
-            className="justify-self-center aspect-[11/6] w-[112%] max-w-none rounded-md object-cover shadow-lg shadow-black/60 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className={`justify-self-center aspect-[11/6] w-[92%] rounded-md object-cover shadow-lg shadow-black/60 ${MENU_ASSET_TILT}`}
           />
         ))}
       </div>
