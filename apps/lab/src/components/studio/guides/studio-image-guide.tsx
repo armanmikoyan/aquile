@@ -18,7 +18,7 @@ type ImageTask = "text_to_image" | "image_to_image" | "upscale";
 const exampleInterval = { first: 900, repeat: 1800 };
 
 function ExamplesPreview() {
-  const { stage, frame, tick } = useImageGuide(examples.length, exampleInterval);
+  const { stage, frame, tick } = useImageGuide(examples.length, { first: 150, repeat: exampleInterval.repeat });
   return (
     <section ref={stage} className="@container size-full">
       <div className="relative size-full [transform-style:preserve-3d] [perspective:231cqw]">
@@ -49,7 +49,7 @@ export function ImageGuidePreview({ task }: { task: ImageTask }) {
   return (
     <>
       <Image fill sizes="240px" src={path + "portrait-hd.webp"} alt="" className="object-cover" />
-      <div className="absolute inset-y-0 left-0 w-1/2 overflow-hidden motion-safe:animate-upscale-preview">
+      <div className="absolute inset-y-0 left-0 w-1/2 overflow-hidden motion-safe:animate-upscale-preview motion-safe:[animation-delay:-280ms]">
         <Image
           width={623}
           height={414}

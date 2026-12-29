@@ -287,7 +287,7 @@ function RoomLayers({
 
 export function RoomPreview() {
   const [ready, setReady] = useState(false);
-  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, 1200, ready, false);
+  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, { first: 100, repeat: 1200 }, ready, false);
   const index = reduced ? details.length : Math.floor(frame / 2);
 
   const moving = frame % 2 ? details[index] : null;
