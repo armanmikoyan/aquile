@@ -18,6 +18,7 @@ const details = [
   },
 ] as const;
 const root = "/studio/guides/";
+const roomThumbnail = (id: string) => root + "menu-" + id + ".webp";
 const shift = (point: number) => 50 - Math.max(25, Math.min(75, point));
 
 export function RoomGuide() {
@@ -171,13 +172,13 @@ export function RoomGuide() {
                   }}
                 >
                   <Image
-                    width={300}
-                    height={180}
+                    width={320}
+                    height={256}
                     unoptimized
                     draggable={false}
                     alt=""
-                    className="pointer-events-none h-16 w-full rounded-lg bg-surface-hover object-contain p-1.5 motion-safe:transition-opacity @sm:h-24"
-                    src={root + id + ".webp"}
+                    className="pointer-events-none aspect-5/4 w-full rounded-lg object-cover"
+                    src={roomThumbnail(id)}
                   />
                   {on && (
                     <CheckIcon
@@ -227,7 +228,7 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       key={moving.id}
       data-mini={mini || undefined}
       aria-hidden="true"
-      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[24%] data-mini:-translate-y-[21%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:2.75rem] @sm:[--pickup-offset:3.75rem]"
+      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[24%] data-mini:-translate-y-[21%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.525rem)] sm:[--pickup-offset:calc(10cqw+0.3rem)]"
       style={
         {
           left: index * 25 + 12.5 + "%",
@@ -316,7 +317,7 @@ export function RoomPreview() {
           <Image
             key={id}
             style={{ translate: "0 " + previewOffset(index) }}
-            src={root + "menu-" + id + ".webp"}
+            src={roomThumbnail(id)}
             width={320}
             height={256}
             unoptimized
