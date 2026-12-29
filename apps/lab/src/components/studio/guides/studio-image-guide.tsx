@@ -94,7 +94,7 @@ function Examples() {
               aria-pressed={side === 0}
               className="pointer-events-auto absolute left-[24%] top-[9%] h-[82%] w-[52%] cursor-pointer overflow-hidden rounded-xl border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-brand motion-safe:transition-[transform,filter] motion-safe:duration-700"
               style={{
-                transform: cardTransform(angle, 24),
+                transform: `${cardTransform(angle, 24)} rotate(${side * 6}deg)`,
                 filter: side ? "brightness(.55)" : "none",
               }}
             >

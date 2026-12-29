@@ -24,16 +24,16 @@ export type StudioTaskTab = {
   label: string;
 };
 
-/** User-facing tools. Create Video chooses its engine task from the attached inputs. */
+/** User-facing tools. Generate Video chooses its engine task from the attached inputs. */
 export const STUDIO_TASKS: Record<GenerationMode, readonly StudioTaskTab[]> = {
   video: [
-    { task: "text_to_video", label: "Create Video" },
+    { task: "text_to_video", label: "Generate Video" },
     { task: "video_to_video", label: "Edit Video" },
     { task: "character_swap", label: "Character Swap" },
   ],
   image: [
-    { task: "text_to_image", label: "Text to image" },
-    { task: "image_to_image", label: "Image to image" },
+    { task: "text_to_image", label: "Generate Image" },
+    { task: "image_to_image", label: "Edit Image" },
     { task: "upscale", label: "Upscale" },
   ],
   audio: [

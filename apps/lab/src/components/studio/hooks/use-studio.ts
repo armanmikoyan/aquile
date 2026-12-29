@@ -314,7 +314,8 @@ export function useStudio({
     taskFields.prompt &&
     (!!sceneId ||
       effectiveTask === "character_swap" ||
-      (effectiveTask === "video_to_video" && caps.videoEditReferences === "selectable") ||
+      (effectiveTask === "video_to_video" &&
+        (caps.videoEditReferences === "selectable" || inputs.some((input) => input.role === "reference_image"))) ||
       (inputs.length === 0 && !taskSlots.some((slot) => slot.min > 0)));
   const { checking, unavailable } = useModelAvailability(selectedModel.slug);
   const blocked = catalogPending || checking || unavailable;

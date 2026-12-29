@@ -101,7 +101,7 @@ describe("top nav", () => {
 
     fireEvent.mouseEnter(audio);
     const panel = screen.getByRole("banner").querySelector(".menu-enter")?.parentElement as HTMLElement;
-    expect(panel).toHaveStyle({ width: "760px", left: "8px" });
+    expect(panel).toHaveStyle({ width: "840px", left: "8px" });
   });
 
   it("opens the info panel for a tool on hover", () => {
@@ -109,15 +109,15 @@ describe("top nav", () => {
     const image = screen.getByRole("link", { name: "Image" });
     fireEvent.mouseEnter(image.parentElement as HTMLElement);
 
-    expect(screen.getByRole("link", { name: "Text to image" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Generate Image" })).toBeInTheDocument();
   });
 
   it("pairs Image Studio defaults with the matching feature links", () => {
     renderTopNav(vi.fn(), menusFromOfferings(catalogSnapshot));
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement!);
     for (const [name, image] of [
-      ["Text to image", "astronaut"],
-      ["Image to image", "orbital"],
+      ["Generate Image", "astronaut"],
+      ["Edit Image", "orbital"],
       ["Upscale", "portrait-hd"],
     ]) {
       const card = screen.getByRole("link", { name: "Open " + name + " preview" });
@@ -129,7 +129,7 @@ describe("top nav", () => {
     }
   });
 
-  it("matches video cards to available features and shows the compact Create Video guide", () => {
+  it("matches video cards to available features and shows the compact Generate Video guide", () => {
     const menus = menusFromOfferings().map((menu) => ({
       ...menu,
       previews: [testMediaItems[0]],
@@ -144,9 +144,11 @@ describe("top nav", () => {
 
     const features = menus.find((menu) => menu.key === "video")!.features;
     expect(screen.getAllByRole("link", { name: /^Open .* preview$/ })).toHaveLength(features.length);
-    const card = screen.getByRole("link", { name: "Open Create Video preview" });
+    const card = screen.getByRole("link", { name: "Open Generate Video preview" });
     expect(card.querySelector("video")).toHaveAttribute("src", "/studio/guides/bridge-duel.mp4");
     expect(card.querySelectorAll("img")).toHaveLength(3);
+    const edit = screen.getByRole("link", { name: "Open Edit Video preview" });
+    expect(edit.querySelectorAll("img")).toHaveLength(0);
   });
 
   it("lists studio features beside the models for that studio", () => {
@@ -221,26 +223,26 @@ describe("top nav", () => {
       renderTopNav(vi.fn(), menusWithImageModels());
       const image = screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement;
       fireEvent.mouseEnter(image);
-      expect(screen.getByRole("link", { name: "Text to image" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Generate Image" })).toBeInTheDocument();
 
       const header = screen.getByRole("banner");
       fireEvent.mouseLeave(header, { clientX: 8 });
       act(() => vi.advanceTimersByTime(200));
-      expect(screen.queryByRole("link", { name: "Text to image" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Generate Image" })).not.toBeInTheDocument();
 
       fireEvent.mouseEnter(image);
-      expect(screen.getByRole("link", { name: "Text to image" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Generate Image" })).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole("button", { name: "More models" }));
       fireEvent.click(screen.getByRole("button", { name: "Less models" }));
 
       fireEvent.mouseLeave(header, { clientX: 8 });
       act(() => vi.advanceTimersByTime(200));
-      expect(screen.getByRole("link", { name: "Text to image" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Generate Image" })).toBeInTheDocument();
 
       fireEvent.mouseLeave(header, { clientX: 0 });
       act(() => vi.advanceTimersByTime(200));
-      expect(screen.queryByRole("link", { name: "Text to image" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Generate Image" })).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }
@@ -273,14 +275,14 @@ describe("top nav", () => {
 
       fireEvent.mouseLeave(header, { clientX: 100 });
       act(() => vi.advanceTimersByTime(200));
-      expect(screen.queryByRole("link", { name: "Text to image" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Generate Image" })).not.toBeInTheDocument();
 
       fireEvent.mouseEnter(image);
       fireEvent.click(screen.getByRole("button", { name: "More models" }));
       fireEvent.click(screen.getByRole("button", { name: "Less models" }));
       fireEvent.mouseLeave(header, { clientX: 150 });
       act(() => vi.advanceTimersByTime(200));
-      expect(screen.getByRole("link", { name: "Text to image" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Generate Image" })).toBeInTheDocument();
     } finally {
       vi.restoreAllMocks();
       vi.useRealTimers();
@@ -369,12 +371,12 @@ describe("top nav", () => {
   it("cross-fades to the next menu in place, one menu at a time", () => {
     renderTopNav();
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
-    expect(screen.getByRole("link", { name: "Text to image" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Generate Image" })).toBeInTheDocument();
 
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Video" }).parentElement as HTMLElement);
 
-    expect(screen.getByRole("link", { name: "Create Video" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Text to image" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Generate Video" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Generate Image" })).not.toBeInTheDocument();
   });
 
   it("hands the mobile menu button back to the shell", async () => {

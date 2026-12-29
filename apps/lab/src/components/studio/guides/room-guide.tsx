@@ -1,5 +1,6 @@
 import furnishedRoom from "~/public/studio/guides/orbital-furnished.webp";
 import { useImageGuide } from "./use-image-guide";
+import { MENU_ASSET_TILT } from "./guide-constants";
 import Image from "next/image";
 import { motion, useMotionValue, animate } from "motion/react";
 import { useRef, useState } from "react";
@@ -18,6 +19,9 @@ const details = [
   },
 ] as const;
 const root = "/studio/guides/";
+const thumbnailTilts = ["-12deg", "8deg", "-8deg", "12deg"] as const;
+const previewDetails = details.filter(({ id }) => id !== "pod");
+const roomThumbnail = (id: string) => root + "menu-" + id + ".webp";
 const shift = (point: number) => 50 - Math.max(25, Math.min(75, point));
 
 export function RoomGuide() {
@@ -95,7 +99,7 @@ export function RoomGuide() {
         </button>
         {moving && <Pickup moving={moving} index={Math.floor(frame / 2)} />}
       </div>
-      <div className="mt-3 grid grid-cols-4 gap-1.5 sm:gap-3">
+      <div className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-3">
         {details.map(({ id, label }, index) => {
           const on = selected.includes(id);
           return (
@@ -171,13 +175,14 @@ export function RoomGuide() {
                   }}
                 >
                   <Image
-                    width={300}
-                    height={180}
+                    width={320}
+                    height={256}
                     unoptimized
                     draggable={false}
                     alt=""
-                    className="pointer-events-none h-16 w-full rounded-lg bg-surface-hover object-contain p-1.5 motion-safe:transition-opacity @sm:h-24"
-                    src={root + id + ".webp"}
+                    style={{ rotate: thumbnailTilts[index] }}
+                    className="pointer-events-none aspect-5/4 w-full rounded-lg object-cover"
+                    src={roomThumbnail(id)}
                   />
                   {on && (
                     <CheckIcon
@@ -202,7 +207,7 @@ export function RoomGuide() {
                 type="button"
                 aria-label={"Zoom " + label}
                 aria-pressed={zoom === index}
-                className="mx-auto mt-1.5 grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground aria-pressed:text-foreground disabled:invisible"
+                className="mx-auto mt-3 grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground aria-pressed:text-foreground disabled:invisible"
                 aria-hidden={!on}
                 disabled={!on || dragging === id}
                 onClick={() => setZoom(zoom === index ? null : index)}
@@ -219,19 +224,23 @@ export function RoomGuide() {
 
 type Detail = (typeof details)[number];
 
+const previewOffset = (index: number) => (index === 1 ? "3cqw" : index === 2 ? "1cqw" : "2cqw");
+
 function Pickup({ moving, index, mini = false }: { moving: Detail; index: number; mini?: boolean }) {
+  const origin = ((index + 0.5) * 100) / (mini ? previewDetails.length : details.length);
   return (
     <span
       key={moving.id}
+      data-mini={mini || undefined}
       aria-hidden="true"
-      className="pointer-events-none absolute z-2 w-[18%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:2.75rem] @sm:[--pickup-offset:3.75rem]"
+      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[28%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.775rem)] sm:[--pickup-offset:calc(10cqw+0.55rem)]"
       style={
         {
-          left: index * 25 + 12.5 + "%",
-          top: mini ? "106%" : "calc(100% + var(--pickup-offset))",
-          "--drop-x": moving.x - (index * 25 + 12.5) + "cqw",
+          left: origin + "%",
+          top: mini ? "calc(87% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
+          "--drop-x": moving.x - origin + "cqw",
           "--drop-y": mini
-            ? (moving.y - 106) * 0.5625 + "cqw"
+            ? "calc(" + (moving.y * 0.5625 - 52.2) + "cqw - " + previewOffset(index) + ")"
             : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
         } as React.CSSProperties
       }
@@ -242,7 +251,7 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
         unoptimized
         alt=""
         src={root + moving.id + ".webp"}
-        className="aspect-5/3 w-full object-contain drop-shadow-lg"
+        className={"aspect-5/3 w-full object-contain drop-shadow-lg"}
       />
     </span>
   );
@@ -294,14 +303,32 @@ const roomInterval = { first: 100, repeat: 1200 };
 
 export function RoomPreview() {
   const [ready, setReady] = useState(false);
-  const { stage, frame, reduced } = useImageGuide(details.length * 2 + 1, roomInterval, ready, false);
-  const index = reduced ? details.length : Math.floor(frame / 2);
+  const { stage, frame, reduced } = useImageGuide(previewDetails.length * 2 + 1, roomInterval, ready, false);
+  const index = reduced ? previewDetails.length : Math.floor(frame / 2);
 
-  const moving = frame % 2 ? details[index] : null;
-  const selected = details.slice(0, index).map((item) => item.id);
+  const moving = frame % 2 ? previewDetails[index] : null;
+  const selected = ["pod", ...previewDetails.slice(0, index).map((item) => item.id)];
   return (
-    <section ref={stage} className="@container absolute inset-y-0 left-1/2 aspect-video -translate-x-1/2">
-      <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
+    <section ref={stage} className="@container relative size-full">
+      <div className="absolute inset-x-0 top-0 h-[79%] overflow-hidden rounded-2xl">
+        <div className="relative aspect-video w-full">
+          <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
+        </div>
+      </div>
+      <div className="absolute inset-x-0 top-[87%] grid -translate-y-1/2 grid-cols-3 drop-shadow-lg">
+        {previewDetails.map(({ id }, index) => (
+          <Image
+            key={id}
+            style={{ translate: "0 " + previewOffset(index) }}
+            src={roomThumbnail(id)}
+            width={320}
+            height={256}
+            unoptimized
+            alt=""
+            className={`justify-self-center aspect-[11/6] w-[92%] rounded-md object-cover shadow-lg shadow-black/60 ${MENU_ASSET_TILT}`}
+          />
+        ))}
+      </div>
       {moving && <Pickup mini moving={moving} index={index} />}
     </section>
   );

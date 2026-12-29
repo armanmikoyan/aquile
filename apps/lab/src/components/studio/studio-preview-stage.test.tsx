@@ -28,7 +28,7 @@ function studio(overrides: Partial<StudioState> = {}) {
     isVideo: true,
     mode: "video",
     task: "text_to_video",
-    taskLabel: "Create Video",
+    taskLabel: "Generate Video",
     ...overrides,
   } as unknown as StudioState;
 }
@@ -164,6 +164,6 @@ describe("StudioPreviewStage", () => {
   it("shows the guide when there is no active take", () => {
     render(<StudioPreviewStage studio={studio({ active: null, activeRender: null })} />);
 
-    expect(screen.getByText("Create Video")).toBeInTheDocument();
+    expect(screen.getByText("Generate Video")).toBeInTheDocument();
   });
 });

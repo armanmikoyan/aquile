@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { useVideoPlayer } from "@/components/video-player/hooks";
+import { MENU_ASSET_TILT } from "./guide-constants";
 
 const references = [
   ["violet", "Fighter in blue"],
@@ -17,7 +18,7 @@ export function CreateVideoPreview() {
   return (
     <div className="relative size-full">
       <video
-        className="absolute inset-x-0 top-0 h-[88%] w-full rounded-2xl object-cover"
+        className="absolute inset-x-0 top-0 h-[79%] w-full rounded-2xl object-cover"
         muted
         loop
         playsInline
@@ -26,7 +27,7 @@ export function CreateVideoPreview() {
         poster="/studio/guides/bridge-strike.webp"
         src="/studio/guides/bridge-duel.mp4"
       />
-      <div className="absolute inset-x-[2%] top-[90%] grid -translate-y-1/2 grid-cols-3 gap-[2.75%] drop-shadow-lg">
+      <div className="absolute inset-x-[2%] top-[85%] grid -translate-y-1/2 grid-cols-3 gap-[2.75%] drop-shadow-lg">
         {references.map(([id]) => (
           <Image
             key={id}
@@ -35,7 +36,7 @@ export function CreateVideoPreview() {
             height={60}
             unoptimized
             alt=""
-            className="pointer-events-auto aspect-[5/3] w-full translate-y-[29%] rounded-md bg-media-foreground object-cover p-px first:-rotate-5 nth-2:rotate-3 last:-rotate-3 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className={`aspect-[11/6] w-full rounded-md object-cover shadow-lg shadow-black/60 ${MENU_ASSET_TILT}`}
           />
         ))}
       </div>
@@ -76,17 +77,17 @@ export function CreateVideoGuide({ title }: { title: string }) {
             type="button"
             aria-label={stopped ? "Play video" : "Pause video"}
             onClick={() => setPaused(!stopped)}
-            className="absolute right-2 bottom-2 grid size-9 cursor-pointer place-items-center rounded-lg bg-black/50 text-white hover:bg-black/70 focus-visible:outline-brand"
+            className="absolute right-2 top-2 grid size-9 cursor-pointer place-items-center rounded-lg bg-black/50 text-white hover:bg-black/70 focus-visible:outline-brand"
           >
             <Control aria-hidden weight="fill" className="size-4" />
           </button>
         )}
       </div>
-      <div className="mt-4 grid w-full max-w-lg grid-cols-3 px-3 pb-6 lg:mt-5 lg:max-w-[clamp(32rem,72dvh,46rem)] lg:pb-10">
+      <div className="mt-4 grid w-full max-w-lg grid-cols-3 gap-x-[5%] px-3 pb-6 lg:mt-5 lg:max-w-[clamp(32rem,72dvh,46rem)] lg:pb-10">
         {references.map(([id, alt]) => (
           <figure
             key={id}
-            className="min-w-0 first:translate-x-[6%] first:translate-y-[4%] first:-rotate-9 nth-2:z-10 nth-2:translate-y-[14%] nth-2:rotate-4 last:-translate-x-[5%] last:-rotate-3"
+            className="min-w-0 first:translate-y-[4%] first:-rotate-9 nth-2:z-10 nth-2:translate-y-[14%] nth-2:rotate-4 last:-rotate-3"
           >
             <Image
               src={`/studio/guides/bridge-${id}.webp`}

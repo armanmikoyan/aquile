@@ -122,13 +122,13 @@ describe("studio", () => {
     await renderStudio("video");
 
     const group = screen.getByRole("group", { name: "Video Studio" });
-    const trigger = within(group).getByRole("button", { name: "Create Video" });
+    const trigger = within(group).getByRole("button", { name: "Generate Video" });
     expect(trigger).toHaveAttribute("aria-haspopup", "menu");
 
     await userEvent.click(trigger);
 
     const menu = await screen.findByRole("menu");
-    expect(within(menu).getByRole("menuitemradio", { name: "Create Video" })).toHaveAttribute("aria-checked", "true");
+    expect(within(menu).getByRole("menuitemradio", { name: "Generate Video" })).toHaveAttribute("aria-checked", "true");
     expect(within(menu).getByRole("menuitemradio", { name: "Edit Video" })).toBeEnabled();
     expect(group.querySelector('[data-slot="tab-indicator"]')).toBeNull();
   });
@@ -165,7 +165,7 @@ describe("studio", () => {
 
     await waitFor(() =>
       expect(
-        within(screen.getByRole("group", { name: "Image Studio" })).getByRole("button", { name: "Image to image" }),
+        within(screen.getByRole("group", { name: "Image Studio" })).getByRole("button", { name: "Edit Image" }),
       ).toBeInTheDocument(),
     );
     expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
@@ -176,11 +176,11 @@ describe("studio", () => {
   it("switches to a compatible model when choosing a task the current model cannot perform", async () => {
     await renderStudio("image", imageTaskModels());
 
-    await selectTask("Image to image");
+    await selectTask("Edit Image");
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument());
     expect(
-      within(screen.getByRole("group", { name: "Image Studio" })).getByRole("button", { name: "Image to image" }),
+      within(screen.getByRole("group", { name: "Image Studio" })).getByRole("button", { name: "Edit Image" }),
     ).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Aquile Image 2" }));
@@ -192,7 +192,7 @@ describe("studio", () => {
     }
     expect(within(dialog).getByRole("button", { name: /Aquile Image 2/ })).toBeEnabled();
     await userEvent.hover(unavailableRows[0]);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("This model can't perform Image to image.");
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("This model can't perform Edit Image.");
   });
 
   it("hides aspect and resolution dropdowns when the model has no options", async () => {
@@ -256,7 +256,7 @@ describe("studio", () => {
 
     await waitFor(() =>
       expect(
-        within(screen.getByRole("group", { name: "Image Studio" })).getByRole("button", { name: "Image to image" }),
+        within(screen.getByRole("group", { name: "Image Studio" })).getByRole("button", { name: "Edit Image" }),
       ).toBeInTheDocument(),
     );
     expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
@@ -269,11 +269,11 @@ describe("studio", () => {
     await renderStudio("video");
 
     const group = screen.getByRole("group", { name: "Video Studio" });
-    expect(within(group).getByRole("button", { name: "Create Video" })).toHaveAttribute("aria-haspopup", "menu");
+    expect(within(group).getByRole("button", { name: "Generate Video" })).toHaveAttribute("aria-haspopup", "menu");
     await userEvent.click(within(group).getByRole("button"));
 
     const menu = await screen.findByRole("menu");
-    expect(within(menu).getByRole("menuitemradio", { name: "Create Video" })).toHaveAttribute("aria-checked", "true");
+    expect(within(menu).getByRole("menuitemradio", { name: "Generate Video" })).toHaveAttribute("aria-checked", "true");
     expect(within(menu).getByRole("menuitemradio", { name: "Edit Video" })).toBeInTheDocument();
     for (const name of ["First & Last Frame", "Reference Image", "Image to Video"]) {
       expect(within(menu).queryByRole("menuitemradio", { name })).not.toBeInTheDocument();
@@ -317,7 +317,7 @@ describe("studio", () => {
   it("updates the task query param when switching studio tabs", async () => {
     await renderStudio("image", imageTaskModels());
 
-    await selectTask("Image to image");
+    await selectTask("Edit Image");
 
     await waitFor(() => expect(window.location.search).toBe("?task=image_to_image&model=aquile-image-2"));
   });
@@ -461,9 +461,7 @@ describe("studio", () => {
   it("explains the selected task until a take is chosen", async () => {
     await renderStudio("video");
 
-    expect(
-      screen.getByText("Describe a shot, add reference images, or set the first and last frames."),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Describe the scene and motion in your prompt/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Play preview" })).not.toBeInTheDocument();
 
     await selectTask("Edit Video");
@@ -472,9 +470,7 @@ describe("studio", () => {
     expect(screen.getByText("Choose a clip")).toBeInTheDocument();
     expect(screen.getByText("Describe the edit")).toBeInTheDocument();
     expect(screen.queryByText("Describe the shot")).not.toBeInTheDocument();
-    expect(
-      screen.queryByText("Describe a shot, add reference images, or set the first and last frames."),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Describe the scene and motion in your prompt/)).not.toBeInTheDocument();
   });
 
   it("uses guide clips that match the task's steps", async () => {
@@ -501,9 +497,7 @@ describe("studio", () => {
     expect(tablist.querySelectorAll('[data-slot="tab-indicator"]')).toHaveLength(1);
     expect(tablist.querySelector('[data-slot="tab-indicator"]')).toHaveClass("bg-surface-hover");
     expect(screen.queryByRole("tab", { name: /Output/ })).not.toBeInTheDocument();
-    expect(
-      screen.getByText("Describe a shot, add reference images, or set the first and last frames."),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Describe the scene and motion in your prompt/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
 
@@ -513,9 +507,7 @@ describe("studio", () => {
     expect(tablist.querySelectorAll('[data-slot="tab-indicator"]')).toHaveLength(1);
     expect(await screen.findByText("Nothing rendered yet")).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /Output/ })).not.toBeInTheDocument();
-    expect(
-      screen.queryByText("Describe a shot, add reference images, or set the first and last frames."),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Describe the scene and motion in your prompt/)).not.toBeInTheDocument();
   });
 
   it("returns from empty generations to the draft without submitting", async () => {

@@ -8,8 +8,8 @@ import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
 import { NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
 import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
 import { studioTaskFor } from "../studio-selection";
-import { createVideoSlots } from "../utils";
-import { GENERATION_MODES, STUDIO_TASKS, TASK_ROLES } from "../constants";
+import { createVideoSlots, inputSlotsForTask } from "../utils";
+import { GENERATION_MODES, STUDIO_TASKS } from "../constants";
 import {
   aspectRatioAtom,
   attachmentAtom,
@@ -75,7 +75,8 @@ export function useLoginDraft(destination: GenerationMode | "home", models: read
     const task = STUDIO_TASKS[mode].find((tab) => tab.task === tool && caps.tasks.includes(tab.task))?.task;
     if (!task) return;
     store.set(taskAtom, task);
-    const roles = task === "text_to_video" ? createVideoSlots(model, []).map((slot) => slot.role) : TASK_ROLES[task];
+    const slots = task === "text_to_video" ? createVideoSlots(model, []) : inputSlotsForTask(model, task);
+    const roles = slots.map((slot) => slot.role);
     if (Array.isArray(saved.inputs)) {
       store.set(
         inputsAtom,

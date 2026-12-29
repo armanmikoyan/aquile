@@ -8,26 +8,28 @@ import type { MediaItem } from "@/lib/media/types";
 import type { MegaMenuPreviewsProps } from "./types";
 
 const ACTION_LABEL: Record<MediaItem["kind"], string> = {
-  image: "Create image",
-  video: "Create video",
+  image: "Generate Image",
+  video: "Generate Video",
   audio: "Create audio",
 };
 
 export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMenuPreviewsProps) {
-  const cards = features.flatMap(({ href, name, preview }) => (preview ? [{ href, name, preview }] : []));
+  const cards = features.flatMap(({ href, name, preview }) =>
+    preview ? [{ href, name, preview, hasAssets: preview === "text_to_video" || preview === "image_to_image" }] : [],
+  );
   if (cards.length) {
     return (
-      <div className="grid auto-cols-fr grid-flow-col gap-3 p-2">
-        {cards.map(({ href, name, preview }, index) => (
+      <div className="flex gap-3 p-2">
+        {cards.map(({ href, name, preview, hasAssets }, index) => (
           <Link
             key={href}
             href={href}
             onClick={onClose}
             aria-label={"Open " + name + " preview"}
-            className="group block min-w-0"
+            className="group block min-w-0 flex-1"
           >
             <div
-              className={`relative mega-preview-media rounded-2xl transition-[scale] duration-300 ease-out motion-safe:group-hover:scale-[1.03] ${preview === "text_to_video" ? "overflow-visible" : "overflow-hidden bg-surface-inset"}`}
+              className={`relative mega-preview-media rounded-2xl transition-[scale] duration-300 ease-out motion-safe:group-hover:scale-[1.03] ${hasAssets ? "overflow-visible" : "overflow-hidden bg-surface-inset"}`}
             >
               {active && (
                 <div aria-hidden="true" className="@container pointer-events-none absolute inset-0">
@@ -48,7 +50,7 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
                 </div>
               )}
             </div>
-            <p className="mt-6 truncate px-0.5 text-center text-sm font-medium text-foreground">{name}</p>
+            <p className="mt-5 truncate px-0.5 text-center text-sm font-medium text-foreground">{name}</p>
           </Link>
         ))}
       </div>

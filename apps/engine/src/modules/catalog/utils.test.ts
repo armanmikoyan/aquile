@@ -370,11 +370,13 @@ describe("catalog input validation", () => {
     },
   };
 
-  it("separates clip-only edits from verified character swaps", () => {
+  it("allows optional edit references on verified models and requires them for character swaps", () => {
     const editor = { ...slotted, provider: "runware", providerModelKey: "bytedance:seedance@2.6" };
     const clip = { role: "source_video", kind: "video" } as const;
     const image = { role: "reference_image", kind: "image" } as const;
-    expect(validateModelInputs(editor, "video_to_video", [clip, image])).toMatchObject({ code: "unsupported_input" });
+    expect(validateModelInputs(editor, "video_to_video", [clip, image])).toEqual({ ok: true });
+    expect(validateModelInputs(editor, "video_to_video", [image])).toMatchObject({ code: "missing_input" });
+    expect(validateModelInputs(slotted, "video_to_video", [clip, image])).toMatchObject({ code: "unsupported_input" });
     expect(validateModelInputs(editor, "character_swap", [clip, image])).toEqual({ ok: true });
     expect(validateModelInputs(editor, "character_swap", [clip])).toMatchObject({ code: "missing_input" });
     expect(validateModelInputs(editor, "video_to_video", [clip])).toEqual({ ok: true });
