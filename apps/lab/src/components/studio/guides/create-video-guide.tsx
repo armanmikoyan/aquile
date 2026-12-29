@@ -76,17 +76,17 @@ export function CreateVideoGuide({ title }: { title: string }) {
             type="button"
             aria-label={stopped ? "Play video" : "Pause video"}
             onClick={() => setPaused(!stopped)}
-            className="absolute right-2 bottom-2 grid size-9 cursor-pointer place-items-center rounded-lg bg-black/50 text-white hover:bg-black/70 focus-visible:outline-brand"
+            className="absolute right-2 top-2 grid size-9 cursor-pointer place-items-center rounded-lg bg-black/50 text-white hover:bg-black/70 focus-visible:outline-brand"
           >
             <Control aria-hidden weight="fill" className="size-4" />
           </button>
         )}
       </div>
-      <div className="mt-4 grid w-full max-w-lg grid-cols-3 px-3 pb-6 lg:mt-5 lg:max-w-[clamp(32rem,72dvh,46rem)] lg:pb-10">
+      <div className="mt-4 grid w-full max-w-lg grid-cols-3 gap-x-[5%] px-3 pb-6 lg:mt-5 lg:max-w-[clamp(32rem,72dvh,46rem)] lg:pb-10">
         {references.map(([id, alt]) => (
           <figure
             key={id}
-            className="min-w-0 first:translate-x-[6%] first:translate-y-[4%] first:-rotate-9 nth-2:z-10 nth-2:translate-y-[14%] nth-2:rotate-4 last:-translate-x-[5%] last:-rotate-3"
+            className="min-w-0 first:translate-y-[4%] first:-rotate-9 nth-2:z-10 nth-2:translate-y-[14%] nth-2:rotate-4 last:-rotate-3"
           >
             <Image
               src={`/studio/guides/bridge-${id}.webp`}
