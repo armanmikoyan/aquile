@@ -56,7 +56,7 @@ export function taskForAttachment(model: ModelOption, mode: GenerationMode, kind
   )?.task;
 }
 
-/** References and frame guides are separate engine requests, never mixed. */
+/** All image controls offered by Create Video. Only the active group is used for generation. */
 export function createVideoSlots(model: ModelOption, inputs: readonly GenerationInputRef[]): InputSlot[] {
   const supported = (task: GenerationTask) =>
     supportsModelTask(model, task) ? inputSlotsForTask(model, task).filter((slot) => slot.max > 0) : [];
@@ -68,12 +68,12 @@ export function createVideoSlots(model: ModelOption, inputs: readonly Generation
   const hasFirst = frames.length > 0 && inputs.some((input) => input.role === "first_frame");
   const hasLast = hasPair && inputs.some((input) => input.role === "last_frame");
 
-  if (refs.length && inputs.some((input) => input.role === "reference_image")) {
-    return refs.map((slot) => (slot.min > 1 ? slot : { ...slot, min: 0 }));
-  }
-  // An ending always needs a start. A start alone only needs an ending on pair-only models.
-  if (hasLast || (hasFirst && !first.length)) return pair;
-  return (hasFirst ? frames : [...refs, ...frames]).map((slot) => ({ ...slot, min: 0 }));
+  const hasReference = inputs.some((input) => input.role === "reference_image");
+  const needsPair = hasLast || (hasFirst && !first.length);
+  return [
+    ...refs.map((slot) => (hasReference && slot.min > 1 ? slot : { ...slot, min: 0 })),
+    ...(needsPair ? pair : frames.map((slot) => ({ ...slot, min: 0 }))),
+  ];
 }
 
 export function resolveGenerationTask(tab: GenerationTask, inputs: readonly { role: string }[]): GenerationTask {

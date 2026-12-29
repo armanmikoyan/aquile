@@ -119,11 +119,7 @@ export function InputSlotRow({
           <AssetThumb key={asset.id} asset={asset} onRemove={() => studio.removeInput(asset.id)} />
         ))}
       </div>
-      {compact && (
-        <p className="mt-1 text-center text-2xs text-muted-foreground">
-          {slot.role === "reference_image" ? "References" : label}
-        </p>
-      )}
+      {compact && <p className="mt-1 text-center text-2xs text-muted-foreground">{label}</p>}
     </div>
   );
 }

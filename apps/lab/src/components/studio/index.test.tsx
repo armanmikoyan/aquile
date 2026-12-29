@@ -431,9 +431,15 @@ describe("studio", () => {
     for (const ratio of ratios) expect(within(menu).getByText(ratio)).toBeInTheDocument();
   });
 
-  it("shows optional reference images and frames together in Create Video", async () => {
+  it("switches between references and frames without requiring images", async () => {
     await renderStudio("video");
-    for (const name of ["Reference images", "First frame", "Last frame"]) {
+    expect(screen.getByRole("tab", { name: "References" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("button", { name: "Add reference: Reference images" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Add reference: First frame" })).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: "Frames" }));
+    expect(screen.getByRole("tab", { name: "Frames" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("button", { name: "Add reference: Reference images" })).toBeNull();
+    for (const name of ["First frame", "Last frame"]) {
       expect(screen.getByRole("button", { name: "Add reference: " + name })).toBeVisible();
     }
     expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveAttribute("aria-required", "true");
@@ -445,6 +451,7 @@ describe("studio", () => {
     await renderStudio("video", [
       { ...model, capabilities: { ...model.capabilities, tasks: ["text_to_video", "image_to_video"] } },
     ]);
+    expect(screen.queryByRole("tablist", { name: "Video image inputs" })).toBeNull();
     expect(screen.getByRole("button", { name: "Add reference: First frame" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Add reference: Last frame" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Add reference: Reference images" })).toBeNull();

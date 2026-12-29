@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { StudioFieldBadge } from "../studio-field-badge";
 import { STUDIO_COPY } from "../constants";
 import type { StudioScopedProps } from "../types";
@@ -33,10 +34,26 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
           </div>
         </div>
       )}
+      {studio.videoInputMode && (
+        <SegmentedTabs
+          ariaLabel="Video image inputs"
+          fullWidth
+          className="mb-3"
+          value={studio.videoInputMode}
+          options={[
+            { value: "references", label: "References" },
+            { value: "frames", label: "Frames" },
+          ]}
+          onValueChange={(mode) => {
+            setOpenRole(null);
+            studio.setVideoInputMode(mode);
+          }}
+        />
+      )}
       {frames && (
         <div className="mb-2 flex items-center justify-between gap-2">
           <p className="text-label font-medium text-foreground">
-            {required ? (required.role === "first_frame" ? "Add a first frame" : "Add a last frame") : "Images"}
+            {required ? (required.role === "first_frame" ? "Add a first frame" : "Add a last frame") : "Video frames"}
           </p>
           <StudioFieldBadge
             required={!!required}

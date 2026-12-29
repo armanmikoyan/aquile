@@ -8,7 +8,8 @@ import { useStudioMedia } from "./use-studio-media";
 
 import type { MediaItem } from "@/lib/media/types";
 import type { StudioRender, StudioSubmission, StudioWorkspaceProps, StudioValidation } from "../types";
-import { useStudioInputs } from "./use-studio-inputs";
+import type { GenerationInputRef } from "@/lib/generations/types";
+import { useStudioInputs, type VideoInputMode } from "./use-studio-inputs";
 import type { GenerationTask, StudioTake } from "@/lib/catalog/types";
 import { MAX_ACTIVE_RENDERS, STUDIO_COPY, STUDIO_TASKS, TASK_FIELDS } from "../constants";
 import { readStudioBalance, revalidateUserMedia, submitGeneration } from "../actions";
@@ -87,6 +88,8 @@ export function useStudio({
   const ratios = caps.aspectRatiosByResolution?.[safeResolution] ?? caps.aspectRatios;
 
   const setInputs = useSetAtom(inputsAtom);
+  // Only the visible tab belongs to the shared generation draft.
+  const [videoChoice, setVideoChoice] = useState<{ mode: VideoInputMode; inactive: GenerationInputRef[] }>();
   const [consent, setConsent] = useSharedState(consentAtom);
   const [submission, setSubmission] = useState<StudioSubmission>({ status: "idle" });
   const [validation, setValidation] = useState<StudioValidation>({
@@ -130,6 +133,7 @@ export function useStudio({
       if (next === "character_swap") setPrompt(scenePrompt("video"));
       else if (sceneId || task === "character_swap") setPrompt("");
       setTaskValue(next);
+      setVideoChoice(undefined);
       setInputs((current) => (keepClip ? current.filter((input) => input.role === "source_video") : []));
       setConsent(false);
       setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
@@ -198,13 +202,21 @@ export function useStudio({
     [activeModels, resolvedTask, resolution, setModel],
   );
 
-  const { inputs, addInput, removeInput, taskSlots } = useStudioInputs(
+  const { inputs, addInput, removeInput, taskSlots, videoInputMode } = useStudioInputs(
     selectedModel,
     resolvedTask,
     presets,
     media,
     sceneId,
+    videoChoice?.mode,
   );
+  function setVideoInputMode(mode: VideoInputMode) {
+    if (!videoInputMode || mode === videoInputMode) return;
+    // A model with only one input group may have changed the active group.
+    setInputs(videoChoice?.mode === videoInputMode ? videoChoice.inactive : []);
+    setVideoChoice({ mode, inactive: inputs });
+    setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
+  }
   const effectiveTask = resolvedTask ? resolveGenerationTask(resolvedTask, inputs) : null;
   const sourceEdit =
     (effectiveTask === "video_to_video" || effectiveTask === "character_swap") && caps.videoEditReferences === "source";
@@ -279,6 +291,7 @@ export function useStudio({
       setResolution(render.settings.resolution);
       if (render.settings.durationSeconds !== null) setDuration(render.settings.durationSeconds);
       setAudio(render.settings.audio);
+      setVideoChoice(undefined);
       setInputs(render.inputs);
       setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
       setActiveId("");
@@ -413,6 +426,7 @@ export function useStudio({
         setActiveRenderId((current) => (current === localId ? accepted.id : current));
         if (!sceneId && store.get(studioDraftAtom) === draft) {
           setPrompt("");
+          setVideoChoice(undefined);
           setInputs([]);
           setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
         }
@@ -499,6 +513,8 @@ export function useStudio({
     setOutputFormat,
     setTask,
     taskTabs,
+    videoInputMode,
+    setVideoInputMode,
     taskSlots,
     taskFields,
     promptRequired,
