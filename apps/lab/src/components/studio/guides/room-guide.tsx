@@ -222,7 +222,7 @@ export function RoomGuide() {
 
 type Detail = (typeof details)[number];
 
-const previewOffset = (index: number) => (index === 1 || index === 2 ? "2.5cqw" : "0px");
+const previewOffset = (index: number) => (index === 2 ? "2.5cqw" : "0px");
 
 function Pickup({ moving, index, mini = false }: { moving: Detail; index: number; mini?: boolean }) {
   return (
