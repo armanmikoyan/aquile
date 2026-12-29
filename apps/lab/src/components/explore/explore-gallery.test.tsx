@@ -48,7 +48,7 @@ const catalogue = Array.from({ length: 4 }, (_, copy) =>
 const frames = () => screen.getAllByRole("article");
 
 describe("explore gallery", () => {
-  it("renders one board page without tab totals", () => {
+  it("renders one page without tab totals", () => {
     render(<ExploreGallery items={catalogue} />);
 
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
@@ -114,19 +114,17 @@ describe("explore gallery", () => {
     expect(screen.getByRole("tab", { name: /^Video/ })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("places every frame in a slot of the 12-column board", () => {
+  it("uses the image grid’s column widths for every video", async () => {
     render(<ExploreGallery items={catalogue} />);
-    const tile = frames()[0].parentElement!;
-    const slot = tile.parentElement!;
-    const board = slot.parentElement!;
-
-    expect(board).toHaveClass("grid", "grid-cols-12", "gap-3");
-    expect(board.style.aspectRatio).toBe("12 / 12");
-    expect(board.style.gridTemplateRows).toBe("repeat(12, minmax(0, 1fr))");
-    expect(slot).toHaveClass("col-span-3");
-    // A card gliding to its new slot after a filter change must not be clipped by it.
-    expect(slot).not.toHaveClass("overflow-hidden");
-    expect(frames()[0]).toHaveClass("rounded-xl");
+    const videoGrid = frames()[0].parentElement!.parentElement!;
+    const videoCells = frames().map((frame) => frame.parentElement!);
+    await userEvent.click(screen.getByRole("tab", { name: /^Image/ }));
+    const imageCell = frames()[0].parentElement!;
+    expect(videoGrid.className).toBe(imageCell.parentElement!.className);
+    for (const cell of videoCells) {
+      expect(cell.className).toBe(imageCell.className);
+      expect(cell).toHaveClass("w-(--tile)");
+    }
   });
 
   it("appends a whole page without moving the frames already shown", () => {
@@ -159,7 +157,7 @@ describe("explore gallery", () => {
       expect(assets[item.assetId!].width).toBeGreaterThanOrEqual(3840);
       expect(item.src).toMatch(/\/preview\.mp4$/);
       expect(item.previewSrc).toMatch(/\/preview-wall\.mp4$/);
-      expect(frames()[index].parentElement).toHaveClass("aspect-video");
+      expect(frames()[index].parentElement).toHaveClass("w-(--tile)");
       expect(screen.getByRole("button", { name: `View ${item.title}` })).toBeInTheDocument();
     });
     const first = frames();
@@ -168,6 +166,11 @@ describe("explore gallery", () => {
     });
     const all = frames();
     expect(all).toHaveLength(videos.length);
+    const grid = first[0].parentElement!.parentElement!;
+    all.forEach((frame) => {
+      expect(frame.parentElement!.parentElement).toBe(grid);
+      expect(frame.parentElement).toHaveClass("w-(--tile)");
+    });
     first.forEach((card, index) => expect(all[index]).toBe(card));
   });
 

@@ -145,7 +145,7 @@ describe("top nav", () => {
     const features = menus.find((menu) => menu.key === "video")!.features;
     expect(screen.getAllByRole("link", { name: /^Open .* preview$/ })).toHaveLength(features.length);
     const card = screen.getByRole("link", { name: "Open Generate Video preview" });
-    expect(card.querySelector("video")).toHaveAttribute("src", "/studio/guides/bridge-duel.mp4");
+    expect(card.querySelector("video")).toHaveAttribute("src", "/studio/guides/bridge-duel.mp4?v=original");
     expect(card.querySelectorAll("img")).toHaveLength(3);
     const edit = screen.getByRole("link", { name: "Open Edit Video preview" });
     expect(edit.querySelectorAll("img")).toHaveLength(0);

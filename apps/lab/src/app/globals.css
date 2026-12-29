@@ -569,25 +569,6 @@
   }
 }
 
-@media (width < 64rem) {
-  .explore-board {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: none !important;
-    aspect-ratio: auto !important;
-    gap: var(--spacing-gallery);
-  }
-  .explore-board > * {
-    grid-area: auto;
-    aspect-ratio: 4 / 5;
-    min-width: 0;
-  }
-}
-@media (40rem <= width < 64rem) {
-  .explore-board {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   :is(
     [data-slot="dropdown-menu-content"],

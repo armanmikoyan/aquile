@@ -7,6 +7,8 @@ import { useState } from "react";
 import { useVideoPlayer } from "@/components/video-player/hooks";
 import { MenuAssetRow } from "./menu-asset-row";
 
+const bridgeClip = "/studio/guides/bridge-duel.mp4?v=original";
+
 const references = [
   ["violet", "Fighter in blue"],
   ["gloves", "Violet and gold gloves"],
@@ -25,7 +27,7 @@ export function CreateVideoPreview() {
         autoPlay={!reduced}
         preload="none"
         poster="/studio/guides/bridge-strike.webp"
-        src="/studio/guides/bridge-duel.mp4"
+        src={bridgeClip}
       />
       <MenuAssetRow sources={references.map(([id]) => `/studio/guides/bridge-${id}.webp`)} />
     </div>
@@ -57,7 +59,7 @@ export function CreateVideoGuide({ title }: { title: string }) {
           disablePictureInPicture
           aria-label="Two fighters duel on a stone bridge"
           poster="/studio/guides/bridge-strike.webp"
-          src="/studio/guides/bridge-duel.mp4"
+          src={bridgeClip}
           onError={() => setFailed(true)}
         />
         {!failed && (
