@@ -129,7 +129,7 @@ describe("top nav", () => {
     }
   });
 
-  it("renders the video previews from the hydrated menus", () => {
+  it("matches video cards to available features and shows the compact Create Video guide", () => {
     const menus = menusFromOfferings().map((menu) => ({
       ...menu,
       previews: [testMediaItems[0]],
@@ -142,7 +142,11 @@ describe("top nav", () => {
     );
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Video" }).parentElement as HTMLElement);
 
-    expect(screen.getAllByRole("link", { name: /Motion Clip 01/ })).toHaveLength(1);
+    const features = menus.find((menu) => menu.key === "video")!.features;
+    expect(screen.getAllByRole("link", { name: /^Open .* preview$/ })).toHaveLength(features.length);
+    const card = screen.getByRole("link", { name: "Open Create Video preview" });
+    expect(card.querySelector("video")).toHaveAttribute("src", "/studio/guides/bridge-duel.mp4");
+    expect(card.querySelectorAll("img")).toHaveLength(3);
   });
 
   it("lists studio features beside the models for that studio", () => {
@@ -200,8 +204,8 @@ describe("top nav", () => {
     const preview = screen
       .getAllByRole("link", { name: /Text to Speech/ })
       .find((link) => link.querySelector(".audio-wave-bar"));
-    expect(preview?.parentElement).toHaveClass("grid-cols-2", "gap-4");
-    expect(preview?.firstElementChild).toHaveClass("min-h-26", "grow");
+    expect(preview?.parentElement).toHaveClass("grid-cols-2", "gap-3");
+    expect(preview?.firstElementChild).toHaveClass("mega-preview-media");
     expect(screen.queryByRole("link", { name: /Image to Audio/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Video to Audio/ })).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Create Music/ })[0]).toHaveAttribute(
@@ -369,7 +373,7 @@ describe("top nav", () => {
 
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Video" }).parentElement as HTMLElement);
 
-    expect(screen.getByRole("link", { name: /Create Video/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Create Video" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Text to image" })).not.toBeInTheDocument();
   });
 

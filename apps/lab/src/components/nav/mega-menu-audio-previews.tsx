@@ -40,7 +40,7 @@ export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFea
   if (cards.length === 0) return null;
 
   return (
-    <div className={cn("grid grow gap-4 p-4", COLUMN_CLASSES[cards.length as 1 | 2 | 3 | 4])}>
+    <div className={cn("grid gap-3 p-2", COLUMN_CLASSES[cards.length as 1 | 2 | 3 | 4])}>
       {cards.map((feature, cardIndex) => {
         const Icon = feature.icon;
 
@@ -48,7 +48,7 @@ export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFea
           <Link key={feature.name} href={feature.href} onClick={onClose} className="group flex min-w-0 flex-col">
             <div
               aria-hidden
-              className="flex min-h-26 grow items-center rounded-xl bg-surface-hover px-4 text-brand-secondary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]"
+              className="mega-preview-media flex items-center rounded-2xl bg-surface-hover px-4 text-brand-secondary motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.03]"
             >
               <span className="flex h-8 w-full items-center justify-between overflow-hidden">
                 {Array.from({ length: BAR_COUNT + 1 }, (_, index) =>
@@ -64,7 +64,7 @@ export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFea
                 )}
               </span>
             </div>
-            <p className="mt-2 truncate px-0.5 text-center text-xs font-medium text-foreground">{feature.name}</p>
+            <p className="mt-6 truncate px-0.5 text-center text-sm font-medium text-foreground">{feature.name}</p>
           </Link>
         );
       })}

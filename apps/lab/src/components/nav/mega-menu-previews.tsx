@@ -1,4 +1,6 @@
 import { ImageGuidePreview } from "@/components/studio/guides/studio-image-guide";
+import { CreateVideoPreview } from "@/components/studio/guides/create-video-guide";
+import { GUIDE_CLIPS } from "@/components/studio/guides/guide-constants";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
@@ -15,8 +17,8 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
   const cards = features.flatMap(({ href, name, preview }) => (preview ? [{ href, name, preview }] : []));
   if (cards.length) {
     return (
-      <div className="grid auto-cols-fr grid-flow-col gap-2 p-4">
-        {cards.map(({ href, name, preview }) => (
+      <div className="grid auto-cols-fr grid-flow-col gap-3 p-2">
+        {cards.map(({ href, name, preview }, index) => (
           <Link
             key={href}
             href={href}
@@ -24,14 +26,29 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
             aria-label={"Open " + name + " preview"}
             className="group block min-w-0"
           >
-            <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-surface-inset transition-[scale] duration-300 ease-out motion-safe:group-hover:scale-[1.03]">
+            <div
+              className={`relative mega-preview-media rounded-2xl transition-[scale] duration-300 ease-out motion-safe:group-hover:scale-[1.03] ${preview === "text_to_video" ? "overflow-visible" : "overflow-hidden bg-surface-inset"}`}
+            >
               {active && (
                 <div aria-hidden="true" className="@container pointer-events-none absolute inset-0">
-                  <ImageGuidePreview task={preview} />
+                  {preview === "text_to_video" ? (
+                    <CreateVideoPreview />
+                  ) : preview === "video_to_video" || preview === "character_swap" ? (
+                    <VideoPlayer
+                      src={
+                        previews[index]?.wallSrc ??
+                        previews[index]?.src ??
+                        GUIDE_CLIPS[preview === "video_to_video" ? "prompt" : "references"].src
+                      }
+                      className="absolute inset-0 size-full object-cover"
+                    />
+                  ) : (
+                    <ImageGuidePreview task={preview} />
+                  )}
                 </div>
               )}
             </div>
-            <p className="mt-2 truncate px-0.5 text-center text-xs font-medium text-foreground">{name}</p>
+            <p className="mt-6 truncate px-0.5 text-center text-sm font-medium text-foreground">{name}</p>
           </Link>
         ))}
       </div>

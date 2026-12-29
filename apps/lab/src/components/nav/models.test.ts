@@ -64,6 +64,7 @@ describe("menuFeaturesFromOfferings", () => {
     expect(menuFeaturesFromOfferings(offerings, "video")).toEqual([
       {
         name: "Create Video",
+        preview: "text_to_video",
         description: TASK_GUIDES.text_to_video.body,
         href: "/create/video?task=text_to_video&model=aquile-motion-2",
         icon: "film",

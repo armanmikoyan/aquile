@@ -47,7 +47,12 @@ function featureSeed(mode: GenerationMode, task: StudioTaskTab, modelSlug?: stri
 
   return {
     name: task.label,
-    ...(task.task === "text_to_image" || task.task === "image_to_image" || task.task === "upscale"
+    ...(task.task === "text_to_image" ||
+    task.task === "image_to_image" ||
+    task.task === "upscale" ||
+    task.task === "text_to_video" ||
+    task.task === "video_to_video" ||
+    task.task === "character_swap"
       ? { preview: task.task }
       : {}),
     description: TASK_GUIDES[task.task].body,
