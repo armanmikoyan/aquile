@@ -93,6 +93,6 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   generation_failed: "Generation failed",
 };
 
-export const PANEL_MAX_WIDTH = 760;
+export const PANEL_MAX_WIDTH = 840;
 export const PANEL_GUTTER = 8;
 export const MENU_CLOSE_DELAY_MS = 110;

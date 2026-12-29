@@ -101,7 +101,7 @@ describe("top nav", () => {
 
     fireEvent.mouseEnter(audio);
     const panel = screen.getByRole("banner").querySelector(".menu-enter")?.parentElement as HTMLElement;
-    expect(panel).toHaveStyle({ width: "760px", left: "8px" });
+    expect(panel).toHaveStyle({ width: "840px", left: "8px" });
   });
 
   it("opens the info panel for a tool on hover", () => {
