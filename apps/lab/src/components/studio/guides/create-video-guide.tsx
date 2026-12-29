@@ -62,9 +62,7 @@ export function CreateVideoGuide({ title }: { title: string }) {
               alt={alt}
               className="aspect-square w-full rounded-lg object-cover"
             />
-            <figcaption className="mt-1.5 text-balance text-label leading-snug text-muted-foreground">
-              {prompt}
-            </figcaption>
+            <figcaption className="mt-1.5 text-balance text-sm font-semibold text-foreground">“{prompt}”</figcaption>
           </figure>
         ))}
       </div>
