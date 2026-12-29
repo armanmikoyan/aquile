@@ -235,7 +235,7 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
           top: mini ? "calc(80% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
           "--drop-x": moving.x - (index * 25 + 12.5) + "cqw",
           "--drop-y": mini
-            ? "calc(" + (moving.y * 0.5625 - 56) + "cqw - 24% - " + previewOffset(index) + ")"
+            ? "calc(" + (moving.y * 0.5625 - 52.8) + "cqw - 24% - " + previewOffset(index) + ")"
             : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
         } as React.CSSProperties
       }
