@@ -1,8 +1,8 @@
 "use client";
 
 import { PauseIcon, PlayIcon } from "@phosphor-icons/react/ssr";
-import { useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useState } from "react";
 import { useVideoPlayer } from "@/components/video-player/hooks";
 import { cardTransform } from "./card-transform";
 import { TASK_GUIDES } from "./guide-constants";
@@ -10,7 +10,7 @@ import { TASK_GUIDES } from "./guide-constants";
 const shots = [
   ["strike", "Track two sorcerers trading blows on a misty bridge, their fists trailing violet and gold sparks."],
   ["dodge", "Circle the hooded fighter as he ducks a glowing punch and spins into a counterattack."],
-  ["standoff", "Pull back as the rivals slide apart, revealing a city floating beyond the bridge."],
+  ["standoff", "Pull back as the rivals slide apart and face off under the stone arches."],
 ] as const;
 
 function Shot({ src, paused, onEnd }: { src: string; paused: boolean; onEnd: () => void }) {
@@ -20,11 +20,22 @@ function Shot({ src, paused, onEnd }: { src: string; paused: boolean; onEnd: () 
     const timer = setTimeout(() => setSettled(true), 700);
     return () => clearTimeout(timer);
   }, []);
-  const { videoRef, ready, failed, setFailed } = useVideoPlayer(paused || !settled);
+  const present = useIsPresent();
+  const reduced = useReducedMotion();
+  const [ended, setEnded] = useState(false);
+  const { videoRef, ready, failed, setFailed } = useVideoPlayer(paused || !settled || !present || ended);
+
+  // Let the action settle, then carry the final frame out with the card.
+  useEffect(() => {
+    if (!ended || paused || !present) return;
+    const timer = setTimeout(onEnd, 450);
+    return () => clearTimeout(timer);
+  }, [ended, paused, present, onEnd]);
   if (failed) return null;
 
   return (
-    <video
+    <motion.video
+      exit={{ opacity: 0, transition: reduced ? { duration: 0 } : { delay: 0.35, duration: 0.35 } }}
       ref={videoRef}
       aria-hidden
       className={ready ? "absolute inset-0 size-full" : "absolute inset-0 size-full opacity-0"}
@@ -33,7 +44,7 @@ function Shot({ src, paused, onEnd }: { src: string; paused: boolean; onEnd: () 
       playsInline
       preload="none"
       disablePictureInPicture
-      onEnded={onEnd}
+      onEnded={() => setEnded(true)}
       onError={() => setFailed(true)}
     />
   );
@@ -41,6 +52,7 @@ function Shot({ src, paused, onEnd }: { src: string; paused: boolean; onEnd: () 
 
 export function CreateVideoGuide({ title }: { title: string }) {
   const [tick, setTick] = useState(0);
+  const advance = useCallback(() => setTick((value) => value + 1), []);
   const [paused, setPaused] = useState<boolean>();
   const reduced = useReducedMotion();
   const stopped = paused ?? !!reduced;
@@ -78,11 +90,14 @@ export function CreateVideoGuide({ title }: { title: string }) {
                 className="pointer-events-auto relative col-start-1 row-start-1 aspect-video w-[57%] cursor-pointer overflow-hidden rounded-xl bg-cover bg-center focus-visible:outline-2 focus-visible:outline-brand motion-safe:transition-[transform,filter] motion-safe:duration-700"
                 style={{
                   backgroundImage: `url(${path}.webp)`,
-                  transform: cardTransform((index - tick) * 120, 46),
+                  // A shallow arc keeps the outer edges inside the guide throughout the slide.
+                  transform: `translateX(${side * 32}cqw) ${cardTransform((index - tick) * 120, 8)} scale(${side ? 0.48 : 1})`,
                   filter: side ? "brightness(.65)" : "none",
                 }}
               >
-                {side === 0 && <Shot src={path + ".mp4"} paused={stopped} onEnd={() => setTick(tick + 1)} />}
+                <AnimatePresence>
+                  {side === 0 && <Shot key={tick} src={path + ".mp4"} paused={stopped} onEnd={advance} />}
+                </AnimatePresence>
               </button>
             );
           })}

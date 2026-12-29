@@ -129,23 +129,34 @@ describe("StudioPreviewEmpty", () => {
   });
 
   it("plays only the center shot and follows the clip through the three prompts", () => {
-    const { container } = render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
-    const video = () => container.querySelector("video")!;
-    const example = (number: number) => screen.getByRole("button", { name: `Video example ${number}` });
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
+      const video = () => container.querySelector<HTMLVideoElement>('[aria-pressed="true"] video')!;
+      const example = (number: number) => screen.getByRole("button", { name: `Video example ${number}` });
 
-    expect(screen.getByText("Start creating")).toBeInTheDocument();
-    expect(container.querySelectorAll("video")).toHaveLength(1);
-    expect(video().muted).toBe(true);
-    expect(video().src).toContain("bridge-strike.mp4");
-    expect(screen.getByText(/Track two sorcerers/)).toBeVisible();
-    fireEvent.ended(video());
-    expect(example(2)).toHaveAttribute("aria-pressed", "true");
-    expect(video().src).toContain("bridge-dodge.mp4");
-    expect(screen.getByText(/Circle the hooded fighter/)).toBeVisible();
-    fireEvent.ended(video());
-    expect(screen.getByText(/Pull back as the rivals/)).toBeVisible();
-    fireEvent.ended(video());
-    expect(example(1)).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByText("Start creating")).toBeInTheDocument();
+      expect(container.querySelectorAll("video")).toHaveLength(1);
+      expect(video().muted).toBe(true);
+      expect(video().src).toContain("bridge-strike.mp4");
+      expect(screen.getByText(/Track two sorcerers/)).toBeVisible();
+      fireEvent.ended(video());
+      act(() => vi.advanceTimersByTime(449));
+      expect(example(1)).toHaveAttribute("aria-pressed", "true");
+      act(() => vi.advanceTimersByTime(1));
+      expect(example(1).querySelector("video")).not.toBeNull();
+      expect(example(2)).toHaveAttribute("aria-pressed", "true");
+      expect(video().src).toContain("bridge-dodge.mp4");
+      expect(screen.getByText(/Circle the hooded fighter/)).toBeVisible();
+      fireEvent.ended(video());
+      act(() => vi.advanceTimersByTime(450));
+      expect(screen.getByText(/Pull back as the rivals/)).toBeVisible();
+      fireEvent.ended(video());
+      act(() => vi.advanceTimersByTime(450));
+      expect(example(1)).toHaveAttribute("aria-pressed", "true");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("keeps the video carousel paused when selecting either side shot", () => {
