@@ -26,7 +26,7 @@ export function CreateVideoPreview() {
         poster="/studio/guides/bridge-strike.webp"
         src="/studio/guides/bridge-duel.mp4"
       />
-      <div className="absolute inset-x-[2%] top-[82%] grid -translate-y-1/2 grid-cols-3 gap-[2.75%] drop-shadow-lg">
+      <div className="absolute inset-x-[2%] top-[85%] grid -translate-y-1/2 grid-cols-3 gap-[2.75%] drop-shadow-lg">
         {references.map(([id]) => (
           <Image
             key={id}
