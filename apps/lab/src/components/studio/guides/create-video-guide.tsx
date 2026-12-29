@@ -35,7 +35,7 @@ export function CreateVideoPreview() {
             height={60}
             unoptimized
             alt=""
-            className="pointer-events-auto aspect-[5/3] w-full translate-y-[29%] rounded-md bg-media-foreground object-cover p-px first:-rotate-5 nth-2:rotate-3 last:-rotate-3 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className="pointer-events-auto aspect-[5/3] w-full translate-y-[29%] rounded-md object-cover shadow-md shadow-black/40 hover:z-10 first:-rotate-5 nth-2:rotate-3 last:-rotate-3 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
           />
         ))}
       </div>
