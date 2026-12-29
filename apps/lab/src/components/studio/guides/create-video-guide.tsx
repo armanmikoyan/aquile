@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { useVideoPlayer } from "@/components/video-player/hooks";
-import { MENU_ASSET_ROW, MENU_ASSET_TILT } from "./guide-constants";
+import { MenuAssetRow } from "./menu-asset-row";
 
 const references = [
   ["violet", "Fighter in blue"],
@@ -27,19 +27,7 @@ export function CreateVideoPreview() {
         poster="/studio/guides/bridge-strike.webp"
         src="/studio/guides/bridge-duel.mp4"
       />
-      <div className={MENU_ASSET_ROW}>
-        {references.map(([id]) => (
-          <Image
-            key={id}
-            src={`/studio/guides/bridge-${id}.webp`}
-            width={60}
-            height={60}
-            unoptimized
-            alt=""
-            className={`aspect-[11/6] w-full rounded-md object-cover shadow-lg shadow-black/60 ${MENU_ASSET_TILT}`}
-          />
-        ))}
-      </div>
+      <MenuAssetRow sources={references.map(([id]) => `/studio/guides/bridge-${id}.webp`)} />
     </div>
   );
 }

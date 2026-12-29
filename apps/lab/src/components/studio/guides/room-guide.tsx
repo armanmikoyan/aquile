@@ -1,6 +1,6 @@
 import furnishedRoom from "~/public/studio/guides/orbital-furnished.webp";
 import { useImageGuide } from "./use-image-guide";
-import { MENU_ASSET_ROW, MENU_ASSET_TILT } from "./guide-constants";
+import { MenuAssetRow } from "./menu-asset-row";
 import Image from "next/image";
 import { motion, useMotionValue, animate } from "motion/react";
 import { useRef, useState } from "react";
@@ -313,19 +313,7 @@ export function RoomPreview() {
           <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
         </div>
       </div>
-      <div className={MENU_ASSET_ROW}>
-        {previewDetails.map(({ id }) => (
-          <Image
-            key={id}
-            src={roomThumbnail(id)}
-            width={320}
-            height={256}
-            unoptimized
-            alt=""
-            className={`aspect-[11/6] w-full rounded-md object-cover shadow-lg shadow-black/60 ${MENU_ASSET_TILT}`}
-          />
-        ))}
-      </div>
+      <MenuAssetRow sources={previewDetails.map(({ id }) => roomThumbnail(id))} />
       {moving && <Pickup mini moving={moving} index={index} />}
     </section>
   );
