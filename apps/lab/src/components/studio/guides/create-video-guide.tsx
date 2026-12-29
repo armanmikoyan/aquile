@@ -23,7 +23,8 @@ export function CreateVideoGuide({ title }: { title: string }) {
     <section className="flex flex-1 flex-col items-center justify-center rounded-lg bg-surface px-3 py-4 text-center sm:p-6">
       <h2 className="section-title">{title}</h2>
       <p className="mt-1 max-w-md text-balance text-xs leading-relaxed text-muted-foreground">
-        Add reference images for the fighters and their gloves, then describe how they move.
+        Describe the scene and motion in your prompt. Add reference images to guide the look, or set the first and last
+        frames.
       </p>
       <div className="relative mt-4 aspect-video w-full max-w-lg overflow-hidden rounded-xl">
         <video
