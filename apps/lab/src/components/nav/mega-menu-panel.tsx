@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 import { INSTANT_TRANSITION } from "@/motion/constants";
@@ -53,7 +53,7 @@ function MegaMenuContent({
           {(menu.key === "audio" ? [0, 1] : [0, 1, 2]).map((slot) => (
             <div key={slot} className="flex flex-col">
               <Skeleton className="mega-preview-media rounded-2xl" />
-              <Skeleton className="mx-auto mt-7 mb-1 h-3 w-2/3 rounded" />
+              <Skeleton className="mx-auto mt-4 mb-1 h-3 w-2/3 rounded" />
             </div>
           ))}
         </div>
@@ -85,7 +85,7 @@ function MegaMenuContent({
   );
 }
 
-/* Overlap layers in one grid cell so the tallest menu sets a stable height. */
+/* Only the active menu contributes to the scrollable height. */
 export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: MegaMenuPanelProps) {
   const reduceMotion = useReducedMotion();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -99,6 +99,12 @@ export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: Meg
       if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
     };
   }, []);
+
+  useLayoutEffect(() => {
+    if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+    scrollFrameRef.current = null;
+    if (panelRef.current) panelRef.current.scrollTop = 0;
+  }, [menu.key]);
 
   function handleLess() {
     onHold();
@@ -163,8 +169,8 @@ export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: Meg
               inert={!active}
               className={cn(
                 "mega-layer @container col-start-1 row-start-1 min-w-0",
-                item.key === "audio" && "flex flex-col",
-                active ? "relative opacity-100" : "pointer-events-none opacity-0",
+                item.key === "audio" && "mega-audio",
+                active ? "relative opacity-100" : "pointer-events-none absolute inset-0 overflow-hidden opacity-0",
               )}
             >
               <MegaMenuContent
