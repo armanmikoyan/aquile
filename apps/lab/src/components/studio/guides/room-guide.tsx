@@ -19,6 +19,7 @@ const details = [
 ] as const;
 const root = "/studio/guides/";
 const thumbnailTilts = ["-12deg", "8deg", "-8deg", "12deg"] as const;
+const previewTilts = ["12deg", "-8deg", "8deg", "12deg"] as const;
 const roomThumbnail = (id: string) => root + "menu-" + id + ".webp";
 const shift = (point: number) => 50 - Math.max(25, Math.min(75, point));
 
@@ -316,7 +317,7 @@ export function RoomPreview() {
         {details.map(({ id }, index) => (
           <Image
             key={id}
-            style={{ rotate: thumbnailTilts.at(-1 - index), translate: "0 " + previewOffset(index) }}
+            style={{ rotate: previewTilts[index], translate: "0 " + previewOffset(index) }}
             src={roomThumbnail(id)}
             width={320}
             height={256}
