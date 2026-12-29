@@ -237,7 +237,7 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
           top: mini ? "calc(84% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
           "--drop-x": moving.x - (index * 25 + 12.5) + "cqw",
           "--drop-y": mini
-            ? "calc(" + (moving.y * 0.5625 - 55.44) + "cqw - " + previewOffset(index) + ")"
+            ? "calc(" + (moving.y * 0.5625 - 50.4) + "cqw - " + previewOffset(index) + ")"
             : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
         } as React.CSSProperties
       }
@@ -322,7 +322,7 @@ export function RoomPreview() {
             height={256}
             unoptimized
             alt=""
-            className="justify-self-center aspect-5/3 w-[112%] max-w-none rounded-md object-cover shadow-lg shadow-black/60 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className="justify-self-center aspect-[11/6] w-[112%] max-w-none rounded-md object-cover shadow-lg shadow-black/60 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
           />
         ))}
       </div>
