@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { AUDIO_GUIDE, GUIDE_CLIPS, TASK_GUIDES } from "./guides/guide-constants";
+import { CreateVideoGuide } from "./guides/create-video-guide";
 import { StudioImageGuide } from "./guides/studio-image-guide";
 import type { GenerationTask, GenerationMode } from "@/lib/catalog/types";
 
@@ -42,6 +43,8 @@ export function StudioPreviewEmpty({
 }) {
   const title = taskLabel ?? (mode === "audio" ? "Text to Speech" : "Start creating");
   const Icon = task ? TASK_ICONS[task] : AudioLines;
+
+  if (task === "text_to_video") return <CreateVideoGuide title={title} />;
 
   if (task === "text_to_image" || task === "image_to_image" || task === "upscale")
     return <StudioImageGuide key={task} title={title} task={task} />;

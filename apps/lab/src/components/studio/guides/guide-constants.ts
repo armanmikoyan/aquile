@@ -13,22 +13,14 @@ export type TaskGuide = {
   steps: readonly TaskGuideStep[];
 };
 
-export const TASK_GUIDES: Record<Exclude<GenerationTask, "text_to_image" | "image_to_image" | "upscale">, TaskGuide> & {
-  text_to_image: { body: string };
-  image_to_image: { body: string };
-  upscale: { body: string };
-} = {
+type InteractiveGuide = "text_to_video" | "text_to_image" | "image_to_image" | "upscale";
+
+export const TASK_GUIDES: Record<Exclude<GenerationTask, InteractiveGuide>, TaskGuide> &
+  Record<InteractiveGuide, { body: string }> = {
   text_to_image: { body: "Describe a frame and render a high-resolution still." },
   upscale: { body: "Enhance detail and increase image resolution with AI." },
   image_to_image: { body: "Edit a reference image while keeping its composition." },
-  text_to_video: {
-    body: "Describe a shot and the model generates an original clip.",
-    steps: [
-      { title: "Describe the shot", detail: "Subject, camera, light and motion.", clip: "prompt" },
-      { title: "Add references", detail: "Optional images guide the look.", clip: "references" },
-      { title: "Generate", detail: "Pick a model, length and resolution.", clip: "generate" },
-    ],
-  },
+  text_to_video: { body: "Describe a shot and the model generates an original clip." },
   reference_image: {
     body: "Describe what you want and guide it with reference images.",
     steps: [

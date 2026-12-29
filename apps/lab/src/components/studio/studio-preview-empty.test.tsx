@@ -128,11 +128,26 @@ describe("StudioPreviewEmpty", () => {
     expect(container.querySelector("svg")).toBeInTheDocument();
   });
 
-  it("uses the task guide and a generic title for video without a label", () => {
+  it("shows a single muted Create Video walkthrough with selectable chapters", () => {
     const { container } = render(<StudioPreviewEmpty mode="video" task="text_to_video" />);
 
     expect(screen.getByText("Start creating")).toBeInTheDocument();
-    expect(container.querySelector("svg")).toBeNull();
+    const video = screen.getByLabelText("Create Video walkthrough") as HTMLVideoElement;
+    const button = (name: string) => screen.getByRole("button", { name });
+    expect(container.querySelectorAll("video")).toHaveLength(1);
+    expect(video.muted).toBe(true);
+    expect(video.loop).toBe(true);
+    expect(button("Describe")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Set up"));
+    expect(video.currentTime).toBe(4.5);
+    expect(button("Set up")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Pause walkthrough"));
+    fireEvent.click(button("Result"));
+    expect(video.currentTime).toBe(11.6);
+    expect(button("Play walkthrough")).toBeVisible();
+    fireEvent.click(button("Play walkthrough"));
+    fireEvent.timeUpdate(video, { target: { currentTime: 0.1 } });
+    expect(button("Describe")).toHaveAttribute("aria-pressed", "true");
   });
 
   it("prefers an explicit task label", () => {
