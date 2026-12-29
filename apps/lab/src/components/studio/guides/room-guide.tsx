@@ -313,7 +313,7 @@ export function RoomPreview() {
             height={180}
             unoptimized
             alt=""
-            className="mx-auto aspect-5/3 w-[88%] rounded-md bg-surface-hover object-contain p-1 ring-1 ring-white/25 odd:-rotate-5 even:rotate-3"
+            className="mx-auto aspect-5/3 w-[88%] rounded-md bg-white object-contain p-1 ring-1 ring-white/25 odd:-rotate-5 even:rotate-3"
           />
         ))}
       </div>
