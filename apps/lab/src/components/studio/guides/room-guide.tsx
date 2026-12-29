@@ -316,7 +316,7 @@ export function RoomPreview() {
         {details.map(({ id }, index) => (
           <Image
             key={id}
-            style={{ rotate: thumbnailTilts[index], translate: "0 " + previewOffset(index) }}
+            style={{ rotate: thumbnailTilts.at(-1 - index), translate: "0 " + previewOffset(index) }}
             src={roomThumbnail(id)}
             width={320}
             height={256}
