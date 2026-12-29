@@ -56,7 +56,7 @@ export function taskForAttachment(model: ModelOption, mode: GenerationMode, kind
   )?.task;
 }
 
-/** All image controls offered by Create Video. Only the active group is used for generation. */
+/** All image controls offered by Create Video. References and frames are mutually exclusive. */
 export function createVideoSlots(model: ModelOption, inputs: readonly GenerationInputRef[]): InputSlot[] {
   const supported = (task: GenerationTask) =>
     supportsModelTask(model, task) ? inputSlotsForTask(model, task).filter((slot) => slot.max > 0) : [];

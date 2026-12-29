@@ -31,7 +31,7 @@ export const HELP_TOPICS = [
       {
         question: "How do I animate a photo?",
         answer:
-          "In Create Video, choose Frames and add your photo as the first frame. You can add a last frame to guide the ending. The prompt is optional. To guide the motion, describe what changes, for example “The curtains sway gently while the camera stays still.”",
+          "In Create Video, add your photo as the first frame. You can add a last frame to guide the ending. The prompt is optional. To guide the motion, describe what changes, for example “The curtains sway gently while the camera stays still.”",
       },
       {
         question: "How do I edit a video?",

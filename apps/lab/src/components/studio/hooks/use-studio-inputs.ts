@@ -8,15 +8,12 @@ import { useSharedState } from "@/hooks/use-shared-state";
 import { attachmentAsset, createVideoSlots, inputSlotsForTask } from "../utils";
 import type { useStudioMedia } from "./use-studio-media";
 
-export type VideoInputMode = "references" | "frames";
-
 export function useStudioInputs(
   selectedModel: ModelOption,
   resolvedTask: GenerationTask | null,
   presets: MediaItem[],
   { assets, favorites, assetPage, favoritePage, addAsset }: ReturnType<typeof useStudioMedia>,
   sceneId?: string,
-  preferredMode?: VideoInputMode,
 ) {
   const store = useStore();
   const [inputRefs, setInputs] = useSharedState(inputsAtom);
@@ -34,23 +31,15 @@ export function useStudioInputs(
     return slots;
   }, [selectedModel, resolvedTask, sceneId, inputRefs]);
 
-  const canSwitchInputs =
-    resolvedTask === "text_to_video" &&
-    slotsForModel.some((slot) => slot.role === "reference_image") &&
-    slotsForModel.some((slot) => slot.role === "first_frame");
-  // Restored drafts and homepage attachments already identify their input group.
-  const mode: VideoInputMode = inputRefs.some((input) => input.role === "first_frame" || input.role === "last_frame")
-    ? "frames"
-    : inputRefs.some((input) => input.role === "reference_image")
-      ? "references"
-      : (preferredMode ?? "references");
-  const videoInputMode = canSwitchInputs ? mode : null;
+  // Create Video shows both groups, but the engine accepts only one per request.
   const taskSlots = useMemo(() => {
-    if (!videoInputMode) return slotsForModel;
+    if (resolvedTask !== "text_to_video") return slotsForModel;
+    const selected = inputRefs.find((input) => slotsForModel.some((slot) => slot.role === input.role));
+    if (!selected) return slotsForModel;
     return slotsForModel.filter((slot) =>
-      videoInputMode === "frames" ? slot.role !== "reference_image" : slot.role === "reference_image",
+      selected.role === "reference_image" ? slot.role === "reference_image" : slot.role !== "reference_image",
     );
-  }, [slotsForModel, videoInputMode]);
+  }, [resolvedTask, slotsForModel, inputRefs]);
 
   const inputs = useMemo(
     () => inputRefs.filter((input) => taskSlots.some((slot) => slot.role === input.role)),
@@ -122,5 +111,5 @@ export function useStudioInputs(
     }
   }, [inputRefs, assets, favorites, presets, startAssets, startFavorites]);
 
-  return { inputs, addInput, removeInput, taskSlots, videoInputMode };
+  return { inputs, addInput, removeInput, taskSlots, slotsForModel };
 }

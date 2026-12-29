@@ -431,17 +431,16 @@ describe("studio", () => {
     for (const ratio of ratios) expect(within(menu).getByText(ratio)).toBeInTheDocument();
   });
 
-  it("switches between references and frames without requiring images", async () => {
+  it("shows reference images above the frame controls without a tab switch", async () => {
     await renderStudio("video");
-    expect(screen.getByRole("tab", { name: "References" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("button", { name: "Add reference: Reference images" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Add reference: First frame" })).toBeNull();
-    await userEvent.click(screen.getByRole("tab", { name: "Frames" }));
-    expect(screen.getByRole("tab", { name: "Frames" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByRole("button", { name: "Add reference: Reference images" })).toBeNull();
-    for (const name of ["First frame", "Last frame"]) {
-      expect(screen.getByRole("button", { name: "Add reference: " + name })).toBeVisible();
-    }
+    expect(screen.queryByRole("tablist", { name: "Video image inputs" })).toBeNull();
+    const buttons = screen.getAllByRole("button", { name: /^Add reference:/ });
+    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Add reference: Reference images",
+      "Add reference: First frame",
+      "Add reference: Last frame",
+    ]);
+    for (const button of buttons) expect(button).toBeEnabled();
     expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveAttribute("aria-required", "true");
     expect(screen.getByText("Aspect ratio")).toBeInTheDocument();
   });
