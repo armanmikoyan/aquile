@@ -372,9 +372,9 @@
    keep their size and position and only opacity moves. Drifting them sideways
    while they cross-fade left two offset copies of the same layout on screen at
    once, which read as jitter. */
-/* Match the height of three 16:10 previews, including in the two-card Audio menu. */
+/* Include the reference row in the shared height, even for previews without assets. */
 .mega-preview-media {
-  height: calc((100cqw - 10 * var(--spacing)) * 3 / 16);
+  height: calc((100cqw - 10 * var(--spacing)) * 7 / 30);
 }
 
 .mega-layer {
