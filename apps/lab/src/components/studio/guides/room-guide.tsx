@@ -1,6 +1,6 @@
 import furnishedRoom from "~/public/studio/guides/orbital-furnished.webp";
 import { useImageGuide } from "./use-image-guide";
-import { MENU_ASSET_TILT } from "./guide-constants";
+import { MENU_ASSET_ROW, MENU_ASSET_TILT } from "./guide-constants";
 import Image from "next/image";
 import { motion, useMotionValue, animate } from "motion/react";
 import { useRef, useState } from "react";
@@ -224,23 +224,21 @@ export function RoomGuide() {
 
 type Detail = (typeof details)[number];
 
-const previewOffset = (index: number) => (index === 1 ? "3cqw" : index === 2 ? "1cqw" : "2cqw");
-
 function Pickup({ moving, index, mini = false }: { moving: Detail; index: number; mini?: boolean }) {
-  const origin = ((index + 0.5) * 100) / (mini ? previewDetails.length : details.length);
+  const origin = mini ? 50 + (index - 1) * 32.88 : ((index + 0.5) * 100) / details.length;
   return (
     <span
       key={moving.id}
       data-mini={mini || undefined}
       aria-hidden="true"
-      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[28%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.775rem)] sm:[--pickup-offset:calc(10cqw+0.55rem)]"
+      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[30.24%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.775rem)] sm:[--pickup-offset:calc(10cqw+0.55rem)]"
       style={
         {
           left: origin + "%",
-          top: mini ? "calc(87% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
+          top: mini ? "85%" : "calc(100% + var(--pickup-offset))",
           "--drop-x": moving.x - origin + "cqw",
           "--drop-y": mini
-            ? "calc(" + (moving.y * 0.5625 - 52.2) + "cqw - " + previewOffset(index) + ")"
+            ? moving.y * 0.5625 - 51 + "cqw"
             : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
         } as React.CSSProperties
       }
@@ -315,17 +313,16 @@ export function RoomPreview() {
           <RoomLayers mini selected={selected} moving={moving} onReady={() => setReady(true)} />
         </div>
       </div>
-      <div className="absolute inset-x-0 top-[87%] grid -translate-y-1/2 grid-cols-3 drop-shadow-lg">
-        {previewDetails.map(({ id }, index) => (
+      <div className={MENU_ASSET_ROW}>
+        {previewDetails.map(({ id }) => (
           <Image
             key={id}
-            style={{ translate: "0 " + previewOffset(index) }}
             src={roomThumbnail(id)}
             width={320}
             height={256}
             unoptimized
             alt=""
-            className={`justify-self-center aspect-[11/6] w-[92%] rounded-md object-cover shadow-lg shadow-black/60 ${MENU_ASSET_TILT}`}
+            className={`aspect-[11/6] w-full rounded-md object-cover shadow-lg shadow-black/60 ${MENU_ASSET_TILT}`}
           />
         ))}
       </div>

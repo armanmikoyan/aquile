@@ -1,5 +1,7 @@
 import type { GenerationTask } from "@/lib/catalog/types";
 
+export const MENU_ASSET_ROW =
+  "absolute inset-x-[2%] top-[85%] grid -translate-y-1/2 grid-cols-3 gap-[2.75%] drop-shadow-lg";
 export const MENU_ASSET_TILT = "first:-rotate-12 nth-2:rotate-8 last:-rotate-8";
 
 export type GuideClip = "prompt" | "references" | "generate";
