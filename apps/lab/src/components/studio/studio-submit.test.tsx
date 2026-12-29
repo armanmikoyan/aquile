@@ -381,7 +381,7 @@ describe("studio generation submit", () => {
     expect(store.get(studioDraftAtom)).toMatchObject({
       prompt: "A sunset",
       modelId: model.id,
-      task: "image_to_video",
+      task: "text_to_video",
       duration: 10,
       aspect: "9:16",
       resolution: "1080p",
@@ -968,7 +968,8 @@ describe("studio generation submit", () => {
     expect(screen.queryByText("Reference images")).not.toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Video Studio" })).toHaveTextContent("Create Video");
     await userEvent.click(within(screen.getByRole("group", { name: "Video Studio" })).getByRole("button"));
-    expect(await screen.findByRole("menuitemradio", { name: "Reference Image" })).toBeInTheDocument();
+    expect(await screen.findByRole("menuitemradio", { name: "Create Video" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitemradio", { name: "Reference Image" })).toBeNull();
     await userEvent.keyboard("{Escape}");
 
     await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "a lighthouse");
@@ -1008,11 +1009,10 @@ describe("studio generation submit", () => {
       }),
     );
   });
-  it("submits Reference Image with its attached image", async () => {
+  it("submits Create Video with its attached reference image", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
 
     renderStudio();
-    await selectTask("Reference Image");
     await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "a lighthouse");
 
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
@@ -1029,38 +1029,75 @@ describe("studio generation submit", () => {
     );
   });
 
-  it("marks Reference Image fields until its inputs are present", async () => {
+  it("requires the first frame when the ending is selected first and submits in frame order", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
-
     renderStudio();
-    await selectTask("Reference Image");
-    await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "a lighthouse");
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Last frame" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 04" }));
+    expect(screen.queryByRole("button", { name: "Add reference: Reference images" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
-
     expect(submitGenerationMock).not.toHaveBeenCalled();
-
-    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
-    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
-    await userEvent.click(screen.getByRole("button", { name: "Done" }));
-
-    await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
-
-    expect(submitGenerationMock).toHaveBeenCalled();
-  });
-
-  it("requires only the first frame for Image to Video", async () => {
-    renderStudio();
-    await selectTask("Image to Video");
-    await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
-    const prompt = screen.getByRole("textbox", { name: "Prompt" });
-    expect(prompt).toHaveAttribute("aria-required", "false");
-    expect(prompt).not.toHaveAttribute("aria-invalid");
-    expect(screen.getByRole("status")).toHaveTextContent("Required fields 0/1");
-    expect(submitGenerationMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toHaveTextContent("Required fields 1/2");
+    expect(screen.getByText("Add a first frame")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Add reference: First frame" }));
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveAttribute("aria-required", "false");
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
+    expect(submitGenerationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        inputs: [
+          { assetId: "02", role: "first_frame" },
+          { assetId: "04", role: "last_frame" },
+        ],
+        settings: expect.objectContaining({ task: "first_last_frame" }),
+      }),
+    );
+  });
+
+  it("restores the reference option after removing frame guidance", async () => {
+    renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: First frame" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Reference images" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("button", { name: "Add reference: First frame" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add reference: Last frame" })).toBeNull();
+  });
+
+  it("restores both Create Video frames after signing in", async () => {
+    authMock.signedIn = false;
+    const guest = renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: First frame" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Last frame" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 04" }));
+    await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
+    guest.unmount();
+
+    authMock.signedIn = true;
+    renderStudio();
+    expect(screen.getByRole("group", { name: "Video Studio" })).toHaveTextContent("Create Video");
+    expect(screen.getByRole("button", { name: "Remove Image Frame 02" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Remove Image Frame 04" })).toBeVisible();
+    expect(submitGenerationMock).not.toHaveBeenCalled();
+  });
+
+  it("animates a first frame alone in Create Video", async () => {
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+    renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: First frame" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    expect(screen.getByRole("button", { name: "Add reference: Last frame" })).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveAttribute("aria-required", "false");
+    await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
+    expect(submitGenerationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        inputs: [{ assetId: "02", role: "first_frame" }],
+        settings: expect.objectContaining({ task: "image_to_video" }),
+      }),
+    );
   });
 
   it("marks the prompt as required instead of submitting", async () => {

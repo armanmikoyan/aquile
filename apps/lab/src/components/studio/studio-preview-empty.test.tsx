@@ -118,7 +118,7 @@ describe("StudioPreviewEmpty", () => {
       expect(divider).toHaveStyle({ opacity: "0" });
       expect(divider?.nextElementSibling).toBeVisible();
     }
-    rerender(<StudioPreviewEmpty mode="video" task="reference_image" />);
+    rerender(<StudioPreviewEmpty mode="video" task="video_to_video" />);
     expect(container.querySelectorAll("video")).toHaveLength(3);
   });
   it("uses the audio guide and speech title without a task", () => {

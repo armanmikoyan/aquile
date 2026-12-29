@@ -44,7 +44,13 @@ export function StudioPreviewEmpty({
   const title = taskLabel ?? (mode === "audio" ? "Text to Speech" : "Start creating");
   const Icon = task ? TASK_ICONS[task] : AudioLines;
 
-  if (task === "text_to_video") return <CreateVideoGuide title={title} />;
+  if (
+    task === "text_to_video" ||
+    task === "image_to_video" ||
+    task === "first_last_frame" ||
+    task === "reference_image"
+  )
+    return <CreateVideoGuide title={title} />;
 
   if (task === "text_to_image" || task === "image_to_image" || task === "upscale")
     return <StudioImageGuide key={task} title={title} task={task} />;

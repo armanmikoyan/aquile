@@ -3,10 +3,9 @@ import { useStore } from "jotai";
 import { attachmentAtom, inputsAtom } from "@/lib/generations/draft";
 import type { GenerationInputRef } from "@/lib/generations/types";
 import type { ModelOption, GenerationTask } from "@/lib/catalog/types";
-import { supportsModelTask } from "@/lib/catalog/options";
 import type { MediaItem } from "@/lib/media/types";
 import { useSharedState } from "@/hooks/use-shared-state";
-import { attachmentAsset, inputSlotsForTask } from "../utils";
+import { attachmentAsset, createVideoSlots, inputSlotsForTask } from "../utils";
 import type { useStudioMedia } from "./use-studio-media";
 
 export function useStudioInputs(
@@ -20,6 +19,7 @@ export function useStudioInputs(
   const [inputRefs, setInputs] = useSharedState(inputsAtom);
   const taskSlots = useMemo(() => {
     if (!resolvedTask) return [];
+    if (resolvedTask === "text_to_video") return createVideoSlots(selectedModel, inputRefs);
 
     const slots = inputSlotsForTask(selectedModel, resolvedTask);
 
@@ -28,17 +28,8 @@ export function useStudioInputs(
       return slots.map((slot) => (slot.role === "reference_image" ? { ...slot, min: count, max: count } : slot));
     }
 
-    if (resolvedTask === "text_to_video" && supportsModelTask(selectedModel, "reference_image")) {
-      const references = inputSlotsForTask(selectedModel, "reference_image").map((slot) => ({
-        ...slot,
-        min: 0,
-      }));
-
-      return [...slots, ...references.filter((slot) => !slots.some((existing) => existing.role === slot.role))];
-    }
-
     return slots;
-  }, [selectedModel, resolvedTask, sceneId]);
+  }, [selectedModel, resolvedTask, sceneId, inputRefs]);
 
   const inputs = useMemo(
     () => inputRefs.filter((input) => taskSlots.some((slot) => slot.role === input.role)),
@@ -50,16 +41,21 @@ export function useStudioInputs(
         const slot = taskSlots.find((item) => item.role === role);
 
         if (!slot) return current;
-        if (current.some((input) => input.assetId === assetId)) return current;
+        const active =
+          resolvedTask === "text_to_video"
+            ? current.filter((input) => taskSlots.some((allowed) => allowed.role === input.role))
+            : current;
+        if (active.some((input) => input.assetId === assetId)) return current;
 
         const count = current.filter((input) => input.role === role).length;
 
         if (count >= slot.max) return current;
 
-        return [...current, { assetId, role }];
+        // Keep frame order stable even if the ending image was picked first.
+        return role === "first_frame" ? [{ assetId, role }, ...active] : [...active, { assetId, role }];
       });
     },
-    [setInputs, taskSlots],
+    [setInputs, taskSlots, resolvedTask],
   );
 
   const removeInput = useCallback(

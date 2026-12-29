@@ -51,7 +51,12 @@ describe("menuFeaturesFromOfferings", () => {
         ...offering.model,
         capabilities: {
           ...offering.model.capabilities,
-          tasks: ["text_to_video" as const, "image_to_video" as const],
+          tasks: [
+            "text_to_video" as const,
+            "image_to_video" as const,
+            "reference_image" as const,
+            "first_last_frame" as const,
+          ],
         },
       },
     }));
@@ -62,12 +67,6 @@ describe("menuFeaturesFromOfferings", () => {
         description: TASK_GUIDES.text_to_video.body,
         href: "/create/video?task=text_to_video&model=aquile-motion-2",
         icon: "film",
-      },
-      {
-        name: "Image to Video",
-        description: TASK_GUIDES.image_to_video.body,
-        href: "/create/video?task=image_to_video&model=aquile-motion-2",
-        icon: "image",
       },
     ]);
   });

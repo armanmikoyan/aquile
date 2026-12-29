@@ -22,7 +22,7 @@ export function availableTaskTabs(
 type SlotBounds = { min?: number; max?: number };
 
 const TASK_SLOT_BOUNDS: Partial<Record<GenerationTask, Partial<Record<InputRole, SlotBounds>>>> = {
-  first_last_frame: { last_frame: { min: 1 } },
+  first_last_frame: { first_frame: { min: 1 }, last_frame: { min: 1 } },
 };
 
 export function inputSlotsForTask(model: ModelOption, task: GenerationTask): InputSlot[] {
@@ -43,19 +43,44 @@ export function inputSlotsForTask(model: ModelOption, task: GenerationTask): Inp
 
 /** Prefer a reference over a required start frame for a video prompt with an image. */
 export function taskForAttachment(model: ModelOption, mode: GenerationMode, kind: MediaKind) {
-  const matches = STUDIO_TASKS[mode].filter(
+  if (mode === "video" && kind === "image") {
+    return (["reference_image", "image_to_video"] as const).find(
+      (task) => supportsModelTask(model, task) && inputSlotsForTask(model, task).some((slot) => slot.max > 0),
+    );
+  }
+  return STUDIO_TASKS[mode].find(
     ({ task }) =>
+      task !== "character_swap" &&
       supportsModelTask(model, task) &&
-      inputSlotsForTask(model, task).some((slot) => slot.kind === kind && slot.max > 0 && task !== "character_swap"),
-  );
-  if (mode === "video" && matches.some(({ task }) => task === "reference_image")) return "reference_image";
-  return matches[0]?.task;
+      inputSlotsForTask(model, task).some((slot) => slot.kind === kind && slot.max > 0),
+  )?.task;
 }
 
-/** Create Video becomes the catalog's reference-image task once references are attached. */
-export function resolveGenerationTask(tab: GenerationTask, inputs: readonly { role: string }[]): GenerationTask {
-  if (tab === "text_to_video" && inputs.some((input) => input.role === "reference_image")) return "reference_image";
+/** References and frame guides are separate engine requests, never mixed. */
+export function createVideoSlots(model: ModelOption, inputs: readonly GenerationInputRef[]): InputSlot[] {
+  const supported = (task: GenerationTask) =>
+    supportsModelTask(model, task) ? inputSlotsForTask(model, task).filter((slot) => slot.max > 0) : [];
+  const refs = supported("reference_image");
+  const first = supported("image_to_video");
+  const pair = supported("first_last_frame");
+  const frames = pair.length === 2 ? pair : first;
+  const hasPair = frames.length === 2;
+  const hasFirst = frames.length > 0 && inputs.some((input) => input.role === "first_frame");
+  const hasLast = hasPair && inputs.some((input) => input.role === "last_frame");
 
+  if (refs.length && inputs.some((input) => input.role === "reference_image")) {
+    return refs.map((slot) => (slot.min > 1 ? slot : { ...slot, min: 0 }));
+  }
+  // An ending always needs a start. A start alone only needs an ending on pair-only models.
+  if (hasLast || (hasFirst && !first.length)) return pair;
+  return (hasFirst ? frames : [...refs, ...frames]).map((slot) => ({ ...slot, min: 0 }));
+}
+
+export function resolveGenerationTask(tab: GenerationTask, inputs: readonly { role: string }[]): GenerationTask {
+  if (tab !== "text_to_video") return tab;
+  if (inputs.some((input) => input.role === "reference_image")) return "reference_image";
+  if (inputs.some((input) => input.role === "last_frame")) return "first_last_frame";
+  if (inputs.some((input) => input.role === "first_frame")) return "image_to_video";
   return tab;
 }
 

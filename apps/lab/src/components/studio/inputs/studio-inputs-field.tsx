@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StudioFieldBadge } from "../studio-field-badge";
 import { STUDIO_COPY } from "../constants";
 import type { StudioScopedProps } from "../types";
 import type { InputRole } from "@/lib/catalog/types";
@@ -12,6 +13,10 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
 
   if (!studio.taskFields.inputs || studio.taskSlots.length === 0) return null;
 
+  const frames = studio.task === "text_to_video" && studio.taskSlots.some((slot) => slot.role === "first_frame");
+  const required = studio.taskSlots.find(
+    (slot) => slot.min > 0 && !studio.inputs.some((input) => input.role === slot.role),
+  );
   const scene =
     studio.sceneId &&
     referenceEntries(studio.inputs, [...studio.assets, ...studio.favorites], studio.presets).find(
@@ -28,18 +33,32 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
           </div>
         </div>
       )}
-      {studio.taskSlots
-        .filter((slot) => !studio.sceneId || slot.role === "reference_image")
-        .map((slot) => (
-          <InputSlotRow
-            key={slot.role}
-            studio={studio}
-            slot={slot}
-            open={openRole === slot.role}
-            onOpen={() => setOpenRole(slot.role)}
-            onClose={() => setOpenRole(null)}
+      {frames && (
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <p className="text-label font-medium text-foreground">
+            {required ? (required.role === "first_frame" ? "Add a first frame" : "Add a last frame") : "Images"}
+          </p>
+          <StudioFieldBadge
+            required={!!required}
+            missing={!!required && studio.validation.inputs.includes(required.role)}
           />
-        ))}
+        </div>
+      )}
+      <div className={frames ? "flex flex-wrap gap-3" : undefined}>
+        {studio.taskSlots
+          .filter((slot) => !studio.sceneId || slot.role === "reference_image")
+          .map((slot) => (
+            <InputSlotRow
+              key={slot.role}
+              studio={studio}
+              slot={slot}
+              compact={frames}
+              open={openRole === slot.role}
+              onOpen={() => setOpenRole(slot.role)}
+              onClose={() => setOpenRole(null)}
+            />
+          ))}
+      </div>
     </div>
   );
 }

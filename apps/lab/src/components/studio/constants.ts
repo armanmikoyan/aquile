@@ -24,15 +24,12 @@ export type StudioTaskTab = {
   label: string;
 };
 
-/** Every workflow the engine can run, in the order each studio should present it. */
+/** User-facing tools. Create Video chooses its engine task from the attached inputs. */
 export const STUDIO_TASKS: Record<GenerationMode, readonly StudioTaskTab[]> = {
   video: [
     { task: "text_to_video", label: "Create Video" },
     { task: "video_to_video", label: "Edit Video" },
     { task: "character_swap", label: "Character Swap" },
-    { task: "image_to_video", label: "Image to Video" },
-    { task: "first_last_frame", label: "First & Last Frame" },
-    { task: "reference_image", label: "Reference Image" },
   ],
   image: [
     { task: "text_to_image", label: "Text to image" },
@@ -94,15 +91,7 @@ export const TASK_FIELDS: Record<GenerationTask, TaskFieldSet> = {
   first_last_frame: VIDEO_FIELDS,
   video_to_video: VIDEO_FIELDS,
   character_swap: VIDEO_FIELDS,
-  reference_image: {
-    prompt: true,
-    inputs: true,
-    aspect: true,
-    duration: true,
-    resolution: true,
-    audio: true,
-    consent: false,
-  },
+  reference_image: VIDEO_FIELDS,
   text_to_image: {
     prompt: true,
     inputs: false,

@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
 import { NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
 import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
+import { studioTaskFor } from "../studio-selection";
+import { createVideoSlots } from "../utils";
 import { GENERATION_MODES, STUDIO_TASKS, TASK_ROLES } from "../constants";
 import {
   aspectRatioAtom,
@@ -69,10 +71,11 @@ export function useLoginDraft(destination: GenerationMode | "home", models: read
     if (caps.durationsSeconds.includes(saved.duration)) store.set(durationAtom, saved.duration);
     store.set(audioAtom, caps.audio && saved.audio === true);
     if (destination === "home") return;
-    const task = STUDIO_TASKS[mode].find((tab) => tab.task === saved.task && caps.tasks.includes(tab.task))?.task;
+    const tool = studioTaskFor(mode, saved.task);
+    const task = STUDIO_TASKS[mode].find((tab) => tab.task === tool && caps.tasks.includes(tab.task))?.task;
     if (!task) return;
     store.set(taskAtom, task);
-    const roles = task === "text_to_video" ? TASK_ROLES.reference_image : TASK_ROLES[task];
+    const roles = task === "text_to_video" ? createVideoSlots(model, []).map((slot) => slot.role) : TASK_ROLES[task];
     if (Array.isArray(saved.inputs)) {
       store.set(
         inputsAtom,

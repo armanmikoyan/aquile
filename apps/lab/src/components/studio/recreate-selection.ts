@@ -101,8 +101,15 @@ export function recreateSelection(
     "Original";
   const ratios = caps.aspectRatiosByResolution?.[chosenResolution] ?? caps.aspectRatios;
   const aspect = aspectRequest && ratios.includes(aspectRequest) ? aspectRequest : (ratios[0] ?? "1:1");
-  const duration = seconds && durationsFor(model, base.task).includes(seconds) ? seconds : base.duration;
-  const slots = base.task ? inputSlotsForTask(model, base.task) : [];
+  const engineTask = task && caps.tasks.includes(task) ? task : base.task;
+  const durations = durationsFor(model, engineTask);
+  const duration =
+    seconds && durations.includes(seconds)
+      ? seconds
+      : durations.includes(base.duration)
+        ? base.duration
+        : (durations[0] ?? base.duration);
+  const slots = engineTask ? inputSlotsForTask(model, engineTask) : [];
   const inputs: GenerationInputRef[] = [];
   let prompt = generation?.prompt ?? (example ? (query.get("prompt") ?? "") : "");
   if (asset) {
@@ -124,7 +131,7 @@ export function recreateSelection(
   const missingInputs = inputs.length !== (asset ? 1 : (generation?.inputs.length ?? 0));
   const changed =
     (!sceneId && generation && original?.id !== base.modelId) ||
-    (task && task !== base.task) ||
+    (task && task !== engineTask) ||
     (settings?.resolution && settings.resolution.toLowerCase() !== chosenResolution.toLowerCase()) ||
     (aspectRequest && ratios.length && aspectRequest !== aspect) ||
     (seconds && seconds !== duration) ||

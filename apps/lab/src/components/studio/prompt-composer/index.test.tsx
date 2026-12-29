@@ -215,6 +215,7 @@ describe("home prompt composer", () => {
     await userEvent.click(await screen.findByRole("option", { name: /@Image 2/ }));
     expect(prompt()).toHaveValue("@Image 2 ");
     await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
+    expect(routerMock.push).toHaveBeenCalledWith("/create/video?task=text_to_video&model=aquile-motion-2");
     expect(store.get(inputsAtom)).toEqual(["02", "04"].map((assetId) => ({ assetId, role: "reference_image" })));
     expect(store.get(promptAtom)).toBe("@Image 2 ");
   });
