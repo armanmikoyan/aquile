@@ -43,6 +43,7 @@ import {
 import { useSharedState } from "@/hooks/use-shared-state";
 import { scenePrompt, supportsScene } from "../recreate-selection";
 import { useEditSource } from "./use-edit-source";
+import { studioTaskFor } from "../studio-selection";
 import { syncStudioQuery } from "../studio-query";
 import { useStudioHistory } from "./use-studio-history";
 import { useGenerationPolling } from "./use-generation-polling";
@@ -197,7 +198,7 @@ export function useStudio({
     [activeModels, resolvedTask, resolution, setModel],
   );
 
-  const { inputs, addInput, removeInput, taskSlots } = useStudioInputs(
+  const { inputs, addInput, removeInput, taskSlots, slotsForModel } = useStudioInputs(
     selectedModel,
     resolvedTask,
     presets,
@@ -271,7 +272,8 @@ export function useStudio({
       setSceneId(undefined);
       setPrompt(render.prompt);
       setModel(render.modelId);
-      setTaskValue(render.settings.task);
+      const tool = studioTaskFor(initialMode, render.settings.task);
+      setTaskValue(tool);
       setOutputFormat(render.settings.outputFormat ?? "PNG");
       setAspect(render.settings.aspectRatio || "1:1");
       setResolution(render.settings.resolution);
@@ -283,10 +285,11 @@ export function useStudio({
       setActiveRenderId("");
       setPreviewTab("guide");
       const model = activeModels.find((item) => item.id === render.modelId) ?? selectedModel;
-      syncStudioQuery(render.settings.task, model.slug, render.settings.resolution);
+      syncStudioQuery(tool, model.slug, render.settings.resolution);
     },
     [
       activeModels,
+      initialMode,
       selectedModel,
       setActiveRenderId,
       setAudio,
@@ -496,6 +499,7 @@ export function useStudio({
     setOutputFormat,
     setTask,
     taskTabs,
+    slotsForModel,
     taskSlots,
     taskFields,
     promptRequired,

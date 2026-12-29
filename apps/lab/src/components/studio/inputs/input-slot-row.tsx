@@ -47,10 +47,19 @@ export function AssetThumb({ asset, onRemove }: { asset: MediaItem; onRemove?: (
 export function InputSlotRow({
   studio,
   slot,
+  compact,
+  disabledReason,
   open,
   onOpen,
   onClose,
-}: StudioScopedProps & { slot: InputSlot; open: boolean; onOpen: () => void; onClose: () => void }) {
+}: StudioScopedProps & {
+  slot: InputSlot;
+  compact?: boolean;
+  disabledReason?: string;
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+}) {
   const task = studio.task;
   const summaryId = useId();
   const references = referenceEntries(studio.inputs, [...studio.assets, ...studio.favorites], studio.presets).filter(
@@ -64,26 +73,37 @@ export function InputSlotRow({
   const label = studio.sceneId ? "Your character" : slotLabel(task, slot.role);
 
   return (
-    <div key={`${slot.role}-${studio.validation.version}`} className={cn("mt-3 first:mt-0", missing && "field-shake")}>
-      <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-label font-medium text-foreground">{label}</p>
-          <p id={summaryId} className="mt-0.5 text-2xs text-muted-foreground">
-            {studio.sceneId ? "Add a clear image of the character to use in this scene." : slotSummary(task, slot)}
-          </p>
+    <div
+      key={`${slot.role}-${studio.validation.version}`}
+      className={cn(!compact && "mt-3 first:mt-0", missing && "field-shake")}
+    >
+      {compact ? (
+        <span id={summaryId} className="sr-only">
+          {disabledReason ?? slotSummary(task, slot)}
+        </span>
+      ) : (
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-label font-medium text-foreground">{label}</p>
+            <p id={summaryId} className="mt-0.5 text-2xs text-muted-foreground">
+              {studio.sceneId
+                ? "Add a clear image of the character to use in this scene."
+                : (disabledReason ?? slotSummary(task, slot))}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <StudioFieldBadge required={slot.min > 0} missing={missing} />
+          </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <StudioFieldBadge required={slot.min > 0} missing={missing} />
-        </div>
-      </div>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {(!studio.sceneId || !full) && (
+      )}
+      <div className={cn("flex flex-wrap gap-2", !compact && "mt-2")}>
+        {(!full || (!studio.sceneId && !compact)) && (
           <Popover open={open} onOpenChange={(next) => (next ? onOpen() : onClose())}>
             <PopoverTrigger asChild>
               <button
                 type="button"
                 data-studio-input-add
-                disabled={full}
+                disabled={full || !!disabledReason}
                 aria-label={`${STUDIO_COPY.controls.addReference}: ${label}`}
                 aria-describedby={summaryId}
                 className="flex size-17.5 flex-col items-center justify-center gap-1 rounded-lg border border-dotted border-border bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-not-allowed disabled:opacity-40"
@@ -109,6 +129,7 @@ export function InputSlotRow({
           <AssetThumb key={asset.id} asset={asset} onRemove={() => studio.removeInput(asset.id)} />
         ))}
       </div>
+      {compact && <p className="mt-1 text-center text-2xs text-muted-foreground">{label}</p>}
     </div>
   );
 }

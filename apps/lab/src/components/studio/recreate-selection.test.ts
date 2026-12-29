@@ -34,7 +34,7 @@ it("restores the model, feature, options and ordered references without signed U
   const draft = recreateSelection("video", models, new URLSearchParams("recreate=id&prompt=wrong"), source);
   expect(draft).toMatchObject({
     modelId: source.modelId,
-    task: "first_last_frame",
+    task: "text_to_video",
     prompt: source.prompt,
     aspect: "9:16",
     duration: 10,

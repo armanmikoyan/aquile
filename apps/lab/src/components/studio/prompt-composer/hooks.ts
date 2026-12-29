@@ -23,6 +23,7 @@ import {
 import { useSelectedModel } from "@/components/studio/hooks/use-selected-model";
 import { useLoginDraft } from "@/components/studio/hooks/use-login-draft";
 import { previewTabAtom } from "@/components/studio/state";
+import { studioTaskFor } from "../studio-selection";
 import { taskForAttachment, inputSlotsForTask } from "@/components/studio/utils";
 import { useSharedState } from "@/hooks/use-shared-state";
 import { COMPOSER_COPY } from "./constants";
@@ -113,7 +114,7 @@ export function usePromptComposer(catalog: readonly ModelOption[]) {
 
   const submit = () => {
     const params = new URLSearchParams();
-    const task = attachmentTask;
+    const task = studioTaskFor(mode, attachmentTask);
     if (attachments.length !== inputs.length) {
       return;
     }

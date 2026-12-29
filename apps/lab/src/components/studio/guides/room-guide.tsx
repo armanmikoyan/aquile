@@ -106,7 +106,7 @@ export function RoomGuide() {
                 onClick={(event) => {
                   if (event.detail && suppressClick.current) return;
                   setSelected(on ? selected.filter((item) => item !== id) : [...selected, id]);
-                  if (target) setZoom(index);
+                  if (target) setZoom(on ? null : index);
                 }}
               >
                 <span
@@ -198,7 +198,8 @@ export function RoomGuide() {
                 aria-label={"Zoom " + label}
                 aria-pressed={zoom === index}
                 className="mx-auto mt-1.5 grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground aria-pressed:text-foreground disabled:invisible"
-                disabled={dragging === id}
+                aria-hidden={!on}
+                disabled={!on || dragging === id}
                 onClick={() => setZoom(zoom === index ? null : index)}
               >
                 <EyeIcon aria-hidden weight="bold" className="size-5" />

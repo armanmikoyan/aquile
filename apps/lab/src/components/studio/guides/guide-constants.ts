@@ -13,46 +13,25 @@ export type TaskGuide = {
   steps: readonly TaskGuideStep[];
 };
 
-export const TASK_GUIDES: Record<Exclude<GenerationTask, "text_to_image" | "image_to_image" | "upscale">, TaskGuide> & {
-  text_to_image: { body: string };
-  image_to_image: { body: string };
-  upscale: { body: string };
-} = {
+const CREATE_VIDEO_GUIDE = { body: "Describe a shot, add reference images, or set the first and last frames." };
+type InteractiveGuide =
+  | "text_to_video"
+  | "image_to_video"
+  | "first_last_frame"
+  | "reference_image"
+  | "text_to_image"
+  | "image_to_image"
+  | "upscale";
+
+export const TASK_GUIDES: Record<Exclude<GenerationTask, InteractiveGuide>, TaskGuide> &
+  Record<InteractiveGuide, { body: string }> = {
   text_to_image: { body: "Describe a frame and render a high-resolution still." },
   upscale: { body: "Enhance detail and increase image resolution with AI." },
   image_to_image: { body: "Edit a reference image while keeping its composition." },
-  text_to_video: {
-    body: "Describe a shot and the model generates an original clip.",
-    steps: [
-      { title: "Describe the shot", detail: "Subject, camera, light and motion.", clip: "prompt" },
-      { title: "Add references", detail: "Optional images guide the look.", clip: "references" },
-      { title: "Generate", detail: "Pick a model, length and resolution.", clip: "generate" },
-    ],
-  },
-  reference_image: {
-    body: "Describe what you want and guide it with reference images.",
-    steps: [
-      { title: "Describe it", detail: "Subject, style, light and mood.", clip: "prompt" },
-      { title: "Add references", detail: "Images steer the subject or style.", clip: "references" },
-      { title: "Generate", detail: "Pick a model and output settings.", clip: "generate" },
-    ],
-  },
-  image_to_video: {
-    body: "Turn a still image into a moving shot.",
-    steps: [
-      { title: "Add a frame", detail: "Choose a start frame from assets.", clip: "references" },
-      { title: "Describe motion", detail: "Camera move, subject action, pace.", clip: "prompt" },
-      { title: "Generate", detail: "Pick a model, length and resolution.", clip: "generate" },
-    ],
-  },
-  first_last_frame: {
-    body: "Set the first and last frame, then let the model fill the motion.",
-    steps: [
-      { title: "Add frames", detail: "A start frame and an end frame.", clip: "references" },
-      { title: "Describe motion", detail: "How the shot moves between them.", clip: "prompt" },
-      { title: "Generate", detail: "Pick a model, length and resolution.", clip: "generate" },
-    ],
-  },
+  text_to_video: CREATE_VIDEO_GUIDE,
+  reference_image: CREATE_VIDEO_GUIDE,
+  image_to_video: CREATE_VIDEO_GUIDE,
+  first_last_frame: CREATE_VIDEO_GUIDE,
   video_to_video: {
     body: "Transform or restyle an existing clip.",
     steps: [

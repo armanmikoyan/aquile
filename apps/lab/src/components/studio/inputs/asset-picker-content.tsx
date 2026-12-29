@@ -64,7 +64,10 @@ export function AssetPickerContent({
     <AssetPickerBody
       studio={studio}
       autoSelectUpload={studio.task === "character_swap"}
-      excludeId={studio.sceneId}
+      excludeId={
+        studio.sceneId ??
+        (studio.task === "text_to_video" ? studio.inputs.find((input) => input.role !== slot.role)?.assetId : undefined)
+      }
       label={studio.sceneId ? "Your character" : slotLabel(studio.task, slot.role)}
       summary={studio.sceneId ? "Choose one character image." : slotSummary(studio.task, slot)}
       kinds={[slot.kind]}
