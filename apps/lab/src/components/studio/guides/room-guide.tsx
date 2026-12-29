@@ -219,6 +219,8 @@ export function RoomGuide() {
 
 type Detail = (typeof details)[number];
 
+const previewOffset = (index: number) => (index === 1 || index === 2 ? "2.5cqw" : "0px");
+
 function Pickup({ moving, index, mini = false }: { moving: Detail; index: number; mini?: boolean }) {
   return (
     <span
@@ -229,10 +231,10 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       style={
         {
           left: index * 25 + 12.5 + "%",
-          top: mini ? "90%" : "calc(100% + var(--pickup-offset))",
+          top: mini ? "calc(90% + " + previewOffset(index) + ")" : "calc(100% + var(--pickup-offset))",
           "--drop-x": moving.x - (index * 25 + 12.5) + "cqw",
           "--drop-y": mini
-            ? "calc(" + (moving.y - 100) * 0.5625 + "cqw - 29%)"
+            ? "calc(" + (moving.y - 100) * 0.5625 + "cqw - 29% - " + previewOffset(index) + ")"
             : "calc(" + (moving.y - 100) * 0.5625 + "cqw - var(--pickup-offset))",
         } as React.CSSProperties
       }
@@ -310,9 +312,10 @@ export function RoomPreview() {
         </div>
       </div>
       <div className="absolute inset-x-0 top-[90%] grid -translate-y-[21%] grid-cols-4 drop-shadow-lg">
-        {details.map(({ id }) => (
+        {details.map(({ id }, index) => (
           <Image
             key={id}
+            style={{ translate: "0 " + previewOffset(index) }}
             src={root + id + ".webp"}
             width={300}
             height={180}
