@@ -18,6 +18,7 @@ const details = [
   },
 ] as const;
 const root = "/studio/guides/";
+const thumbnailTilts = ["-12deg", "8deg", "-8deg", "12deg"] as const;
 const roomThumbnail = (id: string) => root + "menu-" + id + ".webp";
 const shift = (point: number) => 50 - Math.max(25, Math.min(75, point));
 
@@ -96,7 +97,7 @@ export function RoomGuide() {
         </button>
         {moving && <Pickup moving={moving} index={Math.floor(frame / 2)} />}
       </div>
-      <div className="mt-3 grid grid-cols-4 gap-1.5 sm:gap-3">
+      <div className="mt-4 grid grid-cols-4 gap-1.5 sm:gap-3">
         {details.map(({ id, label }, index) => {
           const on = selected.includes(id);
           return (
@@ -177,6 +178,7 @@ export function RoomGuide() {
                     unoptimized
                     draggable={false}
                     alt=""
+                    style={{ rotate: thumbnailTilts[index] }}
                     className="pointer-events-none aspect-5/4 w-full rounded-lg object-cover"
                     src={roomThumbnail(id)}
                   />
@@ -203,7 +205,7 @@ export function RoomGuide() {
                 type="button"
                 aria-label={"Zoom " + label}
                 aria-pressed={zoom === index}
-                className="mx-auto mt-1.5 grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground aria-pressed:text-foreground disabled:invisible"
+                className="mx-auto mt-3 grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground aria-pressed:text-foreground disabled:invisible"
                 aria-hidden={!on}
                 disabled={!on || dragging === id}
                 onClick={() => setZoom(zoom === index ? null : index)}
@@ -228,7 +230,7 @@ function Pickup({ moving, index, mini = false }: { moving: Detail; index: number
       key={moving.id}
       data-mini={mini || undefined}
       aria-hidden="true"
-      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[25.5%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.525rem)] sm:[--pickup-offset:calc(10cqw+0.3rem)]"
+      className="pointer-events-none absolute z-2 w-[18%] data-mini:w-[25.5%] -translate-x-1/2 -translate-y-1/2 motion-safe:animate-room-pickup [--pickup-offset:calc(10cqw+0.775rem)] sm:[--pickup-offset:calc(10cqw+0.55rem)]"
       style={
         {
           left: index * 25 + 12.5 + "%",
@@ -314,13 +316,13 @@ export function RoomPreview() {
         {details.map(({ id }, index) => (
           <Image
             key={id}
-            style={{ translate: "0 " + previewOffset(index) }}
+            style={{ rotate: thumbnailTilts[index], translate: "0 " + previewOffset(index) }}
             src={roomThumbnail(id)}
             width={320}
             height={256}
             unoptimized
             alt=""
-            className="justify-self-center aspect-5/3 w-[102%] max-w-none rounded-md object-cover shadow-lg shadow-black/60 first:-rotate-12 nth-2:rotate-8 nth-3:-rotate-8 last:rotate-12 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
+            className="justify-self-center aspect-5/3 w-[102%] max-w-none rounded-md object-cover shadow-lg shadow-black/60 hover:z-10 pointer-events-auto motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-105"
           />
         ))}
       </div>
