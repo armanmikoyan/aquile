@@ -433,6 +433,7 @@ describe("studio", () => {
 
   it("shows reference images above the frame controls without a tab switch", async () => {
     await renderStudio("video");
+    expect(screen.getByText("Start and end images")).toBeVisible();
     expect(screen.queryByRole("tablist", { name: "Video image inputs" })).toBeNull();
     const buttons = screen.getAllByRole("button", { name: /^Add reference:/ });
     expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
@@ -450,6 +451,7 @@ describe("studio", () => {
     await renderStudio("video", [
       { ...model, capabilities: { ...model.capabilities, tasks: ["text_to_video", "image_to_video"] } },
     ]);
+    expect(screen.getByText("Start image")).toBeVisible();
     expect(screen.queryByRole("tablist", { name: "Video image inputs" })).toBeNull();
     expect(screen.getByRole("button", { name: "Add reference: First frame" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Add reference: Last frame" })).toBeNull();

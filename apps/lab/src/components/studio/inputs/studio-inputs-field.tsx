@@ -20,6 +20,7 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
     frames.length && !studio.taskSlots.some((slot) => slot.role === "first_frame")
       ? "Remove reference images to use frames."
       : undefined;
+  const frameHeading = frames.some((slot) => slot.role === "last_frame") ? "Start and end images" : "Start image";
   const required = frames.find((slot) => slot.min > 0 && !studio.inputs.some((input) => input.role === slot.role));
   function renderSlot(slot: InputSlot) {
     const compact = frames.includes(slot);
@@ -62,7 +63,7 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
         <div className="mt-4 first:mt-0">
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-label font-medium text-foreground">
-              {required ? (required.role === "first_frame" ? "Add a first frame" : "Add a last frame") : "Video frames"}
+              {required ? (required.role === "first_frame" ? "Add a first frame" : "Add a last frame") : frameHeading}
             </p>
             <StudioFieldBadge
               required={!!required}
