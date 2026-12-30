@@ -1,3 +1,4 @@
+import { motionVideos } from "./motion-videos";
 import { withOpening } from "./video-openings";
 import { communityVideos } from "./community-videos";
 import { frontierVideos } from "./frontier-videos";
@@ -587,7 +588,12 @@ const videoRank = new Map(
     "arctic-simulation",
   ].map((id, index) => [id, index]),
 );
+const orderedVideos = videos.map(withOpening).toSorted(
+  (a, b) => (videoRank.get(a.id) ?? Infinity) - (videoRank.get(b.id) ?? Infinity),
+);
+motionVideos.forEach((clip, index) => orderedVideos.splice(5 + index * 4, 0, clip));
+
 export const EXPLORE_ITEMS = [
-  ...videos.map(withOpening).toSorted((a, b) => (videoRank.get(a.id) ?? Infinity) - (videoRank.get(b.id) ?? Infinity)),
+  ...orderedVideos,
   ...exploreImages.toSorted((a, b) => rank(a.id) - rank(b.id)),
 ];
