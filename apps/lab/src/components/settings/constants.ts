@@ -9,7 +9,7 @@ export const SETTINGS_NAV: {
   key: SettingsTab;
   label: string;
   href: string;
-  icon: typeof Bell;
+  icon: typeof UserRound;
 }[] = [
   {
     key: "account",

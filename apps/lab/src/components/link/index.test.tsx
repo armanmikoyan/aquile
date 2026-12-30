@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NAVIGATION_SETTLED_EVENT, NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
 import { routerMock } from "@/test/mocks/navigation";
-import { Link } from ".";
+import { Link, LoginContext } from ".";
 
 const status = vi.hoisted(() => ({ pending: false }));
 
@@ -25,6 +25,16 @@ vi.mock("next/link", async () => {
 });
 
 describe("Link", () => {
+  it("opens sign-in in place with the original return destination", () => {
+    const open = vi.fn();
+    render(
+      <LoginContext.Provider value={open}>
+        <Link href="/login?next=%2Fcreate%2Fvideo">Get started</Link>
+      </LoginContext.Provider>,
+    );
+    expect(fireEvent.click(screen.getByRole("link"))).toBe(false);
+    expect(open).toHaveBeenCalledWith("/create/video");
+  });
   afterEach(() => {
     status.pending = false;
   });

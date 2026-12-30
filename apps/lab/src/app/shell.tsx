@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { usePrimaryPrefetch } from "@/hooks/use-prefetch";
 import { Sidebar } from "@/components/sidebar";
 import { MobileSidebar } from "@/components/sidebar/mobile-sidebar";
+import { LoginProvider } from "@/components/login/provider";
 import { TopNav } from "@/components/nav";
 import { shellChromeAtom, type AppShellChrome } from "@/components/shell/state";
 
@@ -82,7 +83,7 @@ export function AppShell({ children, sidebar, menus, chromePromise, balancePromi
   const openMobileNav = () => setMobileNavOpen(true);
 
   return (
-    <>
+    <LoginProvider>
       <div className="mx-auto flex min-h-dvh w-full max-w-480">
         <Suspense fallback={<Sidebar config={sidebar} expanded={sidebarExpanded} onToggle={toggleSidebar} />}>
           <ChromeSidebar
@@ -117,6 +118,6 @@ export function AppShell({ children, sidebar, menus, chromePromise, balancePromi
           returnFocusRef={menuButtonRef}
         />
       </Suspense>
-    </>
+    </LoginProvider>
   );
 }

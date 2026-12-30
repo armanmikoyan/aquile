@@ -13,10 +13,6 @@ import { LoginOAuthButtons } from "./login-oauth-buttons";
 import type { LoginProps } from "./types";
 
 export function Login({ next, initialError, hero = null, thumbnails = [] }: LoginProps) {
-  const login = useLogin(next, initialError);
-  const reduceMotion = useReducedMotion();
-  const swap = reduceMotion ? { duration: 0 } : STEP_SWAP;
-
   return (
     <main className="max-lg:h-dvh max-lg:[container:login/size] lg:grid lg:grid-cols-[1.08fr_1fr]">
       <LoginHero hero={hero} thumbnails={thumbnails} />
@@ -30,55 +26,7 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
         </div>
 
         <div className="flex flex-1 items-center justify-center px-3 sm:px-5 lg:py-2 [@container_login_(height>=42rem)]:pb-[10svh]">
-          <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-6 text-xs sm:px-7 lg:px-8 lg:py-8 [@container_login_(height<38rem)]:py-2">
-            <h2 className="page-title lg:text-section">{loginCopy.title}</h2>
-
-            <LoginOAuthButtons
-              pending={login.resending ? "email" : login.pending}
-              onSelect={(provider) => void login.continueWith(provider)}
-            />
-
-            <div className="relative grid grid-cols-1 max-lg:[&>form[aria-hidden=true]]:absolute max-lg:[&>form[aria-hidden=true]]:inset-x-0">
-              <LoginEmailStep
-                active={login.step === "email"}
-                email={login.email}
-                emailValid={login.emailValid}
-                emailInputRef={login.emailInput}
-                pending={login.pending}
-                cooldown={login.cooldown}
-                emailBlocked={login.emailBlocked}
-                transition={swap}
-                onEmailChange={login.handleEmailChange}
-                onSubmit={login.sendCode}
-              />
-
-              <LoginCodeStep
-                active={login.step === "code"}
-                email={login.email}
-                token={login.token}
-                pending={login.pending}
-                resending={login.resending}
-                cooldown={login.cooldown}
-                emailBlocked={login.emailBlocked}
-                refocus={login.refocus}
-                restart={login.restart}
-                transition={swap}
-                onTokenChange={login.setToken}
-                onComplete={(code) => void login.submitCode(code)}
-                onUseDifferentEmail={login.useDifferentEmail}
-                onResend={() => void login.requestCode("resend")}
-              />
-            </div>
-
-            <LoginFeedback
-              error={login.error}
-              step={login.step}
-              pending={login.pending}
-              resending={login.resending}
-              cooldown={login.cooldown}
-              limitedByServer={login.limitedByServer}
-            />
-          </div>
+          <LoginForm next={next} initialError={initialError} />
         </div>
 
         <div className="p-3 text-center text-xs text-muted-foreground lg:hidden [@container_login_(height<38rem)]:hidden">
@@ -86,5 +34,63 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
         </div>
       </section>
     </main>
+  );
+}
+
+export function LoginForm({ next, initialError }: LoginProps) {
+  const login = useLogin(next, initialError);
+  const reduceMotion = useReducedMotion();
+  const swap = reduceMotion ? { duration: 0 } : STEP_SWAP;
+
+  return (
+    <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-6 text-xs sm:px-7 lg:px-8 lg:py-8 [@container_login_(height<38rem)]:py-2">
+      <h2 className="page-title lg:text-section">{loginCopy.title}</h2>
+
+      <LoginOAuthButtons
+        pending={login.resending ? "email" : login.pending}
+        onSelect={(provider) => void login.continueWith(provider)}
+      />
+
+      <div className="relative grid grid-cols-1 max-lg:[&>form[aria-hidden=true]]:absolute max-lg:[&>form[aria-hidden=true]]:inset-x-0">
+        <LoginEmailStep
+          active={login.step === "email"}
+          email={login.email}
+          emailValid={login.emailValid}
+          emailInputRef={login.emailInput}
+          pending={login.pending}
+          cooldown={login.cooldown}
+          emailBlocked={login.emailBlocked}
+          transition={swap}
+          onEmailChange={login.handleEmailChange}
+          onSubmit={login.sendCode}
+        />
+
+        <LoginCodeStep
+          active={login.step === "code"}
+          email={login.email}
+          token={login.token}
+          pending={login.pending}
+          resending={login.resending}
+          cooldown={login.cooldown}
+          emailBlocked={login.emailBlocked}
+          refocus={login.refocus}
+          restart={login.restart}
+          transition={swap}
+          onTokenChange={login.setToken}
+          onComplete={(code) => void login.submitCode(code)}
+          onUseDifferentEmail={login.useDifferentEmail}
+          onResend={() => void login.requestCode("resend")}
+        />
+      </div>
+
+      <LoginFeedback
+        error={login.error}
+        step={login.step}
+        pending={login.pending}
+        resending={login.resending}
+        cooldown={login.cooldown}
+        limitedByServer={login.limitedByServer}
+      />
+    </div>
   );
 }

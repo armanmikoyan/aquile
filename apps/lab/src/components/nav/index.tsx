@@ -18,10 +18,11 @@ const mobileBrandHeight = "h-7.5! max-[22rem]:h-6.5! sm:h-8.5!";
 const studioHref = "/create/video";
 
 function GetStarted() {
-  const { user } = useSessionUser();
+  const { user, loading } = useSessionUser();
+  if (user || loading) return null;
   return (
-    <Button asChild size="compact" className="justify-self-end lg:hidden">
-      <Link href={user ? studioHref : loginHref(studioHref, "")}>{NAV_COPY.getStarted}</Link>
+    <Button asChild size="compact" className="shrink-0 max-sm:px-2 max-sm:text-xs">
+      <Link href={loginHref(studioHref, "")}>{NAV_COPY.getStarted}</Link>
     </Button>
   );
 }
@@ -48,7 +49,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
         className="sticky top-0 z-40 h-12 border-b border-border bg-background"
         onMouseLeave={(event) => menu.leave(event.clientX)}
       >
-        <div className="grid h-full w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-2 sm:px-4 lg:flex lg:gap-2 lg:pr-2 lg:pl-8">
+        <div className="flex h-full w-full items-center gap-1 px-2 sm:px-4 lg:flex lg:gap-2 lg:pr-2 lg:pl-8">
           <button
             type="button"
             ref={menuButtonRef}
@@ -64,12 +65,24 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
             className="group/home flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-3 lg:size-11 lg:justify-center"
           >
             <BrandMark className="size-8 sm:size-9 transition-[filter] group-hover/home:brightness-125 group-focus-visible/home:brightness-125 motion-reduce:transition-none" />
-            <BrandWordmark className={cn(mobileBrandHeight, "w-auto lg:hidden")} />
+            <BrandWordmark className={cn(mobileBrandHeight, "w-auto max-sm:hidden lg:hidden")} />
           </Link>
 
           <NavMenuLinks menus={menus} menu={menu} />
 
-          <GetStarted />
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+            <Link
+              href="/pricing"
+              aria-label="Pricing — 30% off all models for a limited time"
+              className="flex h-8 items-center gap-2 rounded-lg bg-brand/10 px-2 text-xs font-semibold text-brand sm:px-3"
+            >
+              <span>
+                30% off<span className="max-sm:hidden"> all models</span>
+              </span>
+              <span className="border-l border-brand/30 pl-2 font-normal max-md:hidden">Limited time</span>
+            </Link>
+            <GetStarted />
+          </div>
         </div>
 
         {activeMenu ? (

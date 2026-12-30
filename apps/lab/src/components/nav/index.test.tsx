@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { testMediaItems } from "@/test/fixtures/media";
@@ -388,13 +388,14 @@ describe("top nav", () => {
     expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/login?next=%2Fcreate%2Fvideo");
   });
 
-  it("links signed-in users directly to Studio", () => {
+  it("keeps only the pricing offer for signed-in users", () => {
     vi.mocked(useSessionUser).mockReturnValueOnce({
       user: { id: "user-1", email: null, avatarUrl: null },
       loading: false,
     });
     renderTopNav();
-    expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/create/video");
+    expect(screen.queryByRole("link", { name: "Get started" })).toBeNull();
+    expect(screen.getByRole("link", { name: /30% off/ })).toHaveAttribute("href", "/pricing");
   });
 
   it("does not render a balance link in the bar", () => {

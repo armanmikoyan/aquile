@@ -3,7 +3,7 @@
 import { usePrefetch } from "@/hooks/use-prefetch";
 import NextLink, { useLinkStatus } from "next/link";
 import type { ComponentProps, MouseEvent } from "react";
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import { NAVIGATION_SETTLED_EVENT, NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
 
 /**
@@ -28,8 +28,10 @@ function LinkPending() {
   return null;
 }
 
+export const LoginContext = createContext<((next: string) => void) | null>(null);
+
 /** Let Next handle routing. Only client-owned filters can skip a server render. */
-function handleLinkClick(event: MouseEvent<HTMLAnchorElement>) {
+function handleLinkClick(event: MouseEvent<HTMLAnchorElement>, openLogin: ((next: string) => void) | null) {
   const link = event.currentTarget;
 
   if (
@@ -44,6 +46,12 @@ function handleLinkClick(event: MouseEvent<HTMLAnchorElement>) {
     event.altKey
   )
     return;
+
+  if (openLogin && link.pathname === "/login" && !new URL(link.href).searchParams.has("error")) {
+    event.preventDefault();
+    openLogin(new URL(link.href).searchParams.get("next") ?? "");
+    return;
+  }
 
   if (link.pathname !== window.location.pathname) {
     window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
@@ -61,6 +69,7 @@ function handleLinkClick(event: MouseEvent<HTMLAnchorElement>) {
 
 /** `next/link` that drives the navigation progress bar from Next's own pending state. */
 export function Link({ children, href, target, onClick, ...props }: ComponentProps<typeof NextLink>) {
+  const openLogin = useContext(LoginContext);
   const warm = usePrefetch();
 
   function onIntent() {
@@ -96,7 +105,7 @@ export function Link({ children, href, target, onClick, ...props }: ComponentPro
       target={target}
       onClick={(event) => {
         onClick?.(event);
-        handleLinkClick(event);
+        handleLinkClick(event, openLogin);
       }}
     >
       {children}

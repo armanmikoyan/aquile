@@ -33,11 +33,13 @@ for (const width of widths) {
       await expect(toolNav).toBeHidden();
       const brand = page.getByRole("link", { name: "Aquile.ai home" });
       const logo = (await brand.boundingBox())!;
-      const menu = (await hamburger.boundingBox())!;
+
       const start = page.getByRole("link", { name: "Get started" });
       await expect(start).toHaveAttribute("href", "/login?next=%2Fcreate%2Fvideo");
       const startBox = (await start.boundingBox())!;
-      expect(logo.x - (menu.x + menu.width)).toBeCloseTo(startBox.x - (logo.x + logo.width), 0);
+      const offer = (await page.getByRole("link", { name: /30% off/ }).boundingBox())!;
+      expect(offer.x).toBeGreaterThanOrEqual(logo.x + logo.width);
+      expect(startBox.x).toBeGreaterThan(offer.x + offer.width);
       expect(startBox.x).toBeGreaterThan(logo.x + logo.width);
     } else {
       await expect(hamburger).toBeHidden();
