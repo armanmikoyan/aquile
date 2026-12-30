@@ -142,28 +142,30 @@ describe("explore gallery", () => {
     expect(after.slice(0, before.length).map((frame) => frame.textContent)).toEqual(before);
   });
 
-  it("leads with Home’s wide videos and loads the remaining clips without moving them", () => {
+  it("mixes video aspects and loads the remaining clips without moving them", () => {
     globalThis.IntersectionObserver = FakeObserver as never;
     const assets = publicAssets("media.example.com");
     const videos = resolveMediaItems(SITE_ENTRIES.explore!.items, assets).filter((item) => item.kind === "video");
     const featured = resolveMediaItems(SITE_ENTRIES.home!.videoItems, assets);
     expect(featured).toHaveLength(10);
-    expect(videos.slice(0, featured.length)).toEqual(featured);
+    expect(videos).toEqual(expect.arrayContaining(featured));
+    expect(videos.length).toBeGreaterThanOrEqual(47);
+    expect(new Set(videos.slice(0, 5).map((item) => item.aspect)).size).toBe(3);
     expect(new Set(videos.map((item) => item.assetId)).size).toBe(videos.length);
     expect(videos.some((item) => item.id === "extra-time-001")).toBe(true);
     render(<ExploreGallery items={videos} />);
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
-    featured.forEach((item, index) => {
+    featured.forEach((item) => {
       expect(assets[item.assetId!].width).toBeGreaterThanOrEqual(3840);
       expect(item.src).toMatch(/\/preview\.mp4$/);
       expect(item.previewSrc).toMatch(/\/preview-wall\.mp4$/);
-      expect(frames()[index].parentElement).toHaveClass("w-(--tile)");
-      expect(screen.getByRole("button", { name: `View ${item.title}` })).toBeInTheDocument();
     });
     const first = frames();
-    act(() => {
-      onIntersect?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
-    });
+    for (let start = EXPLORE_PAGE_SIZE; start < videos.length; start += EXPLORE_PAGE_SIZE) {
+      act(() => {
+        onIntersect?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+      });
+    }
     const all = frames();
     expect(all).toHaveLength(videos.length);
     const grid = first[0].parentElement!.parentElement!;

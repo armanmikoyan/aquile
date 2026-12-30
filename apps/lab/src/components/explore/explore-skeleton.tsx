@@ -5,12 +5,11 @@ import { ExploreToolbar } from "./explore-toolbar";
 import { useExploreKind } from "./explore-kind";
 import { Skeleton } from "@/ui/skeleton";
 import { PageShell } from "@/ui/page-shell";
-import { EXPLORE_PAGE_SIZE } from "./constants";
 import { ExploreHeader } from "./explore-header";
 
-// Match the first page of videos while the gallery loads.
-const videoAspects = Array.from({ length: EXPLORE_PAGE_SIZE }, (_, index) =>
-  index === 10 || index === 11 ? "9 / 16" : "16 / 9",
+// Match the curated opening page, including the ultrawide clips.
+const videoAspects = Array.from("UPWPWUWPWWPWWW", (shape) =>
+  shape === "P" ? "9 / 16" : shape === "U" ? "21 / 9" : "16 / 9",
 );
 
 export function ExploreSkeleton() {
