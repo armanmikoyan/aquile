@@ -1,64 +1,84 @@
-import { FilmSlateIcon as Clapperboard, ImageIcon } from "@phosphor-icons/react/ssr";
+import { useEffect, useState } from "react";
+import { PauseIcon, PlayIcon } from "@phosphor-icons/react/ssr";
+import { useReducedMotion } from "motion/react";
 import { LogoLockup } from "@/components/brand";
 import { MediaPoster } from "@/components/media-poster";
-import { VideoPlayer } from "@/components/video-player";
 import { loginCopy } from "./constants";
 import type { LoginHeroProps } from "./types";
 
+const captions: Record<string, string> = {
+  "Wolf Oath": "Frame a knight and a white wolf against a vermilion sun.",
+  "Ashen Court": "Light a lion’s mane with embers beneath a golden eclipse.",
+  "Moth Regent": "Frame a queen’s crown with the ivory wings of a moon moth.",
+  "Ember Falcon": "Catch a falcon in flight against a sky of fire.",
+};
+
 export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
+  const slides = hero ? [hero, ...thumbnails] : thumbnails;
+  const [index, setIndex] = useState(0);
+  const reduced = useReducedMotion();
+  const [playing, setPlaying] = useState<boolean | null>(null);
+  const running = playing ?? !reduced;
+  const count = slides.length;
+  const active = slides[index] ?? slides[0];
+
+  useEffect(() => {
+    if (!running || count < 2) return;
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % count), 6000);
+    return () => window.clearInterval(timer);
+  }, [running, count]);
+
   return (
-    <section className="relative hidden h-[clamp(36rem,90dvh,48rem)] self-center overflow-hidden rounded-2xl lg:block">
-      {hero ? (
+    <section aria-label="Aquile showcase" className="hidden lg:block self-center pt-20 pb-5">
+      <div className="absolute left-6 top-4">
+        <LogoLockup className="h-10 w-48" />
+      </div>
+      {active && (
         <>
-          <MediaPoster item={hero} sizes="512px" priority />
-          {hero.kind === "video" ? (
-            <VideoPlayer src={hero.src} preload="auto" className="absolute inset-0 size-full object-cover" />
-          ) : null}
-        </>
-      ) : null}
-      <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/25 to-transparent" />
-
-      <div className="relative flex h-full flex-col justify-between p-6">
-        <LogoLockup className="w-96" />
-
-        <div className="mt-auto mb-8 max-w-125">
-          <h1 className="page-title">
-            {loginCopy.heroTitleBefore}
-            <br />
-            <span className="font-normal">{loginCopy.heroTitleAccent}</span>
-          </h1>
-          <p className="mt-1.5 max-w-90 text-sm leading-relaxed text-muted-foreground">{loginCopy.heroDescription}</p>
-
-          <div className="mt-7 flex items-end gap-2">
-            {thumbnails.map((item, index) => (
-              <div
-                key={item.id}
-                className="relative overflow-hidden rounded-lg border border-transparent"
-                style={{
-                  width: index === 1 ? "6.5rem" : "5.125rem",
-                  height: index === 1 ? "8rem" : "6.5rem",
-                }}
-              >
-                <MediaPoster item={item} alt={item.title} sizes="120px" />
-                <div className="absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-transparent" />
-                <span className="absolute inset-x-1.5 bottom-1.5 text-xs text-white">{item.title}</span>
-              </div>
-            ))}
-            <div className="ml-1 flex flex-col gap-2 pb-1">
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Clapperboard weight="bold" className="size-3 text-muted-foreground" />
-                {loginCopy.motion}
-              </span>
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <ImageIcon weight="bold" className="size-3 text-muted-foreground" />
-                {loginCopy.image}
-              </span>
+          <div className="overflow-hidden rounded-2xl">
+            <div
+              className="flex h-[clamp(18rem,calc(100dvh-18rem),42rem)] transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+              style={{ transform: `translateX(-${slides.indexOf(active) * 100}%)` }}
+            >
+              {slides.map((item, i) => (
+                <div key={item.id} aria-hidden={item !== active} className="relative w-full shrink-0">
+                  <MediaPoster item={item} alt={item.title} sizes="512px" priority={i === 0} />
+                </div>
+              ))}
             </div>
           </div>
-        </div>
-
-        <p className="text-xs text-muted-foreground">{loginCopy.copyright}</p>
-      </div>
+          {count > 1 && (
+            <div className="mt-4 flex items-center gap-3">
+              {slides.map((item, i) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={item.title}
+                  aria-pressed={active === item}
+                  onClick={() => {
+                    setIndex(i);
+                    setPlaying(false);
+                  }}
+                  className="relative h-14 w-16 overflow-hidden rounded-lg ring-offset-2 ring-offset-background aria-pressed:ring-2 aria-pressed:ring-brand focus-visible:outline-brand"
+                >
+                  <MediaPoster item={item} alt="" sizes="64px" />
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-label={running ? "Pause slideshow" : "Play slideshow"}
+                onClick={() => setPlaying(!running)}
+                className="ml-auto grid size-10 place-items-center rounded-full bg-surface hover:bg-surface-hover"
+              >
+                {running ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}
+              </button>
+            </div>
+          )}
+          <h1 className="page-title mt-4">{active.title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{captions[active.title] ?? loginCopy.heroDescription}</p>
+        </>
+      )}
+      <p className="mt-4 text-xs text-muted-foreground">{loginCopy.copyright}</p>
     </section>
   );
 }
