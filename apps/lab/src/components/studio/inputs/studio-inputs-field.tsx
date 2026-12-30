@@ -52,8 +52,8 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
         <div className="flex items-center gap-3">
           <AssetThumb asset={scene.asset} />
           <div>
-            <p className="text-label font-medium text-foreground">Original scene</p>
-            <p className="text-2xs text-muted-foreground">{scene.label}</p>
+            <p className="field-label">Original scene</p>
+            <p className="supporting-label">{scene.label}</p>
           </div>
         </div>
       )}
@@ -61,7 +61,7 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
       {frames.length > 0 && (
         <div className="mt-4 first:mt-0">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-label font-medium text-foreground">
+            <p className="field-label">
               {required ? (required.role === "first_frame" ? "Add a first frame" : "Add a last frame") : "Video frames"}
             </p>
             <StudioFieldBadge
@@ -69,7 +69,7 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
               missing={!!required && studio.validation.inputs.includes(required.role)}
             />
           </div>
-          {framesDisabledReason && <p className="mb-2 text-2xs text-muted-foreground">{framesDisabledReason}</p>}
+          {framesDisabledReason && <p className="mb-2 supporting-label">{framesDisabledReason}</p>}
           <div className="flex flex-wrap gap-3">{frames.map(renderSlot)}</div>
         </div>
       )}

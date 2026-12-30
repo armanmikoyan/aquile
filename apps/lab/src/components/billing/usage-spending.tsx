@@ -5,12 +5,12 @@ import type { UsageSummary } from "./types";
 export function UsageSpending({ summary }: { summary?: UsageSummary }) {
   return (
     <section className="rounded-xl bg-surface p-4">
-      <p className="text-xs font-medium">{BILLING_COPY.usage.spending}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{BILLING_COPY.usage.spendingDescription}</p>
+      <p className="card-title">{BILLING_COPY.usage.spending}</p>
+      <p className="mt-1.5 detail-text">{BILLING_COPY.usage.spendingDescription}</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         {(["today", "month", "allTime"] as const).map((key) => (
           <div key={key}>
-            <span className="text-xs text-muted-foreground">{BILLING_COPY.usage[key]}</span>
+            <span className="detail-text">{BILLING_COPY.usage[key]}</span>
             {summary ? (
               <p className="mt-2 amount-value">{formatUSD(summary[key])}</p>
             ) : (

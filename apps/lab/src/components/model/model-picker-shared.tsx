@@ -46,11 +46,5 @@ export function EmptyResults() {
 }
 
 export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <p
-      className={cn("px-2 pb-1 pt-2 text-2xs font-medium uppercase tracking-[0.16em] text-muted-foreground", className)}
-    >
-      {children}
-    </p>
-  );
+  return <p className={cn("px-2 pb-1 pt-2 eyebrow text-muted-foreground", className)}>{children}</p>;
 }

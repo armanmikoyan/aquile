@@ -7,32 +7,22 @@ export function UsageTransactionRow({ transaction }: UsageTransactionRowProps) {
   const Icon = TRANSACTION_ICONS[transaction.kind];
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-hover">
-      <IconBox>
-        <Icon weight="bold" className="size-3.5" strokeWidth={1.7} />
-      </IconBox>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-medium">{transaction.title}</p>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">{transaction.detail}</p>
+    <div className="col-span-full grid grid-cols-subgrid items-center gap-x-3 px-3 py-3 transition-colors hover:bg-surface-hover sm:gap-x-6 sm:px-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <IconBox className="bg-surface-raised max-sm:hidden">
+          <Icon weight="bold" className="size-4" strokeWidth={1.7} />
+        </IconBox>
+        <span className="min-w-0 wrap-anywhere">
+          <span className="block reading-label">{transaction.title}</span>
+          <span className="mt-0.5 block detail-text">{transaction.detail}</span>
+        </span>
       </div>
-      <div className="hidden shrink-0 text-right sm:block">
-        <p className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{transaction.date}</p>
-      </div>
-      <div className="min-w-16 shrink-0 whitespace-nowrap text-right">
-        <p
-          className={cn(
-            "tabular-nums text-xs",
-            transaction.amount.startsWith("+") ? "text-foreground" : "text-muted-foreground",
-          )}
-        >
-          <span className="tabular-nums font-normal">{transaction.amount}</span>
-        </p>
-        <p
-          className={cn(
-            "mt-0.5 text-xs",
-            transaction.status === "Refunded" ? "text-foreground" : "text-muted-foreground",
-          )}
-        >
+      <p className="detail-text text-right whitespace-nowrap max-sm:col-start-1 max-sm:row-start-2 max-sm:mt-0.5 max-sm:text-left">
+        {transaction.date}
+      </p>
+      <div className="whitespace-nowrap text-right max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1">
+        <p className="text-sm font-semibold tabular-nums text-foreground">{transaction.amount}</p>
+        <p className={cn("mt-0.5 detail-text", transaction.status === "Refunded" && "text-foreground")}>
           {transaction.status}
         </p>
       </div>

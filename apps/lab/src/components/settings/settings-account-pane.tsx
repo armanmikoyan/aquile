@@ -31,12 +31,12 @@ export function SettingsAccountPane({ user = null }: { user?: User | null }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <SettingsField label={SETTINGS_COPY.account.userId}>
-            <div className="mt-1.5 flex min-h-action lg:min-h-control items-center rounded-lg bg-surface-inset px-3 py-1.5 text-label text-balance wrap-anywhere select-all tabular-nums text-muted-foreground">
+            <div className="mt-1.5 flex min-h-action lg:min-h-control items-center rounded-lg bg-surface-inset px-3 py-1.5 text-xs wrap-anywhere select-all text-foreground">
               {user?.id ?? "—"}
             </div>
           </SettingsField>
           <SettingsField label={SETTINGS_COPY.account.createdAt}>
-            <div className="mt-1.5 flex min-h-action lg:min-h-control items-center rounded-lg bg-surface-inset px-3 py-1.5 text-xs text-muted-foreground">
+            <div className="mt-1.5 flex min-h-action lg:min-h-control items-center rounded-lg bg-surface-inset px-3 py-1.5 text-xs text-foreground">
               {created}
             </div>
           </SettingsField>

@@ -105,7 +105,13 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
           {studio.task === "upscale" ? (
             <UpscaleControls studio={studio} />
           ) : (
-            <div className="relative isolate min-h-0 flex-1 px-3 sm:px-4 lg:p-4 lg:space-y-4 overflow-visible">
+            <div
+              className={cn(
+                "relative isolate min-h-0 flex-1 px-3 sm:px-4 lg:p-4 lg:space-y-4 lg:overflow-y-auto",
+                studio.taskSlots.some((slot) => slot.role === "first_frame") &&
+                  "lg:[--prompt-min-height:clamp(5rem,calc(100dvh_-_51rem),14rem)]",
+              )}
+            >
               {!compact && (
                 <div className="hidden lg:block">
                   <StudioModelField studio={studio} />
@@ -118,7 +124,7 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
               )}
               {taskFields.prompt ? <StudioPromptField studio={studio} /> : null}
               <div className="flex items-center gap-2 pt-2 lg:hidden">
-                <dl className="flex min-w-0 flex-1 items-center gap-1.5 text-2xs tabular-nums text-foreground [&>div]:rounded-md [&>div]:bg-surface-inset [&>div]:px-2 [&>div]:py-1">
+                <dl className="flex min-w-0 flex-1 items-center gap-1.5 text-label tabular-nums text-foreground [&>div]:rounded-md [&>div]:bg-surface-inset [&>div]:px-2 [&>div]:py-1">
                   <div className="min-w-0">
                     <dt className="sr-only">{STUDIO_COPY.controls.model}</dt>
                     <dd
@@ -157,7 +163,7 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent aria-label={STUDIO_COPY.controls.settings} className="p-4">
-                    <h2 className="mb-3 text-xs font-medium">{STUDIO_COPY.controls.settings}</h2>
+                    <h2 className="mb-3 card-title">{STUDIO_COPY.controls.settings}</h2>
                     <StudioModelField studio={studio} compact />
                     <div className="mt-4 empty:hidden">{!inlineInputs && <StudioInputsField studio={studio} />}</div>
                     {settings}

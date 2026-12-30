@@ -21,7 +21,7 @@ function FooterLink({ label, href }: { label: string; href: string }) {
   return (
     <Link
       href={href}
-      className="block w-fit max-w-full break-inside-avoid py-0.75 text-label wrap-anywhere text-muted-foreground transition-colors hover:text-brand focus-visible:text-brand"
+      className="block w-fit max-w-full break-inside-avoid py-1 detail-text wrap-anywhere transition-colors hover:text-brand focus-visible:text-brand"
     >
       {label}
     </Link>
@@ -49,12 +49,12 @@ export function SiteFooter({
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 xl:grid-cols-[minmax(11rem,1.4fr)_repeat(6,minmax(0,1fr))]">
           <div className="col-span-2 sm:col-span-1">
             <FooterLogo />
-            <p className="mt-2 max-w-64 text-label leading-relaxed text-muted-foreground">{copy.description}</p>
-            <div className="mt-3 text-xs text-muted-foreground">{copy.status}</div>
+            <p className="mt-2 max-w-64 detail-text leading-relaxed">{copy.description}</p>
+            <div className="mt-3 detail-text">{copy.status}</div>
           </div>
           {allGroups.map((group) => (
             <div key={group.title} className={group.wide ? "col-span-2 min-w-0" : "min-w-0"}>
-              <p className="text-label font-semibold text-foreground">{group.title}</p>
+              <p className="reading-label font-semibold">{group.title}</p>
               <div className={group.wide ? "mt-1 columns-2 gap-4" : "mt-1"}>
                 {group.links.map((link) => (
                   <FooterLink key={link.href} {...link} />
@@ -64,7 +64,7 @@ export function SiteFooter({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 detail-text">
           <p>{copy.copyright}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link href="/terms" className="transition-colors hover:text-brand">

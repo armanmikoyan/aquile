@@ -53,7 +53,7 @@ export function AssetsGrid({ groups, loading, favoriteIds, onFavoriteChange, onS
 
         return (
           <section key={group.key} aria-label={group.label}>
-            <h3 className="sticky top-12 z-20 -mx-1 flex items-baseline gap-2 bg-background px-1 py-2 text-xs text-muted-foreground backdrop-blur">
+            <h3 className="sticky top-12 z-20 -mx-1 flex items-baseline gap-2 bg-background px-1 py-2 reading-label backdrop-blur">
               {group.label}
               <span className="text-2xs tabular-nums text-muted-foreground">{group.items.length}</span>
             </h3>

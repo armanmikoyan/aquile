@@ -89,14 +89,14 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
 
       <div className="mt-2 grid grid-cols-[minmax(0,1fr)_max-content] sm:grid-cols-[minmax(0,1fr)_14rem] xl:grid-cols-[minmax(0,1fr)_20rem] overflow-hidden rounded-2xl border border-border bg-surface sm:mt-4">
         <div className="col-span-full grid grid-cols-subgrid">
-          <span className="px-3 py-2.5 text-xs text-muted-foreground sm:px-4">Model</span>
-          <span className="border-l border-border bg-surface-inset/70 px-3 py-2.5 text-right text-xs font-medium text-foreground sm:px-4">
+          <span className="px-3 py-2.5 text-label text-muted-foreground sm:px-4">Model</span>
+          <span className="border-l border-border bg-surface-inset/70 px-3 py-2.5 text-right text-label font-medium text-foreground sm:px-4">
             Price
           </span>
         </div>
 
         {visible.length === 0 ? (
-          <p role="status" className="col-span-full bg-surface px-4 py-6 text-center text-xs text-muted-foreground">
+          <p role="status" className="col-span-full bg-surface px-4 py-6 text-center text-label text-muted-foreground">
             {PRICING_COPY.rates.unavailable}
           </p>
         ) : null}

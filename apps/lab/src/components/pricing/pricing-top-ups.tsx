@@ -25,7 +25,7 @@ export function PricingTopUps({
 
       <PricingTopUpPacks packs={effectivePacks} amount={amount} onSelect={setAmount} />
 
-      <p className="mt-2.5 text-xs text-muted-foreground">
+      <p className="mt-2.5 detail-text">
         {PRICING_COPY.topUps.balance}. {PRICING_COPY.topUps.neverExpires}
       </p>
 

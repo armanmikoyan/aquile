@@ -14,14 +14,14 @@ export function HelpGuides() {
           href={guide.href}
           className="group block min-w-0 max-sm:snap-start rounded-lg bg-surface p-4 transition-colors hover:bg-surface-hover"
         >
-          <p className="flex items-center gap-1.5 text-sm font-medium tracking-[-0.01em]">
+          <p className="card-title">
             {guide.title}
             <ArrowUpRight
               weight="bold"
-              className="size-3 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              className="ml-1.5 inline-block size-3.5 align-middle text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
             />
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{guide.description}</p>
+          <p className="mt-1.5 description-text">{guide.description}</p>
         </Link>
       ))}
     </nav>

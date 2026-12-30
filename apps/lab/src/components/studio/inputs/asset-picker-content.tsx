@@ -209,7 +209,7 @@ export function AssetPickerBody({
       <div className="flex items-start justify-between gap-3 px-4 pb-3 lg:pt-4">
         <div>
           <p className="text-xs font-medium">{label}</p>
-          {summary && <p className="mt-0.5 text-2xs leading-relaxed text-muted-foreground">{summary}</p>}
+          {summary && <p className="mt-0.5 supporting-label">{summary}</p>}
         </div>
         <button
           type="button"
@@ -245,7 +245,7 @@ export function AssetPickerBody({
         </div>
         <TabsContent value={source} className="flex min-h-0 flex-col text-inherit">
           {uploadError ? (
-            <p role="alert" className="px-4 pt-3 text-2xs leading-relaxed text-danger">
+            <p role="alert" className="px-4 pt-3 text-label leading-relaxed text-danger">
               {uploadError}
             </p>
           ) : null}
@@ -312,7 +312,7 @@ export function AssetPickerBody({
       />
 
       <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-1.5 lg:pb-2">
-        <span className="text-2xs text-muted-foreground">
+        <span className="supporting-label">
           {selectedIds.size} {STUDIO_COPY.controls.selected}
         </span>
         <Button type="button" size="lg" onClick={onClose}>

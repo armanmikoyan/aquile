@@ -23,7 +23,7 @@ export function PricingModelRow({ row: { kind, model, resolution, rawResolution,
     >
       <div className="flex min-w-0 items-center gap-2.5 px-3 py-2.5 sm:px-4">
         <ModelLogo vendor={model.vendor} />
-        <h3 className="min-w-0 wrap-anywhere text-xs sm:text-sm font-medium tracking-[-0.01em]">
+        <h3 className="min-w-0 wrap-anywhere text-sm font-medium">
           {model.displayName}
           {resolution ? (
             <span className="font-normal text-muted-foreground">
@@ -35,8 +35,8 @@ export function PricingModelRow({ row: { kind, model, resolution, rawResolution,
       </div>
 
       <div className="flex h-full items-center justify-end gap-1.5 border-l border-border bg-surface-inset/70 transition-colors group-hover:bg-transparent group-focus-visible:bg-transparent px-3 py-2.5 text-right whitespace-nowrap max-sm:gap-1 max-sm:px-2 text-foreground sm:px-4">
-        <span className="tabular-nums text-xs sm:text-sm font-semibold">{formatUSDRate(unitPrice)}</span>
-        <span className="text-2xs sm:text-xs font-normal text-muted-foreground">{UNIT_LABELS[model.unit]}</span>
+        <span className="tabular-nums text-sm font-medium">{formatUSDRate(unitPrice)}</span>
+        <span className="text-2xs sm:text-label font-normal text-muted-foreground">{UNIT_LABELS[model.unit]}</span>
       </div>
     </Link>
   );

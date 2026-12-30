@@ -34,8 +34,8 @@ export function PickerMessage({
   return (
     <div className="flex w-full flex-1 flex-col items-center justify-center px-4 py-5 text-center">
       {visual}
-      <h3 className="mt-3 text-base tracking-tight">{title}</h3>
-      <p className="mt-1 max-w-xs text-balance text-2xs leading-relaxed text-muted-foreground">{body}</p>
+      <h3 className="mt-3 card-title">{title}</h3>
+      <p className="mt-1.5 max-w-xs text-balance detail-text">{body}</p>
       {children ? <div className="mt-4 flex flex-wrap items-center justify-center gap-2">{children}</div> : null}
     </div>
   );

@@ -7,14 +7,7 @@ export function SectionHeader({ title, description, action, size = "default", cl
       <hgroup className="max-w-170">
         <h2 className={size === "display" ? "page-title text-brand" : "section-title"}>{title}</h2>
         {description ? (
-          <p
-            className={cn(
-              "mt-2 text-xs leading-relaxed text-muted-foreground sm:text-sm",
-              size !== "display" && "max-w-140",
-            )}
-          >
-            {description}
-          </p>
+          <p className={cn("mt-2 description-text", size !== "display" && "max-w-140")}>{description}</p>
         ) : null}
       </hgroup>
       {action ? <div className="shrink-0">{action}</div> : null}

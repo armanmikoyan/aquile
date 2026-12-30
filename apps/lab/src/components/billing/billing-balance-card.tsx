@@ -39,12 +39,12 @@ export function BillingBalanceCard({
   return (
     <section className="rounded-xl bg-surface p-4">
       <div className="flex items-center gap-2">
-        <p className="text-xs font-medium">{BILLING_COPY.balance.title}</p>
+        <p className="card-title">{BILLING_COPY.balance.title}</p>
         <span className="rounded-md bg-surface-inset px-1.5 py-0.5 tabular-nums text-2xs text-muted-foreground">
           {BILLING_COPY.balance.tag}
         </span>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">{BILLING_COPY.balance.description}</p>
+      <p className="mt-1.5 detail-text">{BILLING_COPY.balance.description}</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">

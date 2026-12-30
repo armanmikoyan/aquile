@@ -73,7 +73,7 @@ export function ModelRow({
               "min-w-0 wrap-anywhere text-xs",
               selected
                 ? "font-semibold text-foreground"
-                : cn("font-medium text-muted-foreground", !unavailable && "group-hover/model:text-foreground"),
+                : cn("font-medium text-secondary-foreground", !unavailable && "group-hover/model:text-foreground"),
             )}
           >
             {model.displayName}
@@ -81,18 +81,20 @@ export function ModelRow({
           {!unavailable && model.badge ? <ModelBadge label={model.badge} /> : null}
         </span>
         {showVendor ? (
-          <span className={cn("wrap-anywhere text-2xs text-muted-foreground", minimal && "xl:hidden")}>
+          <span className={cn("wrap-anywhere supporting-label", minimal && "xl:hidden")}>
             {model.vendor?.name ?? MODEL_PICKER_COPY.other}
           </span>
         ) : null}
         {detailed ? (
           <span className="flex flex-col gap-0.5 xl:hidden">
-            <span className="mt-0.5 text-2xs leading-relaxed text-muted-foreground">{model.summary}</span>
+            <span className="mt-0.5 supporting-label">{model.summary}</span>
             <ModelRowMeta model={model} />
           </span>
         ) : null}
       </span>
-      <span className={cn("shrink-0 text-2xs font-medium tabular-nums text-muted-foreground", minimal && "xl:hidden")}>
+      <span
+        className={cn("shrink-0 text-label font-medium tabular-nums text-muted-foreground", minimal && "xl:hidden")}
+      >
         {formatRate(model)}
       </span>
       {selected && <Check weight="bold" aria-hidden className="size-4 shrink-0 text-brand" />}

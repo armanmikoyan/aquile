@@ -131,7 +131,7 @@ export function PromptEditor({
     : STUDIO_COPY.controls.placeholders[studio.mode];
   const promptStyle = compactLabel
     ? "px-3 py-2 max-lg:py-1 text-xs! leading-relaxed"
-    : "px-3 py-2.5 max-lg:pr-20 text-label! leading-relaxed";
+    : "px-3 py-2.5 max-lg:pr-20 text-xs! leading-relaxed";
   const open = mention !== null && hasReferences;
 
   useEffect(() => {
@@ -354,7 +354,7 @@ export function PromptEditor({
     <div key={`prompt-${version}`} className={cn("relative", invalid && "field-shake")}>
       {!compactLabel && (
         <div className="lg:flex lg:items-center lg:justify-between lg:gap-2">
-          <label htmlFor="studio-prompt" className="max-lg:sr-only text-label font-medium text-muted-foreground">
+          <label htmlFor="studio-prompt" className="max-lg:sr-only field-label">
             {STUDIO_COPY.controls.prompt}
           </label>
           <StudioFieldBadge
@@ -439,7 +439,7 @@ export function PromptEditor({
               compactLabel
                 ? "h-16 @max-xs:h-[calc(3lh+0.5rem)] @lg:lg:h-19.5 field-sizing-fixed"
                 : hasReferences
-                  ? "max-lg:h-28 lg:min-h-[clamp(6rem,calc(22dvh_-_2rem),14rem)]"
+                  ? "max-lg:h-28 lg:min-h-[var(--prompt-min-height,clamp(6rem,calc(22dvh_-_2rem),14rem))]"
                   : "max-lg:h-28 lg:min-h-[clamp(8rem,22dvh,16rem)]",
               promptStyle,
             )}
@@ -461,7 +461,7 @@ export function PromptEditor({
               }
               openMentions();
             }}
-            className="absolute bottom-2 left-3 z-20 inline-flex h-7 items-center rounded-full bg-foreground/10 px-2.5 tabular-nums text-2xs text-muted-foreground transition-colors hover:bg-foreground/15 hover:text-foreground after:absolute after:-inset-y-2 after:inset-x-0"
+            className="absolute bottom-2 left-3 z-20 inline-flex h-7 items-center rounded-full bg-foreground/10 px-2.5 text-label text-secondary-foreground transition-colors hover:bg-foreground/15 hover:text-foreground after:absolute after:-inset-y-2 after:inset-x-0"
           >
             {STUDIO_COPY.controls.referenceAssets}
           </button>

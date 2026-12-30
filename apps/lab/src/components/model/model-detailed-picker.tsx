@@ -104,9 +104,7 @@ export function DetailedPicker({
             count={models.length}
             onClick={() => chooseCategory(ALL)}
           />
-          <p className="px-3 pb-1.5 pt-4 text-2xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            {MODEL_PICKER_COPY.vendors}
-          </p>
+          <p className="px-3 pb-1.5 pt-4 eyebrow text-muted-foreground">{MODEL_PICKER_COPY.vendors}</p>
           {groups.map((item) => (
             <CategoryButton
               key={item.key}
@@ -125,9 +123,7 @@ export function DetailedPicker({
               <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-1">
                 <span className="flex min-w-0 items-center gap-1.5">
                   {group ? <ModelLogo vendor={group.models[0]?.vendor ?? null} /> : null}
-                  <p className="truncate text-2xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    {title}
-                  </p>
+                  <p className="truncate eyebrow text-muted-foreground">{title}</p>
                 </span>
                 <span className="tabular-nums text-2xs text-muted-foreground">{visible.length}</span>
               </div>
@@ -155,7 +151,7 @@ export function DetailedPicker({
             ) : (
               groups.map((item) => (
                 <div key={item.key} className="mb-3 last:mb-0">
-                  <p className="flex items-center gap-1.5 px-3 pb-1.5 pt-1 text-2xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  <p className="flex items-center gap-1.5 px-3 pb-1.5 pt-1 eyebrow text-muted-foreground">
                     <ModelLogo vendor={item.models[0]?.vendor ?? null} />
                     {item.name}
                   </p>

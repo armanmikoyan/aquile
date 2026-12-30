@@ -11,14 +11,14 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
         title={document.title}
         description={document.description}
         action={
-          <p className="text-xs text-muted-foreground">
+          <p className="supporting-label">
             {LEGAL_COPY.updatedPrefix} <time dateTime={document.updatedIso}>{document.updated}</time>
           </p>
         }
       />
 
       <div className="mt-4 grid gap-5 sm:mt-8 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
-        <article className="max-w-168">
+        <article className="max-w-168 text-sm leading-relaxed text-secondary-foreground">
           {document.sections.map((section) => (
             <section
               key={section.id}
@@ -28,13 +28,11 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
               <h2 className="section-title">{section.title}</h2>
               <div className="mt-3 flex flex-col gap-3">
                 {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph} className="text-sm leading-relaxed text-muted-foreground">
-                    {paragraph}
-                  </p>
+                  <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
               {section.bullets ? (
-                <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-muted-foreground marker:text-foreground/25">
+                <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 marker:text-foreground/25">
                   {section.bullets.map((bullet) => (
                     <li key={bullet}>{bullet}</li>
                   ))}

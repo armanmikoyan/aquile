@@ -17,7 +17,10 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
   const move = indicator.instant ? INSTANT_TRANSITION : LAYOUT_SPRING;
 
   return (
-    <nav aria-label={NAV_COPY.tools} className="hidden shrink-0 items-center lg:flex">
+    <nav
+      aria-label={NAV_COPY.tools}
+      className="mr-auto hidden shrink-0 items-center @min-[14rem]/tools:flex min-[36rem]:absolute min-[36rem]:top-1/2 min-[36rem]:left-1/2 min-[36rem]:flex min-[36rem]:-translate-1/2"
+    >
       <div ref={containerRef} className="relative flex items-center gap-0.5 p-1">
         <span
           aria-hidden
@@ -45,7 +48,7 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
             <div
               key={item.key}
               ref={menu.registerTrigger(item.key)}
-              className="relative shrink-0"
+              className="relative shrink-0 whitespace-nowrap"
               onMouseEnter={(event) => {
                 show(event.currentTarget, menu.openMenu === null);
                 menu.open(item.key);
@@ -65,7 +68,7 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
                 aria-current={selected ? "page" : undefined}
                 data-active={selected || undefined}
                 className={cn(
-                  "relative after:absolute after:-inset-x-px after:-inset-y-2 flex h-8 items-center rounded-lg px-2.5 text-xs leading-[1.125rem] font-medium transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-foreground motion-reduce:transition-none",
+                  "relative after:absolute after:-inset-x-px after:-inset-y-2 flex h-8 items-center rounded-lg studio-nav-label px-2.5 transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-foreground motion-reduce:transition-none",
                   selected ? "text-brand hover:text-brand" : open ? "text-foreground" : "text-muted-foreground",
                 )}
               >

@@ -49,32 +49,32 @@ export function StudioCostFooter({
   return (
     <div className="shrink-0 bg-surface max-lg:bg-surface-raised px-3 sm:px-4 pt-2 pb-[max(.75rem,var(--safe-bottom))] lg:p-4">
       {studio.sourceError ? (
-        <p role="alert" className="mb-2 text-2xs text-danger">
+        <p role="alert" className="mb-2 text-label text-danger">
           {studio.sourceError}
         </p>
       ) : studio.unavailable ? (
-        <p role="status" className="mb-2 text-2xs text-muted-foreground">
+        <p role="status" className="mb-2 text-label text-muted-foreground">
           This model is temporarily unavailable. Choose another model.
         </p>
       ) : showFunds ? (
         <div role="alert" className="mb-2 rounded-lg bg-danger/10 px-2.5 py-2">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-label font-medium text-danger">{STUDIO_COPY.queue.fundsTitle}</p>
+            <p className="text-xs font-medium text-danger">{STUDIO_COPY.queue.fundsTitle}</p>
             <Link
               href="/pricing"
-              className="shrink-0 rounded-full bg-surface-hover px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-surface-hover"
+              className="shrink-0 rounded-full bg-surface-hover px-2 py-0.5 text-label font-medium text-foreground transition-colors hover:bg-surface-hover"
             >
               {STUDIO_COPY.queue.addCredits}
             </Link>
           </div>
-          <p className="mt-1 text-2xs leading-relaxed text-muted-foreground">{STUDIO_COPY.queue.fundsBody}</p>
+          <p className="mt-1 text-label leading-relaxed text-muted-foreground">{STUDIO_COPY.queue.fundsBody}</p>
         </div>
       ) : atLimit ? (
-        <p className="mb-2 text-2xs font-medium text-muted-foreground">{STUDIO_COPY.controls.renderLimit}</p>
+        <p className="mb-2 text-label font-medium text-muted-foreground">{STUDIO_COPY.controls.renderLimit}</p>
       ) : showProgress ? (
         <p
           key={`missing-${studio.validation.version}`}
-          className="field-shake mb-2 text-2xs font-medium text-danger"
+          className="field-shake mb-2 text-label font-medium text-danger"
           role="status"
         >
           {STUDIO_COPY.controls.requiredFields} {done}/{requirements.length}

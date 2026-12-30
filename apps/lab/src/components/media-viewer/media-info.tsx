@@ -288,9 +288,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
       <div className="flex max-lg:group-data-[expanded=false]/details:overflow-clip min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3 pb-3 sm:pb-5 [scrollbar-width:none] lg:px-6 [&::-webkit-scrollbar]:hidden">
         <div className="shrink-0">
-          <p className="sr-only lg:not-sr-only lg:mb-1.5 text-2xs font-medium text-muted-foreground">
-            {MEDIA_VIEWER_COPY.settings}
-          </p>
+          <p className="sr-only lg:not-sr-only lg:mb-1.5 supporting-label">{MEDIA_VIEWER_COPY.settings}</p>
           <dl className="grid gap-y-px rounded-xl bg-surface-inset px-3 py-1">
             <Detail
               icon={<Cpu className="size-3.5" />}
@@ -312,7 +310,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
         {references.length > 0 ? (
           <div className="shrink-0">
-            <p className="mb-1.5 text-2xs font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.assets}</p>
+            <p className="mb-1.5 supporting-label">{MEDIA_VIEWER_COPY.assets}</p>
             <div className="rounded-xl bg-surface-inset p-3">
               <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {references.map((reference) => (
@@ -324,7 +322,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         ) : null}
 
         <div className="flex min-h-32 flex-1 flex-col">
-          <p className="mb-1.5 text-2xs font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.prompt}</p>
+          <p className="mb-1.5 supporting-label">{MEDIA_VIEWER_COPY.prompt}</p>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-surface-inset p-3.5">
             <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {generationLoading ? (
@@ -333,7 +331,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
                   <Skeleton className="h-2.5 w-3/5 rounded-full" />
                 </div>
               ) : (
-                <p className="text-xs leading-relaxed text-muted-foreground whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                <p className="description-text whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                   {prompt
                     ? promptParts.map(({ part, reference }, index) =>
                         reference ? (

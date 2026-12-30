@@ -54,7 +54,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
           backgroundImage: `linear-gradient(160deg, ${pack.accent}33 0%, transparent 62%)`,
         }}
       />
-      <div className="relative flex flex-wrap items-center justify-between gap-1.5">
+      <div className="relative flex flex-wrap items-center justify-between gap-1">
         <span
           className={cn("amount-value", selected ? "text-foreground" : "bg-clip-text text-transparent")}
           style={
@@ -68,7 +68,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
         {pack.popular ? (
           <span
             className={cn(
-              "status-badge -translate-y-px rounded-full px-2",
+              "status-badge rounded-full px-1 min-[23rem]:px-2",
               selected ? "bg-foreground/10 text-foreground" : "bg-foreground/6 text-muted-foreground",
             )}
           >
@@ -77,7 +77,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
         ) : null}
       </div>
       <div className="relative mt-auto flex items-center justify-between gap-1.5 pt-3">
-        <span className="text-xs text-muted-foreground">{pack.note}</span>
+        <span className="detail-text">{pack.note}</span>
         {selected ? (
           <Check weight="bold" className="size-3.5 shrink-0" strokeWidth={2.2} style={{ color: pack.accent }} />
         ) : (

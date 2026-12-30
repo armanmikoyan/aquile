@@ -3,11 +3,12 @@ import { aspectRatioNumber } from "@/lib/site/utils";
 
 type Cell = { id: string; aspect: string; content: ReactNode };
 
+const offset = (height: number, gaps: number) => `calc(${height} * var(--tile) + ${gaps} * var(--gutter))`;
+
 // Compute offsets in column widths plus gutters, so the browser can resize
 // without waiting for measurements or changing the placement of earlier cards.
 function layout(cells: Cell[], count: number) {
   const columns = Array.from({ length: count }, () => ({ height: 0, items: 0 }));
-  const offset = (height: number, gaps: number) => `calc(${height} * var(--tile) + ${gaps} * var(--gutter))`;
   const positions = cells.map(({ aspect }) => {
     const shortest = columns.reduce((a, b) => (a.height <= b.height ? a : b));
     const x = columns.indexOf(shortest);

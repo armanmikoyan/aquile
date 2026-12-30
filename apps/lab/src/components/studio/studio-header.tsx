@@ -43,7 +43,7 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
               type="button"
               variant="ghost"
               size="lg"
-              className="w-full justify-between bg-surface-inset px-3 text-(length:--text-label) leading-4.5"
+              className="w-full justify-between bg-surface-inset px-3 text-xs max-lg:text-xs"
             >
               <span className="flex min-w-0 items-center gap-2">
                 <StudioTaskIcon task={selected.task} className="size-4 shrink-0 text-muted-foreground" />

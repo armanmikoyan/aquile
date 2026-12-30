@@ -2,30 +2,14 @@
 
 import { useEffect, useMemo } from "react";
 import { Link } from "@/components/link";
-import { SidebarSimpleIcon } from "@phosphor-icons/react/ssr";
+import { CoinsIcon, SidebarSimpleIcon } from "@phosphor-icons/react/ssr";
 import { BrandMark, BrandWordmark } from "@/components/brand";
-import { useSessionUser } from "@/components/auth/hooks";
-import { loginHref } from "@/lib/auth/utils";
-import { Button } from "@/ui/button";
 import { cn } from "cn";
 import { NAV_COPY } from "./constants";
 import { hydrateMegaMenus, useMegaMenu } from "./hooks";
 import { MegaMenuPanel } from "./mega-menu-panel";
 import { NavMenuLinks } from "./nav-menu-links";
 import type { TopNavProps } from "./types";
-
-const mobileBrandHeight = "h-7.5! max-[22rem]:h-6.5! sm:h-8.5!";
-const studioHref = "/create/video";
-
-function GetStarted() {
-  const { user, loading } = useSessionUser();
-  if (user || loading) return null;
-  return (
-    <Button asChild size="compact" className="shrink-0 max-sm:px-2 max-sm:text-xs">
-      <Link href={loginHref(studioHref, "")}>{NAV_COPY.getStarted}</Link>
-    </Button>
-  );
-}
 
 export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavProps) {
   const menus = useMemo(() => hydrateMegaMenus(serialized), [serialized]);
@@ -62,35 +46,34 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
           <Link
             href="/"
             aria-label={NAV_COPY.home}
-            className="group/home flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-3 lg:size-11 lg:justify-center"
+            className="group/home flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-1.5"
           >
-            <BrandMark className="size-8 sm:size-9 transition-[filter] group-hover/home:brightness-125 group-focus-visible/home:brightness-125 motion-reduce:transition-none" />
-            <BrandWordmark className={cn(mobileBrandHeight, "w-auto max-sm:hidden lg:hidden")} />
+            <BrandMark className="size-7 sm:size-8 transition-[filter] group-hover/home:brightness-125 group-focus-visible/home:brightness-125 motion-reduce:transition-none" />
+            <BrandWordmark className="h-6.5! w-auto max-[22rem]:h-6! sm:h-7.5!" />
           </Link>
 
-          <NavMenuLinks menus={menus} menu={menu} />
-
-          <div className="flex flex-1 items-center gap-2 sm:gap-3">
-            <Link
-              href="/pricing"
-              aria-label="Pricing — 30% off"
-              className="relative ml-auto block h-8 min-w-26 max-w-[27rem] flex-1 mix-blend-screen transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand sm:h-10 sm:min-w-34 sm:max-w-[34rem]"
-            >
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 right-0 w-full bg-[url('/navbar-android.webp')] bg-size-[auto_100%] bg-right bg-no-repeat mix-blend-screen [mask-image:linear-gradient(to_right,transparent,black_max(0px,calc(100%_-_6.75rem)))] sm:[mask-image:linear-gradient(to_right,transparent,black_max(0px,calc(100%_-_8.5rem)))]"
-              />
-            </Link>
-            <GetStarted />
+          <div className="@container/tools flex min-w-0 flex-1 min-[36rem]:contents">
+            <NavMenuLinks menus={menus} menu={menu} />
           </div>
+
+          <Link
+            href="/pricing"
+            aria-label="Pricing — 30% off"
+            className="ml-auto flex h-10 shrink-0 items-center rounded-lg transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            <span className="relative flex h-8 items-center gap-1.5 rounded-lg bg-brand/5 px-3 max-sm:[zoom:0.85]">
+              <span aria-hidden className="absolute inset-0 rounded-lg border border-brand/60 drop-shadow-brand-glow" />
+              <CoinsIcon weight="regular" strokeWidth={1.8} className="size-4 text-brand-secondary" aria-hidden />
+              <span className="studio-nav-label text-foreground">Pricing</span>
+              <span className="status-badge absolute top-full left-1/2 h-3.5 -translate-x-1/2 -translate-y-1/2 -skew-x-12 rounded-sm bg-offer py-0 font-bold leading-none text-media-foreground">
+                30% OFF
+              </span>
+            </span>
+          </Link>
         </div>
 
         {activeMenu ? (
-          <div
-            onMouseEnter={menu.cancelClose}
-            onMouseLeave={(event) => menu.leave(event.clientX)}
-            className="hidden lg:block"
-          >
+          <div onMouseEnter={menu.cancelClose} onMouseLeave={(event) => menu.leave(event.clientX)}>
             <MegaMenuPanel
               menus={menus}
               menu={activeMenu}

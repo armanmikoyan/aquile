@@ -147,7 +147,13 @@ describe("explore gallery", () => {
     const videos = resolveMediaItems(SITE_ENTRIES.explore!.items, assets).filter((item) => item.kind === "video");
     const featured = resolveMediaItems(SITE_ENTRIES.home!.videoItems, assets);
     expect(featured).toHaveLength(10);
-    expect(videos).toEqual(expect.arrayContaining(featured));
+    // Explore preserves saved links while Home uses the landscape Bridge Clash clip.
+    const bridge = featured.find((item) => item.id === "bridge-clash")!;
+    expect(videos.find((item) => item.id === "bridge-clash-031")).toMatchObject({
+      assetId: bridge.assetId,
+      src: bridge.src,
+    });
+    expect(videos).toEqual(expect.arrayContaining(featured.filter((item) => item !== bridge)));
     expect(videos.length).toBeGreaterThanOrEqual(67);
     expect(new Set(videos.slice(0, 5).map((item) => item.aspect)).size).toBe(3);
     expect(new Set(videos.map((item) => item.assetId)).size).toBe(videos.length);
@@ -155,6 +161,12 @@ describe("explore gallery", () => {
     render(<ExploreGallery items={videos} />);
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
     featured.forEach((item) => {
+      if (item === bridge) {
+        expect(assets[item.assetId!]).toMatchObject({ width: 1280, height: 720 });
+        expect(item.src).toMatch(/\/bridge-clash\/preview\.mp4$/);
+        expect(item.previewSrc).toBe(item.src);
+        return;
+      }
       expect(assets[item.assetId!].width).toBeGreaterThanOrEqual(2560);
       expect(item.src).toMatch(/\/preview\.mp4$/);
       expect(item.previewSrc).toMatch(/\/preview-wall\.mp4$/);

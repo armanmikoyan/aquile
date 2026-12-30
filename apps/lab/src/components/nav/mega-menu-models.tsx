@@ -77,14 +77,12 @@ export function MegaMenuModelCard({ model, mode }: { model: MenuModel; mode: str
 
   return (
     <>
-      <div className="flex items-center gap-1.5 text-lg leading-tight font-medium text-foreground">
+      <div className="flex items-center gap-1.5 card-title">
         <ModelMark model={model} size={32} />
         <span>{model.name}</span>
         {model.badge ? <ModelBadge label={model.badge} /> : null}
       </div>
-      {model.description ? (
-        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{model.description}</p>
-      ) : null}
+      {model.description ? <p className="mt-1.5 line-clamp-2 detail-text">{model.description}</p> : null}
       <ul className="mt-4 space-y-2">
         {highlights.map(({ icon: Icon, label }) => (
           <li key={label} className="flex items-center gap-2.5 text-xs text-foreground">
@@ -128,7 +126,7 @@ function ModelRow({
     >
       <ModelMark model={model} />
       <span className="flex min-w-0 flex-1 items-center gap-1.5">
-        <span className="min-w-0 truncate text-xs font-medium text-foreground">{model.name}</span>
+        <span className="min-w-0 truncate reading-label">{model.name}</span>
         {model.badge ? <ModelBadge label={model.badge} /> : null}
       </span>
     </Link>

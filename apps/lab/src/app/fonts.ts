@@ -1,11 +1,6 @@
-import { Inter, Outfit } from "next/font/google";
+import { Zalando_Sans } from "next/font/google";
 
-export const OUTFIT = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-});
-
-export const INTER = Inter({
-  variable: "--font-inter",
+export const ZALANDO = Zalando_Sans({
+  variable: "--font-zalando",
   subsets: ["latin"],
 });

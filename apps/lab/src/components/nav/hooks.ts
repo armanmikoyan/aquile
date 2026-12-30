@@ -74,26 +74,40 @@ export function useMegaMenu(firstKey = MEGA_MENUS[0].key) {
     cancel();
   }, [cancel]);
 
+  const positionPanel = useCallback(() => {
+    const nav = itemRefs.current[firstKey]?.closest("nav");
+    const header = nav?.closest("header");
+    if (!nav || !header) return;
+
+    const bounds = header.getBoundingClientRect();
+    const links = nav.getBoundingClientRect();
+    const center = links.left + links.width / 2 - bounds.left;
+    const width = Math.max(0, Math.min(PANEL_MAX_WIDTH, bounds.width - PANEL_GUTTER * 2));
+    const maxLeft = bounds.width - width - PANEL_GUTTER;
+    setPanelWidth(width);
+    setPanelLeft(Math.max(PANEL_GUTTER, Math.min(center - width / 2, maxLeft)));
+  }, [firstKey]);
+
   const open = useCallback(
     (key: string) => {
       holdBandRef.current = false;
       cancel();
-
-      const anchor = itemRefs.current[firstKey];
-      const header = anchor?.closest("header");
-      if (anchor && header) {
-        const headerWidth = header.getBoundingClientRect().width;
-        const width = Math.max(0, Math.min(PANEL_MAX_WIDTH, headerWidth - PANEL_GUTTER * 2));
-        const offset = anchor.getBoundingClientRect().left - header.getBoundingClientRect().left;
-        const maxLeft = Math.max(PANEL_GUTTER, headerWidth - width - PANEL_GUTTER);
-        setPanelWidth(width);
-        setPanelLeft(Math.min(Math.max(PANEL_GUTTER, offset), maxLeft));
-      }
-
+      positionPanel();
       setOpenMenu(key);
     },
-    [cancel, firstKey],
+    [cancel, positionPanel],
   );
+
+  useEffect(() => {
+    const header = itemRefs.current[firstKey]?.closest("header");
+    if (!openMenu || !header || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (itemRefs.current[firstKey]?.getClientRects().length) positionPanel();
+      else close();
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [close, firstKey, openMenu, positionPanel]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

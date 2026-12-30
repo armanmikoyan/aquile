@@ -66,7 +66,7 @@ export function StudioPreviewEmpty({
         </div>
       ) : null}
       <h2 className={cn("relative section-title", showIcon && "mt-3")}>{title}</h2>
-      <p className="relative mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">{guide.body}</p>
+      <p className="relative mx-auto mt-1.5 max-w-md description-text">{guide.body}</p>
       <div className="relative mx-auto mt-4 sm:mt-6 grid w-full max-w-3xl sm:grid-cols-3 gap-2 sm:gap-3">
         {guide.steps.map((step, index) => {
           const clip = GUIDE_CLIPS[step.clip];
@@ -80,11 +80,11 @@ export function StudioPreviewEmpty({
                 <VideoPlayer src={clip.src} poster={clip.poster} className="absolute inset-0 size-full object-cover" />
               </div>
               <div className="p-2.5">
-                <span className="grid size-4.5 place-items-center rounded-md bg-surface-hover tabular-nums text-2xs text-muted-foreground">
+                <span className="grid size-4.5 place-items-center rounded-md bg-surface-hover tabular-nums supporting-label">
                   {index + 1}
                 </span>
-                <p className="mt-2 text-xs font-medium text-foreground">{step.title}</p>
-                <p className="mt-1 text-label text-muted-foreground">{step.detail}</p>
+                <p className="mt-2 reading-label">{step.title}</p>
+                <p className="mt-1 detail-text">{step.detail}</p>
               </div>
             </div>
           );

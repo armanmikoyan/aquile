@@ -12,9 +12,7 @@ export function PageHeader({ title, description, action, className }: PageHeader
       <div>
         <h1 className="page-title">{title}</h1>
         {description ? (
-          <p className="sr-only md:not-sr-only md:mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            {description}
-          </p>
+          <p className="sr-only md:not-sr-only md:mt-1.5 max-w-xl description-text">{description}</p>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

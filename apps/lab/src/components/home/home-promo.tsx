@@ -37,13 +37,11 @@ function ModelCard({ model }: { model: ModelOption }) {
           className="size-5 transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none"
         />
         <div className="flex min-w-0 items-center gap-1.5">
-          <h3 className="min-w-0 text-base leading-tight tracking-[-0.03em] text-foreground lg:text-xs @min-[74rem]:text-lg @min-[74rem]:leading-5">
-            {model.displayName}
-          </h3>
+          <h3 className="min-w-0 card-title leading-tight lg:text-sm @min-[74rem]:text-base">{model.displayName}</h3>
           {badge ? <ModelBadge label={badge} /> : null}
         </div>
       </div>
-      <p className="text-2xs lg:text-label leading-4 text-muted-foreground">{model.summary}</p>
+      <p className="detail-text lg:text-label @min-[74rem]:text-xs">{model.summary}</p>
     </Link>
   );
 }

@@ -11,7 +11,7 @@ export function PaneHeader({ title, description, action, className }: PaneHeader
     >
       <div>
         <h2 className="section-title">{title}</h2>
-        {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
+        {description ? <p className="mt-1.5 description-text">{description}</p> : null}
       </div>
       {action}
     </div>

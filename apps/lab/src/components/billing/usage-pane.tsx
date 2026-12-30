@@ -74,7 +74,7 @@ function UsageHistory({ transactions = [], summary = EMPTY_SUMMARY, nextCursor =
         {rows.length === 0 ? (
           <p className="px-4 py-6 text-center text-xs text-muted-foreground">{BILLING_COPY.usage.empty}</p>
         ) : (
-          <div className="divide-y divide-border">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] divide-y divide-border sm:grid-cols-[minmax(0,1fr)_auto_auto]">
             {rows.map((transaction) => (
               <UsageTransactionRow key={transaction.id} transaction={transaction} />
             ))}
@@ -82,7 +82,7 @@ function UsageHistory({ transactions = [], summary = EMPTY_SUMMARY, nextCursor =
         )}
         {cursor ? (
           <div className="border-t border-border p-3 text-center">
-            <Button variant="quiet" size="xs" type="button" onClick={loadMore} disabled={loading}>
+            <Button variant="quiet" size="cta" type="button" onClick={loadMore} disabled={loading}>
               {loading ? BILLING_COPY.usage.loadingMore : BILLING_COPY.usage.loadMore}
             </Button>
             {error ? (

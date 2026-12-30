@@ -28,22 +28,20 @@ for (const width of widths) {
     const hamburger = page.getByRole("button", { name: "Open navigation" });
     const toolNav = page.locator('nav[aria-label="Studio tools"]');
 
+    if (width < 768) await expect(toolNav).toBeHidden();
+    else await expect(toolNav).toBeVisible();
+
     if (width < 1024) {
       await expect(hamburger).toBeVisible();
-      await expect(toolNav).toBeHidden();
       const brand = page.getByRole("link", { name: "Aquile.ai home" });
       const logo = (await brand.boundingBox())!;
 
-      const start = page.getByRole("link", { name: "Get started" });
-      await expect(start).toHaveAttribute("href", "/login?next=%2Fcreate%2Fvideo");
-      const startBox = (await start.boundingBox())!;
+      await expect(page.getByRole("banner").getByRole("link", { name: "Get started" })).toHaveCount(0);
       const offer = (await page.getByRole("link", { name: /30% off/ }).boundingBox())!;
       expect(offer.x).toBeGreaterThanOrEqual(logo.x + logo.width);
-      expect(startBox.x).toBeGreaterThan(offer.x + offer.width);
-      expect(startBox.x).toBeGreaterThan(logo.x + logo.width);
+      expect(offer.x + offer.width).toBeLessThanOrEqual(width);
     } else {
       await expect(hamburger).toBeHidden();
-      await expect(toolNav).toBeVisible();
     }
   });
 }

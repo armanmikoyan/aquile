@@ -150,7 +150,7 @@ export function PaddleTopUpDialog({ summary, transactionId, token, environment }
           {phase === "ready" ? (
             <div className="shrink-0 pr-12 pl-4 pt-3 pb-2">
               <p className="text-base font-medium">{copy.confirmTitle}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{copy.confirmDescription}</p>
+              <p className="mt-0.5 description-text">{copy.confirmDescription}</p>
             </div>
           ) : null}
           <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">

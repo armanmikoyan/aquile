@@ -73,7 +73,7 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
               />
             </Link>
           </div>
-          <p className="text-xs text-muted-foreground">{GENERATE_EMPTY_ACTIONS.trendingDescription}</p>
+          <p className="description-text">{GENERATE_EMPTY_ACTIONS.trendingDescription}</p>
 
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {trending.map((item) => (

@@ -23,7 +23,7 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
       </header>
       <div className="mx-auto grid w-[92%] max-w-[980px] flex-1 items-center py-4">
         <div
-          className={`grid bg-surface shadow-2xl md:min-h-[clamp(522px,78svh,680px)] ${hero || thumbnails.length ? "md:grid-cols-[45%_55%]" : ""}`}
+          className={`grid bg-surface shadow-2xl max-md:rounded-2xl md:min-h-[clamp(522px,78svh,680px)] ${hero || thumbnails.length ? "md:grid-cols-[45%_55%]" : ""}`}
         >
           <LoginHero hero={hero} thumbnails={thumbnails} />
           <section className="mx-auto flex w-full max-w-[432px] items-center">
@@ -43,7 +43,7 @@ export function LoginForm({ next, initialError, showLogo }: LoginProps & { showL
 
   return (
     <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-6 text-xs md:px-7 lg:px-8 lg:py-8 [@container_login_(height<38rem)]:py-2">
-      <h2 className="page-title lg:text-section">
+      <h2 className="section-title">
         {showLogo && <BrandMark className="mr-2 inline-block size-7 align-middle sm:size-9" />}
         {loginCopy.title}
       </h2>

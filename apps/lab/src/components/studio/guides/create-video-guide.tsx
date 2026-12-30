@@ -44,7 +44,7 @@ export function CreateVideoGuide({ title }: { title: string }) {
   return (
     <section className="flex flex-1 flex-col items-center justify-center rounded-lg bg-surface px-3 py-4 text-center sm:p-6">
       <h2 className="section-title">{title}</h2>
-      <p className="mt-1 max-w-md text-balance text-xs leading-relaxed text-muted-foreground lg:mt-2 lg:max-w-xl">
+      <p className="mt-1.5 max-w-md text-balance description-text lg:max-w-xl">
         Describe the scene and motion in your prompt. Add reference images to guide the look, or set the first and last
         frames.
       </p>

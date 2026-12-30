@@ -33,17 +33,19 @@ export function UsageSkeleton() {
         <div className="min-w-0 overflow-hidden rounded-xl bg-surface-inset">
           <div aria-hidden="true" className="divide-y divide-border">
             {ROW_SLOTS.map((slot) => (
-              <div key={slot} className="flex items-center gap-3 px-4 py-3">
-                <Skeleton className="size-7 shrink-0 rounded-lg" />
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <Skeleton className="h-3.5 w-36 rounded" />
-                  <Skeleton className="h-3 w-48 rounded" />
+              <div key={slot} className="flex items-center gap-3 px-3 py-3 sm:gap-6 sm:px-4">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <Skeleton className="hidden size-8 shrink-0 rounded-lg sm:block" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <Skeleton className="h-3.5 w-36 max-w-full rounded" />
+                    <Skeleton className="h-3 w-28 max-w-full rounded" />
+                    <Skeleton className="h-3 w-32 max-w-full rounded sm:hidden" />
+                  </div>
                 </div>
-                <div className="hidden w-24 shrink-0 sm:block">
-                  <Skeleton className="ml-auto h-3 w-14 rounded" />
-                </div>
-                <div className="w-16 shrink-0">
-                  <Skeleton className="ml-auto h-3 w-10 rounded" />
+                <Skeleton className="hidden h-3 w-32 shrink-0 rounded sm:block" />
+                <div className="w-24 shrink-0 space-y-2">
+                  <Skeleton className="ml-auto h-3.5 w-14 rounded" />
+                  <Skeleton className="ml-auto h-3 w-20 rounded" />
                 </div>
               </div>
             ))}

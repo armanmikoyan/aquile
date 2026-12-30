@@ -110,7 +110,7 @@ function Examples() {
           );
         })}
       </div>
-      <p className="mx-auto min-h-[4.5em] max-w-md text-balance text-sm font-semibold text-foreground">
+      <p className="mx-auto min-h-[4.5em] max-w-md text-balance text-sm font-medium text-secondary-foreground">
         “{examples[frame][1]}”
       </p>
     </section>
@@ -186,7 +186,7 @@ export const StudioImageGuide = memo(function StudioImageGuide({ title, task }: 
       <div className="relative mx-auto w-full max-w-2xl">
         <header className={task === "text_to_image" ? "px-10" : undefined}>
           <h2 className="section-title">{title}</h2>
-          <p className="mb-4 mt-1 text-xs leading-relaxed text-muted-foreground">
+          <p className="mb-4 mt-1.5 description-text">
             {task === "text_to_image"
               ? "Describe your subject, the setting, and the lighting. Add a style to guide the look."
               : task === "image_to_image"

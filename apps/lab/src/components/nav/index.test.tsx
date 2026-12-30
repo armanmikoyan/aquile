@@ -4,17 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { testMediaItems } from "@/test/fixtures/media";
 import { catalogSnapshot } from "@/lib/catalog/snapshot";
 import { testOfferings } from "@/test/fixtures/catalog";
-import { useSessionUser } from "@/components/auth/hooks";
 import { TopNav } from ".";
 import { MegaMenuModels } from "./mega-menu-models";
 import { MEGA_MENUS } from "./constants";
 import { menuFeaturesFromOfferings, menuModelsFromOfferings } from "./models";
 import type { SerializedMegaMenu } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
-
-vi.mock("@/components/auth/hooks", () => ({
-  useSessionUser: vi.fn(() => ({ user: null, loading: false })),
-}));
 
 function menusFromOfferings(offerings = testOfferings): SerializedMegaMenu[] {
   return MEGA_MENUS.map((menu) => ({
@@ -79,10 +74,10 @@ describe("top nav", () => {
     }
   });
 
-  it("keeps the audio menu the same width as the other menus", () => {
+  it.each(["Image", "Video", "Audio"])("centers the %s menu under the navigation group", (name) => {
     renderTopNav();
     const header = screen.getByRole("banner");
-    const audio = screen.getByRole("link", { name: "Audio" }).parentElement as HTMLElement;
+    const trigger = screen.getByRole("link", { name }).parentElement as HTMLElement;
     const rect = (left: number, width: number): DOMRect => ({
       x: left,
       y: 0,
@@ -94,12 +89,12 @@ describe("top nav", () => {
       left,
       toJSON: () => ({}),
     });
-    vi.spyOn(header, "getBoundingClientRect").mockReturnValue(rect(0, 1200));
-    vi.spyOn(audio, "getBoundingClientRect").mockReturnValue(rect(180, 60));
+    vi.spyOn(header, "getBoundingClientRect").mockReturnValue(rect(57, 1200));
+    vi.spyOn(screen.getByRole("navigation"), "getBoundingClientRect").mockReturnValue(rect(530, 200));
 
-    fireEvent.mouseEnter(audio);
+    fireEvent.mouseEnter(trigger);
     const panel = screen.getByRole("banner").querySelector(".menu-enter")?.parentElement as HTMLElement;
-    expect(panel).toHaveStyle({ width: "840px", left: "8px" });
+    expect(panel).toHaveStyle({ width: "840px", left: "153px" });
   });
 
   it("opens the info panel for a tool on hover", () => {
@@ -265,7 +260,7 @@ describe("top nav", () => {
       });
 
       vi.spyOn(header, "getBoundingClientRect").mockReturnValue(rect(57, 1000));
-      vi.spyOn(image, "getBoundingClientRect").mockReturnValue(rect(137, 60));
+      vi.spyOn(screen.getByRole("navigation"), "getBoundingClientRect").mockReturnValue(rect(457, 200));
 
       fireEvent.mouseEnter(image);
       fireEvent.click(screen.getByRole("button", { name: "More models" }));
@@ -383,19 +378,10 @@ describe("top nav", () => {
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
   });
 
-  it("sends guests through sign-in before opening Studio", () => {
-    renderTopNav();
-    expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/login?next=%2Fcreate%2Fvideo");
-  });
-
-  it("keeps only the pricing offer for signed-in users", () => {
-    vi.mocked(useSessionUser).mockReturnValueOnce({
-      user: { id: "user-1", email: null, avatarUrl: null },
-      loading: false,
-    });
+  it("shows the pricing offer without a Get started link", () => {
     renderTopNav();
     expect(screen.queryByRole("link", { name: "Get started" })).toBeNull();
-    expect(screen.getByRole("link", { name: /30% off/ })).toHaveAttribute("href", "/pricing");
+    expect(screen.getByRole("link", { name: "Pricing — 30% off" })).toHaveAttribute("href", "/pricing");
   });
 
   it("does not render a balance link in the bar", () => {

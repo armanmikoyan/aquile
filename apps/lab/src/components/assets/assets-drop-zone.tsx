@@ -94,10 +94,8 @@ export function AssetsDropZone({ onUploaded }: AssetsDropZoneProps) {
             <UploadCloud weight="bold" className="size-4" />
           </span>
           <span className="min-w-0">
-            <span className="block text-xs font-medium">
-              {uploading ? ASSETS_COPY.uploading : ASSETS_COPY.dropTitle}
-            </span>
-            <span className="mt-0.5 block text-xs text-muted-foreground">{ASSETS_COPY.dropHint}</span>
+            <span className="block reading-label">{uploading ? ASSETS_COPY.uploading : ASSETS_COPY.dropTitle}</span>
+            <span className="mt-0.5 block detail-text">{ASSETS_COPY.dropHint}</span>
           </span>
           <input
             type="file"

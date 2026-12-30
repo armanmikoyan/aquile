@@ -63,15 +63,15 @@ export function PricingTopUpEstimate({
 
   return (
     <div className="flex flex-col gap-3 border-t border-border pt-4 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
-      <p className="text-xs font-medium">{PRICING_COPY.topUps.custom.calculatorTitle}</p>
+      <p className="card-title">{PRICING_COPY.topUps.custom.calculatorTitle}</p>
 
       <div className="flex flex-wrap items-center gap-2">
-        <p className="flex shrink-0 items-baseline gap-1 whitespace-nowrap text-xs text-muted-foreground">
+        <p className="flex shrink-0 items-baseline gap-1 whitespace-nowrap text-label text-muted-foreground">
           {PRICING_COPY.topUps.custom.estimateLabel}
-          <span className="text-sm font-medium leading-none tracking-[-0.02em] tabular-nums text-foreground">
+          <span className="text-sm font-medium leading-none tabular-nums text-foreground">
             <RollingNumber value={capacity} />
           </span>
-          <span className="text-xs font-normal text-muted-foreground">{unit}</span>
+          <span className="text-label font-normal text-muted-foreground">{unit}</span>
         </p>
         <label htmlFor="custom-top-up-model" className="sr-only">
           {PRICING_COPY.topUps.custom.modelLabel}
@@ -112,7 +112,7 @@ export function PricingTopUpEstimate({
             </>
           )}
         </Button>
-        <p className="flex items-center justify-center gap-1.5 text-2xs text-muted-foreground">
+        <p className="flex items-center justify-center gap-1.5 supporting-label">
           <ShieldCheck weight="bold" className="size-3.5" />
           {PRICING_COPY.topUps.secure}
         </p>

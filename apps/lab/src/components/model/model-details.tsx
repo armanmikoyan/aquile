@@ -28,10 +28,10 @@ export function ModelDetails({ model }: { model: ModelOption }) {
           <ModelMark vendor={model.vendor} size="lg" />
           <div className="min-w-0 flex-1">
             <p className="flex min-w-0 items-center gap-1.5">
-              <span className="min-w-0 wrap-anywhere text-xs font-semibold text-foreground">{model.displayName}</span>
+              <span className="min-w-0 wrap-anywhere card-title">{model.displayName}</span>
               {model.badge ? <ModelBadge label={model.badge} /> : null}
             </p>
-            <p className="wrap-anywhere text-2xs uppercase tracking-[0.14em] text-muted-foreground/80">
+            <p className="wrap-anywhere eyebrow text-muted-foreground">
               {model.vendor?.name ?? MODEL_PICKER_COPY.other}
             </p>
           </div>
@@ -42,11 +42,9 @@ export function ModelDetails({ model }: { model: ModelOption }) {
           <span className="text-xs font-medium tabular-nums text-foreground">{formatRate(model)}</span>
         </p>
 
-        <p className="mt-4 text-xs leading-relaxed break-words text-muted-foreground">{model.summary}</p>
+        <p className="mt-4 detail-text leading-relaxed break-words">{model.summary}</p>
 
-        <p className="mt-5 text-2xs font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
-          {MODEL_PICKER_COPY.capabilities}
-        </p>
+        <p className="mt-5 eyebrow text-muted-foreground">{MODEL_PICKER_COPY.capabilities}</p>
         <dl className="mt-3 space-y-3.5">
           {caps.durationsSeconds.length > 0 ? (
             <Spec
@@ -88,7 +86,7 @@ export function ModelDetails({ model }: { model: ModelOption }) {
 function Spec({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) {
   return (
     <div className="grid gap-1">
-      <dt className="flex items-center gap-1.5 text-2xs font-medium uppercase tracking-[0.14em] leading-none text-muted-foreground/70">
+      <dt className="flex items-center gap-1.5 eyebrow leading-none text-muted-foreground">
         {icon ? <span className="grid size-3.5 shrink-0 place-items-center">{icon}</span> : null}
         {label}
       </dt>

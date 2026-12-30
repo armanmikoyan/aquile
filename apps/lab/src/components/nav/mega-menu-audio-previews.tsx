@@ -64,7 +64,7 @@ export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFea
                 )}
               </span>
             </div>
-            <p className="mt-3 truncate px-0.5 text-center text-sm font-medium text-foreground">{feature.name}</p>
+            <p className="mt-3 truncate px-0.5 text-center reading-label">{feature.name}</p>
           </Link>
         );
       })}

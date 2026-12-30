@@ -3,7 +3,7 @@ import type { LegalContentsContactProps } from "./types";
 
 export function LegalContentsContact({ contactEmail }: LegalContentsContactProps) {
   return (
-    <div className="mt-4 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+    <div className="mt-4 border-t border-border pt-3 detail-text">
       <p>{LEGAL_COPY.contactNote}</p>
       <a
         href={`mailto:${contactEmail}`}

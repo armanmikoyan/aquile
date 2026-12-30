@@ -10,14 +10,15 @@
 }
 
 @theme static {
+  --tracking-label: 0.08em;
   --spacing-control: 2.25rem;
   --spacing-control-sm: 2rem;
   --spacing-action: 2.75rem;
   --spacing-filter: var(--spacing-action);
   --spacing-page: 0.75rem;
   --spacing-marker: 4.5px;
-  --text-page: 1.5rem;
-  --text-section: 1.125rem;
+  --text-page: 1.75rem;
+  --text-section: 1.25rem;
   --spacing-gallery: 0.12rem;
   --color-media-scrim: #000;
   --color-media-foreground: #fff;
@@ -28,7 +29,8 @@
   --color-surface-hover: #242a33;
   --color-border: rgb(255 255 255 / 6%);
   --color-foreground: #f4f5f7;
-  --color-muted-foreground: #afb6c1;
+  --color-secondary-foreground: #c5cbd4;
+  --color-muted-foreground: #a6afbd;
 
   --color-brand: #00ecff;
   --color-brand-foreground: #001414;
@@ -37,6 +39,7 @@
   --color-danger: #ff626b;
   --color-success: #4ade80;
   --color-heart: #ff3b5c;
+  --color-offer: #ff0808;
 }
 
 @theme {
@@ -75,7 +78,6 @@
     }
   }
 
-  --text-caption: 0.6875rem;
   --text-3xs: 0.625rem;
   --text-2xs: 0.75rem;
   --text-2xs--line-height: 1rem;
@@ -90,8 +92,8 @@
 @media (width >= 40rem) {
   :root {
     --spacing-page: 1rem;
-    --text-page: 1.75rem;
-    --text-section: 1.25rem;
+    --text-page: 1.875rem;
+    --text-section: 1.375rem;
   }
 }
 
@@ -99,13 +101,11 @@
   :root {
     --spacing-page: 1.5rem;
     --text-page: 2rem;
-    --text-section: 1.375rem;
   }
 }
 
 @theme inline {
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-outfit);
+  --font-sans: var(--font-zalando);
   --drop-shadow-brand-glow: 0 0 2px var(--color-brand), 0 0 6px color-mix(in srgb, var(--color-brand) 45%, transparent);
   --shadow-floating: 0 12px 32px #0005, 0 2px 6px #0002;
   --shadow-overlay: 0 24px 64px #0007, 0 8px 24px #0003;
@@ -137,7 +137,7 @@
   h5,
   h6,
   [role="heading"] {
-    @apply font-heading font-semibold;
+    @apply font-semibold;
   }
 
   label:has(+ :is(input, textarea):focus),
@@ -146,7 +146,7 @@
   }
 
   body {
-    @apply bg-background text-foreground font-normal max-md:text-sm;
+    @apply bg-background text-foreground font-normal text-sm;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -197,19 +197,53 @@
 
 @layer components {
   .page-title {
-    @apply text-page leading-tight tracking-tight text-foreground;
+    @apply text-page leading-tight font-semibold text-foreground;
   }
 
   .section-title {
-    @apply text-section leading-tight tracking-tight text-foreground;
+    @apply text-section leading-tight font-semibold text-foreground;
+  }
+
+  .card-title {
+    @apply text-base font-semibold text-foreground;
+  }
+
+  .reading-label {
+    @apply text-sm font-medium text-foreground;
+  }
+
+  .field-label {
+    @apply text-xs font-medium text-secondary-foreground;
+  }
+
+  .description-text {
+    @apply text-sm font-normal text-muted-foreground;
+  }
+
+  .detail-text {
+    @apply text-xs font-normal text-muted-foreground;
+  }
+
+  .supporting-label {
+    @apply text-label font-normal text-muted-foreground;
+  }
+
+  .studio-nav-label {
+    @apply text-label font-semibold uppercase;
+    letter-spacing: var(--tracking-label);
+  }
+
+  .eyebrow {
+    @apply text-2xs font-semibold uppercase;
+    letter-spacing: var(--tracking-label);
   }
 
   .status-badge {
-    @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-caption font-medium leading-4;
+    @apply inline-flex shrink-0 items-center whitespace-nowrap rounded-md px-1.5 py-0.5 text-2xs font-medium leading-4;
   }
 
   .amount-value {
-    @apply text-section leading-tight tracking-tight tabular-nums;
+    @apply text-section font-medium leading-tight tabular-nums;
   }
 }
 

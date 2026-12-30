@@ -26,8 +26,8 @@ export function StudioOutputStatus({ studio }: StudioScopedProps) {
           )}
         </span>
         <div className="min-w-0">
-          <p className="text-xs font-medium">{title}</p>
-          <p className="mt-1 text-2xs leading-relaxed text-muted-foreground">
+          <p className="card-title">{title}</p>
+          <p className="mt-1.5 description-text">
             {submission.status === "signin" ? STUDIO_COPY.queue.signInBody : submission.message}
           </p>
         </div>

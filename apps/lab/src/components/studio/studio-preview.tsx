@@ -69,8 +69,8 @@ export function StudioPreview({ studio, onCreate }: StudioPreviewProps) {
                         <span className="mx-auto grid size-10 place-items-center rounded-full bg-surface-hover text-muted-foreground">
                           <TriangleAlert weight="bold" className="size-4" />
                         </span>
-                        <p className="mt-3 text-xs font-medium">{STUDIO_COPY.preview.output.failedTitle}</p>
-                        <p className="mx-auto mt-1 max-w-sm text-2xs leading-relaxed text-muted-foreground">
+                        <p className="mt-3 card-title">{STUDIO_COPY.preview.output.failedTitle}</p>
+                        <p className="mx-auto mt-1.5 max-w-sm description-text">
                           {STUDIO_COPY.preview.output.failedBody}
                         </p>
                       </div>
