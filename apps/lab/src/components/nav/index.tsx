@@ -73,19 +73,13 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/pricing"
-              aria-label="Pricing — 30% off all models for a limited time"
-              className="relative isolate flex h-8 items-center gap-2 overflow-hidden rounded-lg bg-[#07232c] pr-2 pl-12 text-xs font-semibold whitespace-nowrap text-brand ring-1 ring-brand/25 transition-colors ring-inset hover:ring-brand/60 sm:pr-3 sm:pl-14"
+              aria-label="Pricing — 30% off"
+              className="relative block h-8 w-26 shrink-0 rounded-r-lg bg-[#001315] bg-[url('/navbar-android.webp')] bg-size-[auto_100%] bg-left bg-no-repeat transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand sm:h-9 sm:w-29"
             >
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-24 bg-[url('/navbar-android.webp')] bg-cover bg-left mask-r-from-50% mask-r-to-100% sm:w-27"
+                className="pointer-events-none absolute inset-y-0 right-full w-3 bg-[url('/navbar-android.webp')] bg-size-[1600%_100%] bg-left mask-l-from-0% mask-l-to-100% min-[375px]:w-12 sm:w-36 xl:w-72"
               />
-              <span>
-                30% off<span className="max-sm:hidden"> all models</span>
-              </span>
-              <span className="border-l border-brand/30 pl-2 font-medium text-foreground max-md:hidden">
-                Limited time
-              </span>
             </Link>
             <GetStarted />
           </div>
