@@ -1,4 +1,5 @@
 "use client";
+import { exploreAspect } from "./constants";
 import { ImageRows } from "../image-rows";
 import { IMAGE_GRID_CELLS } from "../home/constants";
 import { ExploreToolbar } from "./explore-toolbar";
@@ -8,8 +9,8 @@ import { PageShell } from "@/ui/page-shell";
 import { ExploreHeader } from "./explore-header";
 
 // Match the curated opening page, including the ultrawide clips.
-const videoAspects = Array.from("UPWPWUWPWWPWWW", (shape) =>
-  shape === "P" ? "9 / 16" : shape === "U" ? "21 / 9" : "16 / 9",
+const videoAspects = Array.from("WPUPWUWPUWWPUW", (shape) =>
+  exploreAspect(shape === "P" ? "9 / 16" : shape === "U" ? "21 / 9" : "16 / 9"),
 );
 
 export function ExploreSkeleton() {

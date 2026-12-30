@@ -7,7 +7,7 @@ import { MediaCard } from "@/components/media-card";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { assetKey } from "@/lib/media/utils";
 import { EmptyState } from "@/ui/empty-state";
-import { EXPLORE_RESULTS_COPY } from "./constants";
+import { exploreAspect, EXPLORE_RESULTS_COPY } from "./constants";
 import type { ExploreGalleryProps } from "./types";
 
 export function ExploreResults({
@@ -28,7 +28,7 @@ export function ExploreResults({
           <ImageRows
             cells={visible.map((item) => ({
               id: item.id,
-              aspect: item.aspect,
+              aspect: kind === "video" ? exploreAspect(item.aspect) : item.aspect,
               content: (
                 <MediaCard
                   showRecreate

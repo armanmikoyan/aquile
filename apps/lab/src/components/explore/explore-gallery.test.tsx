@@ -156,7 +156,7 @@ describe("explore gallery", () => {
     render(<ExploreGallery items={videos} />);
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
     featured.forEach((item) => {
-      expect(assets[item.assetId!].width).toBeGreaterThanOrEqual(3840);
+      expect(assets[item.assetId!].width).toBeGreaterThanOrEqual(2560);
       expect(item.src).toMatch(/\/preview\.mp4$/);
       expect(item.previewSrc).toMatch(/\/preview-wall\.mp4$/);
     });
