@@ -13,11 +13,11 @@ function pick(id: string) {
 
 export const home = {
   wallColumns: [
-    [pick("storm-cavalry"), SHOWCASE_ITEMS.safariSelfie, pick("first-slide")],
-    [pick("silk-and-wings"), pick("polar-ignition"), SHOWCASE_ITEMS.heliDrop],
-    [pick("clockwork-carnival"), SHOWCASE_ITEMS.crosswalk, pick("brass-dragonfly")],
-    [SHOWCASE_ITEMS.seaDog, pick("crystal-descent"), pick("canyon-house")],
-    [pick("sky-platform"), SHOWCASE_ITEMS.coldCoke, pick("glacier-giant")],
+    [SHOWCASE_ITEMS.safariSelfie, SHOWCASE_ITEMS.nightDrive, SHOWCASE_ITEMS.extraTime],
+    [SHOWCASE_ITEMS.orangeRoom, SHOWCASE_ITEMS.heliDrop, SHOWCASE_ITEMS.coldCoke],
+    [SHOWCASE_ITEMS.sandDrift, SHOWCASE_ITEMS.cashOut, SHOWCASE_ITEMS.sunsetRider],
+    [SHOWCASE_ITEMS.seaDog, SHOWCASE_ITEMS.castleDuel, SHOWCASE_ITEMS.crosswalk],
+    [SHOWCASE_ITEMS.jetSet, SHOWCASE_ITEMS.coldDrop, SHOWCASE_ITEMS.nightCap],
   ],
   imageItems: featuredImages,
   videoItems: [

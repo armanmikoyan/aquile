@@ -1,3 +1,4 @@
+import { SITE_ENTRIES, publicAssets } from "@aquile/site-content";
 const openMedia = vi.hoisted(() => vi.fn());
 vi.mock("@/components/media-viewer", () => ({ useMediaViewer: () => ({ openMedia }) }));
 import { Home } from "./index";
@@ -95,4 +96,13 @@ it("keeps the composer usable and focused while media and live models stream in"
   expect(screen.getByRole("textbox", { name: "Describe your generation" })).toBe(prompt);
   expect(prompt).toHaveValue("A sunrise over the sea");
   expect(prompt).toHaveFocus();
+});
+
+it("keeps the portrait wall distinct from Video Studio", () => {
+  const { wallColumns, videoItems } = SITE_ENTRIES.home!;
+  const wall = wallColumns.flat();
+  const assets = publicAssets("media.example.com");
+  expect(wall).toHaveLength(15);
+  expect(new Set([...wall, ...videoItems].map((item) => item.assetId)).size).toBe(wall.length + videoItems.length);
+  for (const item of wall) expect(assets[item.wallAssetId!].aspectRatio).toBe("4:5");
 });
