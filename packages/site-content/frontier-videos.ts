@@ -2,51 +2,6 @@ import type { SeedAsset, SiteMediaSeed } from "./types";
 
 const clips = [
   {
-    "id": "frontier-motion-01",
-    "title": "Frontier Motion 01",
-    "category": "Cinematic",
-    "prompt": "A cinematic frontier scene with purposeful camera motion and natural light.",
-    "createdAt": "2026-06-23",
-    "assetId": "779d0ebe-63d3-5d48-93f2-2edddbe3f0de",
-    "wallAssetId": "cafa0c73-ad96-590e-8e00-78645464eb7b",
-    "posterAssetId": "311de4a9-6f3c-5318-a0cb-6478109ace4f",
-    "sourceWidth": 1920,
-    "sourceHeight": 1088,
-    "audio": false,
-    "aspectRatio": "16:9",
-    "duration": "0:05"
-  },
-  {
-    "id": "frontier-motion-02",
-    "title": "Frontier Motion 02",
-    "category": "Nature",
-    "prompt": "A tactile natural-world moment with a graceful reveal and rich atmosphere.",
-    "createdAt": "2026-06-23",
-    "assetId": "9c8a5a6a-957f-5255-8cbd-571aae00dbc4",
-    "wallAssetId": "a6a0bc33-6d1e-5294-934a-fedbf6a110e7",
-    "posterAssetId": "9d3a0e44-be21-5dc2-a243-e1d8c5280c0e",
-    "sourceWidth": 3840,
-    "sourceHeight": 2160,
-    "audio": true,
-    "aspectRatio": "16:9",
-    "duration": "0:06"
-  },
-  {
-    "id": "frontier-motion-04",
-    "title": "Frontier Motion 04",
-    "category": "Portrait",
-    "prompt": "A striking portrait transformation with subtle movement and expressive detail.",
-    "createdAt": "2026-06-23",
-    "assetId": "d90cd660-2aaf-59dc-8299-42978e0a36f8",
-    "wallAssetId": "85f07f6b-6143-55a3-bd5f-7dbebf3ed539",
-    "posterAssetId": "5d39507c-7dd9-5d26-b07b-7bf104d27600",
-    "sourceWidth": 2560,
-    "sourceHeight": 1440,
-    "audio": false,
-    "aspectRatio": "16:9",
-    "duration": "0:03"
-  },
-  {
     "id": "frontier-motion-06",
     "title": "Frontier Motion 06",
     "category": "Nature",
@@ -77,36 +32,6 @@ const clips = [
     "duration": "0:05"
   },
   {
-    "id": "frontier-motion-09",
-    "title": "Frontier Motion 09",
-    "category": "Cinematic",
-    "prompt": "A cinematic frontier scene with purposeful camera motion and natural light.",
-    "createdAt": "2026-06-23",
-    "assetId": "469f2593-54e6-5b79-84d2-5fbbc906ed7b",
-    "wallAssetId": "f04b97d0-174e-50ac-8e25-18665224717d",
-    "posterAssetId": "104c06e0-84ae-597d-8ae3-856276e21d13",
-    "sourceWidth": 3840,
-    "sourceHeight": 2160,
-    "audio": true,
-    "aspectRatio": "16:9",
-    "duration": "0:07"
-  },
-  {
-    "id": "frontier-motion-10",
-    "title": "Frontier Motion 10",
-    "category": "Nature",
-    "prompt": "A tactile natural-world moment with a graceful reveal and rich atmosphere.",
-    "createdAt": "2026-06-23",
-    "assetId": "ac78cb72-f059-5e14-a0da-667204b3681e",
-    "wallAssetId": "010db046-6394-512c-9a88-6ac4baeef1be",
-    "posterAssetId": "ef5c8beb-9cc9-5fe3-891c-b7a3f5f8f483",
-    "sourceWidth": 2560,
-    "sourceHeight": 1440,
-    "audio": false,
-    "aspectRatio": "16:9",
-    "duration": "0:03"
-  },
-  {
     "id": "frontier-motion-11",
     "title": "Frontier Motion 11",
     "category": "Space",
@@ -120,21 +45,6 @@ const clips = [
     "audio": false,
     "aspectRatio": "16:9",
     "duration": "0:05"
-  },
-  {
-    "id": "frontier-motion-12",
-    "title": "Frontier Motion 12",
-    "category": "Portrait",
-    "prompt": "A striking portrait transformation with subtle movement and expressive detail.",
-    "createdAt": "2026-06-23",
-    "assetId": "54ecb538-066e-5427-b24f-bae95e41711e",
-    "wallAssetId": "bf007c0e-a83f-5ae4-bb1f-e1807f29b357",
-    "posterAssetId": "7d347512-c357-5719-98ce-8970f81b4d9d",
-    "sourceWidth": 2560,
-    "sourceHeight": 1440,
-    "audio": false,
-    "aspectRatio": "16:9",
-    "duration": "0:03"
   },
   {
     "id": "frontier-motion-13",
@@ -242,36 +152,6 @@ const clips = [
     "duration": "0:05"
   },
   {
-    "id": "frontier-motion-21",
-    "title": "Frontier Motion 21",
-    "category": "Cinematic",
-    "prompt": "A cinematic frontier scene with purposeful camera motion and natural light.",
-    "createdAt": "2026-06-23",
-    "assetId": "940bb8c3-830f-5556-b692-9a1b0b5da114",
-    "wallAssetId": "8c2ae893-573f-552c-abe9-089c11c651b2",
-    "posterAssetId": "f3fb4018-e3d5-5589-842f-3ad8418aca73",
-    "sourceWidth": 2560,
-    "sourceHeight": 1440,
-    "audio": false,
-    "aspectRatio": "16:9",
-    "duration": "0:03"
-  },
-  {
-    "id": "frontier-motion-22",
-    "title": "Frontier Motion 22",
-    "category": "Nature",
-    "prompt": "A tactile natural-world moment with a graceful reveal and rich atmosphere.",
-    "createdAt": "2026-06-23",
-    "assetId": "79cfb402-1db5-5d20-b42a-328431f547eb",
-    "wallAssetId": "133eb8bd-439b-5f03-87b3-9ffe7c4dfc13",
-    "posterAssetId": "ff05acf1-2179-503a-baa8-7aeee6c4eb86",
-    "sourceWidth": 3840,
-    "sourceHeight": 2160,
-    "audio": true,
-    "aspectRatio": "16:9",
-    "duration": "0:10"
-  },
-  {
     "id": "frontier-motion-23",
     "title": "Frontier Motion 23",
     "category": "Space",
@@ -315,21 +195,6 @@ const clips = [
     "audio": false,
     "aspectRatio": "16:9",
     "duration": "0:05"
-  },
-  {
-    "id": "frontier-motion-26",
-    "title": "Frontier Motion 26",
-    "category": "Nature",
-    "prompt": "A tactile natural-world moment with a graceful reveal and rich atmosphere.",
-    "createdAt": "2026-06-23",
-    "assetId": "a7574432-cdaa-551f-9fbc-e1896d24349e",
-    "wallAssetId": "4c249fef-0699-5e5a-96b4-2c18e0782a8b",
-    "posterAssetId": "1e801893-29ea-5a7c-8018-4e7f3f1af45b",
-    "sourceWidth": 3840,
-    "sourceHeight": 2160,
-    "audio": true,
-    "aspectRatio": "16:9",
-    "duration": "0:10"
   },
   {
     "id": "frontier-motion-27",
@@ -376,123 +241,9 @@ const clips = [
     "aspectRatio": "16:9",
     "duration": "0:05"
   },
-  {
-    "id": "frontier-motion-30",
-    "title": "Frontier Motion 30",
-    "category": "Nature",
-    "prompt": "A tactile natural-world moment with a graceful reveal and rich atmosphere.",
-    "createdAt": "2026-06-23",
-    "assetId": "e6e36a85-75d2-5576-acbd-a7c8d1ad1149",
-    "wallAssetId": "1eb493a9-98b2-52a9-93a8-a9de4f98cfce",
-    "posterAssetId": "53fc8285-4e9c-5a41-ba5b-4f5381471878",
-    "sourceWidth": 3852,
-    "sourceHeight": 2152,
-    "audio": true,
-    "aspectRatio": "16:9",
-    "duration": "0:05"
-  }
 ] as const;
 export const frontierVideos: SiteMediaSeed[] = clips.map(({ sourceWidth: _w, sourceHeight: _h, audio: _audio, aspectRatio: _ar, ...clip }) => ({ ...clip, kind: "video", model: "", cost: 0 }));
 export const frontierAssets: SeedAsset[] = [
-  {
-    "id": "779d0ebe-63d3-5d48-93f2-2edddbe3f0de",
-    "localPath": "videos/frontier-motion-01/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-01/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 1920,
-    "height": 1088,
-    "durationMs": 5000
-  },
-  {
-    "id": "cafa0c73-ad96-590e-8e00-78645464eb7b",
-    "localPath": "videos/frontier-motion-01/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-01/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 5000
-  },
-  {
-    "id": "311de4a9-6f3c-5318-a0cb-6478109ace4f",
-    "localPath": "videos/frontier-motion-01/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-01/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
-    "id": "9c8a5a6a-957f-5255-8cbd-571aae00dbc4",
-    "localPath": "videos/frontier-motion-02/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-02/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 3840,
-    "height": 2160,
-    "durationMs": 6000
-  },
-  {
-    "id": "a6a0bc33-6d1e-5294-934a-fedbf6a110e7",
-    "localPath": "videos/frontier-motion-02/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-02/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 6000
-  },
-  {
-    "id": "9d3a0e44-be21-5dc2-a243-e1d8c5280c0e",
-    "localPath": "videos/frontier-motion-02/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-02/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
-    "id": "d90cd660-2aaf-59dc-8299-42978e0a36f8",
-    "localPath": "videos/frontier-motion-04/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-04/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 2560,
-    "height": 1440,
-    "durationMs": 3000
-  },
-  {
-    "id": "85f07f6b-6143-55a3-bd5f-7dbebf3ed539",
-    "localPath": "videos/frontier-motion-04/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-04/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 3000
-  },
-  {
-    "id": "5d39507c-7dd9-5d26-b07b-7bf104d27600",
-    "localPath": "videos/frontier-motion-04/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-04/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
   {
     "id": "6c62d186-ca98-5b3c-981a-0094122f8d03",
     "localPath": "videos/frontier-motion-06/preview.mp4",
@@ -560,72 +311,6 @@ export const frontierAssets: SeedAsset[] = [
     "durationMs": null
   },
   {
-    "id": "469f2593-54e6-5b79-84d2-5fbbc906ed7b",
-    "localPath": "videos/frontier-motion-09/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-09/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 3840,
-    "height": 2160,
-    "durationMs": 7000
-  },
-  {
-    "id": "f04b97d0-174e-50ac-8e25-18665224717d",
-    "localPath": "videos/frontier-motion-09/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-09/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 7000
-  },
-  {
-    "id": "104c06e0-84ae-597d-8ae3-856276e21d13",
-    "localPath": "videos/frontier-motion-09/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-09/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
-    "id": "ac78cb72-f059-5e14-a0da-667204b3681e",
-    "localPath": "videos/frontier-motion-10/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-10/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 2560,
-    "height": 1440,
-    "durationMs": 3000
-  },
-  {
-    "id": "010db046-6394-512c-9a88-6ac4baeef1be",
-    "localPath": "videos/frontier-motion-10/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-10/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 3000
-  },
-  {
-    "id": "ef5c8beb-9cc9-5fe3-891c-b7a3f5f8f483",
-    "localPath": "videos/frontier-motion-10/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-10/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
     "id": "17c9228b-ad7e-55c9-860d-913b16533447",
     "localPath": "videos/frontier-motion-11/preview.mp4",
     "storageKey": "site/videos/frontier-motion-11/preview.mp4",
@@ -651,39 +336,6 @@ export const frontierAssets: SeedAsset[] = [
     "id": "be5c37cb-28a9-5dd7-9f99-ed02d4ffab88",
     "localPath": "videos/frontier-motion-11/poster.jpg",
     "storageKey": "site/videos/frontier-motion-11/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
-    "id": "54ecb538-066e-5427-b24f-bae95e41711e",
-    "localPath": "videos/frontier-motion-12/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-12/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 2560,
-    "height": 1440,
-    "durationMs": 3000
-  },
-  {
-    "id": "bf007c0e-a83f-5ae4-bb1f-e1807f29b357",
-    "localPath": "videos/frontier-motion-12/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-12/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 3000
-  },
-  {
-    "id": "7d347512-c357-5719-98ce-8970f81b4d9d",
-    "localPath": "videos/frontier-motion-12/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-12/poster.jpg",
     "kind": "image",
     "contentType": "image/jpeg",
     "aspectRatio": "16:9",
@@ -923,72 +575,6 @@ export const frontierAssets: SeedAsset[] = [
     "durationMs": null
   },
   {
-    "id": "940bb8c3-830f-5556-b692-9a1b0b5da114",
-    "localPath": "videos/frontier-motion-21/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-21/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 2560,
-    "height": 1440,
-    "durationMs": 3000
-  },
-  {
-    "id": "8c2ae893-573f-552c-abe9-089c11c651b2",
-    "localPath": "videos/frontier-motion-21/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-21/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 3000
-  },
-  {
-    "id": "f3fb4018-e3d5-5589-842f-3ad8418aca73",
-    "localPath": "videos/frontier-motion-21/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-21/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
-    "id": "79cfb402-1db5-5d20-b42a-328431f547eb",
-    "localPath": "videos/frontier-motion-22/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-22/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 3840,
-    "height": 2160,
-    "durationMs": 10000
-  },
-  {
-    "id": "133eb8bd-439b-5f03-87b3-9ffe7c4dfc13",
-    "localPath": "videos/frontier-motion-22/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-22/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 10000
-  },
-  {
-    "id": "ff05acf1-2179-503a-baa8-7aeee6c4eb86",
-    "localPath": "videos/frontier-motion-22/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-22/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
     "id": "fcd867b2-d3d4-5b8a-a84f-5aa5e45fb375",
     "localPath": "videos/frontier-motion-23/preview.mp4",
     "storageKey": "site/videos/frontier-motion-23/preview.mp4",
@@ -1080,39 +666,6 @@ export const frontierAssets: SeedAsset[] = [
     "id": "5e8f66c3-1754-5f02-b2ad-642601493b11",
     "localPath": "videos/frontier-motion-25/poster.jpg",
     "storageKey": "site/videos/frontier-motion-25/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
-    "id": "a7574432-cdaa-551f-9fbc-e1896d24349e",
-    "localPath": "videos/frontier-motion-26/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-26/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 3840,
-    "height": 2160,
-    "durationMs": 10000
-  },
-  {
-    "id": "4c249fef-0699-5e5a-96b4-2c18e0782a8b",
-    "localPath": "videos/frontier-motion-26/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-26/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 10000
-  },
-  {
-    "id": "1e801893-29ea-5a7c-8018-4e7f3f1af45b",
-    "localPath": "videos/frontier-motion-26/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-26/poster.jpg",
     "kind": "image",
     "contentType": "image/jpeg",
     "aspectRatio": "16:9",
@@ -1219,37 +772,4 @@ export const frontierAssets: SeedAsset[] = [
     "height": 540,
     "durationMs": null
   },
-  {
-    "id": "e6e36a85-75d2-5576-acbd-a7c8d1ad1149",
-    "localPath": "videos/frontier-motion-30/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-30/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 3852,
-    "height": 2152,
-    "durationMs": 5000
-  },
-  {
-    "id": "1eb493a9-98b2-52a9-93a8-a9de4f98cfce",
-    "localPath": "videos/frontier-motion-30/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-30/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 5000
-  },
-  {
-    "id": "53fc8285-4e9c-5a41-ba5b-4f5381471878",
-    "localPath": "videos/frontier-motion-30/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-30/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  }
 ] as SeedAsset[];
