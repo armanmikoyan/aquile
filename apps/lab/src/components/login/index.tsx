@@ -23,10 +23,10 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
       </header>
       <div className="grid flex-1 items-center px-4 py-4 md:px-8">
         <div
-          className={`mx-auto grid w-full max-w-7xl items-center justify-items-center gap-2 md:gap-8 ${hero || thumbnails.length ? "md:grid-cols-2" : ""}`}
+          className={`mx-auto grid w-full max-w-7xl justify-items-center gap-4 md:gap-8 [&>section]:w-full [&>section]:max-w-[416px] md:[&>section]:max-w-[clamp(20rem,44svh,28rem)] ${hero || thumbnails.length ? "md:grid-cols-2" : ""}`}
         >
           <LoginHero hero={hero} thumbnails={thumbnails} />
-          <section className="w-full max-w-[416px]">
+          <section className="grid min-w-0 items-center border border-border bg-surface px-4 sm:px-6 lg:px-8">
             <LoginForm next={next} initialError={initialError} />
           </section>
         </div>

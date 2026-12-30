@@ -11,7 +11,7 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
     <section
       ref={stage}
       aria-label="Aquile showcase"
-      className="relative h-45 w-full max-w-[416px] md:aspect-[2/3] md:h-auto md:max-w-[clamp(20rem,44svh,28rem)]"
+      className="relative h-45 md:h-auto md:min-h-[clamp(30rem,66svh,42rem)]"
     >
       {slides.map((item, i) => (
         <div key={item.id} aria-hidden={i !== frame} className="absolute inset-0 aria-hidden:opacity-0">

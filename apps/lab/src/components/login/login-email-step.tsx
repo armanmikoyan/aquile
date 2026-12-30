@@ -1,3 +1,4 @@
+import { ModelBadge } from "@/components/model/model-badge";
 import { ArrowRightIcon as ArrowRight, CircleNotchIcon as LoaderCircle } from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import { cn } from "cn";
@@ -33,7 +34,9 @@ export function LoginEmailStep({
         {loginCopy.emailLabel}
       </label>
       {lastUsed && (
-        <span className="ml-2 rounded-lg bg-surface-hover px-2 py-0.5 text-[10px] text-brand">Last used</span>
+        <span className="ml-2 inline-flex align-middle">
+          <ModelBadge label="Last used" />
+        </span>
       )}
       <Input
         ref={emailInputRef}
