@@ -27,10 +27,16 @@ export function LoginProvider({ children }: { children: ReactNode }) {
         <DialogContent
           data-fullscreen
           aria-describedby={undefined}
-          className="max-h-[90dvh] overflow-y-auto p-0 sm:max-w-md"
+          className="max-h-[90dvh] gap-0 overflow-y-auto bg-surface p-0 sm:max-w-md md:max-w-[min(52rem,calc(100%-2rem))] md:grid-cols-[2fr_3fr]"
         >
           <DialogTitle className="sr-only">Sign in</DialogTitle>
-          <LoginForm next={next || undefined} />
+          <div
+            aria-hidden
+            className="hidden bg-cover bg-center md:block md:bg-[url('https://pub-917af540fbdf414eab3de426ce99221e.r2.dev/site/images/collection/ashen-court.webp')]"
+          />
+          <div className="grid min-w-0 items-center md:min-h-[min(35rem,90dvh)]">
+            <LoginForm next={next || undefined} />
+          </div>
         </DialogContent>
       </Dialog>
     </LoginContext.Provider>
