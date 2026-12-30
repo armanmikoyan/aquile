@@ -2,7 +2,7 @@
 
 import { Link } from "@/components/link";
 import { useReducedMotion } from "motion/react";
-import { LogoLockup } from "@/components/brand";
+import { BrandMark, LogoLockup } from "@/components/brand";
 import { loginCopy, STEP_SWAP } from "./constants";
 import { useLogin } from "./hooks";
 import { LoginCodeStep } from "./login-code-step";
@@ -37,14 +37,17 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
   );
 }
 
-export function LoginForm({ next, initialError }: LoginProps) {
+export function LoginForm({ next, initialError, showLogo }: LoginProps & { showLogo?: boolean }) {
   const login = useLogin(next, initialError);
   const reduceMotion = useReducedMotion();
   const swap = reduceMotion ? { duration: 0 } : STEP_SWAP;
 
   return (
     <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-6 text-xs sm:px-7 lg:px-8 lg:py-8 [@container_login_(height<38rem)]:py-2">
-      <h2 className="page-title lg:text-section">{loginCopy.title}</h2>
+      <h2 className="page-title lg:text-section">
+        {showLogo && <BrandMark className="mr-2 inline-block size-7 align-middle sm:size-9" />}
+        {loginCopy.title}
+      </h2>
 
       <LoginOAuthButtons
         pending={login.resending ? "email" : login.pending}
