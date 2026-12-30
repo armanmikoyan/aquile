@@ -20,7 +20,7 @@ export function StudioSelectField({ label, icon, value, options, onChange, conte
     <StudioField label={label} icon={icon}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="cta-sm" className={STUDIO_FIELD_TRIGGER}>
+          <Button type="button" variant="ghost" size="lg" className={STUDIO_FIELD_TRIGGER}>
             <span className="flex min-w-0 items-center gap-2">
               {selected?.icon}
               <span className="truncate">{selected?.label}</span>

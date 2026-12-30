@@ -26,12 +26,9 @@ export function StudioDurationMenu({
         <Button
           type="button"
           variant="ghost"
-          size="cta-sm"
+          size="lg"
           aria-label={`${label}: ${formatDuration(value)}`}
-          className={cn(
-            "justify-between border border-border bg-surface-inset font-medium text-foreground hover:border-brand/30 hover:bg-surface-hover aria-expanded:border-brand/40 aria-expanded:bg-surface-hover disabled:opacity-100",
-            className,
-          )}
+          className={cn("justify-between disabled:opacity-100", className)}
         >
           <span className="tabular-nums">{formatDuration(value)}</span>
           {fixed ? null : <ChevronDown weight="bold" className="size-3.5 text-muted-foreground/80" />}

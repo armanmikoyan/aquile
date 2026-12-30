@@ -82,12 +82,12 @@ export function StudioCostFooter({
       ) : null}
       <Button
         type="button"
-        size="cta-sm"
+        size="cta"
         onClick={() => void studio.submit()}
         disabled={
           studio.catalogPending || studio.cost.total === null || studio.submission.status === "submitting" || atLimit
         }
-        className="w-full border border-brand/30 bg-surface-inset text-foreground hover:border-brand/50 hover:bg-surface-hover"
+        className="w-full"
       >
         {studio.submission.status === "submitting"
           ? STUDIO_COPY.controls.queuing
