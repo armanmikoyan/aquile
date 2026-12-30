@@ -18,6 +18,19 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
 
   return (
     <nav aria-label={NAV_COPY.tools} className="hidden w-fit items-center @min-[14rem]/tools:flex">
+      <Link
+        href="/"
+        aria-current={pathname === "/" ? "page" : undefined}
+        onMouseEnter={menu.close}
+        onFocus={menu.close}
+        onClick={menu.close}
+        className={cn(
+          "studio-nav-label flex h-8 items-center rounded-lg px-1.5 @min-[16rem]/tools:px-2.5 hover:bg-surface-hover hover:text-foreground",
+          pathname === "/" ? "text-brand" : "text-muted-foreground",
+        )}
+      >
+        {NAV_COPY.homeLink}
+      </Link>
       <div ref={containerRef} className="relative flex items-center gap-0.5 p-1">
         <span
           aria-hidden
@@ -65,7 +78,7 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
                 aria-current={selected ? "page" : undefined}
                 data-active={selected || undefined}
                 className={cn(
-                  "relative after:absolute after:-inset-x-px after:-inset-y-2 flex h-8 items-center rounded-lg studio-nav-label px-2.5 transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-foreground motion-reduce:transition-none",
+                  "relative after:absolute after:-inset-x-px after:-inset-y-2 flex h-8 items-center rounded-lg studio-nav-label px-1.5 @min-[16rem]/tools:px-2.5 transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-foreground motion-reduce:transition-none",
                   selected ? "text-brand hover:text-brand" : open ? "text-foreground" : "text-muted-foreground",
                 )}
               >

@@ -78,6 +78,7 @@ export const MEGA_MENUS: MegaMenu[] = [
 
 export const NAV_COPY = {
   home: "Aquile.ai home",
+  homeLink: "Home",
   openNavigation: "Open navigation",
   tools: "Studio tools",
 };
