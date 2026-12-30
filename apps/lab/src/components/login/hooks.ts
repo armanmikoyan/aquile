@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useSyncExternalStore,
   useRef,
   useState,
   type ChangeEvent,
@@ -25,7 +26,31 @@ import {
 import type { LoginPending, LoginStep, UseCodeInputOptions } from "./types";
 import { collapseCaret, cooldownSeconds, isEmailQuotaError } from "./utils";
 
+const methodKey = "aquile.lastLoginMethod";
+
+function rememberMethod(method: OAuthProvider | "email") {
+  try {
+    localStorage.setItem(methodKey, method);
+  } catch {
+    // Storage may be blocked. Sign-in must still proceed.
+  }
+}
+
+function readMethod() {
+  try {
+    return localStorage.getItem(methodKey);
+  } catch {
+    return null;
+  }
+}
+
+function subscribeMethod(update: () => void) {
+  window.addEventListener("storage", update);
+  return () => window.removeEventListener("storage", update);
+}
+
 export function useLogin(next?: string, initialError?: string) {
+  const lastUsed = useSyncExternalStore(subscribeMethod, readMethod, () => null);
   const router = useRouter();
   const [step, setStep] = useState<LoginStep>("email");
   const [email, setEmail] = useState("");
@@ -240,6 +265,7 @@ export function useLogin(next?: string, initialError?: string) {
       }
 
       setAttempts(0);
+      rememberMethod("email");
       replacePage(target);
     } catch {
       setError(loginCopy.unreachable);
@@ -264,6 +290,7 @@ export function useLogin(next?: string, initialError?: string) {
         return;
       }
 
+      rememberMethod(provider);
       navigate(result.url);
     } catch {
       startingOAuth.current = false;
@@ -281,6 +308,7 @@ export function useLogin(next?: string, initialError?: string) {
   }
 
   return {
+    lastUsed,
     step,
     email,
     token,

@@ -5,7 +5,7 @@ import { Button } from "@/ui/button";
 import { loginCopy } from "./constants";
 import type { LoginOAuthButtonsProps } from "./types";
 
-export function LoginOAuthButtons({ pending, onSelect }: LoginOAuthButtonsProps) {
+export function LoginOAuthButtons({ pending, onSelect, lastUsed }: LoginOAuthButtonsProps) {
   return (
     <>
       <div className="mt-7 grid gap-2.5 lg:mt-8 [@container_login_(height<38rem)]:mt-2 [@container_login_(height<38rem)]:gap-2">
@@ -32,6 +32,11 @@ export function LoginOAuthButtons({ pending, onSelect }: LoginOAuthButtonsProps)
                 {pending === provider ? loginCopy.connecting : loginCopy[provider]}
               </span>
             </span>
+            {lastUsed === provider && (
+              <span className="absolute -top-2 right-2 rounded-full bg-surface-hover px-2 py-0.5 text-[10px] leading-tight text-brand">
+                Last used
+              </span>
+            )}
           </Button>
         ))}
       </div>

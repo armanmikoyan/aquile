@@ -14,25 +14,24 @@ import type { LoginProps } from "./types";
 
 export function Login({ next, initialError, hero = null, thumbnails = [] }: LoginProps) {
   return (
-    <main className="max-lg:h-dvh max-lg:[container:login/size] lg:mx-auto lg:grid lg:max-w-300 lg:grid-cols-[minmax(0,32rem)_1fr] lg:gap-6 lg:px-6">
-      <LoginHero hero={hero} thumbnails={thumbnails} />
-
-      <section className="flex min-h-dvh flex-col">
-        <div className="flex items-center justify-between gap-3 px-4 py-2 lg:hidden [@container_login_(height<38rem)]:py-0">
-          <LogoLockup compact className="h-11 w-44 min-w-0 sm:w-56" />
-          <Link href="/" className="flex h-11 shrink-0 items-center text-xs text-muted-foreground">
-            {loginCopy.backToStudio}
-          </Link>
+    <main className="mx-auto flex min-h-dvh w-[92%] max-w-[980px] flex-col">
+      <header className="flex h-18 items-center justify-between">
+        <LogoLockup className="h-10 w-41" />
+        <Link href="/" className="text-xs text-muted-foreground">
+          {loginCopy.backToStudio}
+        </Link>
+      </header>
+      <div className="grid flex-1 items-center py-4">
+        <div
+          className={`grid bg-surface shadow-2xl md:min-h-[clamp(522px,78svh,680px)] ${hero || thumbnails.length ? "md:grid-cols-[45%_55%]" : ""}`}
+        >
+          <LoginHero hero={hero} thumbnails={thumbnails} />
+          <section className="mx-auto flex w-full max-w-[432px] items-center">
+            <LoginForm next={next} initialError={initialError} />
+          </section>
         </div>
-
-        <div className="flex flex-1 items-center justify-center px-3 sm:px-5 lg:py-2 [@container_login_(height>=42rem)]:pb-[10svh]">
-          <LoginForm next={next} initialError={initialError} />
-        </div>
-
-        <div className="p-3 text-center text-xs text-muted-foreground lg:hidden [@container_login_(height<38rem)]:hidden">
-          {loginCopy.footer}
-        </div>
-      </section>
+      </div>
+      <footer className="py-4 text-center text-xs text-muted-foreground">{loginCopy.copyright}</footer>
     </main>
   );
 }
@@ -50,12 +49,14 @@ export function LoginForm({ next, initialError, showLogo }: LoginProps & { showL
       </h2>
 
       <LoginOAuthButtons
+        lastUsed={login.lastUsed}
         pending={login.resending ? "email" : login.pending}
         onSelect={(provider) => void login.continueWith(provider)}
       />
 
       <div className="relative grid grid-cols-1 max-lg:[&>form[aria-hidden=true]]:absolute max-lg:[&>form[aria-hidden=true]]:inset-x-0">
         <LoginEmailStep
+          lastUsed={login.lastUsed === "email"}
           active={login.step === "email"}
           email={login.email}
           emailValid={login.emailValid}

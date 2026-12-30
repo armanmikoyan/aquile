@@ -22,11 +22,13 @@ export type LoginHeroProps = {
 };
 
 export type LoginOAuthButtonsProps = {
+  lastUsed: string | null;
   pending: LoginPending;
   onSelect: (provider: OAuthProvider) => void;
 };
 
 export type LoginEmailStepProps = {
+  lastUsed: boolean;
   active: boolean;
   email: string;
   emailValid: boolean;

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchMock } from "@/test/mocks/fetch";
 import { routerMock } from "@/test/mocks/navigation";
 import { navigate, replacePage } from "@/components/auth/utils";
-import { Login } from ".";
+import { Login, LoginForm } from ".";
 import { OAUTH_PROVIDERS } from "@/lib/auth/oauth/constants";
 import { loginCopy, RESEND_COOLDOWN_SECONDS, SENDING_PHASE_MS } from "./constants";
 
@@ -32,9 +32,21 @@ async function enterCode(code = "123456") {
 
 describe("login", () => {
   afterEach(() => {
+    localStorage.removeItem("aquile.lastLoginMethod");
     vi.useRealTimers();
     vi.mocked(replacePage).mockClear();
     vi.mocked(navigate).mockClear();
+  });
+
+  it("shares the last provider between the modal and page", async () => {
+    fetchMock.mockResolvedValueOnce(json({ url: "https://google.example/oauth" }));
+    const modal = render(<LoginForm showLogo />);
+    await userEvent.click(screen.getByRole("button", { name: loginCopy.google }));
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
+    modal.unmount();
+    render(<Login />);
+    expect(await screen.findByText("Last used")).toHaveTextContent("Last used");
+    expect(screen.getByText("Last used").closest("button")).toHaveTextContent(loginCopy.google);
   });
 
   it("starts with the email step", () => {
@@ -106,6 +118,7 @@ describe("login", () => {
       expect(fetchMock).toHaveBeenLastCalledWith("/api/auth/sessions", expect.objectContaining({ method: "POST" })),
     );
     expect(replacePage).toHaveBeenCalledWith("/settings/account");
+    expect(localStorage.getItem("aquile.lastLoginMethod")).toBe("email");
   });
 
   it("rejects an off-site return path", async () => {

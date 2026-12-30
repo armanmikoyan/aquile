@@ -8,6 +8,7 @@ import type { LoginEmailStepProps } from "./types";
 
 export function LoginEmailStep({
   active,
+  lastUsed,
   email,
   emailValid,
   emailInputRef,
@@ -31,6 +32,9 @@ export function LoginEmailStep({
       <label htmlFor="email" className="text-xs font-normal text-muted-foreground">
         {loginCopy.emailLabel}
       </label>
+      {lastUsed && (
+        <span className="ml-2 rounded-full bg-surface-hover px-2 py-0.5 text-[10px] text-brand">Last used</span>
+      )}
       <Input
         ref={emailInputRef}
         id="email"
