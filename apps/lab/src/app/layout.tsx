@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   description: "Generate cinematic video and images from a prompt. Pay as you go, keep every frame.",
   icons: {
-    icon: [{ url: "/brand/favicon.ico?v=6", sizes: "16x16 24x24 32x32 48x48 64x64 128x128 256x256" }],
+    icon: [{ url: "/brand/favicon.ico?v=7", sizes: "16x16 24x24 32x32 48x48 64x64 128x128 256x256" }],
     apple: { url: "/brand/apple-icon.png", sizes: "180x180" },
   },
   openGraph: {
