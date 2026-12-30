@@ -25,7 +25,7 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
         onFocus={menu.close}
         onClick={menu.close}
         className={cn(
-          "studio-nav-label flex h-8 items-center rounded-lg px-1.5 @min-[16rem]/tools:px-2.5",
+          "studio-nav-label flex h-8 items-center rounded-lg px-1.5 @min-[16rem]/tools:px-2.5 transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
           pathname === "/" ? "text-brand" : "text-muted-foreground hover:text-foreground",
         )}
       >
