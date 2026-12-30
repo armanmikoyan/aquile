@@ -1,5 +1,4 @@
 import {
-  BellIcon as Bell,
   CreditCardIcon as CreditCard,
   GaugeIcon as Gauge,
   UserCircleIcon as UserRound,
@@ -19,12 +18,6 @@ export const SETTINGS_NAV: {
     icon: UserRound,
   },
   {
-    key: "notifications",
-    label: "Notifications",
-    href: "/settings/notifications",
-    icon: Bell,
-  },
-  {
     key: "billing",
     label: "Billing",
     href: "/settings/billing",
@@ -40,21 +33,14 @@ export const SETTINGS_NAV: {
 
 export const SETTINGS_COPY = {
   title: "Settings",
-  description: "Your account, balance and the notifications tied to your generations.",
+  description: "Your account, balance and generation settings.",
   account: {
     title: "Account",
-    description: "The email used for sign-in and generation notifications.",
+    description: "The email used for sign-in.",
     email: "Email",
-    emailHint: "Used for sign-in and generation notifications. Changed through your sign-in method.",
+    emailHint: "Used for sign-in. Changed through your sign-in method.",
     userId: "User ID",
     createdAt: "Created",
     dateLocale: "en-US",
-  },
-  notifications: {
-    title: "Notifications",
-    description: "Every update tied to a generation, newest first.",
-    empty: "No notifications yet.",
-    read: "Read",
-    unread: "Unread",
   },
 };

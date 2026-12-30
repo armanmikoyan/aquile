@@ -76,21 +76,11 @@ export const MEGA_MENUS: MegaMenu[] = [
   },
 ];
 
-export const NOTIFICATIONS_COPY = {
-  label: "Notifications",
-  empty: "You're all caught up.",
-};
-
 export const NAV_COPY = {
   home: "Aquile.ai home",
   getStarted: "Get started",
   openNavigation: "Open navigation",
   tools: "Studio tools",
-};
-
-export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
-  generation_succeeded: "Generation ready",
-  generation_failed: "Generation failed",
 };
 
 export const PANEL_MAX_WIDTH = 840;

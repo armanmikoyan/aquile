@@ -39,11 +39,9 @@ for (const width of widths) {
       const startBox = (await start.boundingBox())!;
       expect(logo.x - (menu.x + menu.width)).toBeCloseTo(startBox.x - (logo.x + logo.width), 0);
       expect(startBox.x).toBeGreaterThan(logo.x + logo.width);
-      await expect(page.getByRole("button", { name: "Notifications" })).toBeHidden();
     } else {
       await expect(hamburger).toBeHidden();
       await expect(toolNav).toBeVisible();
-      await expect(page.getByRole("button", { name: "Notifications" })).toBeVisible();
     }
   });
 }
@@ -131,28 +129,6 @@ test.describe("phone controls", () => {
     await expect(sources.getByRole("button")).toHaveText(["All", "Generated", "Uploaded"]);
     await sources.getByRole("button", { name: "Uploaded" }).tap();
     await expect(sources.getByRole("button", { pressed: true })).toHaveText("Uploaded");
-  });
-
-  test("sidebar notifications open a bottom sheet and an outside tap returns focus", async ({ page }) => {
-    await openApp(page, "/explore");
-    await page.getByRole("button", { name: "Open navigation" }).tap();
-    // Radix hides the underlying page from assistive tech while the sheet is open.
-    const trigger = page.locator('[role="dialog"]').getByRole("button", { name: "Notifications", includeHidden: true });
-    const restingColor = await trigger.evaluate((element) => getComputedStyle(element).backgroundColor);
-    await trigger.tap();
-    const menu = page.getByRole("menu");
-    await expect(menu).toBeVisible();
-    await expect
-      .poll(async () => {
-        const box = await menu.boundingBox();
-        return box && Math.round(box.y + box.height);
-      })
-      .toBe(844);
-    await expect(menu).toHaveCSS("width", "390px");
-    await expect(trigger).toHaveCSS("background-color", restingColor);
-    await page.touchscreen.tap(30, 160);
-    await expect(menu).toBeHidden();
-    await expect(trigger).toBeFocused();
   });
 
   test("asset details stay stable while dragging and the media fills the stage", async ({ page }) => {

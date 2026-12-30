@@ -34,8 +34,6 @@ export const FAILURE_CODES = {
   inputMissing: "input_missing",
 } as const;
 
-export const GENERATION_EVENTS = { finished: "generation.finished" } as const;
-
 export const GENERATION_ERRORS = {
   notFound: "Generation not found.",
   notFinished: "A generation can be removed once it has finished.",

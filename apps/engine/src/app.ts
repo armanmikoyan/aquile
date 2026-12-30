@@ -11,7 +11,6 @@ import favoritesRouter from "@/modules/favorites/router";
 import generationsRouter from "@/modules/generations/router";
 import healthRouter from "@/modules/health/router";
 import mediaRouter from "@/modules/media/router";
-import notificationsRouter from "@/modules/notifications/router";
 import offeringsRouter from "@/modules/offerings/router";
 import pricingRouter from "@/modules/pricing/router";
 import siteRouter from "@/modules/site/router";
@@ -30,7 +29,6 @@ export function createApp(): Express {
   instance.use("/api/v1/favorites", auth.requireAuth, favoritesRouter);
   instance.use("/api/v1/generations", auth.requireAuth, generationsRouter);
   instance.use("/api/v1/media", auth.requireAuth, mediaRouter);
-  instance.use("/api/v1/notifications", auth.requireAuth, notificationsRouter);
   instance.use("/api/v1/offerings", offeringsRouter);
   instance.use("/api/v1/pricing", pricingRouter);
   instance.use("/api/v1/site", siteRouter);

@@ -23,7 +23,6 @@ export const appRoutes = [
   { path: "/favorites", heading: "Favorites" },
   { path: "/pricing" },
   { path: "/settings/account", heading: "Settings" },
-  { path: "/settings/notifications" },
   { path: "/settings/billing" },
   { path: "/settings/usage" },
   { path: "/help", heading: "Help center" },

@@ -8,14 +8,6 @@ export type OnCloseProps = {
   onClose: () => void;
 };
 
-export type Notification = {
-  id: string;
-  generationId: string;
-  type: string;
-  readAt: string | null;
-  createdAt: string;
-};
-
 type FeaturePreview =
   | "text_to_image"
   | "image_to_image"
@@ -84,7 +76,6 @@ export type TopNavProps = {
   onOpenMenu: () => void;
   menuButtonRef?: Ref<HTMLButtonElement>;
   menus?: SerializedMegaMenu[];
-  notifications?: Notification[];
 };
 
 export type MegaMenuExpandedProps = {

@@ -19,7 +19,6 @@ export interface GenerationListQuery extends PageQuery {
   status: GenerationListStatus | null;
   mode: GenerationMode | null;
 }
-
 /** An uploaded asset the generation starts from, and the part it plays, such as `subject`. */
 export interface GenerationInput {
   assetId: string;
@@ -118,12 +117,4 @@ export interface GenerationPage {
   generations: GenerationView[];
   nextCursor: string | null;
   total: number;
-}
-
-/** Delivered at least once after settlement. Consumers deduplicate by generation and outcome. */
-export interface GenerationFinished {
-  generationId: string;
-  userId: string;
-  status: TerminalStatus;
-  failureCode: string | null;
 }

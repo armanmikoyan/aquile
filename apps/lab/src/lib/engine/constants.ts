@@ -10,7 +10,6 @@ export const ENGINE_PATHS = {
   balance: "/api/v1/billing/balance",
   transactions: "/api/v1/billing/transactions",
   topUps: "/api/v1/billing/top-ups",
-  notifications: "/api/v1/notifications",
   media: "/api/v1/media",
   favorites: "/api/v1/favorites",
   generations: "/api/v1/generations",

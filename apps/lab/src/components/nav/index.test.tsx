@@ -1,9 +1,7 @@
-import { markNotificationReadMock } from "@/test/mocks/notifications";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { testMediaItems } from "@/test/fixtures/media";
-import { testNotifications } from "@/test/fixtures/account";
 import { catalogSnapshot } from "@/lib/catalog/snapshot";
 import { testOfferings } from "@/test/fixtures/catalog";
 import { useSessionUser } from "@/components/auth/hooks";
@@ -45,7 +43,7 @@ function menusWithImageModels(count = 7) {
 function renderTopNav(onOpenMenu = vi.fn(), menus = menusFromOfferings()) {
   const utils = render(
     <TooltipProvider>
-      <TopNav onOpenMenu={onOpenMenu} menus={menus} notifications={testNotifications} />
+      <TopNav onOpenMenu={onOpenMenu} menus={menus} />
     </TooltipProvider>,
   );
   return { ...utils, onOpenMenu };
@@ -402,35 +400,5 @@ describe("top nav", () => {
   it("does not render a balance link in the bar", () => {
     renderTopNav();
     expect(screen.queryByRole("link", { name: /balance/i })).not.toBeInTheDocument();
-  });
-});
-
-describe("notifications", () => {
-  it("opens a panel listing generation notifications and marks one read on select", async () => {
-    renderTopNav();
-    await userEvent.click(screen.getByRole("button", { name: "Notifications" }));
-
-    const panel = await screen.findByRole("menu");
-    expect(within(panel).getAllByText("Generation ready").length).toBeGreaterThan(0);
-    const items = within(panel).getAllByRole("menuitem", {
-      name: /Generation (ready|failed)/i,
-    });
-    for (const item of items) {
-      expect(item).toHaveAttribute("href", "/assets");
-    }
-
-    await userEvent.click(items[0]);
-    expect(markNotificationReadMock).toHaveBeenCalledWith("ntf_1");
-  });
-
-  it("shows an empty message when there are no notifications", async () => {
-    render(
-      <TooltipProvider>
-        <TopNav onOpenMenu={vi.fn()} notifications={[]} />
-      </TooltipProvider>,
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Notifications" }));
-
-    expect(await screen.findByText("You're all caught up.")).toBeInTheDocument();
   });
 });

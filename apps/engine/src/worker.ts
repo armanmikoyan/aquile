@@ -6,7 +6,6 @@ import { catalog } from "@/modules/catalog";
 import { fake } from "@/modules/fake";
 import { generations, runwareProvider } from "@/modules/generations";
 import { media } from "@/modules/media";
-import { notifications } from "@/modules/notifications";
 
 interface WorkerJob {
   name: string;
@@ -33,13 +32,6 @@ function startCatalogSync(signal: AbortSignal): void {
 const provider = config.isProduction() || process.env.RUNWARE_API_KEY ? runwareProvider : fake.provider;
 
 const jobs: WorkerJob[] = [
-  {
-    name: "notifications",
-    start: (signal) => {
-      const stop = notifications.listen();
-      signal.addEventListener("abort", stop, { once: true });
-    },
-  },
   { name: "upload-sweeper", start: media.runUploadSweeper },
   { name: "catalog-sync", start: startCatalogSync },
   {

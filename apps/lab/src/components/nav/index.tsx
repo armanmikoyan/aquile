@@ -12,7 +12,6 @@ import { NAV_COPY } from "./constants";
 import { hydrateMegaMenus, useMegaMenu } from "./hooks";
 import { MegaMenuPanel } from "./mega-menu-panel";
 import { NavMenuLinks } from "./nav-menu-links";
-import { NavNotifications } from "./nav-notifications";
 import type { TopNavProps } from "./types";
 
 const mobileBrandHeight = "h-7.5! max-[22rem]:h-6.5! sm:h-8.5!";
@@ -27,7 +26,7 @@ function GetStarted() {
   );
 }
 
-export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notifications = [] }: TopNavProps) {
+export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavProps) {
   const menus = useMemo(() => hydrateMegaMenus(serialized), [serialized]);
   const menu = useMegaMenu(menus[0]?.key);
   const activeMenu = menus.find((item) => item.key === menu.openMenu) ?? null;
@@ -71,9 +70,6 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized, notificat
           <NavMenuLinks menus={menus} menu={menu} />
 
           <GetStarted />
-          <div className="ml-auto hidden lg:block">
-            <NavNotifications notifications={notifications} />
-          </div>
         </div>
 
         {activeMenu ? (

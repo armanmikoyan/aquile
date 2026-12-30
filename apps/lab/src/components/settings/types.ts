@@ -6,7 +6,7 @@ export type User = {
   createdAt: string;
 };
 
-export type SettingsTab = "account" | "notifications" | "billing" | "usage";
+export type SettingsTab = "account" | "billing" | "usage";
 
 export type SettingsProps = {
   children: ReactNode;

@@ -2,20 +2,18 @@ import { claimSchedule } from "@/infra/database/schedule";
 import { transaction } from "@/infra/database";
 import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { publish, subscribe } from "@/infra/events";
 import { logger } from "@/infra/logger";
 import { billing } from "@/modules/billing";
 import { catalog } from "@/modules/catalog";
 import { type AssetView, media, type OutputFile } from "@/modules/media";
 import { pricing } from "@/modules/pricing";
 import { conflict, isRecord, notFound, toPage, unprocessable } from "@/shared/utils";
-import { FAILURE_CODES, GENERATION_ERRORS, GENERATION_EVENTS, QUEUE } from "./constants";
+import { FAILURE_CODES, GENERATION_ERRORS, QUEUE } from "./constants";
 import type { GenerationProvider, ProviderInput, ProviderJob, ProviderResult } from "./providers/types";
 import * as repository from "./repository";
 import type {
   CreateGenerationRequest,
   Generation,
-  GenerationFinished,
   GenerationInput,
   GenerationListQuery,
   GenerationView,
@@ -39,7 +37,6 @@ async function generationInputs(userId: string, inputs: GenerationInput[]) {
     };
   });
 }
-
 /** Signed assets for these generations, keyed by id, fetched in one batch. */
 async function assetsFor(generations: Generation[]): Promise<Map<string, AssetView>> {
   const ids = new Set<string>();
@@ -228,22 +225,9 @@ export async function deleteGeneration(userId: string, generationId: string): Pr
   });
 }
 
-/** The terminal row is the outbox. Both the ledger and the notification have unique replay keys. */
 async function settle(generation: Generation, status: TerminalStatus): Promise<void> {
   if (status === "succeeded") await billing.capture(generation.id);
   else await billing.release(generation.id);
-
-  await notify(generation, status);
-}
-
-async function notify(generation: Generation, status: TerminalStatus) {
-  const delivered = await publish<GenerationFinished>(GENERATION_EVENTS.finished, {
-    generationId: generation.id,
-    userId: generation.userId,
-    status,
-    failureCode: generation.failureCode,
-  });
-  if (delivered) await repository.acknowledge(generation.id);
 }
 
 /** Never initiate a new payment for a request abandoned between insert and reserve. */
@@ -291,7 +275,6 @@ async function succeed(job: Generation, output: OutputFile): Promise<void> {
     return;
   }
 
-  await notify(done, "succeeded");
   logger.info({ generationId: done.id, status: done.status }, "Generation job finished");
 }
 
@@ -300,7 +283,6 @@ async function fail(job: Generation, failureCode: string): Promise<void> {
 
   if (!done) return;
 
-  await notify(done, "failed");
   logger.info({ generationId: done.id, status: done.status, failureCode: done.failureCode }, "Generation job finished");
 }
 
@@ -465,9 +447,4 @@ export async function runWorker(signal: AbortSignal, provider: GenerationProvide
   if (!Number.isInteger(slots) || slots < 1 || slots > 32)
     throw new Error("GENERATION_CONCURRENCY must be between 1 and 32");
   await Promise.all([runQueue(signal, provider, slots), runRecovery(signal)]);
-}
-
-/** Run `handler` whenever a generation succeeds or fails; returns a function that stops listening. */
-export function onFinished(handler: (event: GenerationFinished) => Promise<void> | void): () => void {
-  return subscribe(GENERATION_EVENTS.finished, handler);
 }

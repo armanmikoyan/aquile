@@ -4,21 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ImageIcon } from "@phosphor-icons/react/ssr";
 import { useDelayedClose } from "@/hooks/use-delayed-close";
 import { MEGA_MENUS, MENU_CLOSE_DELAY_MS, NAV_FEATURE_ICONS, PANEL_GUTTER, PANEL_MAX_WIDTH } from "./constants";
-import { markNotificationRead } from "./actions";
-import type { MegaMenu, Notification, SerializedMegaMenu } from "./types";
-
-/** Notifications marked read on the spot, while the engine records it in the background. */
-export function useNotifications(initial: Notification[]) {
-  const [notifications, setNotifications] = useState(initial);
-
-  function markRead(id: string) {
-    const readAt = new Date().toISOString();
-    setNotifications((current) => current.map((item) => (item.id === id && !item.readAt ? { ...item, readAt } : item)));
-    void markNotificationRead(id).catch(() => undefined);
-  }
-
-  return { notifications, unread: notifications.filter((item) => item.readAt === null), markRead };
-}
+import type { MegaMenu, SerializedMegaMenu } from "./types";
 
 export function hydrateMegaMenus(menus?: SerializedMegaMenu[]): MegaMenu[] {
   if (!menus?.length) return MEGA_MENUS;
