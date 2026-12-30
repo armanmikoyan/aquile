@@ -1,9 +1,14 @@
+import { withOpening } from "../video-openings";
 import type { SiteEntries } from "../types";
 import { ASSET_IDS } from "../assets/ids";
 import { SHOWCASE_ITEMS } from "../showcase";
 
 export const studio = {
-  videoTakes: [SHOWCASE_ITEMS.extraTime, SHOWCASE_ITEMS.orangeRoom, SHOWCASE_ITEMS.ashfield],
+  videoTakes: [
+    withOpening(SHOWCASE_ITEMS.extraTime),
+    withOpening(SHOWCASE_ITEMS.orangeRoom),
+    withOpening(SHOWCASE_ITEMS.ashfield),
+  ],
   imageTakes: [SHOWCASE_ITEMS.alpineSunrise, SHOWCASE_ITEMS.tigerCityRun, SHOWCASE_ITEMS.astronautOrbit],
   audioTakes: [
     {

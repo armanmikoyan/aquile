@@ -79,6 +79,23 @@ it("selects an editing task for a verified upload", () => {
   });
 });
 
+it("starts every published video from its extracted frame and suggested prompt", () => {
+  const assets = publicAssets("assets.test");
+  const models = modelsForMode(studioModels, "video");
+  for (const seed of SITE_ENTRIES.explore!.items.filter((item) => item.kind === "video")) {
+    const frame = assets[seed.openingAssetId!];
+    expect(frame?.kind).toBe("image");
+    const query = new URLSearchParams({ recreate: "example", source: seed.assetId, prompt: seed.prompt });
+    const draft = recreateSelection("video", models, query, undefined, undefined, frame);
+    expect(draft).toMatchObject({
+      prompt: seed.prompt,
+      inputs: [{ assetId: frame.id, role: "first_frame" }],
+      task: "text_to_video",
+      warning: null,
+    });
+  }
+});
+
 it("restores each Explore example with its source and a matching prompt reference", () => {
   const assets = publicAssets("assets.test");
   for (const seed of SITE_ENTRIES.explore!.items) {

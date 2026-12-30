@@ -40,6 +40,7 @@ export function recreateSelection(
   query: URLSearchParams,
   source?: Source,
   attachment?: Attachment,
+  opening?: Attachment,
 ) {
   const generation = source?.settings?.mode === mode ? source : undefined;
   const settings = generation?.output?.url && mode !== "audio" ? undefined : generation?.settings;
@@ -48,9 +49,11 @@ export function recreateSelection(
   const original = models.find((m) =>
     generation ? m.id === generation.modelId : m.slug === name || m.displayName === name,
   );
+  const firstFrame = example && mode === "video" && opening?.kind === "image" ? opening : undefined;
   const output = generation?.output;
-  const asset =
-    attachment?.kind === mode
+  const asset = firstFrame
+    ? undefined
+    : attachment?.kind === mode
       ? attachment
       : output?.url && output.kind === mode && mode !== "audio"
         ? output
@@ -73,18 +76,30 @@ export function recreateSelection(
     editors.unshift(original);
   }
   if (sceneId && !editors.length) return null;
-  const requested = sceneId
-    ? (editors.find(
-        (model) =>
-          (!seconds || durationsFor(model, editTask).includes(seconds)) &&
-          (!aspectRequest || model.capabilities.aspectRatios.includes(aspectRequest)),
-      ) ?? editors[0])
-    : original;
-  const task = sceneId
-    ? editTask
-    : settings?.task && generation
-      ? resolveGenerationTask(settings.task, generation.inputs)
-      : undefined;
+  const animator =
+    firstFrame &&
+    models.find(
+      (m) =>
+        m.capabilities.tasks.includes("image_to_video") &&
+        inputSlotsForTask(m, "image_to_video").some((slot) => slot.role === "first_frame" && slot.max > 0),
+    );
+  if (firstFrame && !animator) return null;
+  const requested =
+    animator ??
+    (sceneId
+      ? (editors.find(
+          (model) =>
+            (!seconds || durationsFor(model, editTask).includes(seconds)) &&
+            (!aspectRequest || model.capabilities.aspectRatios.includes(aspectRequest)),
+        ) ?? editors[0])
+      : original);
+  const task = firstFrame
+    ? "image_to_video"
+    : sceneId
+      ? editTask
+      : settings?.task && generation
+        ? resolveGenerationTask(settings.task, generation.inputs)
+        : undefined;
   const resolution = settings?.resolution ?? (asset ? sourceResolution(asset) : undefined);
   const params = new URLSearchParams();
   if (requested) params.set("model", requested.slug);
@@ -112,6 +127,10 @@ export function recreateSelection(
   const slots = engineTask ? inputSlotsForTask(model, engineTask) : [];
   const inputs: GenerationInputRef[] = [];
   let prompt = generation?.prompt ?? (example ? (query.get("prompt") ?? "") : "");
+  if (firstFrame) {
+    if (model.id !== animator?.id) return null;
+    inputs.push({ assetId: firstFrame.id, role: "first_frame" });
+  }
   if (asset) {
     const slot = slots.find((s) => s.kind === mode && s.max > 0);
     if (slot) {
@@ -127,8 +146,8 @@ export function recreateSelection(
     inputs.push({ assetId: input.assetId, role: slot.role });
   }
   const audio = settings ? caps.audio && settings.audio : base.audio;
-  const missingSource = !generation && !asset && (!example || query.has("source"));
-  const missingInputs = inputs.length !== (asset ? 1 : (generation?.inputs.length ?? 0));
+  const missingSource = !firstFrame && !generation && !asset && (!example || query.has("source"));
+  const missingInputs = inputs.length !== (asset || firstFrame ? 1 : (generation?.inputs.length ?? 0));
   const changed =
     (!sceneId && generation && original?.id !== base.modelId) ||
     (task && task !== engineTask) ||

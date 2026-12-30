@@ -1,3 +1,4 @@
+import { withOpening } from "./video-openings";
 import { communityVideos } from "./community-videos";
 import { frontierVideos } from "./frontier-videos";
 import { videoDrops } from "./video-drops";
@@ -587,6 +588,6 @@ const videoRank = new Map(
   ].map((id, index) => [id, index]),
 );
 export const EXPLORE_ITEMS = [
-  ...videos.toSorted((a, b) => (videoRank.get(a.id) ?? Infinity) - (videoRank.get(b.id) ?? Infinity)),
+  ...videos.map(withOpening).toSorted((a, b) => (videoRank.get(a.id) ?? Infinity) - (videoRank.get(b.id) ?? Infinity)),
   ...exploreImages.toSorted((a, b) => rank(a.id) - rank(b.id)),
 ];

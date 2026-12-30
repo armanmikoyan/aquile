@@ -1,3 +1,4 @@
+import { withOpening } from "../video-openings";
 import type { SiteEntries } from "../types";
 import { SHOWCASE_ITEMS } from "../showcase";
 
@@ -24,10 +25,10 @@ export const nav = {
       features: [],
       models: [],
       previews: [
-        SHOWCASE_ITEMS.ashfield,
-        SHOWCASE_ITEMS.bridgeClash,
-        SHOWCASE_ITEMS.coldDrop,
-        SHOWCASE_ITEMS.sunsetRider,
+        withOpening(SHOWCASE_ITEMS.ashfield),
+        withOpening(SHOWCASE_ITEMS.bridgeClash),
+        withOpening(SHOWCASE_ITEMS.coldDrop),
+        withOpening(SHOWCASE_ITEMS.sunsetRider),
       ],
     },
     {
@@ -43,7 +44,7 @@ export const nav = {
         SHOWCASE_ITEMS.tigerCityRun,
         SHOWCASE_ITEMS.astronautOrbit,
         SHOWCASE_ITEMS.alpineSunrise,
-        SHOWCASE_ITEMS.orangeRoom,
+        withOpening(SHOWCASE_ITEMS.orangeRoom),
       ],
     },
   ],

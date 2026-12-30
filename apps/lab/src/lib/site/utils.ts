@@ -54,6 +54,7 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
   const main = assets[seed.assetId];
   if (!main) return null;
 
+  const opening = seed.openingAssetId ? assets[seed.openingAssetId] : undefined;
   const wall = seed.wallAssetId ? assets[seed.wallAssetId] : undefined;
   const poster = seed.posterAssetId ? assets[seed.posterAssetId] : undefined;
   const still = poster ?? (seed.kind === "image" ? main : undefined);
@@ -66,6 +67,8 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
     kind: seed.kind,
     category: seed.category,
     src: main.url,
+    openingFrame: opening?.kind === "image" ? { id: opening.id, url: opening.url } : undefined,
+    largePreviewSrc: seed.tileAssetId ? assets[seed.tileAssetId]?.url : undefined,
     wallSrc: wall?.url,
     previewSrc: wall && cssAspectFor(wall) === cssAspectFor(main) ? wall.url : undefined,
     poster: still?.url,

@@ -22,7 +22,9 @@ export type MediaItem = {
   wallSrc?: string;
   /** Lower-bitrate video with the same framing as the full-size source. */
   previewSrc?: string;
+  largePreviewSrc?: string;
   /** A poster of the first frame; a video without one shows the frame itself. */
+  openingFrame?: { id: string; url: string };
   poster?: string;
   posterSize?: { width: number; height: number };
   /** Stable app URL that trades an expired signed URL for a fresh one on error. */

@@ -157,7 +157,30 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
     };
   }, [generated, inlineGeneration, item.assetId]);
 
-  const references = useMemo(() => buildReferences(generation), [generation]);
+  const opening = !item.origin && item.kind === "video" && !generation ? item.openingFrame : undefined;
+  const references = useMemo<ViewerReference[]>(() => {
+    if (!opening) return buildReferences(generation);
+    return [
+      {
+        label: "opening frame",
+        role: "first_frame",
+        asset: {
+          id: opening.id,
+          assetId: opening.id,
+          kind: "image",
+          src: opening.url,
+          poster: opening.url,
+          title: "Opening frame",
+          category: item.category,
+          aspect: item.aspect,
+          prompt: "",
+          model: "",
+          cost: 0,
+          createdAt: item.createdAt,
+        },
+      },
+    ];
+  }, [generation, opening, item.category, item.aspect, item.createdAt]);
   const referenceByLabel = useMemo(
     () => new Map(references.map((reference) => [reference.label, reference])),
     [references],
@@ -165,7 +188,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
   const prompt = generation?.prompt ?? cleanPrompt(item.prompt);
   const promptParts = useMemo(
     () =>
-      prompt.split(/(@(?:Image|Video|Audio) \d+)/g).map((part) => ({
+      prompt.split(/(@(?:Image|Video|Audio) \d+|opening frame)/g).map((part) => ({
         part,
         reference: referenceByLabel.get(part),
       })),
@@ -310,9 +333,20 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
         {references.length > 0 ? (
           <div className="shrink-0">
-            <p className="mb-1.5 supporting-label">{MEDIA_VIEWER_COPY.assets}</p>
+            <p className="mb-1.5 supporting-label">
+              {opening ? "Opening frame from this video" : MEDIA_VIEWER_COPY.assets}
+            </p>
             <div className="rounded-xl bg-surface-inset p-3">
               <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {opening ? (
+                  <Link
+                    className="order-last self-center text-xs text-brand hover:underline"
+                    href={`${rebuildHref(item, prompt)}&task=image_to_video`}
+                    onClick={onClose}
+                  >
+                    Use first frame
+                  </Link>
+                ) : null}
                 {references.map((reference) => (
                   <ReferenceThumb key={`${reference.asset.id}-${reference.label}`} reference={reference} />
                 ))}
@@ -322,7 +356,9 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         ) : null}
 
         <div className="flex min-h-32 flex-1 flex-col">
-          <p className="mb-1.5 supporting-label">{MEDIA_VIEWER_COPY.prompt}</p>
+          <p className="mb-1.5 supporting-label">
+            {opening ? "Suggested prompt" : MEDIA_VIEWER_COPY.prompt}
+          </p>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-surface-inset p-3.5">
             <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {generationLoading ? (
