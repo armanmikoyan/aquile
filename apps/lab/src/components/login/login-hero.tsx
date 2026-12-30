@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { PauseIcon, PlayIcon } from "@phosphor-icons/react/ssr";
-import { useReducedMotion } from "motion/react";
+import { cardTransform } from "@/components/studio/guides/card-transform";
+import { useImageGuide } from "@/components/studio/guides/use-image-guide";
 import { LogoLockup } from "@/components/brand";
 import { MediaPoster } from "@/components/media-poster";
 import { loginCopy } from "./constants";
@@ -15,68 +14,48 @@ const captions: Record<string, string> = {
 
 export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
   const slides = hero ? [hero, ...thumbnails] : thumbnails;
-  const [index, setIndex] = useState(0);
-  const reduced = useReducedMotion();
-  const [playing, setPlaying] = useState<boolean | null>(null);
-  const running = playing ?? !reduced;
   const count = slides.length;
-  const active = slides[index] ?? slides[0];
-
-  useEffect(() => {
-    if (!running || count < 2) return;
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % count), 6000);
-    return () => window.clearInterval(timer);
-  }, [running, count]);
+  const { stage, frame, tick, select } = useImageGuide(count || 1, 4000, count > 1);
+  const active = slides[frame];
 
   return (
-    <section aria-label="Aquile showcase" className="hidden lg:block self-center py-16 text-center">
+    <section ref={stage} aria-label="Aquile showcase" className="hidden lg:block self-center pt-16 pb-6 text-center">
       <div className="absolute left-6 top-4">
         <LogoLockup className="h-10 w-48" />
       </div>
       {active && (
         <>
-          <div className="relative mx-auto aspect-[2/3] h-[clamp(18rem,calc(100dvh-22rem),32rem)] overflow-hidden rounded-2xl">
-            <MediaPoster item={active} alt={active.title} sizes="342px" className="object-contain" priority />
+          <div className="relative mx-auto aspect-[2/3] h-[clamp(21rem,calc(100dvh-19rem),44rem)] overflow-hidden rounded-2xl">
+            <MediaPoster item={active} alt={active.title} sizes="470px" className="object-contain" priority />
           </div>
           {count > 1 && (
-            <div className="relative mt-4 flex h-24 items-center justify-center">
-              {slides.map((item, i) => {
-                const offset = (i - index + count) % count;
-                const side = offset === count - 1 && count > 2 ? -1 : offset;
-                const hidden = side > 1;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-label={item.title}
-                    aria-pressed={active === item}
-                    aria-hidden={hidden}
-                    tabIndex={hidden ? -1 : 0}
-                    onClick={() => {
-                      setIndex(i);
-                      setPlaying(false);
-                    }}
-                    className="absolute h-20 w-16 overflow-hidden rounded-lg shadow-xl shadow-black/50 focus-visible:outline-brand motion-safe:transition-[transform,filter,opacity] motion-safe:duration-700"
-                    style={{
-                      transform: `translateX(${hidden ? 0 : side * 115}%) rotate(${hidden ? 0 : side * 6}deg)`,
-                      filter: side ? "brightness(.55)" : "none",
-                      zIndex: hidden ? 0 : side ? 1 : 2,
-                      opacity: hidden ? 0 : 1,
-                      pointerEvents: hidden ? "none" : "auto",
-                    }}
-                  >
-                    <MediaPoster item={item} alt="" sizes="64px" className="object-[50%_30%]" />
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                aria-label={running ? "Pause slideshow" : "Play slideshow"}
-                onClick={() => setPlaying(!running)}
-                className="absolute right-0 grid size-10 place-items-center rounded-full bg-surface hover:bg-surface-hover"
-              >
-                {running ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}
-              </button>
+            <div className="@container mx-auto mt-4 w-52">
+              <div className="relative h-24 [transform-style:preserve-3d] [perspective:130cqw]">
+                {slides.map((item, i) => {
+                  const offset = (i - frame + count) % count;
+                  const side = offset === count - 1 && count > 2 ? -1 : offset;
+                  const hidden = side > 1;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-label={item.title}
+                      aria-pressed={active === item}
+                      aria-hidden={hidden}
+                      tabIndex={hidden ? -1 : 0}
+                      onClick={() => select(tick + (side || 1))}
+                      className="absolute left-[28%] top-[9%] h-[82%] w-[44%] cursor-pointer overflow-hidden rounded-lg focus-visible:outline-brand motion-safe:transition-[transform,filter] motion-safe:duration-700"
+                      style={{
+                        transform: `${cardTransform(((i - tick) * 360) / count, 28)} rotate(${hidden ? 0 : side * 6}deg)`,
+                        filter: side ? "brightness(.55)" : "none",
+                        pointerEvents: hidden ? "none" : "auto",
+                      }}
+                    >
+                      <MediaPoster item={item} alt="" sizes="92px" className="object-[50%_30%]" />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
           <h1 className="page-title mt-4">{active.title}</h1>
