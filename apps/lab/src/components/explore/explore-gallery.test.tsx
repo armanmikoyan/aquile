@@ -149,7 +149,7 @@ describe("explore gallery", () => {
     const featured = resolveMediaItems(SITE_ENTRIES.home!.videoItems, assets);
     expect(featured).toHaveLength(10);
     expect(videos).toEqual(expect.arrayContaining(featured));
-    expect(videos.length).toBeGreaterThanOrEqual(47);
+    expect(videos.length).toBeGreaterThanOrEqual(67);
     expect(new Set(videos.slice(0, 5).map((item) => item.aspect)).size).toBe(3);
     expect(new Set(videos.map((item) => item.assetId)).size).toBe(videos.length);
     expect(videos.some((item) => item.id === "extra-time-001")).toBe(true);

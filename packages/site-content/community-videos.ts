@@ -278,13 +278,292 @@ const clips = [
     durationMs: 15042,
     aspectRatio: "21:9",
   },
+  // @mansuronn https://higgsfield.ai/publications/f50c7964-3b02-480b-a6a8-4c57413cc0c1
+  {
+    id: "iris-shift",
+    title: "Iris Shift",
+    category: "Abstract",
+    prompt:
+      "Fill the frame with one eye. Keep the camera close as the iris splits into smaller pupils and the reflections tremble.",
+    createdAt: "2026-06-22",
+    assetId: "5b798a78-37ef-5ac4-b9e1-5e0604b749ae",
+    wallAssetId: "4bfc69de-19f2-53a3-901c-e1ee987a1c7b",
+    posterAssetId: "8060cce4-c00c-5899-8cbb-4633dcf90c7e",
+    durationMs: 6042,
+    aspectRatio: "16:9",
+  },
+  // @ramzigalimov https://higgsfield.ai/publications/ffc911d8-b171-4e89-bd74-602f1fd78990
+  {
+    id: "tiny-kingdom",
+    title: "Tiny Kingdom",
+    category: "Nature",
+    prompt:
+      "Fly between flowers at insect height and follow miniature riders on dragonflies as they dart into a battle above the forest floor.",
+    createdAt: "2026-06-23",
+    assetId: "675eeff2-865f-59bb-b034-fb65929c0755",
+    wallAssetId: "998558f5-dc0b-53fe-bba1-e4214bf2ab05",
+    posterAssetId: "4c91b592-5bf9-537d-8272-73bdd93f5d39",
+    durationMs: 10000,
+    aspectRatio: "16:9",
+  },
+  // @gani_kurkutov https://higgsfield.ai/publications/a1ca7410-e5f0-4053-8809-bd6fc5a207ff
+  {
+    id: "cosmic-manta",
+    title: "Cosmic Manta",
+    category: "Space",
+    prompt:
+      "Skim the shimmering skin of a giant manta, then pull back to reveal it flying through a space station under fire.",
+    createdAt: "2026-06-23",
+    assetId: "af078aec-1aef-5884-bc02-c62c7d27bc02",
+    wallAssetId: "bca9c819-f0f6-57ba-a150-e0951efe4cb1",
+    posterAssetId: "c3141e87-23fa-55e4-988e-bdf653da7fbf",
+    durationMs: 10042,
+    aspectRatio: "21:9",
+  },
+  // @ramzigalimov https://higgsfield.ai/publications/caccbf32-8dc2-4ec4-aa4b-921a757aa513
+  {
+    id: "gold-circuit",
+    title: "Gold Circuit",
+    category: "Cinematic",
+    prompt:
+      "Begin on gold circuitry lighting up under skin. Pull back to reveal a cyborg sprinting through a laboratory wall in a shower of sparks.",
+    createdAt: "2026-06-23",
+    assetId: "f5731f96-d912-5351-83bd-a76d9a92f8b4",
+    wallAssetId: "bc03ed42-88dc-5a2c-a7b8-8a7e2bc90e93",
+    posterAssetId: "03aafa96-5c05-5150-ac3c-0f6c5d2d6fdc",
+    durationMs: 10042,
+    aspectRatio: "16:9",
+  },
+  // @wazowski https://higgsfield.ai/publications/e32ab1d4-4fa7-4f92-8924-f84ef70293ff
+  {
+    id: "prism-portrait",
+    title: "Prism Portrait",
+    category: "Portrait",
+    prompt:
+      "Hold a portrait steady as the frame fractures like glass. Show a different transformation of the same person inside each shard.",
+    createdAt: "2026-06-23",
+    assetId: "6470509a-26db-5a6a-9abb-a48c5b1f8f94",
+    wallAssetId: "ae4008cf-a668-5b83-93fe-9412cc3babe1",
+    posterAssetId: "8babac27-6547-58f0-9691-da290d945bb1",
+    durationMs: 15042,
+    aspectRatio: "16:9",
+  },
+  // @dxkonay https://higgsfield.ai/publications/f7453abe-21d1-42eb-872c-7795316e4cdf
+  {
+    id: "paper-fox",
+    title: "Paper Fox",
+    category: "Abstract",
+    prompt:
+      "Turn a landscape into layered cut paper. Follow a fox through a red gate as autumn leaves sweep across the lens for each transition.",
+    createdAt: "2026-06-23",
+    assetId: "9162e8ea-29ba-548d-abc9-3411b690c5cb",
+    wallAssetId: "4a5ed63d-29f9-5eea-b51d-5d4ee3d105b1",
+    posterAssetId: "52ab2b1e-9e9e-5c82-8c1a-b1077fa3d108",
+    durationMs: 15042,
+    aspectRatio: "21:9",
+  },
+  // @kavkaz https://higgsfield.ai/publications/a77d7392-37d5-4b0c-8005-148012705186
+  {
+    id: "lost-map",
+    title: "Lost Map",
+    category: "Cinematic",
+    prompt:
+      "Stage a playful animated exchange at a jungle temple. A glowing treasure map goes missing and a little tree creature gives a guilty wave.",
+    createdAt: "2026-06-22",
+    assetId: "35ee98c7-3914-5852-9eea-4d406b54d7d9",
+    wallAssetId: "1ea992ee-1f54-57ce-b5be-03551baadd6c",
+    posterAssetId: "5fa5f6c9-46be-5a87-97d6-74fab167cbff",
+    durationMs: 15042,
+    aspectRatio: "16:9",
+  },
+  // @wazowski https://higgsfield.ai/publications/fde4a05b-0fd4-43c9-bc72-ec55899561c2
+  {
+    id: "nebula-rush",
+    title: "Nebula Rush",
+    category: "Space",
+    prompt:
+      "Start close on a face flying through a glowing nebula. Orbit halfway around the subject and race toward the planet ahead.",
+    createdAt: "2026-06-23",
+    assetId: "98364f41-936d-52f4-a43f-fddc35b1a529",
+    wallAssetId: "3e746d9d-3a99-572f-8a87-64eff4de4367",
+    posterAssetId: "854850a1-9d20-52ff-8874-e85b772206a3",
+    durationMs: 12042,
+    aspectRatio: "16:9",
+  },
+  // @kavkaz https://higgsfield.ai/publications/4e00af0b-f96e-4138-b01e-b7dac61094f4
+  {
+    id: "first-slide",
+    title: "First Slide",
+    category: "Cinematic",
+    prompt:
+      "Animate a tiny robot facing a giant playground slide. Show fear through its trembling antenna, then delight as it reaches the bottom.",
+    createdAt: "2026-06-22",
+    assetId: "be5343e3-7a56-5a81-abeb-8868b0dd0513",
+    wallAssetId: "f7db6732-41e9-5b98-aa05-fbb10f19cb5d",
+    posterAssetId: "c05bd735-66bb-5a10-a5c4-0225f774f9b5",
+    durationMs: 15042,
+    aspectRatio: "16:9",
+  },
+  // @ramzigalimov https://higgsfield.ai/publications/d8a0d440-726b-4254-a6b8-3e630ed8d3c2
+  {
+    id: "jade-flight",
+    title: "Jade Flight",
+    category: "Nature",
+    prompt: "Follow an iridescent feathered serpent at full speed over golden pyramids and through dense green jungle.",
+    createdAt: "2026-06-23",
+    assetId: "0389fcab-274d-5f39-8b0a-d1134e50208e",
+    wallAssetId: "8d65074c-28e7-53c0-a3b1-31b08be95adf",
+    posterAssetId: "54aba969-c60d-55c7-bd1e-1a2cc0624f48",
+    durationMs: 10000,
+    aspectRatio: "16:9",
+  },
+  // @ramzigalimov https://higgsfield.ai/publications/496fb23f-7c7e-49e1-869b-ed07ccb9ac09
+  {
+    id: "aurora-rider",
+    title: "Aurora Rider",
+    category: "Space",
+    prompt:
+      "Place a rider on a translucent flying creature. Track the silhouette through veils of jade light into the open sky.",
+    createdAt: "2026-06-23",
+    assetId: "46f2c3ae-b63e-549c-bf8a-176b68076e7c",
+    wallAssetId: "d991b475-73da-5504-9e19-0d9487af0b8a",
+    posterAssetId: "3de1cc47-bd02-5335-9a30-bf8c5ed6b6a5",
+    durationMs: 15042,
+    aspectRatio: "21:9",
+  },
+  // @kavkaz https://higgsfield.ai/publications/35216c77-6380-4386-aa79-3aee95a96935
+  {
+    id: "pyramids-awake",
+    title: "Pyramids Awake",
+    category: "Cinematic",
+    prompt:
+      "Film a landmark from a helicopter. Let the pyramids unfold into giant machines as sand pours off their moving armor.",
+    createdAt: "2026-06-22",
+    assetId: "1d444255-9085-5b4e-8e35-ce0fcaca21f1",
+    wallAssetId: "d92bbd32-2ffd-5ae4-b998-0df9e9642caf",
+    posterAssetId: "bcedcc52-950e-5be5-903e-d2f213052b70",
+    durationMs: 15042,
+    aspectRatio: "21:9",
+  },
+  // @kavkaz https://higgsfield.ai/publications/9b425fc8-d3d0-4ef4-ae16-b2e76b72e6d3
+  {
+    id: "reef-dive",
+    title: "Reef Dive",
+    category: "Nature",
+    prompt:
+      "Dive through an alien reef in one smooth first-person take. Weave between glowing sea plants and follow the shafts of sunlight.",
+    createdAt: "2026-06-22",
+    assetId: "76d29dfe-bcf7-5ea2-8d8b-8bf8c6777303",
+    wallAssetId: "132c1b1b-cf31-5807-a1d0-70d16b7b9d6d",
+    posterAssetId: "1508ce11-be60-5863-a7e2-1802b8b7e6d8",
+    durationMs: 15042,
+    aspectRatio: "16:9",
+  },
+  // @kavkaz https://higgsfield.ai/publications/22b90573-372b-4d75-874e-d9a7aab782eb
+  {
+    id: "petal-blade",
+    title: "Petal Blade",
+    category: "Cinematic",
+    prompt:
+      "A warrior stops and drives a sword into the ground. Track the wave of pink blossoms spreading across the battlefield.",
+    createdAt: "2026-06-22",
+    assetId: "eb2d392c-d28e-5107-9a40-349e54f8c866",
+    wallAssetId: "0fa23a81-d3fa-5494-affd-d72bf69d40b6",
+    posterAssetId: "edaf990f-9b86-5a9b-81a9-1c30d093e531",
+    durationMs: 15042,
+    aspectRatio: "16:9",
+  },
+  // @ramzigalimov https://higgsfield.ai/publications/1caad15f-e537-4e09-9d1b-fd547216442c
+  {
+    id: "sky-platform",
+    title: "Sky Platform",
+    category: "City",
+    prompt:
+      "Follow a technician sprinting across a floating structure as huge metal panels fold open underfoot against a pastel sky.",
+    createdAt: "2026-06-23",
+    assetId: "8a704841-6a08-5d27-a8fa-311ce46538b2",
+    wallAssetId: "2a4852aa-a25c-517a-9417-75e2c59f26ed",
+    posterAssetId: "2dc93630-df59-5b38-88c7-76aac60a38ed",
+    durationMs: 15042,
+    aspectRatio: "21:9",
+  },
+  // @ramzigalimov https://higgsfield.ai/publications/7c7a7488-502b-476e-a12f-e72373810452
+  {
+    id: "glacier-giant",
+    title: "Glacier Giant",
+    category: "Nature",
+    prompt:
+      "Begin on a frozen landscape and let a mountain-sized figure rise from the ice. Follow the avalanche as the glacier breaks apart.",
+    createdAt: "2026-06-22",
+    assetId: "01c5ab06-d7b7-5e39-a8d4-53b26483d07b",
+    wallAssetId: "6a9b9dd9-cc85-535c-8f48-02b28bafd8e7",
+    posterAssetId: "412e4536-e5ca-57d5-a539-a337ce3661bc",
+    durationMs: 10042,
+    aspectRatio: "16:9",
+  },
+  // @ramzigalimov https://higgsfield.ai/publications/2cc236f4-8650-4c22-9587-ae37f5e1be6e
+  {
+    id: "golden-barrier",
+    title: "Golden Barrier",
+    category: "Cinematic",
+    prompt:
+      "Show a glowing shield cracking above a stone fortress. Cut to the defenders holding it together as sparks rain down.",
+    createdAt: "2026-06-22",
+    assetId: "891290ee-bee5-5ad0-86d2-f54487ba375c",
+    wallAssetId: "d8298ed5-342a-511a-8494-f3cbb7810759",
+    posterAssetId: "b8cb808a-c3f4-5e6e-8ea2-e79b95fae601",
+    durationMs: 10042,
+    aspectRatio: "16:9",
+  },
+  // @aiaal https://higgsfield.ai/publications/da7f4aa6-0a92-4a80-a623-d8b1b65aae46
+  {
+    id: "dragon-unbound",
+    title: "Dragon Unbound",
+    category: "Cinematic",
+    prompt:
+      "Follow trails of light across an ice field until they converge into two glowing eyes. Pull out as a dragon breaks free.",
+    createdAt: "2026-06-23",
+    assetId: "fd05dfe8-319c-5c6e-8093-feb1a9afd28e",
+    wallAssetId: "53889680-7643-54d4-bffa-bfd540fa5b0f",
+    posterAssetId: "1a74d094-6844-5478-9e70-864708152719",
+    durationMs: 15042,
+    aspectRatio: "21:9",
+  },
+  // @dxkonay https://higgsfield.ai/publications/bfe5d916-2cde-4f12-b4ea-3a91f7423193
+  {
+    id: "boss-level",
+    title: "Boss Level",
+    category: "Cinematic",
+    prompt:
+      "Turn a character portrait into a third-person game encounter. Follow a swordsman across a flooded hall toward a stone giant beneath stained glass.",
+    createdAt: "2026-06-23",
+    assetId: "c031832c-f808-5891-98ac-9e8858fec027",
+    wallAssetId: "e647d010-a1c9-53ff-b465-f97d2b049b02",
+    posterAssetId: "98c4fa28-aa1f-5547-891d-158b52e10dd6",
+    durationMs: 15042,
+    aspectRatio: "16:9",
+  },
+  // @ramzigalimov https://higgsfield.ai/publications/7ba000e9-9988-49b8-8b30-f8acf0dfd5e9
+  {
+    id: "fleet-collision",
+    title: "Fleet Collision",
+    category: "Space",
+    prompt:
+      "Weave through two fleets battling above a planet and follow a beam of white light toward a colossal mothership.",
+    createdAt: "2026-06-23",
+    assetId: "4b29f42b-562a-579f-8002-b6b5c4ca5c60",
+    wallAssetId: "a0a6579d-3e0d-5c7f-9026-96070cee0c58",
+    posterAssetId: "cab23be8-70b0-50fc-8a09-1d3519100442",
+    durationMs: 10042,
+    aspectRatio: "16:9",
+  },
 ] as const;
 export const communityVideos: SiteMediaSeed[] = clips.map(({ durationMs, aspectRatio: _aspectRatio, ...clip }) => ({
   ...clip,
   kind: "video",
   model: "Seedance 2.0",
   cost: 0,
-  duration: "0:" + Math.round(durationMs / 1000),
+  duration: "0:" + String(Math.round(durationMs / 1000)).padStart(2, "0"),
 }));
 export const communityAssets = clips.flatMap<SeedAsset>((clip) => {
   const wide = clip.aspectRatio === "21:9";
