@@ -1,4 +1,5 @@
 import { communityVideos } from "./community-videos";
+import { frontierVideos } from "./frontier-videos";
 import { videoDrops } from "./video-drops";
 import { collectionItems } from "./collection";
 import { ASSET_IDS } from "./assets/ids";
@@ -509,6 +510,7 @@ const rank = (id: string) => exploreRank.get(id) ?? exploreOrder.length;
 // Keep the existing video identifiers for saved links.
 const videos = [
   ...communityVideos,
+  ...frontierVideos,
   ...videoDrops,
   ...EXPLORE_VIDEO_ITEMS.map((item, index) => ({
     ...item,
