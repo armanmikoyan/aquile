@@ -74,11 +74,11 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
             <Link
               href="/pricing"
               aria-label="Pricing — 30% off"
-              className="relative block h-8 w-26 shrink-0 rounded-r-lg bg-[#001315] bg-[url('/navbar-android.webp')] bg-size-[auto_100%] bg-left bg-no-repeat transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand sm:h-9 sm:w-29"
+              className="relative block h-8 w-26 shrink-0 rounded-lg transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand sm:h-10 sm:w-32"
             >
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 right-full w-[clamp(0.75rem,100vw-19rem,7rem)] -scale-x-100 bg-[url('/navbar-android.webp')] bg-size-[3000%_100%] bg-left [mask-image:linear-gradient(to_right,black,rgba(0,0,0,0.65)_14%,rgba(0,0,0,0.22)_46%,transparent)] sm:w-[38vw] lg:w-[clamp(6rem,100vw-56rem,36rem)]"
+                className="pointer-events-none absolute inset-y-0 right-0 w-[clamp(7rem,100vw-13rem,18rem)] rounded-r-lg bg-[url('/navbar-android.webp')] bg-size-[auto_100%] bg-right bg-no-repeat [mask-image:linear-gradient(to_right,transparent,black_min(30%,calc(100%_-_6rem)))] sm:w-90 lg:w-56 xl:w-90"
               />
             </Link>
             <GetStarted />
