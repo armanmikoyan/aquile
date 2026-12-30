@@ -30,7 +30,7 @@ export function LoginEmailStep({
       transition={transition}
       className={cn("col-start-1 row-start-1", !active && "pointer-events-none opacity-0")}
     >
-      <label htmlFor="email" className="reading-label">
+      <label htmlFor="email" className="reading-label text-xs">
         {loginCopy.emailLabel}
       </label>
       {lastUsed && (

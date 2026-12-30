@@ -17,10 +17,7 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
   const move = indicator.instant ? INSTANT_TRANSITION : LAYOUT_SPRING;
 
   return (
-    <nav
-      aria-label={NAV_COPY.tools}
-      className="mr-auto hidden shrink-0 items-center @min-[14rem]/tools:flex min-[36rem]:absolute min-[36rem]:top-1/2 min-[36rem]:left-1/2 min-[36rem]:flex min-[36rem]:-translate-1/2"
-    >
+    <nav aria-label={NAV_COPY.tools} className="hidden w-fit items-center @min-[14rem]/tools:flex">
       <div ref={containerRef} className="relative flex items-center gap-0.5 p-1">
         <span
           aria-hidden

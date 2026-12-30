@@ -1,7 +1,7 @@
 import { MediaSkeleton } from "@/components/media-skeleton";
 import { SectionHeader } from "@/components/section-header";
 import { SectionMore } from "@/components/section-more";
-import { VIDEO_GRID_CELLS, VIDEO_GRID_CLASS } from "../video-grid";
+import { isFeaturedVideo, VIDEO_GRID_CELLS, VIDEO_GRID_CLASS } from "../video-grid";
 import { HOME_COPY } from "./constants";
 import { HomeMediaTile } from "./home-media-tile";
 import type { HomeSectionProps } from "./types";
@@ -32,7 +32,7 @@ export function HomeVideos({ loading, items = [] }: HomeSectionProps) {
                 <HomeMediaTile
                   key={item.id}
                   item={item}
-                  sizes="(min-width: 640px) 33vw, 50vw"
+                  sizes={isFeaturedVideo(index) ? "(min-width: 640px) 33vw, 100vw" : "(min-width: 640px) 33vw, 50vw"}
                   ratio={null}
                   className={VIDEO_GRID_CELLS[index]}
                 />

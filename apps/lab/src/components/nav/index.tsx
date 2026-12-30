@@ -33,28 +33,29 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
         className="sticky top-0 z-40 h-12 border-b border-border bg-background"
         onMouseLeave={(event) => menu.leave(event.clientX)}
       >
-        <div className="flex h-full w-full items-center gap-1 px-2 sm:px-4 lg:flex lg:gap-2 lg:pr-2 lg:pl-8">
-          <button
-            type="button"
-            ref={menuButtonRef}
-            onClick={onOpenMenu}
-            aria-label={NAV_COPY.openNavigation}
-            className="-ml-1 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:hidden"
-          >
-            <SidebarSimpleIcon weight="light" className="size-5" />
-          </button>
+        <div className="grid h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-1 px-2 sm:px-4 lg:px-2">
+          <div className="flex min-w-0 items-center gap-1">
+            <button
+              type="button"
+              ref={menuButtonRef}
+              onClick={onOpenMenu}
+              aria-label={NAV_COPY.openNavigation}
+              className="-ml-1 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:hidden"
+            >
+              <SidebarSimpleIcon weight="light" className="size-5" />
+            </button>
+            <div className="@container/tools min-w-0 flex-1">
+              <NavMenuLinks menus={menus} menu={menu} />
+            </div>
+          </div>
           <Link
             href="/"
             aria-label={NAV_COPY.home}
-            className="group/home flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 lg:-ml-1.5"
+            className="group/home flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
           >
             <BrandMark className="size-7 sm:size-8 transition-[filter] group-hover/home:brightness-125 group-focus-visible/home:brightness-125 motion-reduce:transition-none" />
             <BrandWordmark className="h-6.5! w-auto max-[22rem]:h-6! sm:h-7.5!" />
           </Link>
-
-          <div className="@container/tools flex min-w-0 flex-1 min-[36rem]:contents">
-            <NavMenuLinks menus={menus} menu={menu} />
-          </div>
 
           <Link
             href="/pricing"
@@ -63,7 +64,12 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
           >
             <span className="relative flex h-8 items-center gap-1.5 rounded-lg bg-brand/5 px-3 max-sm:[zoom:0.85]">
               <span aria-hidden className="absolute inset-0 rounded-lg border border-brand/60 drop-shadow-brand-glow" />
-              <CoinsIcon weight="regular" strokeWidth={1.8} className="size-4 text-brand-secondary" aria-hidden />
+              <CoinsIcon
+                weight="regular"
+                strokeWidth={1.8}
+                className="size-4 text-brand-secondary max-[22rem]:hidden"
+                aria-hidden
+              />
               <span className="studio-nav-label text-foreground">Pricing</span>
               <span className="status-badge absolute top-full left-1/2 h-3.5 -translate-x-1/2 -translate-y-1/2 -skew-x-12 rounded-sm bg-offer py-0 font-bold leading-none text-media-foreground">
                 30% OFF

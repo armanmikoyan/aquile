@@ -31,7 +31,7 @@ const buttonVariants = cva(
         sm: "max-lg:h-control-sm h-7 gap-1 px-2.5 in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
         filter: "h-filter gap-2 px-2.5",
         lg: "h-control max-lg:text-label gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        cta: "h-action gap-1.5 px-3 text-sm max-lg:text-sm font-semibold lg:px-4",
+        cta: "h-action gap-1.5 px-3 text-sm max-lg:text-sm font-medium lg:px-4",
         compact:
           "h-control-sm gap-1.5 px-2.5 relative max-lg:text-label max-lg:after:absolute max-lg:after:-inset-y-1.5 max-lg:after:inset-x-0 lg:h-9 lg:px-3",
         "cta-sm": "h-control gap-1.5 px-3 text-xs font-medium",

@@ -35,7 +35,7 @@ export function LoginCodeStep({
       className={cn("col-start-1 row-start-1", !active && "pointer-events-none opacity-0")}
     >
       <div>
-        <span id="code-label" className="reading-label">
+        <span id="code-label" className="reading-label text-xs">
           {loginCopy.codeLabel}
         </span>
         <CodeInput
