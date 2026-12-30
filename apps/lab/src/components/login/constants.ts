@@ -39,7 +39,7 @@ export const loginCopy = {
   heroTitleBefore: "A studio for",
   heroTitleAccent: "directed frames",
   heroDescription: "Image and motion generation with real direction. No subscription, just pay for the work you make.",
-  motion: "Motion 2",
+  motion: "Video generation",
   image: "Image editing",
   copyright: "© 2026 Aquile.ai. Pay as you go",
   backToStudio: "Back to studio",

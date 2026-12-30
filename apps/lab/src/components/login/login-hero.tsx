@@ -16,12 +16,12 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
           ) : null}
         </>
       ) : null}
-      <div className="absolute inset-0 bg-background/60" />
+      <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/25 to-transparent" />
 
       <div className="relative flex min-h-screen flex-col justify-between p-8 xl:p-10">
         <LogoLockup className="w-96" />
 
-        <div className="max-w-125">
+        <div className="mt-auto mb-8 max-w-125">
           <h1 className="page-title">
             {loginCopy.heroTitleBefore}
             <br />
@@ -40,8 +40,8 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
                 }}
               >
                 <MediaPoster item={item} alt={item.title} sizes="120px" />
-                <div className="absolute inset-0 bg-background/50" />
-                <span className="absolute bottom-1.5 left-1.5 text-xs text-muted-foreground">{item.title}</span>
+                <div className="absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-transparent" />
+                <span className="absolute inset-x-1.5 bottom-1.5 text-xs text-white">{item.title}</span>
               </div>
             ))}
             <div className="ml-1 flex flex-col gap-2 pb-1">

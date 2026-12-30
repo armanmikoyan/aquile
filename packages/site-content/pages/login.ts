@@ -1,7 +1,13 @@
 import type { SiteEntries } from "../types";
-import { SHOWCASE_ITEMS } from "../showcase";
+import { collectionItems } from "../collection";
+
+function artwork(id: string) {
+  const item = collectionItems.find((image) => image.id === id);
+  if (!item) throw new Error(`Missing login artwork: ${id}`);
+  return item;
+}
 
 export const login = {
-  hero: SHOWCASE_ITEMS.extraTime,
-  thumbnails: [SHOWCASE_ITEMS.orangeRoom, SHOWCASE_ITEMS.ashfield, SHOWCASE_ITEMS.tigerCityRun],
+  hero: artwork("ashen-court"),
+  thumbnails: ["wolf-oath", "moth-regent", "ember-falcon"].map(artwork),
 } satisfies NonNullable<SiteEntries["login"]>;
