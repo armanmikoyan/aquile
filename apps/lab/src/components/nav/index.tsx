@@ -62,7 +62,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
             aria-label="Pricing — 30% off"
             className="ml-auto flex h-10 shrink-0 items-center rounded-lg transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand"
           >
-            <span className="relative flex h-8 items-center gap-1.5 rounded-lg bg-brand/5 px-3 max-sm:[zoom:0.85]">
+            <span className="relative flex h-8 items-center gap-1.5 rounded-lg bg-brand/5 px-3 max-sm:px-2 max-sm:gap-1">
               <span aria-hidden className="absolute inset-0 rounded-lg border border-brand/60 drop-shadow-brand-glow" />
               <CoinsIcon
                 weight="regular"

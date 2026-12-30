@@ -230,8 +230,7 @@
   }
 
   .studio-nav-label {
-    @apply text-label font-semibold uppercase;
-    letter-spacing: var(--tracking-label);
+    @apply text-xs leading-[1.125rem] font-medium;
   }
 
   .eyebrow {
