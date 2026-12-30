@@ -29,29 +29,47 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
   }, [running, count]);
 
   return (
-    <section aria-label="Aquile showcase" className="hidden lg:block self-center pt-20 pb-5">
+    <section aria-label="Aquile showcase" className="hidden lg:block self-center py-16 text-center">
       <div className="absolute left-6 top-4">
         <LogoLockup className="h-10 w-48" />
       </div>
       {active && (
         <>
-          <div className="overflow-hidden rounded-2xl">
-            <div
-              className="flex h-[clamp(18rem,calc(100dvh-18rem),42rem)] transition-transform duration-700 ease-in-out motion-reduce:transition-none"
-              style={{ transform: `translateX(-${slides.indexOf(active) * 100}%)` }}
-            >
-              {slides.map((item, i) => (
-                <div key={item.id} aria-hidden={item !== active} className="relative w-full shrink-0">
+          <div className="relative grid h-[clamp(18rem,calc(100dvh-21rem),28rem)] place-items-center">
+            {slides.map((item, i) => {
+              const offset = (i - index + count) % count;
+              const side = offset === count - 1 && count > 2 ? -1 : offset;
+              const hidden = side > 1;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={`Show ${item.title}`}
+                  aria-hidden={hidden}
+                  tabIndex={hidden ? -1 : 0}
+                  onClick={() => {
+                    setIndex(i);
+                    setPlaying(false);
+                  }}
+                  className="absolute h-[90%] aspect-[2/3] overflow-hidden rounded-2xl shadow-xl shadow-black/50 focus-visible:outline-brand motion-safe:transition-[transform,filter,opacity] motion-safe:duration-700"
+                  style={{
+                    transform: `translateX(${hidden ? 0 : side * 39}%) rotate(${hidden ? 0 : side * 6}deg)`,
+                    filter: side ? "brightness(.55)" : "none",
+                    zIndex: hidden ? 0 : side ? 1 : 2,
+                    opacity: hidden ? 0 : 1,
+                    pointerEvents: hidden ? "none" : "auto",
+                  }}
+                >
                   <MediaPoster
                     item={item}
                     alt={item.title}
-                    sizes="512px"
-                    className="object-contain"
+                    sizes="270px"
+                    className="object-[50%_30%]"
                     priority={i === 0}
                   />
-                </div>
-              ))}
-            </div>
+                </button>
+              );
+            })}
           </div>
           {count > 1 && (
             <div className="relative mt-4 flex h-18 items-center justify-center gap-4">
@@ -65,7 +83,7 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
                     setIndex(i);
                     setPlaying(false);
                   }}
-                  className="relative h-14 w-12 overflow-hidden rounded-lg transition-transform duration-200 aria-pressed:scale-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none"
+                  className="relative h-14 w-12 overflow-hidden rounded-lg transition-opacity duration-200 opacity-65 aria-pressed:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none"
                 >
                   <MediaPoster item={item} alt="" sizes="64px" className="object-[50%_30%]" />
                 </button>
