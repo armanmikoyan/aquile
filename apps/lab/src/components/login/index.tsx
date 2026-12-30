@@ -23,7 +23,7 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
       </header>
       <div className="mx-auto grid w-[92%] max-w-[980px] flex-1 items-center py-4">
         <div
-          className={`grid bg-surface shadow-2xl md:min-h-[clamp(522px,78svh,680px)] ${hero || thumbnails.length ? "md:grid-cols-[45%_55%]" : ""}`}
+          className={`grid bg-surface shadow-2xl max-md:rounded-2xl md:min-h-[clamp(522px,78svh,680px)] ${hero || thumbnails.length ? "md:grid-cols-[45%_55%]" : ""}`}
         >
           <LoginHero hero={hero} thumbnails={thumbnails} />
           <section className="mx-auto flex w-full max-w-[432px] items-center">
