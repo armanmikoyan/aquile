@@ -53,7 +53,7 @@ describe("media viewer", () => {
       ...testMediaItems.find((entry) => entry.kind === "video")!,
       origin: undefined,
       assetId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-      prompt: "Use the supplied opening frame to establish the composition and light.",
+      prompt: "Start from @Image 1.",
       openingFrame: { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", url: "/opening.jpg" },
     };
     render(
@@ -62,8 +62,9 @@ describe("media viewer", () => {
       </MediaViewerProvider>,
     );
     await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
-    expect(screen.getByText("Suggested prompt")).toBeInTheDocument();
-    expect(screen.getByText("Opening frame from this video")).toBeInTheDocument();
+    expect(screen.getByText("Prompt")).toBeInTheDocument();
+    expect(screen.getByText("Assets")).toBeInTheDocument();
+    expect(screen.getByText("@Image 1")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Use first frame" })).toHaveAttribute(
       "href",
       `/create/video?recreate=example&source=${item.assetId}&task=image_to_video`,

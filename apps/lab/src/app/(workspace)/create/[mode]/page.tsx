@@ -1,5 +1,5 @@
 import { getSite } from "@/lib/site/query";
-import { resolvePresetItems } from "@/lib/site/utils";
+import { resolvePresetItems, videoExamplePrompt } from "@/lib/site/utils";
 import { recreateSelection } from "@/components/studio/recreate-selection";
 import { engineGet } from "@/lib/engine/data";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
@@ -64,7 +64,12 @@ async function RequestedStudio({ mode, searchParams }: { mode: GenerationMode; s
       ? site?.assets[seed.openingAssetId]
       : undefined;
   if (opening && seed) {
-    query.set("prompt", seed.prompt);
+    query.set("prompt", videoExamplePrompt(seed.prompt));
+    if (seed.model) query.set("model", seed.model);
+    if (seed.duration) {
+      const [minutes, seconds] = seed.duration.split(":");
+      query.set("duration", String(Number(minutes) * 60 + Number(seconds)));
+    }
     if (opening.aspectRatio) query.set("aspect", opening.aspectRatio);
   }
   const preset =
@@ -87,7 +92,7 @@ async function RequestedStudio({ mode, searchParams }: { mode: GenerationMode; s
       : seed && site
         ? resolvePresetItems([seed], site.assets)[0]
         : undefined;
-  if (preset?.kind === "image") query.set("model", preset.model);
+  if (!opening && preset?.kind === "image") query.set("model", preset.model);
   const valid = id && ASSET_ID_PATTERN.test(id);
   const useAsset = mode !== "audio" || query.get("upload") === "1";
   const asset =

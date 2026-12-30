@@ -162,7 +162,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
     if (!opening) return buildReferences(generation);
     return [
       {
-        label: "opening frame",
+        label: "@Image 1",
         role: "first_frame",
         asset: {
           id: opening.id,
@@ -170,7 +170,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
           kind: "image",
           src: opening.url,
           poster: opening.url,
-          title: "Opening frame",
+          title: "Image 1",
           category: item.category,
           aspect: item.aspect,
           prompt: "",
@@ -188,7 +188,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
   const prompt = generation?.prompt ?? cleanPrompt(item.prompt);
   const promptParts = useMemo(
     () =>
-      prompt.split(/(@(?:Image|Video|Audio) \d+|opening frame)/g).map((part) => ({
+      prompt.split(/(@(?:Image|Video|Audio) \d+)/g).map((part) => ({
         part,
         reference: referenceByLabel.get(part),
       })),
@@ -316,7 +316,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
             <Detail
               icon={<Cpu className="size-3.5" />}
               label={MEDIA_VIEWER_COPY.model}
-              value={generation?.modelName ?? item.model}
+              value={generation?.modelName ?? (opening && !item.model ? "Unavailable" : item.model)}
             />
             {item.kind !== "audio" && (
               <Detail
@@ -334,7 +334,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         {references.length > 0 ? (
           <div className="shrink-0">
             <p className="mb-1.5 supporting-label">
-              {opening ? "Opening frame from this video" : MEDIA_VIEWER_COPY.assets}
+              {MEDIA_VIEWER_COPY.assets}
             </p>
             <div className="rounded-xl bg-surface-inset p-3">
               <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -357,7 +357,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
         <div className="flex min-h-32 flex-1 flex-col">
           <p className="mb-1.5 supporting-label">
-            {opening ? "Suggested prompt" : MEDIA_VIEWER_COPY.prompt}
+            {MEDIA_VIEWER_COPY.prompt}
           </p>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-surface-inset p-3.5">
             <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

@@ -43,6 +43,14 @@ function showcasePrompt(prompt: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// Example videos have one extracted still. Preserve recorded generation prompts elsewhere.
+export function videoExamplePrompt(prompt: string) {
+  return prompt
+    .replace("Use the supplied opening frame to establish the composition and light.", "Start from @Image 1.")
+    .replace("Start at the opening frame", "Start from @Image 1")
+    .replace("the opening frame", "@Image 1");
+}
+
 export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, SiteAsset>): MediaItem | null {
   const main = assets[seed.assetId];
   if (!main) return null;
@@ -56,7 +64,8 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
     id: seed.id,
     assetId: main.id,
     title: seed.title,
-    prompt: seed.kind === "image" ? showcasePrompt(seed.prompt) : seed.prompt,
+    prompt: seed.kind === "image" ? showcasePrompt(seed.prompt)
+      : opening?.kind === "image" ? videoExamplePrompt(seed.prompt) : seed.prompt,
     kind: seed.kind,
     category: seed.category,
     src: main.url,

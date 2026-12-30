@@ -76,13 +76,10 @@ export function recreateSelection(
     editors.unshift(original);
   }
   if (sceneId && !editors.length) return null;
-  const animator =
-    firstFrame &&
-    models.find(
-      (m) =>
-        m.capabilities.tasks.includes("image_to_video") &&
-        inputSlotsForTask(m, "image_to_video").some((slot) => slot.role === "first_frame" && slot.max > 0),
-    );
+  const acceptsFrame = (m: ModelOption) =>
+    m.capabilities.tasks.includes("image_to_video") &&
+    inputSlotsForTask(m, "image_to_video").some((slot) => slot.role === "first_frame" && slot.max > 0);
+  const animator = firstFrame && (original && acceptsFrame(original) ? original : models.find(acceptsFrame));
   if (firstFrame && !animator) return null;
   const requested =
     animator ??
@@ -149,6 +146,7 @@ export function recreateSelection(
   const missingSource = !firstFrame && !generation && !asset && (!example || query.has("source"));
   const missingInputs = inputs.length !== (asset || firstFrame ? 1 : (generation?.inputs.length ?? 0));
   const changed =
+    (firstFrame && name && original?.id !== base.modelId) ||
     (!sceneId && generation && original?.id !== base.modelId) ||
     (task && task !== engineTask) ||
     (settings?.resolution && settings.resolution.toLowerCase() !== chosenResolution.toLowerCase()) ||

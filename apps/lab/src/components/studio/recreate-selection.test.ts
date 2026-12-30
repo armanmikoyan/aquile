@@ -79,20 +79,24 @@ it("selects an editing task for a verified upload", () => {
   });
 });
 
-it("starts every published video from its extracted frame and suggested prompt", () => {
+it("starts every published video from its numbered frame and preview prompt", () => {
   const assets = publicAssets("assets.test");
   const models = modelsForMode(studioModels, "video");
   for (const seed of SITE_ENTRIES.explore!.items.filter((item) => item.kind === "video")) {
     const frame = assets[seed.openingAssetId!];
     expect(frame?.kind).toBe("image");
-    const query = new URLSearchParams({ recreate: "example", source: seed.assetId, prompt: seed.prompt });
+    const item = resolveMediaItem(seed, assets)!;
+    expect(item.prompt).toContain("@Image 1");
+    const query = new URLSearchParams({ recreate: "example", source: seed.assetId, prompt: item.prompt, model: item.model });
     const draft = recreateSelection("video", models, query, undefined, undefined, frame);
     expect(draft).toMatchObject({
-      prompt: seed.prompt,
+      prompt: item.prompt,
       inputs: [{ assetId: frame.id, role: "first_frame" }],
       task: "text_to_video",
-      warning: null,
     });
+    const original = models.find((m) => m.displayName === item.model && m.capabilities.tasks.includes("image_to_video"));
+    if (original) expect(draft?.modelId).toBe(original.id);
+    else if (item.model) expect(draft?.warning).toBeTruthy();
   }
 });
 
