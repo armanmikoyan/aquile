@@ -59,7 +59,34 @@ async function RequestedStudio({ mode, searchParams }: { mode: GenerationMode; s
   const seed = site?.entries.explore?.items.find(
     (item) => item.kind === mode && (sourceId ? item.assetId === sourceId : item.prompt === query.get("prompt")),
   );
-  const preset = seed && site ? resolvePresetItems([seed], site.assets)[0] : undefined;
+  const opening =
+    mode === "video" && query.get("task") === "image_to_video" && seed?.openingAssetId
+      ? site?.assets[seed.openingAssetId]
+      : undefined;
+  if (opening && seed) {
+    query.set("prompt", seed.prompt);
+    if (opening.aspectRatio) query.set("aspect", opening.aspectRatio);
+  }
+  const preset =
+    opening && seed && site
+      ? resolvePresetItems(
+          [
+            {
+              ...seed,
+              kind: "image",
+              assetId: opening.id,
+              title: "Opening frame",
+              posterAssetId: opening.id,
+              wallAssetId: undefined,
+              openingAssetId: undefined,
+              duration: undefined,
+            },
+          ],
+          site.assets,
+        )[0]
+      : seed && site
+        ? resolvePresetItems([seed], site.assets)[0]
+        : undefined;
   if (preset?.kind === "image") query.set("model", preset.model);
   const valid = id && ASSET_ID_PATTERN.test(id);
   const useAsset = mode !== "audio" || query.get("upload") === "1";
@@ -76,9 +103,15 @@ async function RequestedStudio({ mode, searchParams }: { mode: GenerationMode; s
         query,
         generation,
         asset?.kind === mode && asset.url ? asset : preset && site ? site.assets[preset.id] : undefined,
+        opening,
       )
     : null;
-  if (id && mode !== "audio" && !recreation?.sceneId) {
+  if (
+    id &&
+    mode !== "audio" &&
+    !recreation?.sceneId &&
+    !recreation?.inputs.some((input) => input.role === "first_frame")
+  ) {
     return (
       <p role="alert" className="p-4 text-label text-muted-foreground">
         This scene is unavailable or has no compatible editor. Choose another image or video.

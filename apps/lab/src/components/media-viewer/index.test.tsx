@@ -48,6 +48,28 @@ describe("media viewer", () => {
     getAssetGenerationMock.mockResolvedValue(null);
   });
 
+  it("offers the extracted opening frame separately from character recreation", async () => {
+    const item: MediaItem = {
+      ...testMediaItems.find((entry) => entry.kind === "video")!,
+      origin: undefined,
+      assetId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      prompt: "Use the supplied opening frame to establish the composition and light.",
+      openingFrame: { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", url: "/opening.jpg" },
+    };
+    render(
+      <MediaViewerProvider>
+        <Trigger item={item} />
+      </MediaViewerProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+    expect(screen.getByText("Suggested prompt")).toBeInTheDocument();
+    expect(screen.getByText("Opening frame from this video")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Use first frame" })).toHaveAttribute(
+      "href",
+      `/create/video?recreate=example&source=${item.assetId}&task=image_to_video`,
+    );
+  });
+
   it("drags from the details body and cancels without activating an action", async () => {
     vi.mocked(useMobile).mockReturnValue(true);
     render(

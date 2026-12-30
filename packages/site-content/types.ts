@@ -36,6 +36,8 @@ export interface SiteMediaSeed {
   assetId: string;
   wallAssetId?: string;
   posterAssetId?: string;
+  openingAssetId?: string;
+  tileAssetId?: string;
 }
 
 export interface SiteNavFeatureSeed {

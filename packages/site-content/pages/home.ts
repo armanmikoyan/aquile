@@ -1,3 +1,5 @@
+import { withHomePreview } from "../home-previews";
+import { withOpening } from "../video-openings";
 import { featuredImages } from "../collection";
 import { communityVideos } from "../community-videos";
 import type { SiteEntries } from "../types";
@@ -20,7 +22,7 @@ export const home = {
     [SHOWCASE_ITEMS.sandDrift, SHOWCASE_ITEMS.cashOut, SHOWCASE_ITEMS.sunsetRider],
     [SHOWCASE_ITEMS.seaDog, SHOWCASE_ITEMS.castleDuel, SHOWCASE_ITEMS.crosswalk],
     [SHOWCASE_ITEMS.jetSet, SHOWCASE_ITEMS.coldDrop, SHOWCASE_ITEMS.orangeRoom],
-  ],
+  ].map((column) => column.map(withOpening)),
   imageItems: featuredImages,
   videoItems: [
     "pyramids-awake",
@@ -33,5 +35,8 @@ export const home = {
     "plasma-tide",
     "brass-dragonfly",
     "studio-portrait",
-  ].map(pick),
+  ]
+    .map(pick)
+    .map(withOpening)
+    .map(withHomePreview),
 } satisfies NonNullable<SiteEntries["home"]>;

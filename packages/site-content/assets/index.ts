@@ -1,3 +1,5 @@
+import { homePreviewAssets } from "../home-previews";
+import { openingAssets } from "../video-openings";
 import { communityAssets } from "../community-videos";
 import { frontierAssets } from "../frontier-videos";
 import { videoDropAssets } from "../video-drops";
@@ -6,4 +8,13 @@ import { images } from "./images";
 import { videos } from "./videos";
 
 export { ASSET_IDS } from "./ids";
-export const SEED_ASSETS = [...images, ...collectionAssets, ...videos, ...videoDropAssets, ...communityAssets, ...frontierAssets];
+export const SEED_ASSETS = [
+  ...images,
+  ...collectionAssets,
+  ...videos,
+  ...videoDropAssets,
+  ...communityAssets,
+  ...frontierAssets,
+  ...openingAssets,
+  ...homePreviewAssets,
+];
