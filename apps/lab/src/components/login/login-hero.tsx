@@ -5,13 +5,6 @@ import { MediaPoster } from "@/components/media-poster";
 import { loginCopy } from "./constants";
 import type { LoginHeroProps } from "./types";
 
-const captions: Record<string, string> = {
-  "Wolf Oath": "Frame a knight and a white wolf against a vermilion sun.",
-  "Ashen Court": "Light a lion’s mane with embers beneath a golden eclipse.",
-  "Moth Regent": "Frame a queen’s crown with the ivory wings of a moon moth.",
-  "Ember Falcon": "Catch a falcon in flight against a sky of fire.",
-};
-
 export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
   const slides = hero ? [hero, ...thumbnails] : thumbnails;
   const count = slides.length;
@@ -25,8 +18,20 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
       </div>
       {active && (
         <>
-          <div className="relative mx-auto aspect-[2/3] h-[clamp(21rem,calc(100dvh-19rem),44rem)] overflow-hidden rounded-2xl">
-            <MediaPoster item={active} alt={active.title} sizes="470px" className="object-contain" priority />
+          <div className="relative mx-auto aspect-[2/3] h-[clamp(21rem,calc(100dvh-15rem),44rem)] overflow-hidden">
+            {slides.map((item, i) => (
+              <div key={item.id} aria-hidden={i !== frame} className="absolute inset-0 aria-hidden:opacity-0">
+                <MediaPoster
+                  item={item}
+                  alt={item.title}
+                  sizes="470px"
+                  className="object-cover object-[50%_30%]"
+                  priority={i === 0}
+                  immediate
+                  skeleton={false}
+                />
+              </div>
+            ))}
           </div>
           {count > 1 && (
             <div className="@container mx-auto mt-4 w-52">
@@ -58,8 +63,6 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
               </div>
             </div>
           )}
-          <h1 className="page-title mt-4">{active.title}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{captions[active.title] ?? loginCopy.heroDescription}</p>
         </>
       )}
       <p className="mt-4 text-xs text-muted-foreground">{loginCopy.copyright}</p>
