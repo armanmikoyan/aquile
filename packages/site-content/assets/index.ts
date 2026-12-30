@@ -1,3 +1,4 @@
+import { motionAssets } from "../motion-videos";
 import { homePreviewAssets } from "../home-previews";
 import { openingAssets } from "../video-openings";
 import { communityAssets } from "../community-videos";
@@ -16,5 +17,6 @@ export const SEED_ASSETS = [
   ...communityAssets,
   ...frontierAssets,
   ...openingAssets,
+  ...motionAssets,
   ...homePreviewAssets,
 ];
