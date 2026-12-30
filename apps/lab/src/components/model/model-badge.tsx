@@ -2,6 +2,7 @@ import { cn } from "cn";
 
 const badgeColors: Readonly<Record<string, string>> = {
   New: "bg-brand/12 text-brand",
+  "Last used": "bg-[#192f37] text-brand",
   Top: "bg-success/12 text-success",
   Hot: "bg-heart/12 text-heart",
 };
