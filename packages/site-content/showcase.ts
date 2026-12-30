@@ -533,7 +533,6 @@ const videoRank = new Map(
     "sunset-rider-009",
     "sea-dog-017",
     "firefly-run",
-    "first-slide",
     "sand-drift-015",
     "plasma-tide",
     "sky-platform",
@@ -585,7 +584,6 @@ const videoRank = new Map(
     "cold-drop-007",
     "petal-blade",
     "arctic-simulation",
-    "copper-kettle",
   ].map((id, index) => [id, index]),
 );
 export const EXPLORE_ITEMS = [

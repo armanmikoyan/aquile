@@ -122,21 +122,6 @@ const drops = [
     posterHeight: 450,
     durationMs: 10042,
   },
-  {
-    id: "copper-kettle",
-    title: "Copper Kettle",
-    model: "Kling O3",
-    category: "Cinematic",
-    prompt:
-      "Autumn sunlight falls across a copper kettle on a stove. Push in on the reflections, then cut to a loaf of sourdough on the kitchen table.",
-    assetId: "bb8e02e6-3ef2-5486-9f89-7a35b286d839",
-    wallAssetId: "3c94a166-d50e-53e3-be04-0c08b344f2fb",
-    posterAssetId: "e8f9a356-7953-5384-98ed-ae7ecc8295d6",
-    width: 3852,
-    height: 2152,
-    posterHeight: 446,
-    durationMs: 5042,
-  },
 ] as const;
 
 export type VideoDropId = (typeof drops)[number]["id"];

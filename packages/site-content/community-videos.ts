@@ -390,20 +390,6 @@ const clips = [
     durationMs: 12042,
     aspectRatio: "16:9",
   },
-  // @kavkaz https://higgsfield.ai/publications/4e00af0b-f96e-4138-b01e-b7dac61094f4
-  {
-    id: "first-slide",
-    title: "First Slide",
-    category: "Cinematic",
-    prompt:
-      "Animate a tiny robot facing a giant playground slide. Show fear through its trembling antenna, then delight as it reaches the bottom.",
-    createdAt: "2026-06-22",
-    assetId: "be5343e3-7a56-5a81-abeb-8868b0dd0513",
-    wallAssetId: "f7db6732-41e9-5b98-aa05-fbb10f19cb5d",
-    posterAssetId: "c05bd735-66bb-5a10-a5c4-0225f774f9b5",
-    durationMs: 15042,
-    aspectRatio: "16:9",
-  },
   // @ramzigalimov https://higgsfield.ai/publications/d8a0d440-726b-4254-a6b8-3e630ed8d3c2
   {
     id: "jade-flight",
