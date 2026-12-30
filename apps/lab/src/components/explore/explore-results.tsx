@@ -15,7 +15,11 @@ export function ExploreResults({
   favoriteIds = [],
 }: ExploreGalleryProps) {
   const { liked, setFavorite } = useFavoriteIds(favoriteIds);
-  const sentinelRef = useInfiniteScroll(loadMore, { enabled: hasMore, rearmOn: `${kind}-${visible.length}` });
+  const sentinelRef = useInfiniteScroll(loadMore, {
+    enabled: hasMore,
+    rootMargin: kind === "video" ? "800px" : undefined,
+    rearmOn: `${kind}-${visible.length}`,
+  });
 
   return (
     <div className="flex flex-1 flex-col pt-1">

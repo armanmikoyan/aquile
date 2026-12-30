@@ -50,7 +50,7 @@ const nextConfig: NextConfig = {
         ? [{ protocol: "https" as const, hostname: process.env.STATIC_ASSETS_HOST }]
         : []),
     ],
-    formats: ["image/avif", "image/webp"],
+    formats: ["image/webp", "image/avif"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   poweredByHeader: false,

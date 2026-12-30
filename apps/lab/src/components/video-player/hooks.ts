@@ -29,6 +29,12 @@ export function useVideoPlayer(paused?: boolean) {
     return () => {
       video.removeEventListener("loadeddata", start);
       video.removeEventListener("canplay", start);
+      // A detached media element can continue buffering after a grid tile unmounts.
+      if (!video.isConnected && video.networkState !== video.NETWORK_EMPTY) {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+      }
     };
   }, []);
 

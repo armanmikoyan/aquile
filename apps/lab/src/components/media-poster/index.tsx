@@ -117,7 +117,7 @@ export function MediaPoster({
             priority={priority}
             fetchPriority={fetchPriority}
             sizes={showcase ? "(min-width: 1024px) 30vw, (min-width: 640px) 70vw, 50vw" : sizes}
-            quality={showcase ? 90 : undefined}
+            quality={showcase || item.kind === "video" ? 90 : undefined}
             unoptimized={publicStill ? directKey === key : item.fallbackSrc !== undefined || isDirectOriginal(imageSrc)}
             onLoad={markLoaded}
             onError={() => {
