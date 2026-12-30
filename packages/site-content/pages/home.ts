@@ -30,6 +30,6 @@ export const home = {
     "pink-pursuit",
     "plasma-tide",
     "brass-dragonfly",
-    "gold-circuit",
+    "studio-portrait",
   ].map(pick),
 } satisfies NonNullable<SiteEntries["home"]>;
