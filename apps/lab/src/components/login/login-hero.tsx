@@ -35,59 +35,40 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
       </div>
       {active && (
         <>
-          <div className="relative grid h-[clamp(18rem,calc(100dvh-21rem),28rem)] place-items-center">
-            {slides.map((item, i) => {
-              const offset = (i - index + count) % count;
-              const side = offset === count - 1 && count > 2 ? -1 : offset;
-              const hidden = side > 1;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-label={`Show ${item.title}`}
-                  aria-hidden={hidden}
-                  tabIndex={hidden ? -1 : 0}
-                  onClick={() => {
-                    setIndex(i);
-                    setPlaying(false);
-                  }}
-                  className="absolute h-[90%] aspect-[2/3] overflow-hidden rounded-2xl shadow-xl shadow-black/50 focus-visible:outline-brand motion-safe:transition-[transform,filter,opacity] motion-safe:duration-700"
-                  style={{
-                    transform: `translateX(${hidden ? 0 : side * 39}%) rotate(${hidden ? 0 : side * 6}deg)`,
-                    filter: side ? "brightness(.55)" : "none",
-                    zIndex: hidden ? 0 : side ? 1 : 2,
-                    opacity: hidden ? 0 : 1,
-                    pointerEvents: hidden ? "none" : "auto",
-                  }}
-                >
-                  <MediaPoster
-                    item={item}
-                    alt={item.title}
-                    sizes="270px"
-                    className="object-[50%_30%]"
-                    priority={i === 0}
-                  />
-                </button>
-              );
-            })}
+          <div className="relative mx-auto aspect-[2/3] h-[clamp(18rem,calc(100dvh-22rem),32rem)] overflow-hidden rounded-2xl">
+            <MediaPoster item={active} alt={active.title} sizes="342px" className="object-contain" priority />
           </div>
           {count > 1 && (
-            <div className="relative mt-4 flex h-18 items-center justify-center gap-4">
-              {slides.map((item, i) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-label={item.title}
-                  aria-pressed={active === item}
-                  onClick={() => {
-                    setIndex(i);
-                    setPlaying(false);
-                  }}
-                  className="relative h-14 w-12 overflow-hidden rounded-lg transition-opacity duration-200 opacity-65 aria-pressed:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none"
-                >
-                  <MediaPoster item={item} alt="" sizes="64px" className="object-[50%_30%]" />
-                </button>
-              ))}
+            <div className="relative mt-4 flex h-24 items-center justify-center">
+              {slides.map((item, i) => {
+                const offset = (i - index + count) % count;
+                const side = offset === count - 1 && count > 2 ? -1 : offset;
+                const hidden = side > 1;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={item.title}
+                    aria-pressed={active === item}
+                    aria-hidden={hidden}
+                    tabIndex={hidden ? -1 : 0}
+                    onClick={() => {
+                      setIndex(i);
+                      setPlaying(false);
+                    }}
+                    className="absolute h-20 w-16 overflow-hidden rounded-lg shadow-xl shadow-black/50 focus-visible:outline-brand motion-safe:transition-[transform,filter,opacity] motion-safe:duration-700"
+                    style={{
+                      transform: `translateX(${hidden ? 0 : side * 115}%) rotate(${hidden ? 0 : side * 6}deg)`,
+                      filter: side ? "brightness(.55)" : "none",
+                      zIndex: hidden ? 0 : side ? 1 : 2,
+                      opacity: hidden ? 0 : 1,
+                      pointerEvents: hidden ? "none" : "auto",
+                    }}
+                  >
+                    <MediaPoster item={item} alt="" sizes="64px" className="object-[50%_30%]" />
+                  </button>
+                );
+              })}
               <button
                 type="button"
                 aria-label={running ? "Pause slideshow" : "Play slideshow"}
