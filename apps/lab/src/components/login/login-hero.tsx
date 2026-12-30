@@ -42,13 +42,19 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
             >
               {slides.map((item, i) => (
                 <div key={item.id} aria-hidden={item !== active} className="relative w-full shrink-0">
-                  <MediaPoster item={item} alt={item.title} sizes="512px" priority={i === 0} />
+                  <MediaPoster
+                    item={item}
+                    alt={item.title}
+                    sizes="512px"
+                    className="object-contain"
+                    priority={i === 0}
+                  />
                 </div>
               ))}
             </div>
           </div>
           {count > 1 && (
-            <div className="mt-4 flex items-center gap-3">
+            <div className="relative mt-4 flex h-18 items-center justify-center gap-4">
               {slides.map((item, i) => (
                 <button
                   key={item.id}
@@ -59,16 +65,16 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
                     setIndex(i);
                     setPlaying(false);
                   }}
-                  className="relative h-14 w-16 overflow-hidden rounded-lg ring-offset-2 ring-offset-background aria-pressed:ring-2 aria-pressed:ring-brand focus-visible:outline-brand"
+                  className="relative h-14 w-12 overflow-hidden rounded-lg transition-transform duration-200 aria-pressed:scale-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none"
                 >
-                  <MediaPoster item={item} alt="" sizes="64px" />
+                  <MediaPoster item={item} alt="" sizes="64px" className="object-[50%_30%]" />
                 </button>
               ))}
               <button
                 type="button"
                 aria-label={running ? "Pause slideshow" : "Play slideshow"}
                 onClick={() => setPlaying(!running)}
-                className="ml-auto grid size-10 place-items-center rounded-full bg-surface hover:bg-surface-hover"
+                className="absolute right-0 grid size-10 place-items-center rounded-full bg-surface hover:bg-surface-hover"
               >
                 {running ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}
               </button>
