@@ -42,7 +42,7 @@ export function LoginForm({ next, initialError, showLogo }: LoginProps & { showL
   const swap = reduceMotion ? { duration: 0 } : STEP_SWAP;
 
   return (
-    <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-6 text-xs sm:px-7 lg:px-8 lg:py-8 [@container_login_(height<38rem)]:py-2">
+    <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-6 text-xs md:px-7 lg:px-8 lg:py-8 [@container_login_(height<38rem)]:py-2">
       <h2 className="page-title lg:text-section">
         {showLogo && <BrandMark className="mr-2 inline-block size-7 align-middle sm:size-9" />}
         {loginCopy.title}
