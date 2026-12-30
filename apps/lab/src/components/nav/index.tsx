@@ -78,7 +78,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
             >
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 right-full w-3 bg-[url('/navbar-android.webp')] bg-size-[1600%_100%] bg-left mask-l-from-0% mask-l-to-100% min-[375px]:w-12 sm:w-36 xl:w-72"
+                className="pointer-events-none absolute inset-y-0 right-full w-[clamp(0.75rem,100vw-19rem,7rem)] -scale-x-100 bg-[url('/navbar-android.webp')] bg-size-[3000%_100%] bg-left [mask-image:linear-gradient(to_right,black,rgba(0,0,0,0.65)_14%,rgba(0,0,0,0.22)_46%,transparent)] sm:w-[38vw] lg:w-[clamp(6rem,100vw-56rem,36rem)]"
               />
             </Link>
             <GetStarted />
