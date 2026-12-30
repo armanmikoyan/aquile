@@ -137,21 +137,6 @@ const drops = [
     posterHeight: 446,
     durationMs: 5042,
   },
-  {
-    id: "hillside-stories",
-    title: "Hillside Stories",
-    model: "Kling O3",
-    category: "Nature",
-    prompt:
-      "Three men in flat caps lean on a mossy stone wall in the Irish countryside. Follow their gaze as one points across the green hills.",
-    assetId: "42bd27fb-9d74-554f-884c-9e4df6635271",
-    wallAssetId: "d2fb09dd-faae-5064-be19-fce8705836ce",
-    posterAssetId: "b24d0acb-dc88-5e4b-a1b4-dc94344eb8c3",
-    width: 3852,
-    height: 2152,
-    posterHeight: 446,
-    durationMs: 5042,
-  },
 ] as const;
 
 export type VideoDropId = (typeof drops)[number]["id"];

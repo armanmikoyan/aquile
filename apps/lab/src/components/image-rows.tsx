@@ -20,21 +20,29 @@ function layout(cells: Cell[], count: number) {
   return { positions, height: `max(${height.join(", ")})` };
 }
 
-export function ImageRows({ cells }: { cells: Cell[] }) {
+export function ImageRows({ cells, video = false }: { cells: Cell[]; video?: boolean }) {
   const mobile = layout(cells, 2);
   const tablet = layout(cells, 3);
-  const desktop = layout(cells, 5);
+  const desktop = layout(cells, video ? 4 : 5);
 
   return (
     <div className="@container">
       <div
-        className="relative [--gutter:var(--spacing-gallery)] sm:[--gutter:0.5rem] [--cols:2] sm:[--cols:3] lg:[--cols:5] [--tile:calc((100cqw-(var(--cols)-1)*var(--gutter))/var(--cols))] h-(--mobile) sm:h-(--tablet) lg:h-(--desktop)"
+        className={`relative [--gutter:var(--spacing-gallery)] sm:[--gutter:0.5rem] [--cols:2] [--tile:calc((100cqw-(var(--cols)-1)*var(--gutter))/var(--cols))] h-(--mobile) ${
+          video
+            ? "@min-[45rem]:[--cols:3] @min-[68rem]:[--cols:4] @min-[45rem]:h-(--tablet) @min-[68rem]:h-(--desktop)"
+            : "sm:[--cols:3] lg:[--cols:5] sm:h-(--tablet) lg:h-(--desktop)"
+        }`}
         style={{ "--mobile": mobile.height, "--tablet": tablet.height, "--desktop": desktop.height } as CSSProperties}
       >
         {cells.map(({ id, aspect, content }, index) => (
           <div
             key={id}
-            className="absolute w-(--tile) inset-(--mobile) sm:inset-(--tablet) lg:inset-(--desktop)"
+            className={`absolute w-(--tile) inset-(--mobile) ${
+              video
+                ? "@min-[45rem]:inset-(--tablet) @min-[68rem]:inset-(--desktop)"
+                : "sm:inset-(--tablet) lg:inset-(--desktop)"
+            }`}
             style={
               {
                 height: `calc(var(--tile) / ${aspectRatioNumber(aspect)})`,

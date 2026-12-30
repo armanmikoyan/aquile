@@ -114,17 +114,16 @@ describe("explore gallery", () => {
     expect(screen.getByRole("tab", { name: /^Video/ })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("uses the image grid’s column widths for every video", async () => {
+  it("gives videos wider columns and restores the image layout on tab change", async () => {
     render(<ExploreGallery items={catalogue} />);
     const videoGrid = frames()[0].parentElement!.parentElement!;
-    const videoCells = frames().map((frame) => frame.parentElement!);
+    expect(videoGrid).toHaveClass("@min-[45rem]:[--cols:3]", "@min-[68rem]:[--cols:4]");
+    for (const frame of frames()) {
+      expect(frame.parentElement).toHaveClass("w-(--tile)", "@min-[68rem]:inset-(--desktop)");
+    }
     await userEvent.click(screen.getByRole("tab", { name: /^Image/ }));
     const imageCell = frames()[0].parentElement!;
-    expect(videoGrid.className).toBe(imageCell.parentElement!.className);
-    for (const cell of videoCells) {
-      expect(cell.className).toBe(imageCell.className);
-      expect(cell).toHaveClass("w-(--tile)");
-    }
+    expect(imageCell.parentElement).toHaveClass("lg:[--cols:5]");
   });
 
   it("appends a whole page without moving the frames already shown", () => {

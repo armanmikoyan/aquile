@@ -16,7 +16,7 @@ export const EXPLORE_TOOLBAR_COPY = {
 
 // Only the grid crops wide previews. The viewer always uses the source aspect.
 export function exploreAspect(aspect: string) {
-  if (aspect === "21 / 9") return "8 / 5";
-  if (aspect === "16 / 9") return "3 / 2";
+  if (aspect === "21 / 9") return "3 / 2";
+  if (aspect === "16 / 9") return "7 / 5";
   return aspect;
 }

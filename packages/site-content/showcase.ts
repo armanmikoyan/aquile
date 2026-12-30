@@ -573,7 +573,6 @@ const videoRank = new Map(
     "canopy-rivals",
     "thunder-pass",
     "neon-pursuit",
-    "hillside-stories",
     "sporefall",
     "nebula-rush",
     "breach",

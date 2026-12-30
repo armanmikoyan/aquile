@@ -32,21 +32,6 @@ const clips = [
     "duration": "0:06"
   },
   {
-    "id": "frontier-motion-03",
-    "title": "Frontier Motion 03",
-    "category": "Space",
-    "prompt": "A premium science-fiction shot with scale, glow and a clean cinematic finish.",
-    "createdAt": "2026-06-23",
-    "assetId": "d98c4ce7-de5f-5340-a098-470b9b6b71ba",
-    "wallAssetId": "68305cf4-9bac-5759-b5cd-86f13d46be16",
-    "posterAssetId": "aab858bf-fac9-5012-97b3-9376b6d9bd6c",
-    "sourceWidth": 1920,
-    "sourceHeight": 1088,
-    "audio": false,
-    "aspectRatio": "16:9",
-    "duration": "0:05"
-  },
-  {
     "id": "frontier-motion-04",
     "title": "Frontier Motion 04",
     "category": "Portrait",
@@ -195,21 +180,6 @@ const clips = [
     "audio": false,
     "aspectRatio": "16:9",
     "duration": "0:08"
-  },
-  {
-    "id": "frontier-motion-14",
-    "title": "Frontier Motion 14",
-    "category": "Nature",
-    "prompt": "A tactile natural-world moment with a graceful reveal and rich atmosphere.",
-    "createdAt": "2026-06-23",
-    "assetId": "dc92fc44-d735-57b5-9bf6-b6d2a49823dd",
-    "wallAssetId": "bb7c98d0-facd-59a7-a7f3-1d84c638e6b8",
-    "posterAssetId": "bd6414ad-58e8-5a6d-b16c-59d89d7e4ae0",
-    "sourceWidth": 3852,
-    "sourceHeight": 2152,
-    "audio": true,
-    "aspectRatio": "16:9",
-    "duration": "0:05"
   },
   {
     "id": "frontier-motion-15",
@@ -452,7 +422,7 @@ const clips = [
     "duration": "0:05"
   }
 ] as const;
-export const frontierVideos: SiteMediaSeed[] = clips.map(({ sourceWidth: _w, sourceHeight: _h, audio: _audio, aspectRatio: _ar, ...clip }) => ({ ...clip, kind: "video", model: clip.model, cost: 0 }));
+export const frontierVideos: SiteMediaSeed[] = clips.map(({ sourceWidth: _w, sourceHeight: _h, audio: _audio, aspectRatio: _ar, ...clip }) => ({ ...clip, kind: "video", model: "", cost: 0 }));
 export const frontierAssets: SeedAsset[] = [
   {
     "id": "779d0ebe-63d3-5d48-93f2-2edddbe3f0de",
@@ -513,39 +483,6 @@ export const frontierAssets: SeedAsset[] = [
     "id": "9d3a0e44-be21-5dc2-a243-e1d8c5280c0e",
     "localPath": "videos/frontier-motion-02/poster.jpg",
     "storageKey": "site/videos/frontier-motion-02/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
-    "id": "d98c4ce7-de5f-5340-a098-470b9b6b71ba",
-    "localPath": "videos/frontier-motion-03/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-03/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 1920,
-    "height": 1088,
-    "durationMs": 5000
-  },
-  {
-    "id": "68305cf4-9bac-5759-b5cd-86f13d46be16",
-    "localPath": "videos/frontier-motion-03/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-03/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 5000
-  },
-  {
-    "id": "aab858bf-fac9-5012-97b3-9376b6d9bd6c",
-    "localPath": "videos/frontier-motion-03/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-03/poster.jpg",
     "kind": "image",
     "contentType": "image/jpeg",
     "aspectRatio": "16:9",
@@ -876,39 +813,6 @@ export const frontierAssets: SeedAsset[] = [
     "id": "62dd4d25-f70d-528e-a68c-761af9a7b448",
     "localPath": "videos/frontier-motion-13/poster.jpg",
     "storageKey": "site/videos/frontier-motion-13/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
-    "id": "dc92fc44-d735-57b5-9bf6-b6d2a49823dd",
-    "localPath": "videos/frontier-motion-14/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-14/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 3852,
-    "height": 2152,
-    "durationMs": 5000
-  },
-  {
-    "id": "bb7c98d0-facd-59a7-a7f3-1d84c638e6b8",
-    "localPath": "videos/frontier-motion-14/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-14/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 5000
-  },
-  {
-    "id": "bd6414ad-58e8-5a6d-b16c-59d89d7e4ae0",
-    "localPath": "videos/frontier-motion-14/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-14/poster.jpg",
     "kind": "image",
     "contentType": "image/jpeg",
     "aspectRatio": "16:9",

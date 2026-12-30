@@ -23,6 +23,7 @@ export function ExploreSkeleton() {
       <ExploreToolbar kind={kind} onKindChange={setKind} />
       <div aria-hidden="true" className="max-sm:-mx-[calc(.75rem-var(--spacing-gallery))] pt-1">
         <ImageRows
+          video={kind === "video"}
           cells={aspects.map((aspect, index) => ({
             id: String(index),
             aspect,

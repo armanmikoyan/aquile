@@ -26,6 +26,7 @@ export function ExploreResults({
       {filtered.length ? (
         <div className="max-sm:-mx-[calc(.75rem-var(--spacing-gallery))]">
           <ImageRows
+            video={kind === "video"}
             cells={visible.map((item) => ({
               id: item.id,
               aspect: kind === "video" ? exploreAspect(item.aspect) : item.aspect,
