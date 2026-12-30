@@ -74,12 +74,18 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
             <Link
               href="/pricing"
               aria-label="Pricing — 30% off all models for a limited time"
-              className="flex h-8 items-center gap-2 rounded-lg bg-brand/10 px-2 text-xs font-semibold text-brand sm:px-3"
+              className="relative isolate flex h-8 items-center gap-2 overflow-hidden rounded-lg bg-[#07232c] pr-2 pl-12 text-xs font-semibold whitespace-nowrap text-brand ring-1 ring-brand/25 transition-colors ring-inset hover:ring-brand/60 sm:pr-3 sm:pl-14"
             >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-24 bg-[url('/navbar-android.webp')] bg-cover bg-left mask-r-from-50% mask-r-to-100% sm:w-27"
+              />
               <span>
                 30% off<span className="max-sm:hidden"> all models</span>
               </span>
-              <span className="border-l border-brand/30 pl-2 font-normal max-md:hidden">Limited time</span>
+              <span className="border-l border-brand/30 pl-2 font-medium text-foreground max-md:hidden">
+                Limited time
+              </span>
             </Link>
             <GetStarted />
           </div>
