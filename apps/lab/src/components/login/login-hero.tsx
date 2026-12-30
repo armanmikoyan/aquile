@@ -7,10 +7,10 @@ import type { LoginHeroProps } from "./types";
 
 export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
   return (
-    <section className="relative hidden min-h-screen overflow-hidden lg:block">
+    <section className="relative hidden h-[clamp(36rem,90dvh,48rem)] self-center overflow-hidden rounded-2xl lg:block">
       {hero ? (
         <>
-          <MediaPoster item={hero} sizes="50vw" priority />
+          <MediaPoster item={hero} sizes="512px" priority />
           {hero.kind === "video" ? (
             <VideoPlayer src={hero.src} preload="auto" className="absolute inset-0 size-full object-cover" />
           ) : null}
@@ -18,7 +18,7 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
       ) : null}
       <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/25 to-transparent" />
 
-      <div className="relative flex min-h-screen flex-col justify-between p-8 xl:p-10">
+      <div className="relative flex h-full flex-col justify-between p-6">
         <LogoLockup className="w-96" />
 
         <div className="mt-auto mb-8 max-w-125">

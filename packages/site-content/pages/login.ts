@@ -8,6 +8,6 @@ function artwork(id: string) {
 }
 
 export const login = {
-  hero: artwork("ashen-court"),
-  thumbnails: ["wolf-oath", "moth-regent", "ember-falcon"].map(artwork),
+  hero: artwork("wolf-oath"),
+  thumbnails: ["ashen-court", "moth-regent", "ember-falcon"].map(artwork),
 } satisfies NonNullable<SiteEntries["login"]>;

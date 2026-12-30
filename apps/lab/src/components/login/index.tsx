@@ -14,7 +14,7 @@ import type { LoginProps } from "./types";
 
 export function Login({ next, initialError, hero = null, thumbnails = [] }: LoginProps) {
   return (
-    <main className="max-lg:h-dvh max-lg:[container:login/size] lg:grid lg:grid-cols-[1.08fr_1fr]">
+    <main className="max-lg:h-dvh max-lg:[container:login/size] lg:mx-auto lg:grid lg:max-w-300 lg:grid-cols-[minmax(0,32rem)_1fr] lg:gap-6 lg:px-6">
       <LoginHero hero={hero} thumbnails={thumbnails} />
 
       <section className="flex min-h-dvh flex-col">
