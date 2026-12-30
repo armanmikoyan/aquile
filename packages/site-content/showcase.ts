@@ -1,3 +1,4 @@
+import { communityVideos } from "./community-videos";
 import { videoDrops } from "./video-drops";
 import { collectionItems } from "./collection";
 import { ASSET_IDS } from "./assets/ids";
@@ -506,11 +507,67 @@ const exploreRank = new Map(exploreOrder.map((id, index) => [id, index]));
 const rank = (id: string) => exploreRank.get(id) ?? exploreOrder.length;
 
 // Keep the existing video identifiers for saved links.
-export const EXPLORE_ITEMS = [
+const videos = [
+  ...communityVideos,
   ...videoDrops,
   ...EXPLORE_VIDEO_ITEMS.map((item, index) => ({
     ...item,
     id: `${item.id}-${String(index * 2 + 1).padStart(3, "0")}`,
   })),
-  ...exploreImages.sort((a, b) => rank(a.id) - rank(b.id)),
+];
+// Mix portrait, landscape and ultrawide shots without changing saved IDs.
+const videoRank = new Map(
+  [
+    "firefly-run",
+    "night-drive-013",
+    "silk-and-wings",
+    "crosswalk-021",
+    "sunlit-wings",
+    "orbital-fracture",
+    "storm-cavalry",
+    "sea-dog-017",
+    "neon-pursuit",
+    "brass-dragonfly",
+    "sand-drift-015",
+    "studio-portrait",
+    "canopy-rivals",
+    "kitchen-fire",
+    "clockwork-carnival",
+    "safari-selfie-025",
+    "above-the-neon",
+    "thunder-pass",
+    "crystal-descent",
+    "canyon-house",
+    "breach",
+    "extra-time-001",
+    "pink-pursuit",
+    "abyssal-light",
+    "heli-drop-019",
+    "polar-ignition",
+    "sporefall",
+    "lunar-landing",
+    "orange-room-003",
+    "plasma-tide",
+    "desert-light",
+    "night-cap-027",
+    "night-express",
+    "shield-burst",
+    "cash-out-011",
+    "forest-encounter",
+    "cold-drop-007",
+    "copper-kettle",
+    "castle-duel-029",
+    "ashfield-005",
+    "cold-coke-023",
+    "jet-set-033",
+    "hillside-stories",
+    "sunset-rider-009",
+    "arctic-simulation",
+    "bridge-clash-031",
+    "gravity-well",
+  ].map((id, index) => [id, index]),
+);
+export const EXPLORE_ITEMS = [
+  ...videos.toSorted((a, b) => (videoRank.get(a.id) ?? Infinity) - (videoRank.get(b.id) ?? Infinity)),
+  ...exploreImages.toSorted((a, b) => rank(a.id) - rank(b.id)),
 ];
