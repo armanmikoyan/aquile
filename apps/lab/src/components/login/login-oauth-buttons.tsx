@@ -33,7 +33,7 @@ export function LoginOAuthButtons({ pending, onSelect, lastUsed }: LoginOAuthBut
               </span>
             </span>
             {lastUsed === provider && (
-              <span className="absolute -top-2 right-2 rounded-full bg-surface-hover px-2 py-0.5 text-[10px] leading-tight text-brand">
+              <span className="absolute -top-2 right-2 rounded-lg bg-surface-hover px-2 py-0.5 text-[10px] leading-tight text-brand">
                 Last used
               </span>
             )}

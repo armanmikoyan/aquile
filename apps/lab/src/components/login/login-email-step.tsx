@@ -33,7 +33,7 @@ export function LoginEmailStep({
         {loginCopy.emailLabel}
       </label>
       {lastUsed && (
-        <span className="ml-2 rounded-full bg-surface-hover px-2 py-0.5 text-[10px] text-brand">Last used</span>
+        <span className="ml-2 rounded-lg bg-surface-hover px-2 py-0.5 text-[10px] text-brand">Last used</span>
       )}
       <Input
         ref={emailInputRef}

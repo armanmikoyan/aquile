@@ -14,19 +14,19 @@ import type { LoginProps } from "./types";
 
 export function Login({ next, initialError, hero = null, thumbnails = [] }: LoginProps) {
   return (
-    <main className="mx-auto flex min-h-dvh w-[92%] max-w-[980px] flex-col">
-      <header className="flex h-18 items-center justify-between">
-        <LogoLockup className="h-10 w-41" />
+    <main className="flex min-h-dvh w-full flex-col">
+      <header className="flex min-h-18 items-center justify-between gap-3 px-4 sm:px-8">
+        <LogoLockup className="h-10 w-36 sm:w-41" />
         <Link href="/" className="text-xs text-muted-foreground">
           {loginCopy.backToStudio}
         </Link>
       </header>
-      <div className="grid flex-1 items-center py-4">
+      <div className="grid flex-1 items-center px-4 py-4 md:px-8">
         <div
-          className={`grid bg-surface shadow-2xl md:min-h-[clamp(522px,78svh,680px)] ${hero || thumbnails.length ? "md:grid-cols-[45%_55%]" : ""}`}
+          className={`mx-auto grid w-full max-w-7xl items-center justify-items-center gap-2 md:gap-8 ${hero || thumbnails.length ? "md:grid-cols-2" : ""}`}
         >
           <LoginHero hero={hero} thumbnails={thumbnails} />
-          <section className="mx-auto flex w-full max-w-[432px] items-center">
+          <section className="w-full max-w-[416px]">
             <LoginForm next={next} initialError={initialError} />
           </section>
         </div>
@@ -42,7 +42,7 @@ export function LoginForm({ next, initialError, showLogo }: LoginProps & { showL
   const swap = reduceMotion ? { duration: 0 } : STEP_SWAP;
 
   return (
-    <div className="w-full max-w-xl rounded-2xl bg-surface px-5 py-6 text-xs sm:px-7 lg:px-8 lg:py-8 [@container_login_(height<38rem)]:py-2">
+    <div className={`w-full py-6 text-xs ${showLogo ? "max-w-xl px-5 sm:px-7 lg:px-8 lg:py-8" : ""}`}>
       <h2 className="page-title lg:text-section">
         {showLogo && <BrandMark className="mr-2 inline-block size-7 align-middle sm:size-9" />}
         {loginCopy.title}

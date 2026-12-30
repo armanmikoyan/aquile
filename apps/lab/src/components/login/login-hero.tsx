@@ -8,13 +8,17 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
   const { stage, frame, tick, select } = useImageGuide(count || 1, 6500, count > 1);
   if (!count) return null;
   return (
-    <section ref={stage} aria-label="Aquile showcase" className="relative h-45 md:h-auto">
+    <section
+      ref={stage}
+      aria-label="Aquile showcase"
+      className="relative h-45 w-full max-w-[416px] md:aspect-[2/3] md:h-auto md:max-w-[clamp(20rem,44svh,28rem)]"
+    >
       {slides.map((item, i) => (
         <div key={item.id} aria-hidden={i !== frame} className="absolute inset-0 aria-hidden:opacity-0">
           <MediaPoster
             item={item}
             alt={item.title}
-            sizes="(max-width: 767px) 92vw, 441px"
+            sizes="(max-width: 767px) min(92vw, 416px), 448px"
             className="object-cover object-[50%_30%]"
             priority={i === 0}
             immediate
