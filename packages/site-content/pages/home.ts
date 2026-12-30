@@ -4,7 +4,9 @@ import type { SiteEntries } from "../types";
 import { SHOWCASE_ITEMS } from "../showcase";
 import { videoDrops } from "../video-drops";
 
-const videos = [...videoDrops, ...communityVideos];
+const bridge = SHOWCASE_ITEMS.bridgeClash;
+// The wall rendition is cropped to portrait. Keep both sorcerers in the landscape tile.
+const videos = [...videoDrops, ...communityVideos, { ...bridge, wallAssetId: bridge.assetId }];
 function pick(id: string) {
   const item = videos.find((video) => video.id === id);
   if (!item) throw new Error(`Missing home video: ${id}`);
@@ -13,7 +15,7 @@ function pick(id: string) {
 
 export const home = {
   wallColumns: [
-    [SHOWCASE_ITEMS.bridgeClash, SHOWCASE_ITEMS.safariSelfie, SHOWCASE_ITEMS.extraTime],
+    [SHOWCASE_ITEMS.nightDrive, SHOWCASE_ITEMS.safariSelfie, SHOWCASE_ITEMS.extraTime],
     [SHOWCASE_ITEMS.heliDrop, SHOWCASE_ITEMS.ashfield, SHOWCASE_ITEMS.coldCoke],
     [SHOWCASE_ITEMS.sandDrift, SHOWCASE_ITEMS.cashOut, SHOWCASE_ITEMS.sunsetRider],
     [SHOWCASE_ITEMS.seaDog, SHOWCASE_ITEMS.castleDuel, SHOWCASE_ITEMS.crosswalk],
@@ -24,7 +26,7 @@ export const home = {
     "pyramids-awake",
     "night-express",
     "clockwork-carnival",
-    "sky-platform",
+    "bridge-clash",
     "cosmic-manta",
     "crystal-descent",
     "pink-pursuit",

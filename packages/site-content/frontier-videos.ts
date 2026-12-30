@@ -47,21 +47,6 @@ const clips = [
     "duration": "0:05"
   },
   {
-    "id": "frontier-motion-13",
-    "title": "Frontier Motion 13",
-    "category": "Cinematic",
-    "prompt": "A cinematic frontier scene with purposeful camera motion and natural light.",
-    "createdAt": "2026-06-23",
-    "assetId": "27438ce8-fbe6-5b7c-b029-6d2f3a3a4623",
-    "wallAssetId": "5da8a010-2a21-5505-b2d9-555030c948d6",
-    "posterAssetId": "62dd4d25-f70d-528e-a68c-761af9a7b448",
-    "sourceWidth": 1920,
-    "sourceHeight": 1080,
-    "audio": false,
-    "aspectRatio": "16:9",
-    "duration": "0:08"
-  },
-  {
     "id": "frontier-motion-15",
     "title": "Frontier Motion 15",
     "category": "Space",
@@ -336,39 +321,6 @@ export const frontierAssets: SeedAsset[] = [
     "id": "be5c37cb-28a9-5dd7-9f99-ed02d4ffab88",
     "localPath": "videos/frontier-motion-11/poster.jpg",
     "storageKey": "site/videos/frontier-motion-11/poster.jpg",
-    "kind": "image",
-    "contentType": "image/jpeg",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": null
-  },
-  {
-    "id": "27438ce8-fbe6-5b7c-b029-6d2f3a3a4623",
-    "localPath": "videos/frontier-motion-13/preview.mp4",
-    "storageKey": "site/videos/frontier-motion-13/preview.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 1920,
-    "height": 1080,
-    "durationMs": 8000
-  },
-  {
-    "id": "5da8a010-2a21-5505-b2d9-555030c948d6",
-    "localPath": "videos/frontier-motion-13/preview-wall.mp4",
-    "storageKey": "site/videos/frontier-motion-13/preview-wall.mp4",
-    "kind": "video",
-    "contentType": "video/mp4",
-    "aspectRatio": "16:9",
-    "width": 960,
-    "height": 540,
-    "durationMs": 8000
-  },
-  {
-    "id": "62dd4d25-f70d-528e-a68c-761af9a7b448",
-    "localPath": "videos/frontier-motion-13/poster.jpg",
-    "storageKey": "site/videos/frontier-motion-13/poster.jpg",
     "kind": "image",
     "contentType": "image/jpeg",
     "aspectRatio": "16:9",
