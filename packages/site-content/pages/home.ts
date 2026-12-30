@@ -21,8 +21,8 @@ export const home = {
   ],
   imageItems: featuredImages,
   videoItems: [
-    "storm-cavalry",
-    "polar-ignition",
+    "pyramids-awake",
+    "night-express",
     "clockwork-carnival",
     "sky-platform",
     "cosmic-manta",
