@@ -70,15 +70,15 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
 
           <NavMenuLinks menus={menus} menu={menu} />
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex flex-1 items-center gap-2 sm:gap-3">
             <Link
               href="/pricing"
               aria-label="Pricing — 30% off"
-              className="relative block h-8 w-26 shrink-0 rounded-lg transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand sm:h-10 sm:w-32"
+              className="relative ml-auto block h-8 min-w-26 max-w-[27rem] flex-1 mix-blend-screen transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand sm:h-10 sm:min-w-34 sm:max-w-[34rem]"
             >
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 right-0 w-[clamp(7rem,100vw-13rem,18rem)] rounded-r-lg bg-[url('/navbar-android.webp')] bg-size-[auto_100%] bg-right bg-no-repeat [mask-image:linear-gradient(to_right,transparent,black_min(55%,calc(100%_-_6.75rem)))] sm:w-[min(34rem,100vw-23rem)] lg:w-[clamp(14rem,100vw-52rem,34rem)]"
+                className="pointer-events-none absolute inset-y-0 right-0 w-full bg-[url('/navbar-android.webp')] bg-size-[auto_100%] bg-right bg-no-repeat mix-blend-screen [mask-image:linear-gradient(to_right,transparent,black_max(0px,calc(100%_-_6.75rem)))] sm:[mask-image:linear-gradient(to_right,transparent,black_max(0px,calc(100%_-_8.5rem)))]"
               />
             </Link>
             <GetStarted />
