@@ -8,6 +8,8 @@ export interface AssetGenerationInput {
 }
 
 export interface AssetGeneration {
+  task?: string | null;
+  settings?: { task?: string };
   id: string;
   prompt: string | null;
   modelId: string;

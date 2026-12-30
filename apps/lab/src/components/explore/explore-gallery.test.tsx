@@ -165,8 +165,8 @@ describe("explore gallery", () => {
       assetId: bridge.assetId,
       src: bridge.src,
     });
-    for (const { assetId, src, prompt, openingFrame } of featured) {
-      expect(videos).toContainEqual(expect.objectContaining({ assetId, src, prompt, openingFrame }));
+    for (const { assetId, src, prompt, referenceThumbnail } of featured) {
+      expect(videos).toContainEqual(expect.objectContaining({ assetId, src, prompt, referenceThumbnail }));
     }
     expect(videos.length).toBeGreaterThanOrEqual(67);
     expect(new Set(videos.slice(0, 5).map((item) => item.aspect)).size).toBe(3);

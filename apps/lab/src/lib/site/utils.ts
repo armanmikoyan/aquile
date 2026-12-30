@@ -1,3 +1,4 @@
+import { videoReferences } from "./video-references";
 import type { MediaItem } from "@/lib/media/types";
 import type { GenerationMode, StudioTake } from "@/lib/catalog/types";
 import type { SiteAsset, SiteAudioTakeSeed, SiteMediaSeed, SitePayload } from "./types";
@@ -43,7 +44,15 @@ function showcasePrompt(prompt: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-// Example videos have one extracted still. Preserve recorded generation prompts elsewhere.
+function textVideoPrompt(prompt: string) {
+  return prompt
+    .replace("Use the supplied opening frame to establish the composition and light. ", "")
+    .replace("Continue from the opening frame just above", "Fly just above")
+    .replace("the angle shown in the opening frame", "a low angle")
+    .replace("Take the streaks of refracted sunlight in the opening frame as the starting direction", "Race toward streaks of sunlight refracted through violet crystals")
+    .replace(/ (?:shown )?(?:of|in|from) the opening frame/, "");
+}
+
 export function videoExamplePrompt(prompt: string) {
   return prompt
     .replace("Use the supplied opening frame to establish the composition and light.", "Start from @Image 1.")
@@ -55,7 +64,10 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
   const main = assets[seed.assetId];
   if (!main) return null;
 
-  const opening = seed.openingAssetId ? assets[seed.openingAssetId] : undefined;
+  const reference = seed.kind === "video" ? videoReferences.get(seed.assetId) : undefined;
+  const prompt = seed.kind === "video" && seed.openingAssetId
+    ? reference ? videoExamplePrompt(seed.prompt) : textVideoPrompt(seed.prompt)
+    : seed.prompt;
   const wall = seed.wallAssetId ? assets[seed.wallAssetId] : undefined;
   const poster = seed.posterAssetId ? assets[seed.posterAssetId] : undefined;
   const still = poster ?? (seed.kind === "image" ? main : undefined);
@@ -64,18 +76,18 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
     id: seed.id,
     assetId: main.id,
     title: seed.title,
-    prompt: seed.kind === "image" ? showcasePrompt(seed.prompt)
-      : opening?.kind === "image" ? videoExamplePrompt(seed.prompt) : seed.prompt,
+    prompt: seed.kind === "image" ? showcasePrompt(seed.prompt) : prompt,
     kind: seed.kind,
     category: seed.category,
     src: main.url,
-    openingFrame: opening?.kind === "image" ? { id: opening.id, url: opening.url } : undefined,
+    referenceThumbnail: reference,
     largePreviewSrc: seed.tileAssetId ? assets[seed.tileAssetId]?.url : undefined,
     wallSrc: wall?.url,
     previewSrc: wall && cssAspectFor(wall) === cssAspectFor(main) ? wall.url : undefined,
     poster: still?.url,
     posterSize: still?.width && still.height ? { width: still.width, height: still.height } : undefined,
     aspect: cssAspectFor(main),
+    sourceModel: seed.model,
     model: seed.kind === "image" ? suggestedEditor(main.id) : seed.model,
     cost: seed.cost,
     duration: seed.duration,

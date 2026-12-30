@@ -20,6 +20,7 @@ export const selectColumns = `${columns},
     select json_build_object(
       'id', g.id,
       'prompt', g.prompt,
+      'task', g.settings->>'task',
       'modelId', g.model_id,
       'modelName', m.name,
       'inputs', coalesce((

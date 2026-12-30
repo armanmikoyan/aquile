@@ -86,7 +86,9 @@ it("starts every published video from its numbered frame and preview prompt", ()
     const frame = assets[seed.openingAssetId!];
     expect(frame?.kind).toBe("image");
     const item = resolveMediaItem(seed, assets)!;
-    expect(item.prompt).toContain("@Image 1");
+    expect(item.prompt.includes("@Image 1")).toBe(Boolean(item.referenceThumbnail));
+    expect(item.prompt).not.toContain("opening frame");
+    if (!item.referenceThumbnail) continue;
     const query = new URLSearchParams({ recreate: "example", source: seed.assetId, prompt: item.prompt, model: item.model });
     const draft = recreateSelection("video", models, query, undefined, undefined, frame);
     expect(draft).toMatchObject({

@@ -48,13 +48,23 @@ describe("media viewer", () => {
     getAssetGenerationMock.mockResolvedValue(null);
   });
 
-  it("offers the extracted opening frame separately from character recreation", async () => {
+  it.each(["image", "video"] as const)("shows the text-only %s feature without assets", async (kind) => {
+    const item = { ...testMediaItems.find((entry) => entry.kind === kind)!, origin: undefined,
+      sourceModel: "Catalog model", referenceThumbnail: undefined };
+    render(<MediaViewerProvider><Trigger item={item} /></MediaViewerProvider>);
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+    expect(screen.getByText(kind === "image" ? "Text to Image" : "Text to Video")).toBeInTheDocument();
+    expect(screen.getByText("Catalog model")).toBeInTheDocument();
+    expect(screen.queryByText("Assets")).not.toBeInTheDocument();
+  });
+
+  it("shows only the reference thumbnail in example assets", async () => {
     const item: MediaItem = {
       ...testMediaItems.find((entry) => entry.kind === "video")!,
       origin: undefined,
       assetId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
       prompt: "Start from @Image 1.",
-      openingFrame: { id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", url: "/opening.jpg" },
+      referenceThumbnail: "/reference.webp",
     };
     render(
       <MediaViewerProvider>
@@ -65,10 +75,9 @@ describe("media viewer", () => {
     expect(screen.getByText("Prompt")).toBeInTheDocument();
     expect(screen.getByText("Assets")).toBeInTheDocument();
     expect(screen.getByText("@Image 1")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Use first frame" })).toHaveAttribute(
-      "href",
-      `/create/video?recreate=example&source=${item.assetId}&task=image_to_video`,
-    );
+    expect(screen.getByTestId("reference-thumb")).toBeInTheDocument();
+    expect(screen.getByText("Image to Video")).toBeInTheDocument();
+    expect(screen.queryByText("Use first frame")).not.toBeInTheDocument();
   });
 
   it("drags from the details body and cancels without activating an action", async () => {
@@ -250,6 +259,7 @@ describe("media viewer", () => {
       prompt: "Use @Image 1 as the subject",
       modelId: "mdl_generated",
       modelName: "Generated Model",
+      task: "image_to_image",
       inputs: [
         {
           assetId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
@@ -269,6 +279,7 @@ describe("media viewer", () => {
     await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
 
     expect(await screen.findByText("Generated Model")).toBeInTheDocument();
+    expect(screen.getByText("Image to Image")).toBeInTheDocument();
     expect(screen.getAllByText("@Image 1")).toHaveLength(1);
 
     fireEvent.mouseEnter(screen.getByText("@Image 1"));

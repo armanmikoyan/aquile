@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowCounterClockwiseIcon as RotateCcw,
   CpuIcon as Cpu,
+  StackIcon as Stack,
   CropIcon as Crop,
   DownloadSimpleIcon as Download,
   ClockIcon as Clock,
@@ -157,22 +158,26 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
     };
   }, [generated, inlineGeneration, item.assetId]);
 
-  const opening = !item.origin && item.kind === "video" && !generation ? item.openingFrame : undefined;
+  const thumbnail = !item.origin && item.kind === "video" && !generation ? item.referenceThumbnail : undefined;
+  const task = generation?.task ?? generation?.settings?.task;
+  const feature = task
+    ? task.split("_").map((word) => word === "to" ? word : word.charAt(0).toUpperCase() + word.slice(1)).join(" ")
+    : item.origin || generation || item.kind === "audio" ? null
+    : item.kind === "image" ? "Text to Image" : thumbnail ? "Image to Video" : "Text to Video";
   const references = useMemo<ViewerReference[]>(() => {
-    if (!opening) return buildReferences(generation);
+    if (!thumbnail) return buildReferences(generation);
     return [
       {
         label: "@Image 1",
-        role: "first_frame",
+        role: "reference_image",
         asset: {
-          id: opening.id,
-          assetId: opening.id,
+          id: thumbnail,
           kind: "image",
-          src: opening.url,
-          poster: opening.url,
+          src: thumbnail,
+          poster: thumbnail,
           title: "Image 1",
           category: item.category,
-          aspect: item.aspect,
+          aspect: "1 / 1",
           prompt: "",
           model: "",
           cost: 0,
@@ -180,7 +185,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         },
       },
     ];
-  }, [generation, opening, item.category, item.aspect, item.createdAt]);
+  }, [generation, thumbnail, item.category, item.createdAt]);
   const referenceByLabel = useMemo(
     () => new Map(references.map((reference) => [reference.label, reference])),
     [references],
@@ -313,10 +318,13 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         <div className="shrink-0">
           <p className="sr-only lg:not-sr-only lg:mb-1.5 supporting-label">{MEDIA_VIEWER_COPY.settings}</p>
           <dl className="grid gap-y-px rounded-xl bg-surface-inset px-3 py-1">
+            {feature && (
+              <Detail icon={<Stack className="size-3.5" />} label="Feature" value={feature} />
+            )}
             <Detail
               icon={<Cpu className="size-3.5" />}
               label={MEDIA_VIEWER_COPY.model}
-              value={generation?.modelName ?? (opening && !item.model ? "Unavailable" : item.model)}
+              value={generation?.modelName ?? ((item.sourceModel ?? item.model) || "Unavailable")}
             />
             {item.kind !== "audio" && (
               <Detail
@@ -338,15 +346,6 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
             </p>
             <div className="rounded-xl bg-surface-inset p-3">
               <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {opening ? (
-                  <Link
-                    className="order-last self-center text-xs text-brand hover:underline"
-                    href={`${rebuildHref(item, prompt)}&task=image_to_video`}
-                    onClick={onClose}
-                  >
-                    Use first frame
-                  </Link>
-                ) : null}
                 {references.map((reference) => (
                   <ReferenceThumb key={`${reference.asset.id}-${reference.label}`} reference={reference} />
                 ))}

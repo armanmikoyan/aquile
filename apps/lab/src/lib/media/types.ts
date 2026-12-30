@@ -23,14 +23,15 @@ export type MediaItem = {
   /** Lower-bitrate video with the same framing as the full-size source. */
   previewSrc?: string;
   largePreviewSrc?: string;
-  /** A poster of the first frame; a video without one shows the frame itself. */
-  openingFrame?: { id: string; url: string };
+  /** Illustrative reference for a showcase prompt, never a library asset. */
+  referenceThumbnail?: string;
   poster?: string;
   posterSize?: { width: number; height: number };
   /** Stable app URL that trades an expired signed URL for a fresh one on error. */
   fallbackSrc?: string;
   aspect: string;
   model: string;
+  sourceModel?: string;
   cost: number;
   duration?: string;
   durationMs?: number | null;
