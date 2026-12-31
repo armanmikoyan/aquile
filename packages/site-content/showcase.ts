@@ -538,7 +538,6 @@ const videoRank = new Map(
     "clockwork-carnival",
     "brass-dragonfly",
     "crosswalk-021",
-    "paper-fox",
     "prism-portrait",
     "sunset-rider-009",
     "sea-dog-017",

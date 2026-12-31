@@ -348,20 +348,6 @@ const clips = [
     durationMs: 15042,
     aspectRatio: "16:9",
   },
-  // @dxkonay https://higgsfield.ai/publications/f7453abe-21d1-42eb-872c-7795316e4cdf
-  {
-    id: "paper-fox",
-    title: "Paper Fox",
-    category: "Abstract",
-    prompt:
-      "Turn a landscape into layered cut paper. Follow a fox through a red gate as autumn leaves sweep across the lens for each transition.",
-    createdAt: "2026-06-23",
-    assetId: "9162e8ea-29ba-548d-abc9-3411b690c5cb",
-    wallAssetId: "4a5ed63d-29f9-5eea-b51d-5d4ee3d105b1",
-    posterAssetId: "52ab2b1e-9e9e-5c82-8c1a-b1077fa3d108",
-    durationMs: 15042,
-    aspectRatio: "21:9",
-  },
   // @kavkaz https://higgsfield.ai/publications/a77d7392-37d5-4b0c-8005-148012705186
   {
     id: "lost-map",

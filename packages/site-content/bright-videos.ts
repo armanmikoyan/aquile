@@ -78,25 +78,6 @@ const shots = [
     durationMs: 4458,
     wallDurationMs: 4458,
   },
-  // https://higgsfield.ai/@abbaskhaskhaili/blogs/seedance-2-5-just-got-up-to-50-cheaper-here-s-the-math-nobody-s-doing https://d8j0ntlcm91z4.cloudfront.net/user_3M6jKD2j07KRatdyaKvomutKZ9k/hf_20261130_054039_3ee5556c-0731-4329-b230-7388ee8be854.mp4
-  {
-    id: "golden-herd",
-    title: "Golden Herd",
-    category: "Nature",
-    prompt: "Follow a herd of antelope from above as they race across a dusty plain in the last orange light of day. Descend into a side view of a single long-horned animal bounding across the face of the setting sun. Slow the motion just enough to see the legs gather and extend. Let the animal come to a standstill on the ridge while the dust settles behind it.",
-    model: "Seedance 2.5",
-    kind: "video",
-    cost: 0,
-    createdAt: "2026-12-30",
-    duration: "0:20",
-    assetId: "885f4e3b-32c2-5472-9e16-66de128c3c5c",
-    wallAssetId: "e062ec30-99d0-538f-8731-018cc35d5360",
-    posterAssetId: "6e168ef9-7c51-5172-bf04-2c1d6dc11197",
-    width: 2048,
-    height: 1152,
-    durationMs: 20042,
-    wallDurationMs: 20042,
-  },
   // https://higgsfield.ai/@adilinthewildtempo/blogs/make-your-first-ai-commercial-with-higgsfield https://d2ol7oe51mr4n9.cloudfront.net/user_3D7pF85eDDrXn3u1fyXTHtGiEuM/73e80268-bc88-41c6-a756-1036f4ec1f78.mp4
   {
     id: "ribbon-courtyard",
@@ -203,7 +184,6 @@ const withOriginalAudio = new Set([
   "apple-chase",
   "broadside-spray",
   "garden-companion",
-  "golden-herd",
   "prism-frames",
   "reef-descent",
   "ribbon-courtyard",

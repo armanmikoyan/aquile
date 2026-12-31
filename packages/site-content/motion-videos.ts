@@ -202,26 +202,6 @@ const shots = [
     durationMs: 15042,
     wallDurationMs: 15042,
   },
-  // https://wavespeed.ai/models/kwaivgi/kling-v3.0-4k/text-to-video https://static.wavespeed.ai/examples/3cd2c272217e15b4de0d28ec2ab04fed/1.mp4
-  {
-    id: "evening-meadow",
-    title: "Evening Meadow",
-    category: "Portrait",
-    prompt: "Match the hand drawn lines and apricot sky of the opening frame. Hold a close portrait of a young woman in a meadow at dusk. Let a small gust lift the ends of her hair and pass through the grass behind her. Keep her expression quiet as she blinks and turns slightly toward the last light on the horizon.",
-    model: "Kling 3.0",
-    kind: "video",
-    cost: 0,
-    createdAt: "2026-12-30",
-    duration: "0:05",
-    assetId: "3dfeb569-1e1b-5af2-bbf7-a20b71e407ea",
-    wallAssetId: "faf310ae-4c6c-5eaf-8d6f-4ec5206935d2",
-    posterAssetId: "39cbf46a-dc1b-5d09-8c34-1c719d7ecdd8",
-    openingAssetId: "a5092449-99ee-58cc-b986-b0c1b708a343",
-    width: 3840,
-    height: 2160,
-    durationMs: 5042,
-    wallDurationMs: 5042,
-  },
   // @adventuringelephant1158 https://higgsfield.ai/publications/26d8ac05-0e19-453d-a994-cf72e7fd8810
   {
     id: "magma-flight",

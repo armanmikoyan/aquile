@@ -249,25 +249,6 @@ const shots = [
     durationMs: 6042,
     wallDurationMs: 6042,
   },
-  // https://wavespeed.ai/models/kwaivgi/kling-video-o3-4k/video-reference
-  {
-    id: "emerald-escape",
-    title: "Emerald Escape",
-    category: "Cinematic",
-    prompt: "Follow a woman with long white hair running across a deserted stone square in an emerald coat. Track sideways as she passes a row of shuttered windows and turns toward the steps. Keep her leather satchel bouncing against her hip and the coat trailing behind her. Let the camera fall back as she races down the narrow lane, lit by cool dusk and scattered lamps.",
-    model: "Kling O3 4K",
-    kind: "video",
-    cost: 0,
-    createdAt: "2026-12-31",
-    duration: "0:05",
-    assetId: "a5104159-f76f-56c4-9c22-badcfed1c25a",
-    wallAssetId: "67073c2e-cf6c-5237-873a-af8f68cad18c",
-    posterAssetId: "0efd8115-0c7d-579f-98df-7d1122a2944a",
-    width: 3840,
-    height: 2160,
-    durationMs: 5042,
-    wallDurationMs: 5042,
-  },
   // https://higgsfield.ai/@ai_vitaminc/blogs/save-christmas-a-45-second-chase-across-the-snowy-night-sky
   {
     id: "sleigh-spin",

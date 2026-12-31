@@ -36,7 +36,7 @@ export const home = {
     "brass-dragonfly",
     "studio-portrait",
     "storm-cavalry",
-    "paper-fox",
+    "reef-dive",
     "polar-ignition",
     "firefly-run",
     "tiny-kingdom",

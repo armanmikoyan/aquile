@@ -83,16 +83,6 @@ const shots = [
     height: 1440,
   },
   {
-    assetId: "9162e8ea-29ba-548d-abc9-3411b690c5cb",
-    title: "Paper Fox",
-    prompt:
-      "Use the supplied opening frame to establish the composition and light. Turn a landscape into layered cut paper. Follow a fox through a red gate as autumn leaves sweep across the lens for each transition. Build depth with separate layers of fibrous red paper casting soft shadows on one another. Keep the fox’s outline legible even when a leaf wipes the lens and the landscape changes.",
-    openingAssetId: "9f21f32a-8ef3-4391-8da7-0c19fdada83d",
-    storageKey: "site/videos/paper-fox/opening-v1.jpg",
-    width: 1440,
-    height: 618,
-  },
-  {
     assetId: "6470509a-26db-5a6a-9abb-a48c5b1f8f94",
     title: "Prism Portrait",
     prompt:

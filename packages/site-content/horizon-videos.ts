@@ -22,26 +22,6 @@ const shots = [
     durationMs: 10000,
     wallDurationMs: 10000,
   },
-  // https://higgsfield.ai/@higgsfield.studio/blogs/how-to-create-consistent-ai-animated-characters
-  {
-    id: "luminous-path",
-    title: "Luminous Path",
-    category: "Cinematic",
-    prompt:
-      "Use a hand-painted animated style with soft afternoon sunlight pouring through tall windows into a small diner. Pan from a girl reading by the window to a dark-haired boy sitting by himself. Bring a translucent blue figure into view at his shoulder, casting cyan light over his jacket. Let the boy glance up before cutting back to the two people seated across a little round table.",
-    model: "",
-    kind: "video",
-    cost: 0,
-    createdAt: "2026-12-31",
-    duration: "0:10",
-    assetId: "7cd0dffa-973b-585b-8237-49651681b40c",
-    wallAssetId: "c1fa3443-6829-50db-b762-2422f5fd142a",
-    posterAssetId: "2e545c55-dd25-5176-90cf-cd742476772a",
-    width: 2206,
-    height: 946,
-    durationMs: 10000,
-    wallDurationMs: 10000,
-  },
   // https://higgsfield.ai/@adilinthewildtempo/blogs/gpt-astra-6-3-blender-is-the-best-way-to-make-ai-videos-full-tutorial
   {
     id: "station-escape",
