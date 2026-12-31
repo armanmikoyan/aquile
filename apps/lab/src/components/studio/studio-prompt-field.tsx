@@ -130,8 +130,8 @@ export function PromptEditor({
     ? `${STUDIO_COPY.controls.placeholders[studio.mode]}\n${STUDIO_COPY.controls.referenceOrder}`
     : STUDIO_COPY.controls.placeholders[studio.mode];
   const promptStyle = compactLabel
-    ? "px-3 py-2 max-lg:py-1 text-xs! leading-relaxed"
-    : "px-3 py-2.5 max-lg:pr-20 text-xs! leading-relaxed";
+    ? "px-3 py-2 max-lg:py-1 text-xs leading-relaxed prompt-text"
+    : "px-3 py-2.5 max-lg:pr-20 text-xs leading-relaxed prompt-text";
   const open = mention !== null && hasReferences;
 
   useEffect(() => {

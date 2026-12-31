@@ -49,11 +49,11 @@ export function StudioCostFooter({
   return (
     <div className="shrink-0 bg-surface max-lg:bg-surface-raised px-3 sm:px-4 pt-2 pb-[max(.75rem,var(--safe-bottom))] lg:p-4">
       {studio.sourceError ? (
-        <p role="alert" className="mb-2 text-label text-danger">
+        <p role="alert" className="mb-2 text-xs text-danger">
           {studio.sourceError}
         </p>
       ) : studio.unavailable ? (
-        <p role="status" className="mb-2 text-label text-muted-foreground">
+        <p role="status" className="mb-2 text-xs text-muted-foreground">
           This model is temporarily unavailable. Choose another model.
         </p>
       ) : showFunds ? (
@@ -74,7 +74,7 @@ export function StudioCostFooter({
       ) : showProgress ? (
         <p
           key={`missing-${studio.validation.version}`}
-          className="field-shake mb-2 text-label font-medium text-danger"
+          className="field-shake mb-2 text-xs font-medium text-danger"
           role="status"
         >
           {STUDIO_COPY.controls.requiredFields} {done}/{requirements.length}

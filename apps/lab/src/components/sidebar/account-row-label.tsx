@@ -9,11 +9,7 @@ export function AccountRowLabel({ children, visible = true, tone = "strong" }: A
         visible ? "opacity-100" : "opacity-0",
       )}
     >
-      <span
-        className={cn("block truncate text-xs leading-[1.125rem] font-medium", tone === "strong" && "text-foreground")}
-      >
-        {children}
-      </span>
+      <span className={cn("block truncate studio-nav-label", tone === "strong" && "text-foreground")}>{children}</span>
     </span>
   );
 }

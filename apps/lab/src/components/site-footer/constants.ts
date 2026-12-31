@@ -2,9 +2,9 @@ export const FOOTER_GROUPS = [
   {
     title: "Create",
     links: [
-      { label: "Video studio", href: "/create/video" },
-      { label: "Image studio", href: "/create/image" },
-      { label: "Audio studio", href: "/create/audio" },
+      { label: "Video Studio", href: "/create/video" },
+      { label: "Image Studio", href: "/create/image" },
+      { label: "Audio Studio", href: "/create/audio" },
       { label: "Explore", href: "/explore" },
       { label: "Assets", href: "/assets" },
     ],

@@ -149,7 +149,7 @@ export function PaddleTopUpDialog({ summary, transactionId, token, environment }
           {notice ? <div className="shrink-0 pr-12 pl-4 pt-3 pb-2">{notice}</div> : null}
           {phase === "ready" ? (
             <div className="shrink-0 pr-12 pl-4 pt-3 pb-2">
-              <p className="text-base font-medium">{copy.confirmTitle}</p>
+              <p className="card-title">{copy.confirmTitle}</p>
               <p className="mt-0.5 description-text">{copy.confirmDescription}</p>
             </div>
           ) : null}

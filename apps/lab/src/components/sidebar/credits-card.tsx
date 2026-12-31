@@ -88,7 +88,7 @@ export function CreditsCard({ balance, onNavigate }: { balance?: number; onNavig
           aria-hidden="true"
         />
         <span className="flex-1 text-foreground">{ACCOUNT_CREDITS_COPY.topUp}</span>
-        <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-brand-foreground transition-colors group-hover:bg-brand-hover">
+        <span className="rounded-full bg-brand px-2.5 py-1 text-xs font-medium text-brand-foreground transition-colors group-hover:bg-brand-hover">
           {ACCOUNT_CREDITS_COPY.action}
         </span>
       </Link>

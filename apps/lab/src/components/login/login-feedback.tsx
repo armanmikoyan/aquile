@@ -7,7 +7,7 @@ export function LoginFeedback({ error, step, pending, resending, cooldown, limit
 
   return (
     <div className="mt-6 text-center [@container_login_(height<38rem)]:mt-2">
-      <div aria-live="polite" className="text-xs leading-relaxed not-empty:mb-1 lg:min-h-5">
+      <div aria-live="polite" className="text-xs not-empty:mb-1 lg:min-h-5">
         {error ? (
           <p role="alert" className="text-danger">
             {error}
@@ -21,7 +21,7 @@ export function LoginFeedback({ error, step, pending, resending, cooldown, limit
         ) : null}
       </div>
 
-      <p className="text-xs leading-snug text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         <span className="block">{loginCopy.termsBefore}</span>
         <Link href="/terms" className="underline underline-offset-4">
           {loginCopy.terms}

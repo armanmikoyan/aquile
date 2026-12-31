@@ -6,9 +6,9 @@ import { SiteFooter } from ".";
 describe("site footer", () => {
   it("links to the studio areas", () => {
     render(<SiteFooter />);
-    expect(screen.getByRole("link", { name: /Video studio/ })).toHaveAttribute("href", "/create/video");
-    expect(screen.getByRole("link", { name: /Image studio/ })).toHaveAttribute("href", "/create/image");
-    expect(screen.getByRole("link", { name: /Audio studio/ })).toHaveAttribute("href", "/create/audio");
+    expect(screen.getByRole("link", { name: /Video Studio/ })).toHaveAttribute("href", "/create/video");
+    expect(screen.getByRole("link", { name: /Image Studio/ })).toHaveAttribute("href", "/create/image");
+    expect(screen.getByRole("link", { name: /Audio Studio/ })).toHaveAttribute("href", "/create/audio");
     expect(screen.getByRole("link", { name: /Billing/ })).toHaveAttribute("href", "/settings/billing");
   });
 

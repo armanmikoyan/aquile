@@ -35,7 +35,7 @@ export function LoginCodeStep({
       className={cn("col-start-1 row-start-1", !active && "pointer-events-none opacity-0")}
     >
       <div>
-        <span id="code-label" className="reading-label text-xs">
+        <span id="code-label" className="field-label text-foreground">
           {loginCopy.codeLabel}
         </span>
         <CodeInput
@@ -51,7 +51,7 @@ export function LoginCodeStep({
         />
       </div>
 
-      <p role="status" title={email} className="mt-3 truncate text-xs leading-4 text-muted-foreground lg:text-xs">
+      <p role="status" title={email} className="mt-3 truncate text-xs text-muted-foreground">
         {loginCopy.codeSentBefore}
         {email}
       </p>
@@ -61,12 +61,12 @@ export function LoginCodeStep({
           type="button"
           onClick={onUseDifferentEmail}
           disabled={pending !== null || resending}
-          className="min-h-11 md:min-h-0 shrink-0 text-xs leading-4 text-brand-secondary underline-offset-2 transition-colors hover:text-brand hover:underline disabled:pointer-events-none disabled:opacity-50 lg:text-xs"
+          className="min-h-11 md:min-h-0 shrink-0 text-xs text-brand-secondary underline-offset-2 transition-colors hover:text-brand hover:underline disabled:pointer-events-none disabled:opacity-50"
         >
           {loginCopy.differentEmail}
         </button>
 
-        <span className="ml-auto flex min-w-0 items-center gap-1.5 text-xs leading-4 text-brand-secondary lg:text-xs">
+        <span className="ml-auto flex min-w-0 items-center gap-1.5 text-xs text-brand-secondary">
           {pending === "code" ? (
             <span aria-live="polite" className="flex items-center gap-1.5">
               <LoaderCircle weight="bold" className="size-3 animate-spin motion-reduce:animate-none" />
