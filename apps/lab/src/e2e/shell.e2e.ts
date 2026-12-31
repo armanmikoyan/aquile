@@ -57,6 +57,9 @@ test.describe("app shell", () => {
     });
 
     const samples = await page.evaluate(() => (window as unknown as { __rail: number[] }).__rail);
+    const logo = (await page.getByRole("link", { name: "Aquile.ai home" }).boundingBox())!;
+    expect(logo.x + logo.width / 2).toBeCloseTo(720, 0);
+
     const between = samples.filter((value) => value > 59 && value < 182);
 
     expect(Math.min(...samples)).toBeLessThanOrEqual(59);

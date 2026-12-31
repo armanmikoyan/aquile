@@ -31,10 +31,12 @@ for (const width of widths) {
     if (width < 768) await expect(toolNav).toBeHidden();
     else await expect(toolNav).toBeVisible();
 
+    const brand = page.getByRole("banner").getByRole("link", { name: "Aquile.ai home" });
+    const logo = (await brand.boundingBox())!;
+    expect(logo.x + logo.width / 2).toBeCloseTo(width / 2, 0);
+
     if (width < 1024) {
       await expect(hamburger).toBeVisible();
-      const brand = page.getByRole("link", { name: "Aquile.ai home" });
-      const logo = (await brand.boundingBox())!;
 
       await expect(page.getByRole("banner").getByRole("link", { name: "Get started" })).toHaveCount(0);
       const offer = (await page.getByRole("link", { name: /30% off/ }).boundingBox())!;

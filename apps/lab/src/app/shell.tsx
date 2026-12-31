@@ -84,7 +84,7 @@ export function AppShell({ children, sidebar, menus, chromePromise, balancePromi
 
   return (
     <LoginProvider>
-      <div className="mx-auto flex min-h-dvh w-full max-w-480">
+      <div className="@container/shell mx-auto flex min-h-dvh w-full max-w-480">
         <Suspense fallback={<Sidebar config={sidebar} expanded={sidebarExpanded} onToggle={toggleSidebar} />}>
           <ChromeSidebar
             chromePromise={chromePromise}
