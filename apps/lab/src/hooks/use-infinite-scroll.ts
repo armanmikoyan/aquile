@@ -13,12 +13,14 @@ type InfiniteScrollOptions = {
    * would never fire again; re-arming it makes it report its current state.
    */
   rearmOn?: unknown;
+  /** Recheck distance on scroll and resize even if intersection events stall. */
+  proximityPx?: number;
 };
 
 const DEFAULT_ROOT_MARGIN = "300px";
 
 export function useInfiniteScroll(onLoadMore: () => void, options: InfiniteScrollOptions = {}) {
-  const { enabled = true, rootMargin = DEFAULT_ROOT_MARGIN, rearmOn } = options;
+  const { enabled = true, rootMargin = DEFAULT_ROOT_MARGIN, rearmOn, proximityPx } = options;
   const sentinelRef = useRef<HTMLDivElement>(null);
   const handlerRef = useRef(onLoadMore);
 
@@ -29,19 +31,46 @@ export function useInfiniteScroll(onLoadMore: () => void, options: InfiniteScrol
   useEffect(() => {
     const sentinel = sentinelRef.current;
 
-    if (!enabled || !sentinel || typeof IntersectionObserver === "undefined") return;
+    if (!enabled || !sentinel) return;
 
-    const observer = new IntersectionObserver(
+    let frame = 0;
+    let requested = false;
+    function requestPage() {
+      // Multiple signals can arrive before the next batch commits.
+      if (requested && proximityPx !== undefined) return;
+      requested = true;
+      handlerRef.current();
+    }
+
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) handlerRef.current();
+        if (entries.some((entry) => entry.isIntersecting)) requestPage();
       },
       { rootMargin },
     );
+    observer?.observe(sentinel);
 
-    observer.observe(sentinel);
-
-    return () => observer.disconnect();
-  }, [enabled, rootMargin, rearmOn]);
+    const checkDistance = () => {
+      if (frame || requested || proximityPx === undefined) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const { top, bottom, height } = sentinel.getBoundingClientRect();
+        if (height > 0 && top <= window.innerHeight + proximityPx && bottom >= 0) requestPage();
+      });
+    };
+    if (proximityPx !== undefined) {
+      // Capture scroll from nested workspace containers as well as the viewport.
+      window.addEventListener("scroll", checkDistance, { capture: true, passive: true });
+      window.addEventListener("resize", checkDistance);
+      checkDistance();
+    }
+    return () => {
+      observer?.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", checkDistance, true);
+      window.removeEventListener("resize", checkDistance);
+    };
+  }, [enabled, rootMargin, rearmOn, proximityPx]);
 
   return sentinelRef;
 }

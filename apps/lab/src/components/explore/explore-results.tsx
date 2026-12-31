@@ -20,9 +20,11 @@ export function ExploreResults({
   const empty = EXPLORE_RESULTS_COPY[artwork];
   const BrowseIcon = kind === "video" ? ImagesIcon : FilmStripIcon;
   const { liked, setFavorite } = useFavoriteIds(favoriteIds);
+  const proximityPx = kind === "video" ? 800 : 300;
   const sentinelRef = useInfiniteScroll(loadMore, {
     enabled: hasMore,
-    rootMargin: kind === "video" ? "800px" : undefined,
+    rootMargin: `${proximityPx}px`,
+    proximityPx,
     rearmOn: `${kind}-${visible.length}`,
   });
 
