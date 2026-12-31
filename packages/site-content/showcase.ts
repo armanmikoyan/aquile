@@ -1,3 +1,5 @@
+import { horizonVideos } from "./horizon-videos";
+import { glacial } from "./glacial";
 import { sequenceVideos } from "./sequence-videos";
 import { brightVideos } from "./bright-videos";
 import { motionVideos } from "./motion-videos";
@@ -511,6 +513,7 @@ const exploreOrder = [
   "brooklyn-air",
   "grand-escape",
 ];
+glacial.forEach((image, index) => exploreOrder.splice(1 + index * 7, 0, image.id));
 const exploreRank = new Map(exploreOrder.map((id, index) => [id, index]));
 const rank = (id: string) => exploreRank.get(id) ?? exploreOrder.length;
 
@@ -599,6 +602,7 @@ const orderedVideos = videos.map(withOpening).toSorted(
 motionVideos.forEach((clip, index) => orderedVideos.splice(5 + index * 4, 0, clip));
 brightVideos.forEach((clip, index) => orderedVideos.splice(6 + index * 5, 0, clip));
 sequenceVideos.forEach((clip, index) => orderedVideos.splice(7 + index * 6, 0, clip));
+horizonVideos.forEach((clip, index) => orderedVideos.splice(8 + index * 7, 0, clip));
 
 export const EXPLORE_ITEMS = [
   ...orderedVideos,
