@@ -35,6 +35,16 @@ export const home = {
     "plasma-tide",
     "brass-dragonfly",
     "studio-portrait",
+    "storm-cavalry",
+    "paper-fox",
+    "polar-ignition",
+    "firefly-run",
+    "tiny-kingdom",
+    "sunlit-wings",
+    "aurora-rider",
+    "jade-flight",
+    "nebula-rush",
+    "petal-blade",
   ]
     .map(pick)
     .map(withOpening)

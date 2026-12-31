@@ -158,7 +158,7 @@ describe("explore gallery", () => {
     const assets = publicAssets("media.example.com");
     const videos = resolveMediaItems(SITE_ENTRIES.explore!.items, assets).filter((item) => item.kind === "video");
     const featured = resolveMediaItems(SITE_ENTRIES.home!.videoItems, assets);
-    expect(featured).toHaveLength(10);
+    expect(featured).toHaveLength(20);
     // Explore preserves saved links while Home uses the landscape Bridge Clash clip.
     const bridge = featured.find((item) => item.id === "bridge-clash")!;
     expect(videos.find((item) => item.id === "bridge-clash-031")).toMatchObject({

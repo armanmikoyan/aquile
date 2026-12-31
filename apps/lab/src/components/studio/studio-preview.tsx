@@ -4,7 +4,8 @@ import { useAtomValue } from "jotai";
 import { PencilSimpleIcon, WarningIcon as TriangleAlert } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { Button } from "@/ui/button";
-import { EmptyState, MediaIllustration } from "@/ui/empty-state";
+import { MediaArtwork } from "@/components/media-empty-state";
+import { EmptyState } from "@/ui/empty-state";
 import { STUDIO_COPY } from "./constants";
 import { previewTabAtom } from "./state";
 import { GenerationsSkeleton } from "./generations-skeleton";
@@ -43,7 +44,7 @@ export function StudioPreview({ studio, onCreate }: StudioPreviewProps) {
               <EmptyState
                 compact
                 className="flex-1"
-                illustration={<MediaIllustration />}
+                illustration={<MediaArtwork artwork="assets" />}
                 title={STUDIO_COPY.preview.output.emptyTitle}
                 description={STUDIO_COPY.preview.output.emptyBody}
                 action={

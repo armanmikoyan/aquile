@@ -19,6 +19,9 @@ const getAssetGenerationMock = vi.hoisted(() => vi.fn());
 vi.mock("./actions", () => ({ removeAsset: removeAssetMock }));
 vi.mock("@/lib/media/client", () => ({ getAssetGeneration: getAssetGenerationMock }));
 
+import { SITE_ENTRIES, publicAssets } from "@aquile/site-content";
+import { resolveMediaItem } from "@/lib/site/utils";
+import { GridPreview } from "@/components/video-player/grid-preview";
 import { MediaVideo } from "./media-video";
 import { MediaViewerProvider, useMediaViewer } from ".";
 import type { MediaItem } from "@/lib/media/types";
@@ -48,10 +51,33 @@ describe("media viewer", () => {
     getAssetGenerationMock.mockResolvedValue(null);
   });
 
+  it("replaces the Rain Archer preview with one player and suggests a model", async () => {
+    const seed = SITE_ENTRIES.explore!.items.find((entry) => entry.id === "rain-archer")!;
+    const item = resolveMediaItem(seed, publicAssets("media.example.com"))!;
+    render(
+      <MediaViewerProvider>
+        <GridPreview src={item.previewSrc ?? item.src} />
+        <Trigger item={item} />
+      </MediaViewerProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+    expect(screen.getByText("Suggested model")).toBeInTheDocument();
+    expect(screen.getByText("Seedance 2.6")).toBeInTheDocument();
+    expect(document.querySelectorAll("video")).toHaveLength(1);
+  });
+
   it.each(["image", "video"] as const)("shows the text-only %s feature without assets", async (kind) => {
-    const item = { ...testMediaItems.find((entry) => entry.kind === kind)!, origin: undefined,
-      sourceModel: "Catalog model", referenceThumbnail: undefined };
-    render(<MediaViewerProvider><Trigger item={item} /></MediaViewerProvider>);
+    const item = {
+      ...testMediaItems.find((entry) => entry.kind === kind)!,
+      origin: undefined,
+      sourceModel: "Catalog model",
+      referenceThumbnail: undefined,
+    };
+    render(
+      <MediaViewerProvider>
+        <Trigger item={item} />
+      </MediaViewerProvider>,
+    );
     await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
     expect(screen.getByText(kind === "image" ? "Text to Image" : "Text to Video")).toBeInTheDocument();
     expect(screen.getByText("Catalog model")).toBeInTheDocument();

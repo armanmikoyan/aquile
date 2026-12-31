@@ -10,6 +10,13 @@ type Source = Pick<EngineGenerationView, "prompt" | "modelId" | "settings" | "in
   Partial<Pick<EngineGenerationView, "output">>;
 type Attachment = Pick<EngineAsset, "id" | "kind" | "aspectRatio" | "width" | "height" | "durationMs">;
 
+function acceptsFrame(m: ModelOption) {
+  return (
+    m.capabilities.tasks.includes("image_to_video") &&
+    inputSlotsForTask(m, "image_to_video").some((slot) => slot.role === "first_frame" && slot.max > 0)
+  );
+}
+
 function sourceResolution(asset: Attachment) {
   if (!asset.width || !asset.height) return;
   if (asset.kind === "video") return `${Math.min(asset.width, asset.height)}p`;
@@ -71,14 +78,11 @@ export function recreateSelection(
   const sceneId = asset && mode !== "audio" ? asset.id : undefined;
   const editTask = mode === "video" ? "character_swap" : "image_to_image";
   const editors = sceneId ? models.filter((model) => supportsScene(model, mode)) : [];
-  if (example && mode === "image" && original && editors.includes(original)) {
+  if (example && original && editors.includes(original)) {
     editors.splice(editors.indexOf(original), 1);
     editors.unshift(original);
   }
   if (sceneId && !editors.length) return null;
-  const acceptsFrame = (m: ModelOption) =>
-    m.capabilities.tasks.includes("image_to_video") &&
-    inputSlotsForTask(m, "image_to_video").some((slot) => slot.role === "first_frame" && slot.max > 0);
   const animator = firstFrame && (original && acceptsFrame(original) ? original : models.find(acceptsFrame));
   if (firstFrame && !animator) return null;
   const requested =

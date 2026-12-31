@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
+import { useMediaViewer } from "@/components/media-viewer";
 import { VideoPlayer } from ".";
 
 export function GridPreview({ src, largeSrc }: { src: string; largeSrc?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
+  const { isOpen } = useMediaViewer();
   const [source, setSource] = useState<string>();
 
   useEffect(() => {
@@ -58,7 +60,7 @@ export function GridPreview({ src, largeSrc }: { src: string; largeSrc?: string 
 
   return (
     <span ref={ref} className="absolute inset-0">
-      {source && !reduced && (
+      {source && !reduced && !isOpen && (
         <VideoPlayer key={source} src={source} preload="metadata" className="absolute inset-0 size-full object-cover" />
       )}
     </span>

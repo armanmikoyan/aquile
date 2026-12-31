@@ -56,6 +56,9 @@ describe("StudioPreviewStage", () => {
     expect(pause).toHaveBeenCalled();
     fireEvent.pause(videoElement);
 
+    expect(videoElement.muted).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "Mute" }));
+    expect(videoElement.muted).toBe(true);
     await userEvent.click(screen.getByRole("button", { name: "Unmute" }));
     expect(videoElement.muted).toBe(false);
     expect(screen.getByRole("button", { name: "Mute" })).toBeInTheDocument();
@@ -115,14 +118,14 @@ describe("StudioPreviewStage", () => {
   it("keeps playback controls available when audio generation is off", () => {
     render(<StudioPreviewStage studio={studio({ audio: false })} />);
 
-    expect(screen.getByRole("button", { name: "Unmute" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mute" })).toBeInTheDocument();
     expect(screen.getByRole("slider", { name: "Volume" })).toBeInTheDocument();
   });
 
   it("uses the selected take's duration rather than the draft", () => {
     const activeRender = { output: video, settings: { audio: false, durationSeconds: 8 } } as StudioRender;
     render(<StudioPreviewStage studio={studio({ activeRender })} />);
-    expect(screen.getByRole("button", { name: "Unmute" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mute" })).toBeInTheDocument();
     expect(screen.getByText(/8s/)).toBeInTheDocument();
     expect(screen.queryByText(/0:15/)).not.toBeInTheDocument();
   });

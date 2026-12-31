@@ -10,6 +10,7 @@ export type MediaSelection = {
 };
 
 export type MediaViewerContextValue = {
+  isOpen: boolean;
   openMedia: (item: MediaItem, options?: OpenMediaOptions) => void;
 };
 

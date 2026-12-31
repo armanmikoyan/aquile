@@ -81,7 +81,7 @@ it("selects an editing task for a verified upload", () => {
 
 it("uses numbered frames only for videos with a reference", () => {
   const assets = publicAssets("assets.test");
-  const models = modelsForMode(studioModels, "video");
+  const videoModels = modelsForMode(studioModels, "video");
   for (const seed of SITE_ENTRIES.explore!.items.filter((item) => item.kind === "video")) {
     const frame = seed.openingAssetId ? assets[seed.openingAssetId] : undefined;
     if (seed.openingAssetId) expect(frame?.kind).toBe("image");
@@ -90,14 +90,21 @@ it("uses numbered frames only for videos with a reference", () => {
     if (!frame) expect(item.referenceThumbnail).toBeUndefined();
     expect(item.prompt).not.toContain("opening frame");
     if (!item.referenceThumbnail || !frame) continue;
-    const query = new URLSearchParams({ recreate: "example", source: seed.assetId, prompt: item.prompt, model: item.model });
-    const draft = recreateSelection("video", models, query, undefined, undefined, frame);
+    const query = new URLSearchParams({
+      recreate: "example",
+      source: seed.assetId,
+      prompt: item.prompt,
+      model: item.model,
+    });
+    const draft = recreateSelection("video", videoModels, query, undefined, undefined, frame);
     expect(draft).toMatchObject({
       prompt: item.prompt,
       inputs: [{ assetId: frame.id, role: "first_frame" }],
       task: "text_to_video",
     });
-    const original = models.find((m) => m.displayName === item.model && m.capabilities.tasks.includes("image_to_video"));
+    const original = videoModels.find(
+      (m) => m.displayName === item.model && m.capabilities.tasks.includes("image_to_video"),
+    );
     if (original) expect(draft?.modelId).toBe(original.id);
     else if (item.model) expect(draft?.warning).toBeTruthy();
   }

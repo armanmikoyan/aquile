@@ -1,3 +1,4 @@
+import { sequenceAssets } from "../sequence-videos";
 import { brightAssets } from "../bright-videos";
 import { motionAssets } from "../motion-videos";
 import { homePreviewAssets } from "../home-previews";
@@ -20,5 +21,6 @@ export const SEED_ASSETS = [
   ...openingAssets,
   ...motionAssets,
   ...brightAssets,
+  ...sequenceAssets,
   ...homePreviewAssets,
 ];

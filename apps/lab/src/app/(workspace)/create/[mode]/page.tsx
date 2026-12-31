@@ -92,7 +92,7 @@ async function RequestedStudio({ mode, searchParams }: { mode: GenerationMode; s
       : seed && site
         ? resolvePresetItems([seed], site.assets)[0]
         : undefined;
-  if (!opening && preset?.kind === "image") query.set("model", preset.model);
+  if (!opening && preset && (preset.kind === "image" || !seed?.model.trim())) query.set("model", preset.model);
   const valid = id && ASSET_ID_PATTERN.test(id);
   const useAsset = mode !== "audio" || query.get("upload") === "1";
   const asset =

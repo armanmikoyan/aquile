@@ -161,9 +161,17 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
   const thumbnail = !item.origin && item.kind === "video" && !generation ? item.referenceThumbnail : undefined;
   const task = generation?.task ?? generation?.settings?.task;
   const feature = task
-    ? task.split("_").map((word) => word === "to" ? word : word.charAt(0).toUpperCase() + word.slice(1)).join(" ")
-    : item.origin || generation || item.kind === "audio" ? null
-    : item.kind === "image" ? "Text to Image" : thumbnail ? "Image to Video" : "Text to Video";
+    ? task
+        .split("_")
+        .map((word) => (word === "to" ? word : word.charAt(0).toUpperCase() + word.slice(1)))
+        .join(" ")
+    : item.origin || generation || item.kind === "audio"
+      ? null
+      : item.kind === "image"
+        ? "Text to Image"
+        : thumbnail
+          ? "Image to Video"
+          : "Text to Video";
   const references = useMemo<ViewerReference[]>(() => {
     if (!thumbnail) return buildReferences(generation);
     return [
@@ -318,13 +326,15 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         <div className="shrink-0">
           <p className="sr-only lg:not-sr-only lg:mb-1.5 supporting-label">{MEDIA_VIEWER_COPY.settings}</p>
           <dl className="grid gap-y-px rounded-xl bg-surface-inset px-3 py-1">
-            {feature && (
-              <Detail icon={<Stack className="size-3.5" />} label="Feature" value={feature} />
-            )}
+            {feature && <Detail icon={<Stack className="size-3.5" />} label="Feature" value={feature} />}
             <Detail
               icon={<Cpu className="size-3.5" />}
-              label={MEDIA_VIEWER_COPY.model}
-              value={generation?.modelName ?? ((item.sourceModel ?? item.model) || "Unavailable")}
+              label={
+                !generation && !item.origin && !item.sourceModel?.trim() && item.model
+                  ? "Suggested model"
+                  : MEDIA_VIEWER_COPY.model
+              }
+              value={generation?.modelName || item.sourceModel?.trim() || item.model || "Unavailable"}
             />
             {item.kind !== "audio" && (
               <Detail
@@ -341,9 +351,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
         {references.length > 0 ? (
           <div className="shrink-0">
-            <p className="mb-1.5 supporting-label">
-              {MEDIA_VIEWER_COPY.assets}
-            </p>
+            <p className="mb-1.5 supporting-label">{MEDIA_VIEWER_COPY.assets}</p>
             <div className="rounded-xl bg-surface-inset p-3">
               <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {references.map((reference) => (
@@ -355,9 +363,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         ) : null}
 
         <div className="flex min-h-32 flex-1 flex-col">
-          <p className="mb-1.5 supporting-label">
-            {MEDIA_VIEWER_COPY.prompt}
-          </p>
+          <p className="mb-1.5 supporting-label">{MEDIA_VIEWER_COPY.prompt}</p>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-surface-inset p-3.5">
             <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {generationLoading ? (

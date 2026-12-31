@@ -8,7 +8,7 @@ import { MediaInfo } from "./media-info";
 import { MediaStage } from "./media-stage";
 import type { MediaSelection, MediaViewerContextValue, MediaViewerProps, OpenMediaOptions } from "./types";
 
-const MediaViewerContext = createContext<MediaViewerContextValue>({ openMedia: () => {} });
+const MediaViewerContext = createContext<MediaViewerContextValue>({ openMedia: () => {}, isOpen: false });
 
 export function useMediaViewer(): MediaViewerContextValue {
   return useContext(MediaViewerContext);
@@ -62,7 +62,8 @@ export function MediaViewerProvider({ children }: { children: React.ReactNode })
   const openMedia = useCallback((item: MediaSelection["item"], options?: OpenMediaOptions) => {
     setSelection({ item, favorite: options?.favorite ?? false });
   }, []);
-  const value = useMemo(() => ({ openMedia }), [openMedia]);
+  const isOpen = selection !== null;
+  const value = useMemo(() => ({ openMedia, isOpen }), [openMedia, isOpen]);
 
   return (
     <MediaViewerContext.Provider value={value}>

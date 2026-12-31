@@ -50,7 +50,10 @@ function textVideoPrompt(prompt: string) {
     .replace("Start at the opening frame beneath", "Start beneath")
     .replace("Continue from the opening frame just above", "Fly just above")
     .replace("the angle shown in the opening frame", "a low angle")
-    .replace("Take the streaks of refracted sunlight in the opening frame as the starting direction", "Race toward streaks of sunlight refracted through violet crystals")
+    .replace(
+      "Take the streaks of refracted sunlight in the opening frame as the starting direction",
+      "Race toward streaks of sunlight refracted through violet crystals",
+    )
     .replace(/ (?:shown )?(?:of|in|from) the opening frame/, "");
 }
 
@@ -66,9 +69,12 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
   if (!main) return null;
 
   const reference = seed.kind === "video" ? videoReferences.get(seed.assetId) : undefined;
-  const prompt = seed.kind === "video" && seed.openingAssetId
-    ? reference ? videoExamplePrompt(seed.prompt) : textVideoPrompt(seed.prompt)
-    : seed.prompt;
+  const prompt =
+    seed.kind === "video" && seed.openingAssetId
+      ? reference
+        ? videoExamplePrompt(seed.prompt)
+        : textVideoPrompt(seed.prompt)
+      : seed.prompt;
   const wall = seed.wallAssetId ? assets[seed.wallAssetId] : undefined;
   const poster = seed.posterAssetId ? assets[seed.posterAssetId] : undefined;
   const still = poster ?? (seed.kind === "image" ? main : undefined);
@@ -89,7 +95,7 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
     posterSize: still?.width && still.height ? { width: still.width, height: still.height } : undefined,
     aspect: cssAspectFor(main),
     sourceModel: seed.model,
-    model: seed.kind === "image" ? suggestedEditor(main.id) : seed.model,
+    model: seed.kind === "image" ? suggestedEditor(main.id) : seed.model.trim() || "Seedance 2.6",
     cost: seed.cost,
     duration: seed.duration,
     durationMs: main.durationMs,

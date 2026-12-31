@@ -100,6 +100,8 @@ it("keeps the composer usable and focused while media and live models stream in"
 
 it("keeps the portrait wall distinct from Video Studio", () => {
   const { wallColumns, videoItems } = SITE_ENTRIES.home!;
+  expect(videoItems).toHaveLength(20);
+  expect(VIDEO_GRID_CELLS).toHaveLength(videoItems.length);
   const wall = wallColumns.flat();
   const assets = publicAssets("media.example.com");
   expect(wall).toHaveLength(15);
