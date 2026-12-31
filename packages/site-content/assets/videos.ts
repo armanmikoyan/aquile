@@ -43,7 +43,7 @@ export const videos: SeedAsset[] = [
     contentType: "video/mp4",
     width: 1080,
     height: 1920,
-    durationMs: 30_000,
+    durationMs: 13_125,
     aspectRatio: "9:16",
   },
   {
@@ -54,7 +54,7 @@ export const videos: SeedAsset[] = [
     contentType: "video/mp4",
     width: 720,
     height: 900,
-    durationMs: 30_000,
+    durationMs: 13_125,
     aspectRatio: "4:5",
   },
   {
@@ -76,7 +76,7 @@ export const videos: SeedAsset[] = [
     contentType: "video/mp4",
     width: 1280,
     height: 720,
-    durationMs: 17_000,
+    durationMs: 10_042,
     aspectRatio: "16:9",
   },
   {
@@ -87,7 +87,7 @@ export const videos: SeedAsset[] = [
     contentType: "video/mp4",
     width: 576,
     height: 720,
-    durationMs: 17_000,
+    durationMs: 10_042,
     aspectRatio: "4:5",
   },
   {

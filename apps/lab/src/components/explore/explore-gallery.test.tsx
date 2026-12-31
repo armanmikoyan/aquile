@@ -168,7 +168,15 @@ describe("explore gallery", () => {
     for (const { assetId, src, prompt, referenceThumbnail } of featured) {
       expect(videos).toContainEqual(expect.objectContaining({ assetId, src, prompt, referenceThumbnail }));
     }
-    expect(videos.length).toBeGreaterThanOrEqual(67);
+    expect(videos.length).toBeGreaterThanOrEqual(99);
+    expect(videos.find((item) => item.id === "orange-room-003")).toMatchObject({
+      referenceThumbnail: "/studio/video-references/street-style.webp",
+      prompt: expect.stringContaining("magenta scarf"),
+    });
+    expect(videos.find((item) => item.id === "sea-dog-017")).toMatchObject({
+      referenceThumbnail: undefined,
+      prompt: expect.stringContaining("brindle dog"),
+    });
     expect(new Set(videos.slice(0, 5).map((item) => item.aspect)).size).toBe(3);
     expect(new Set(videos.map((item) => item.assetId)).size).toBe(videos.length);
     expect(videos.some((item) => item.id === "extra-time-001")).toBe(true);
@@ -187,9 +195,13 @@ describe("explore gallery", () => {
     });
     const first = frames();
     for (let start = EXPLORE_PAGE_SIZE; start < videos.length; start += EXPLORE_PAGE_SIZE) {
-      act(() => {
-        onIntersect?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
-      });
+      if (start === 70) {
+        act(() => screen.getByRole("button", { name: /Load more .*70 of/ }).click());
+      } else {
+        act(() => {
+          onIntersect?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+        });
+      }
     }
     const all = frames();
     expect(all).toHaveLength(videos.length);

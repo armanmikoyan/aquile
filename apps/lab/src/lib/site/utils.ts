@@ -47,6 +47,7 @@ function showcasePrompt(prompt: string) {
 function textVideoPrompt(prompt: string) {
   return prompt
     .replace("Use the supplied opening frame to establish the composition and light. ", "")
+    .replace("Start at the opening frame beneath", "Start beneath")
     .replace("Continue from the opening frame just above", "Fly just above")
     .replace("the angle shown in the opening frame", "a low angle")
     .replace("Take the streaks of refracted sunlight in the opening frame as the starting direction", "Race toward streaks of sunlight refracted through violet crystals")

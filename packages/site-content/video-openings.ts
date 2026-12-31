@@ -14,9 +14,9 @@ const shots = [
   },
   {
     assetId: "10000000-0000-4000-8000-000000000131",
-    title: "Safari Selfie",
+    title: "Safari Diary",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Man in a field jacket with two lion cubs perched on his shoulders, golden savanna light, selfie framing. Keep the phone at arm’s length with slight wrist sway. Let one cub sniff the lens while the other settles into the jacket, backlit whiskers moving independently in the dry breeze.",
+      "Shoot a vertical handheld safari diary in the dry grasslands at sunset. Start with a bearded man in a field jacket holding the camera at arm’s length as two lion cubs climb onto his shoulders. Cut to a longer lens looking across the grass, then return to the man kneeling beside a full-grown lion. Keep the cubs curious and restless, occasionally blocking the lens. End after dark with the beam of a flashlight catching two bright eyes in the grass.",
     openingAssetId: "7f383c66-9f05-4b4e-9858-5c6f39e78bf5",
     storageKey: "site/videos/safari-selfie/opening-v1.jpg",
     width: 810,
@@ -36,7 +36,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000071",
     title: "Night Drive",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Selfie view of a man in a white tank top driving a convertible through a neon city at night, palm trees, glossy streets. Hold the camera low inside the open car. Streetlights travel across the driver’s shoulder in pools of amber, with the palm trees sliding past more slowly than the roadside signs.",
+      "Film a vertical passenger-seat view of a driver in a white tank top in a red convertible. Hold the camera high and slightly behind his shoulder as he turns the wheel and looks back with a grin. Swing toward the windshield to catch white smoke rolling through a neon-lit street. Let pink and blue reflections slide over the red door and black dashboard as the car swings around. Finish facing forward down the boulevard with the palm trees silhouetted against the lights.",
     openingAssetId: "49a629f6-0fa0-4f6e-999e-717e8c791ba7",
     storageKey: "site/videos/night-drive/opening-v1.jpg",
     width: 810,
@@ -76,7 +76,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000111",
     title: "Crosswalk",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Person with dreadlocks crossing a city street at golden hour, warm light on tall buildings, low tracking shot. Follow from curb height with the rhythm of a walking operator. Shadows from the buildings pass over the outfit as the subject crosses the painted stripes into afternoon sunlight.",
+      "Begin on a quiet downtown crosswalk in warm late afternoon light. A woman with long dark hair and glasses crosses the stripes between tall brick buildings. Follow her with a handheld wide lens as she approaches and lifts her hands toward the camera. Use her fingers passing over the lens to hide a transition to a closer view of her face. Roll the camera as she leans toward it, then swing back to a full-body view with the street lines converging behind her.",
     openingAssetId: "04fb1c0a-75f3-40ea-87fe-b93b73bfb5db",
     storageKey: "site/videos/crosswalk/opening-v1.jpg",
     width: 810,
@@ -106,7 +106,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000051",
     title: "Sunset Rider",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Motorcyclist silhouetted against a burning sunset on a rooftop, city skyline, wide anamorphic tracking shot. Track parallel to the motorcycle at axle height. Let the front suspension extend as the tire lifts, keeping the rider in silhouette against a narrow band of orange sky.",
+      "Track a motorcyclist dressed in black across an open stretch of pavement at sunset. Begin close to the rear tire as the front wheel lifts into a wheelie, then arc out to the side and let the low orange sun appear between the wheels. Bank with the rider as the motorcycle leans into a skid, leaving a pale ribbon of smoke over dark tire marks. Straighten the horizon as the bike accelerates away toward the last band of sunlight.",
     openingAssetId: "78f48d21-1b38-41b8-886d-02a980758556",
     storageKey: "site/videos/sunset-rider/opening-v1.jpg",
     width: 1440,
@@ -116,7 +116,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000091",
     title: "Sea Dog",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Man in a pirate hat and vintage coat with ski goggles holding a wet dog in matching goggles on a boat, overcast sea. Keep the dog’s nose near the lens as the boat pitches over the swell. Wind lifts the tips of its ears and flecks of spray briefly catch the sun on the goggles.",
+      "Film a vertical, wide-angle action selfie on the water just offshore. A smiling man in a dark green period coat, white curled wig, brown tricorn hat and narrow red sunglasses rides behind a dark brindle dog wearing lime-rimmed goggles with an orange mirrored lens. Keep the dog’s muzzle and flapping ears close to the camera as the man steadies it with one arm. Bounce over the chop and bank sharply, tilting the shoreline, palms and low buildings behind them. Let bright white wake streak past and sunlight flash across the goggles.",
     openingAssetId: "23d956a5-13bb-437e-b3c3-2cc5759c6746",
     storageKey: "site/videos/sea-dog/opening-v1.jpg",
     width: 810,
@@ -134,9 +134,9 @@ const shots = [
   },
   {
     assetId: "10000000-0000-4000-8000-000000000081",
-    title: "Sand Drift",
+    title: "Beach Garage",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. POV hands reaching toward a black SUV drifting across a palm-lined sand beach, dust kicking up, wide lens. Start with empty sky over the outstretched hand. Let the vehicle enter quickly, the rear tires digging sideways and flinging a sheet of sand that settles behind the turn.",
+      "Open with a first-person view of a small dark car tumbling against a bright sky. Tilt down with it toward a sandy beach lined with palms. Show two hands reaching into the frame and a vertical strip of circular customization controls along the left edge. With each gesture, change the parked vehicle from a dark SUV to a green supercar, then a silver coupe. Cut close to the rims and orange brake calipers. Finish behind a white sports car as a burst of flame erupts from the exhaust.",
     openingAssetId: "320e370b-ec3b-49f1-b92d-bca150c3b90c",
     storageKey: "site/videos/sand-drift/opening-v1.jpg",
     width: 810,
@@ -166,7 +166,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000151",
     title: "Castle Duel",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Two men in streetwear sparring in a stone castle courtyard, blue hair, overcast light, low handheld camera. Keep both opponents readable in a wide handheld composition. Show the feet adjusting on damp stone before each strike and let coats follow the turn a fraction behind the shoulders.",
+      "Stage a quick fight in a pale stone courtyard beneath weathered castle walls. A man in a black cap and dark street clothes faces an opponent with bright blue hair and a tan jacket. Stay close with a wide handheld lens as they parry, trade short punches and circle across the grass. Follow the blue-haired fighter back against the stone wall. Let the camera dip with the final kick and hold long enough to see the opponent slide down to the ground.",
     openingAssetId: "9628c1ef-f225-4c4f-8f07-6579d34de73e",
     storageKey: "site/videos/castle-duel/opening-v1.jpg",
     width: 810,
@@ -206,7 +206,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000171",
     title: "Jet Set",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Woman in an oversized cream coat with a long train boarding a private jet, flight attendant waiting on the stairs. Frame the couple from behind at runway level. The train of the dress snags the breeze and trails across the pavement while soft overcast reflections slide along the aircraft.",
+      "Open on a windswept airport apron under a flat grey sky. Follow a woman in a long cream coat toward the open stairs of a champagne-colored private jet. Her train drags behind her across the concrete as she pauses to greet the uniformed crew. Keep the plane’s doorway high in the vertical composition. As she starts up the steps, pan smoothly along the polished fuselage toward the wing and tail, catching the muted reflections of the runway in the metal.",
     openingAssetId: "0200e238-5b50-402e-8561-e533ea4afc4f",
     storageKey: "site/videos/jet-set/opening-v1.jpg",
     width: 810,
@@ -246,7 +246,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000101",
     title: "Heli Drop",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Woman in white fur reaching toward the camera with a helicopter hovering over snowy mountain peaks at sunset. Look down past the edge of the aircraft and let the ground tilt as the jump begins. Fabric snaps in the slipstream before the camera settles into the rhythm of the fall.",
+      "Set the camera low in the snow on a high ridge with mountains stretching into cloud behind it. A woman in an oversized white fur coat and black face covering walks toward the lens while a dark helicopter hovers over the ridge. Cut between a wide silhouette and a close view of her brushing back her hair and lifting her sleeve. Send loose snow across the frame in the rotor wash. Let the coat briefly fill the lens before revealing her against the blue sky.",
     openingAssetId: "9c62b033-be16-486b-9742-e988ed338c2b",
     storageKey: "site/videos/heli-drop/opening-v1.jpg",
     width: 810,
@@ -266,7 +266,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000011",
     title: "Extra Time",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Footballer in black tie and dress shirt striking a ball under stadium floodlights, night match, shallow depth of field. Follow the approach with a long sideline lens. Show the planted foot compressing the turf, the ball deforming at impact and a spray of grass hanging in the floodlights.",
+      "Film a night football match from pitch level with a long sideline lens. Keep a player in a plain white shirt, black shorts and white socks centered as he carries the ball across the bright green turf. Let opponents in pale kits close in from both sides. Track the small touches of his boots, then widen just enough to catch a sliding tackle and his change of direction. Keep the crowd soft and the stadium lights reflected on the moving ball.",
     openingAssetId: "658d618f-7e99-4d0b-9b38-5a34d08380ba",
     storageKey: "site/videos/extra-time/opening-v1.jpg",
     width: 810,
@@ -306,7 +306,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000061",
     title: "Cash Out",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Purple-haired man in a sequined jacket holding stacks of cash in a dim bedroom, fisheye portrait, flash photography. Keep the camera just below the hands as the notes separate. Let the paper flex, flutter and catch patches of window light while the background stays softly out of focus.",
+      "Place a low, wide-angle camera on a bedroom table looking up at a man with cropped purple hair in a black sequined jacket, white shirt and pale gloves. He lifts thick bundles of banknotes toward the lens and shifts them from hand to hand. Let the stacks briefly obscure his face before he spreads the bills into a broad fan. Keep the room softly lit by a window and catch little points of light on the jacket whenever he turns his shoulders.",
     openingAssetId: "976a00b6-738b-40b5-b4ce-36439d21856b",
     storageKey: "site/videos/cash-out/opening-v1.jpg",
     width: 810,
@@ -334,9 +334,9 @@ const shots = [
   },
   {
     assetId: "10000000-0000-4000-8000-000000000021",
-    title: "Orange Room",
+    title: "Street Style",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Two men in tailored black and cream suits circling a suspended studio microphone against a tangerine backdrop, slow orbit. Keep a fixed medium two-shot around the microphone. Let the performers trade glances and shift their weight in time, with soft amber reflections moving over the chrome grille.",
+      "Cut a vertical street-fashion sequence between two contrasting looks. Begin with a model in a long black coat, dark head covering and slim sunglasses outside a concrete building. Cut on a footstep to the older man in @Image 1, keeping his brown beret, vivid magenta scarf, rust trousers and long color-block coat. Track him from below as he strides between sunlit stone buildings and blue glass offices. Alternate close portraits with wide crosswalk shots, matching the models’ steps across cuts. Finish on the colorful coat swinging past the camera.",
     openingAssetId: "3d8e44ec-d015-491b-a8d0-f69d6dc24a23",
     storageKey: "site/videos/orange-room/opening-v1.jpg",
     width: 810,
@@ -376,7 +376,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000121",
     title: "Cold Coke",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Sweating can of Diet Coke floating toward the lens, woman walking a cobblestone street behind, shallow focus. Keep the condensation on the can sharp while the pavement moves beneath it. Make the hand tighten around the cold metal and let a single droplet run past the fingertips.",
+      "Shoot a vertical forced-perspective shot down a narrow cobbled street. Hold a chilled silver Diet Coke can close to the lens, beads of condensation visible on the metal. A woman in a white T-shirt and jeans approaches in the background and reaches forward. Time the handoff so the oversized can appears to shrink naturally into her grip. Keep the lettering facing camera as she lifts it to her lips, drinks, smiles and walks past the edge of the frame.",
     openingAssetId: "d13ae36e-381f-48d8-a6df-c530cfd753a0",
     storageKey: "site/videos/cold-coke/opening-v1.jpg",
     width: 810,
@@ -384,9 +384,9 @@ const shots = [
   },
   {
     assetId: "af078aec-1aef-5884-bc02-c62c7d27bc02",
-    title: "Cosmic Manta",
+    title: "Orbital Dogfight",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Skim the shimmering skin of a giant manta, then pull back to reveal it flying through a space station under fire. Start so close that the skin reads like a moving landscape. Pull clear of the wingtip and let its slow flex contrast with the rapid flashes of fire against the station.",
+      "Rush along the ridged silver hull of a spacecraft as it threads a narrow gap between orbital structures. Keep the camera just above the metal surface so the panels rush past in the foreground. Bank with the craft when orange flashes flare between the towers. Slip past the bright blue exhaust of another ship, roll clear of the debris and reveal the curve of the planet beyond the damaged station.",
     openingAssetId: "c8e98bff-09de-4c8e-95cf-4e54920656c8",
     storageKey: "site/videos/cosmic-manta/opening-v1.jpg",
     width: 1440,
@@ -416,7 +416,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000141",
     title: "Night Cap",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Man sitting on the roof of a black G-Wagon at night holding a bottle, headlights flaring, urban underpass. Keep the framing intimate and slightly low. Let a passing light sweep over the windshield, tracing the roofline and leaving the figure outlined against the dark street.",
+      "Frame a man sitting high on the roof of a black boxy SUV on an empty road at night. Shoot from a neighboring car, looking slightly upward past the glossy door frame. He works the top of a bottle and a cloud of spray bursts into the warm streetlight. Follow the droplets as they scatter behind him. Ease back into a trailing shot as the SUV pulls ahead, its rear lights receding along a straight road lined with evenly spaced lamps.",
     openingAssetId: "5ad05040-2f1c-41c0-8991-42d3f2bfb395",
     storageKey: "site/videos/night-cap/opening-v1.jpg",
     width: 810,
@@ -426,7 +426,7 @@ const shots = [
     assetId: "c031832c-f808-5891-98ac-9e8858fec027",
     title: "Boss Level",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Turn a character portrait into a third-person game encounter. Follow a swordsman across a flooded hall toward a stone giant beneath stained glass. Keep the camera just behind the shoulder of the smaller fighter. Each step breaks the reflection of the stained glass, and the giant’s first movement sends ripples across the hall.",
+      "Stage a third-person fantasy game encounter inside a flooded cathedral. Hold the viewpoint behind a small cloaked swordsman as a towering enemy rises against a wall of stained glass. A heavy strike sends water spraying across the dark floor. Follow a low evasive roll as a burning blade cuts through the mist. Keep the combat indicators steady at the edge of the screen and the orange reflections moving with the ripples.",
     openingAssetId: "0e88bb1a-ff11-43df-9408-40c66895c438",
     storageKey: "site/videos/boss-level/opening-v1.jpg",
     width: 1440,
@@ -496,7 +496,7 @@ const shots = [
     assetId: "ab57d432-772e-5532-bd18-26c252e149b1",
     title: "Canopy Rivals",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Track two monkeys racing along a branch in the late afternoon. Cut close as they face off and shake the leaves. Use long-lens compression to hold both animals on the same branch. Show the bark shifting under their paws, ears twitching and leaves shaking as one edges closer.",
+      "Frame two small monkeys facing one another on a sunlit branch. One has pale fur around its face and the other has a dark crown. Let the pale monkey bare its teeth and lean forward while the other shifts its weight onto its front paws. Catch a sudden swipe and a scramble for balance, then settle into a tight profile of both animals still chattering against the soft green canopy.",
     openingAssetId: "8efe79e8-48c1-413b-8c76-25df60e1aa0b",
     storageKey: "site/videos/canopy-rivals/opening-v1.jpg",
     width: 1440,
@@ -584,9 +584,9 @@ const shots = [
   },
   {
     assetId: "10000000-0000-4000-8000-000000000031",
-    title: "Ashfield",
+    title: "Mounted Archer",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Armored knight on a white horse riding through a burning battlefield, embers and smoke, anamorphic cinematic. Start high above the field and descend toward the rider. Give the horse a weighted gallop, with clods lifting behind its hooves and warm embers reflecting off the armor.",
+      "Fly low over a sunlit green hillside toward a line of timber posts. A rider on a dark horse gallops across the slope, throwing a narrow plume of dust behind the hooves. Bank past the posts and fall in behind the horse as it clears a low obstacle. Move alongside the rider and tighten the shot as she raises a curved bow, draws the string back to her cheek and takes aim. Keep the horizon steady while her hair and the reins move with the gallop.",
     openingAssetId: "736efb02-4214-45e2-88cb-869185a9286e",
     storageKey: "site/videos/horse-rider/opening-v1.jpg",
     width: 1440,
@@ -596,7 +596,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000161",
     title: "Bridge Clash",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Two sorcerers charging across a rain-slick stone bridge, purple and gold energy in their hands, floating towers beyond. Follow the charge in a low lateral track. Purple light runs over the wet stones from one side and gold from the other, meeting in the spray as the fists collide.",
+      "Stage a close martial arts exchange on a rain-slick stone bridge beneath tall arches and floating towers. A dark-haired fighter in navy channels violet sparks around his hands. His opponent wears a sand-colored hooded robe edged in gold light. Follow a punch from the shoulder to the point of impact, whip around a blocked kick and cut close to the dark-haired fighter’s eyes. Pull wide as the two opponents rush together again, with purple and gold reflections stretching across the wet paving.",
     openingAssetId: "4a83b8b1-f358-41e8-a538-9ede59aea9b6",
     storageKey: "site/videos/bridge-clash/opening-v1.jpg",
     width: 1440,
@@ -616,7 +616,7 @@ const shots = [
     assetId: "10000000-0000-4000-8000-000000000041",
     title: "Cold Drop",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. First-person leap from a plane over a burning snowbound village, smoke plumes and embers, anamorphic cinematic. Look past the boots into the open air and let the horizon roll during the leap. Snow blows across the buildings in thin sheets lit from beneath by scattered fires.",
+      "Start behind a helmeted figure at the open door of an aircraft high above a patchwork of snowy fields, roads and industrial buildings. Tip the camera out through the opening and let the horizon roll as the figure drops away. Follow the descent from above, picking up the thin lines of roads and dark trees below. A bright explosion blooms beside a building, followed by a second plume of black smoke. Carry the camera past the rising smoke toward the frozen ground.",
     openingAssetId: "532896a9-d739-44ee-bf1e-116384bd55fc",
     storageKey: "site/videos/cold-drop/opening-v1.jpg",
     width: 1440,
@@ -626,7 +626,7 @@ const shots = [
     assetId: "eb2d392c-d28e-5107-9a40-349e54f8c866",
     title: "Petal Blade",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. A warrior stops and drives a sword into the ground. Track the wave of pink blossoms spreading across the battlefield. Let the camera settle as the blade strikes. Carry the impulse outward through a widening ring of petals, with the closest blossoms tumbling past the lens in soft focus.",
+      "Track across a grey battlefield at ground level as a woman in a flowing white dress steps between the advancing soldiers. Center her as she raises a sword with both hands and drives its point into the earth. Cut close to the blade as delicate pink buds open on its surface. Rise into an overhead view as a circular wave of flowering branches spreads through the grass toward the watching fighters.",
     openingAssetId: "3c91ac85-96b5-498c-bf06-c7ed37417ec1",
     storageKey: "site/videos/petal-blade/opening-v1.jpg",
     width: 1440,
@@ -704,9 +704,9 @@ const shots = [
   },
   {
     assetId: "e0d1507b-8bed-5951-8090-b2d78a50a00c",
-    title: "East River Dusk",
+    title: "Riverfall",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Drift above an industrial waterfront toward a suspension bridge in the last minutes of daylight. Keep the skyline stable while warehouse roofs slide past beneath the camera. Let the setting sun cast a long broken reflection across the river and bring up the first scattered window lights as the sky cools.",
+      "Open on a wide aerial view of the East River at dusk. Frame the suspension bridge against a golden horizon with the dark waterfront below. A vast dark mass rises on the near side of the bridge, lifting the river into a vertical curtain. Keep the camera drifting sideways as sheets of water pour from the underside and a flock scatters above it. Hold the skyline steady to show the scale of the object.",
     openingAssetId: "a71c7649-bfe3-44a6-a036-3edb7c08284d",
     storageKey: "site/videos/frontier-motion-18/opening-v1.jpg",
     width: 1440,
@@ -744,9 +744,9 @@ const shots = [
   },
   {
     assetId: "06ef9474-95ca-55ed-9f66-75c68977ddd5",
-    title: "Orbital Window",
+    title: "Orbital Touch",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Look past the metal edge of a spacecraft toward a bright planetary horizon. Roll the camera gently with the craft so sunlight sweeps across the hardware in the foreground. Keep the curvature of the planet consistent and let the exposed panels pass from hard light into deep shadow.",
+      "Look out through the dark metal rim of a spacecraft hatch toward Earth floating against black space. Let a white-suited astronaut drift into view and extend a glove toward the lens. As the fingers spread, form a second hand out of bright amber particles in the foreground. Bring the two palms together, illuminating the folds of the suit in warm light before the glowing hand breaks apart into drifting sparks.",
     openingAssetId: "1dfdb965-f9e7-44f7-bd09-2ea823165201",
     storageKey: "site/videos/frontier-motion-24/opening-v1.jpg",
     width: 1440,
@@ -754,9 +754,9 @@ const shots = [
   },
   {
     assetId: "1d705910-006e-52d3-a9aa-ce21380404dc",
-    title: "City Under Fire",
+    title: "Ring of Fire",
     prompt:
-      "Use the supplied opening frame to establish the composition and light. Open above a dense city at night with smoke hanging between high buildings. Glide forward over the roofs as distant explosions briefly illuminate the haze. Give each fire a distinct point of origin and let the glow travel across nearby windows before the streets fall back into darkness.",
+      "Glide above a dense city at night, following the gaps between damaged buildings toward a column of smoke. Drop to street level through drifting embers and find a solitary figure in dark armor walking through the wreckage. Keep the face centered as a ring of orange fire opens just behind the figure. Push into a tight portrait, then ease back as the light catches the edges of the armor.",
     openingAssetId: "55d242fb-b4eb-4fbe-a5a2-abff00a892f2",
     storageKey: "site/videos/frontier-motion-25/opening-v1.jpg",
     width: 1440,

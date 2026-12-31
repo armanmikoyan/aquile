@@ -75,7 +75,13 @@ export function ExploreResults({
         />
       )}
 
-      {hasMore ? <div ref={sentinelRef} aria-hidden className="h-4 w-full" /> : null}
+      {hasMore ? (
+        <div ref={sentinelRef} className="flex justify-center py-4">
+          <button type="button" className="rounded-lg bg-surface px-4 py-2 text-sm hover:text-brand" onClick={loadMore}>
+            Load more ({visible.length} of {filtered.length})
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
