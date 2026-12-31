@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
   },
   // Model vendor logos come from Runware. Shared site media comes from the
   // static bucket's public domain (r2.dev or STATIC_ASSETS_HOST); user media
-  // and the fallback for shared media are signed R2 links.
+  // uses signed R2 links.
   images: {
     qualities: [75, 90],
     remotePatterns: [

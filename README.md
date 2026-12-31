@@ -108,9 +108,8 @@ available for previously deployed builds and use new keys for replacements.
 
 Set `STATIC_ASSETS_HOST` to the public media hostname without a protocol or
 path and rebuild Lab to prerender public content. Production CI uses that
-variable or derives it from `R2_STATIC_PUBLIC_URL`. Local builds without a host
-use the engine for media. Reseeding the database alone does not change built
-pages. The engine remains authoritative for user data and billing.
+variable or derives it from `R2_STATIC_PUBLIC_URL`. Without an override, Lab uses the public Aquile media bucket.
+The packaged catalog is the only source for public page entries. The engine remains authoritative for user data and billing.
 
 ## Brand
 

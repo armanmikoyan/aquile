@@ -8,7 +8,7 @@ import { query } from "@/infra/database";
 import { logger } from "@/infra/logger";
 import * as storage from "@/infra/storage";
 import { STORAGE_BUCKETS } from "@/infra/storage/constants";
-import { ASSET_IDS, SEED_ASSETS, SITE_ENTRIES } from "@aquile/site-content";
+import { ASSET_IDS, SEED_ASSETS } from "@aquile/site-content";
 
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const publicDir = resolve(repoRoot, "apps/lab/public");
@@ -197,30 +197,12 @@ async function seedDemoLibrary(): Promise<void> {
   logger.info({ users: users.length, assets: DEMO_LIBRARY.length }, "Seeded demo library.");
 }
 
-async function seedSiteEntries(): Promise<void> {
-  const keys = Object.keys(SITE_ENTRIES);
-
-  for (const [key, entry] of Object.entries(SITE_ENTRIES)) {
-    await query(
-      `insert into site_entries (key, data, updated_at)
-       values ($1, $2::jsonb, now())
-       on conflict (key) do update set
-         data = excluded.data,
-         updated_at = now()`,
-      [key, JSON.stringify(entry)],
-    );
-  }
-
-  logger.info({ keys }, `Seeded ${keys.length} site entries.`);
-}
-
 async function seed(): Promise<void> {
   await connectInfra();
 
   try {
     await seedAssets();
     await seedDemoLibrary();
-    await seedSiteEntries();
     logger.info("Seed complete.");
   } finally {
     await disconnectInfra();

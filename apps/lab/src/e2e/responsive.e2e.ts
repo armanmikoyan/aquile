@@ -33,7 +33,8 @@ for (const width of widths) {
 
     const brand = page.getByRole("banner").getByRole("link", { name: "Aquile.ai home" });
     const logo = (await brand.boundingBox())!;
-    expect(logo.x + logo.width / 2).toBeCloseTo(width / 2, 0);
+    const header = (await page.getByRole("banner").boundingBox())!;
+    expect(logo.x + logo.width / 2).toBeCloseTo(header.x + header.width / 2, 0);
 
     if (width < 1024) {
       await expect(hamburger).toBeVisible();

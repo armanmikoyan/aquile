@@ -104,13 +104,25 @@ describe("explore gallery", () => {
     expect(frames()).toHaveLength(EXPLORE_PAGE_SIZE);
   });
 
+  it("opens Studio when neither tab has content", () => {
+    render(<ExploreGallery items={[]} />);
+    expect(screen.getByRole("link", { name: "Open Studio" })).toHaveAttribute("href", "/create/video");
+  });
+
+  it("switches to images from an empty video tab", async () => {
+    render(<ExploreGallery items={catalogue.filter((item) => item.kind === "image")} />);
+    await userEvent.click(screen.getByRole("tab", { name: /^Video/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Browse images" }));
+    expect(screen.getByRole("tab", { name: /^Image/ })).toHaveAttribute("aria-selected", "true");
+  });
+
   it("keeps the tabs available on an empty filter", async () => {
     render(<ExploreGallery items={catalogue.filter((item) => item.kind === "video")} />);
     expect(screen.queryByRole("searchbox")).toBeNull();
     await userEvent.click(screen.getByRole("tab", { name: /^Image/ }));
     expect(screen.queryAllByRole("article")).toHaveLength(0);
     expect(screen.queryByRole("button", { name: "Reset filters" })).toBeNull();
-    await userEvent.click(screen.getByRole("tab", { name: /^Video/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Browse videos" }));
     expect(screen.getByRole("tab", { name: /^Video/ })).toHaveAttribute("aria-selected", "true");
   });
 

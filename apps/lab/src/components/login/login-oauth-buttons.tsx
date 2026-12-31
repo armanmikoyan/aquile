@@ -24,9 +24,9 @@ export function LoginOAuthButtons({ pending, onSelect, lastUsed }: LoginOAuthBut
             <span className="flex items-center justify-center gap-2.5">
               <span className="grid place-items-center">
                 {pending === provider ? (
-                  <LoaderCircle weight="bold" className="size-5.5 animate-spin motion-reduce:animate-none" />
+                  <LoaderCircle weight="bold" className="size-3.5 animate-spin motion-reduce:animate-none" />
                 ) : (
-                  <ProviderIcon provider={provider} className="size-5.5" />
+                  <ProviderIcon provider={provider} className="size-3.5" />
                 )}
               </span>
               <span className="min-w-0 truncate">

@@ -25,12 +25,10 @@ import type { MediaItem, MediaSourceFilter } from "@/lib/media/types";
 
 export function Assets({
   assets = [],
-  trending = [],
   favoriteIds = [],
   initialCursor = null,
 }: {
   assets?: MediaItem[];
-  trending?: MediaItem[];
   favoriteIds?: string[];
   initialCursor?: string | null;
 }) {
@@ -88,7 +86,7 @@ export function Assets({
       <AssetsDropZone onUploaded={addUpload} />
       <AssetsToolbar source={source} counts={counts} onSourceChange={setSource} />
 
-      {empty ? <GenerateEmptyState kind="assets" trending={trending} className="mt-3 flex flex-1 flex-col" /> : null}
+      {empty ? <GenerateEmptyState /> : null}
 
       {filterEmpty ? (
         <EmptyState

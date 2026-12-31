@@ -31,6 +31,7 @@ export function useExploreGallery(items: readonly MediaItem[] = []) {
   return {
     kind,
     setKind,
+    hasMedia: groups.video.length > 0 || groups.image.length > 0,
     filtered,
     visible,
     pages,

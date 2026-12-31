@@ -21,9 +21,9 @@ Browser ── Lab ── Engine API ──── PostgreSQL
 - Show the stable layout immediately. Give each pending tile or control its
   own placeholder and preserve its dimensions as content arrives.
 
-Public editorial content belongs to the release. Lab can render it from the
-shared site content and serve media directly from the CDN. Without a public
-host, Engine supplies temporary links. Catalog and prices change independently.
+Public editorial content belongs to the release. Lab renders it exclusively from
+shared site content and builds permanent media URLs directly from storage keys.
+The public Aquile bucket is the default when no CDN override is set. Catalog and prices change independently.
 Engine validates the price again when accepting a generation.
 
 Keep account data scoped to its owner. Refresh affected views after mutations.

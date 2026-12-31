@@ -14,7 +14,7 @@ async function FooterChrome() {
 export default function WebsiteLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <main className="min-h-[calc(100dvh-3rem)] flex-1">{children}</main>
+      <main className="min-h-[calc(100dvh-3rem)] flex-none">{children}</main>
       <Suspense fallback={<SiteFooter models={studioModels} />}>
         <FooterChrome />
       </Suspense>

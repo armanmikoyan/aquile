@@ -1,13 +1,6 @@
 import type { MediaItem } from "@/lib/media/types";
-import { ENGINE_PATHS } from "@/lib/engine/constants";
 import type { GenerationMode, StudioTake } from "@/lib/catalog/types";
-import { SITE_CACHE_VERSION } from "./constants";
-import type { SiteAsset, SiteAudioTakeSeed, SiteEntries, SiteMediaSeed, SitePayload } from "./types";
-
-/** The engine path for the given site entries. */
-export function sitePath(keys: readonly (keyof SiteEntries)[]): string {
-  return `${ENGINE_PATHS.site}?v=${SITE_CACHE_VERSION}&keys=${encodeURIComponent(keys.join(","))}`;
-}
+import type { SiteAsset, SiteAudioTakeSeed, SiteMediaSeed, SitePayload } from "./types";
 
 /** Convert a canonical ratio like `"9:16"` into CSS `aspect-ratio` (`"9 / 16"`). */
 export function cssAspectFor(asset: SiteAsset): string {

@@ -7,7 +7,21 @@ export const EXPLORE_COPY = {
 export const EXPLORE_PAGE_SIZE = 14;
 
 export const EXPLORE_RESULTS_COPY = {
-  emptyTitle: "No frames found",
+  image: {
+    title: "No images to explore yet",
+    description: "Browse videos to find a scene that sparks your next idea.",
+    action: "Browse videos",
+  },
+  video: {
+    title: "No videos to explore yet",
+    description: "Try the Image tab to find inspiration for your next shot.",
+    action: "Browse images",
+  },
+  explore: {
+    title: "Nothing to explore yet",
+    description: "Create an image or video from your own prompt in Studio.",
+    action: "Open Studio",
+  },
 };
 
 export const EXPLORE_TOOLBAR_COPY = {

@@ -13,7 +13,6 @@ import healthRouter from "@/modules/health/router";
 import mediaRouter from "@/modules/media/router";
 import offeringsRouter from "@/modules/offerings/router";
 import pricingRouter from "@/modules/pricing/router";
-import siteRouter from "@/modules/site/router";
 import usersRouter from "@/modules/users/router";
 
 /** Wire middleware, system routes, domain module routers, and error handlers. */
@@ -31,7 +30,6 @@ export function createApp(): Express {
   instance.use("/api/v1/media", auth.requireAuth, mediaRouter);
   instance.use("/api/v1/offerings", offeringsRouter);
   instance.use("/api/v1/pricing", pricingRouter);
-  instance.use("/api/v1/site", siteRouter);
   instance.use("/api/v1/users", auth.requireAuth, usersRouter);
 
   // Temporary: dev-only stand-ins, removed with the fake module.

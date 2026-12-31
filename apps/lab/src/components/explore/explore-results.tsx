@@ -1,19 +1,24 @@
 "use client";
 
-import { ImagesIcon } from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon, FilmStripIcon, ImagesIcon } from "@phosphor-icons/react/ssr";
 import { useFavoriteIds } from "@/components/favorites/use-favorite-ids";
 import { ImageRows } from "@/components/image-rows";
 import { MediaCard } from "@/components/media-card";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { assetKey } from "@/lib/media/utils";
-import { EmptyState } from "@/ui/empty-state";
+import { Link } from "@/components/link";
+import { MediaEmptyState } from "@/components/media-empty-state";
+import { Button } from "@/ui/button";
 import { exploreAspect, EXPLORE_RESULTS_COPY } from "./constants";
 import type { ExploreGalleryProps } from "./types";
 
 export function ExploreResults({
-  gallery: { filtered, visible, hasMore, loadMore, kind },
+  gallery: { filtered, visible, hasMore, loadMore, kind, hasMedia, setKind },
   favoriteIds = [],
 }: ExploreGalleryProps) {
+  const artwork = hasMedia ? kind : "explore";
+  const empty = EXPLORE_RESULTS_COPY[artwork];
+  const BrowseIcon = kind === "video" ? ImagesIcon : FilmStripIcon;
   const { liked, setFavorite } = useFavoriteIds(favoriteIds);
   const sentinelRef = useInfiniteScroll(loadMore, {
     enabled: hasMore,
@@ -48,7 +53,26 @@ export function ExploreResults({
           />
         </div>
       ) : (
-        <EmptyState className="flex-1" icon={ImagesIcon} title={EXPLORE_RESULTS_COPY.emptyTitle} />
+        <MediaEmptyState
+          artwork={artwork}
+          title={empty.title}
+          description={empty.description}
+          action={
+            hasMedia ? (
+              <Button size="cta" onClick={() => setKind(kind === "video" ? "image" : "video")}>
+                <BrowseIcon aria-hidden className="size-4" />
+                {empty.action}
+              </Button>
+            ) : (
+              <Button asChild size="cta">
+                <Link href="/create/video">
+                  <ArrowUpRightIcon aria-hidden className="size-4" />
+                  {empty.action}
+                </Link>
+              </Button>
+            )
+          }
+        />
       )}
 
       {hasMore ? <div ref={sentinelRef} aria-hidden className="h-4 w-full" /> : null}

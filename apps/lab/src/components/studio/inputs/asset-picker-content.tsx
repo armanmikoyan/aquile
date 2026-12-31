@@ -7,7 +7,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
 import { Button } from "@/ui/button";
 import { useSessionUser } from "@/components/auth/hooks";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
-import { cn } from "cn";
 
 import { MediaPageRetry } from "@/components/assets/media-page-retry";
 import { uploadAssetFile } from "@/components/assets/upload";
@@ -19,7 +18,7 @@ import { slotLabel, slotSummary } from "../utils";
 import type { MediaItem } from "@/lib/media/types";
 import type { StudioScopedProps } from "../types";
 import type { InputSlot } from "@/lib/catalog/types";
-import { ExploreAssetsLink, PickerMessage, PickerEmpty, PickerAssetButton } from "./asset-picker-items";
+import { PickerEmpty, PickerAssetButton } from "./asset-picker-items";
 
 const UPLOAD_ACCEPT: Record<InputSlot["kind"], string> = {
   image: "image/png,image/jpeg,image/webp",
@@ -188,19 +187,21 @@ export function AssetPickerBody({
   }
 
   const onlyKind = kinds.length === 1 ? kinds[0] : undefined;
-  const emptyUploads = onlyKind && source === "uploaded" && !options.length && !hasMore && !loadingMore && !retry;
+  const empty = !options.length && !hasMore && !loadingMore && !retry;
+  const canUpload = source === "all" || source === "uploaded";
+  const uploadProps = {
+    type: "button" as const,
+    onClick: () => fileInputRef.current?.click(),
+    disabled: uploading || (autoSelectUpload && full),
+  };
+  const uploadLabel = uploading ? STUDIO_COPY.controls.uploading : STUDIO_COPY.controls.upload;
   const uploadTile = (
     <button
-      type="button"
-      onClick={() => fileInputRef.current?.click()}
-      disabled={uploading || (autoSelectUpload && full)}
-      className={cn(
-        "flex aspect-square shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dotted border-border bg-surface-inset text-foreground transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-wait disabled:opacity-60",
-        emptyUploads && "size-22",
-      )}
+      {...uploadProps}
+      className="flex aspect-square shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dotted border-border bg-surface-inset text-foreground transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground disabled:cursor-wait disabled:opacity-60"
     >
       <CloudArrowUp weight="bold" className="size-6 text-brand" />
-      <span className="text-xs">{uploading ? STUDIO_COPY.controls.uploading : STUDIO_COPY.controls.upload}</span>
+      <span className="text-xs">{uploadLabel}</span>
     </button>
   );
 
@@ -250,23 +251,27 @@ export function AssetPickerBody({
             </p>
           ) : null}
 
-          {emptyUploads ? (
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-              <PickerMessage
-                visual={uploadTile}
-                title={STUDIO_COPY.controls.noUploadsByKind[onlyKind]}
-                body={STUDIO_COPY.controls.noUploadsBodyByKind[onlyKind]}
-              >
-                <ExploreAssetsLink />
-              </PickerMessage>
-            </div>
-          ) : options.length > 0 || source === "all" || source === "uploaded" || loadingMore || retry || hasMore ? (
+          {empty ? (
+            <PickerEmpty
+              source={source}
+              kind={onlyKind}
+              onShowAll={() => setSource("all")}
+              upload={
+                canUpload ? (
+                  <Button {...uploadProps} size="sm">
+                    <CloudArrowUp aria-hidden />
+                    {uploadLabel}
+                  </Button>
+                ) : null
+              }
+            />
+          ) : (
             <div className="flex min-h-0 flex-1 flex-col">
               <div
                 key={source}
                 className="grid min-h-0 flex-1 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto px-4 pb-4 pt-1 sm:grid-cols-4"
               >
-                {source === "uploaded" || source === "all" ? uploadTile : null}
+                {canUpload ? uploadTile : null}
                 {Array.from({ length: count }, (_, index) => {
                   const asset = options[index];
                   const selected = !!asset && selectedIds.has(asset.id);
@@ -294,8 +299,6 @@ export function AssetPickerBody({
               </div>
               {retry ? <MediaPageRetry onRetry={retry} /> : null}
             </div>
-          ) : (
-            <PickerEmpty source={source} canShowAll={source !== "favorites"} onShowAll={() => setSource("all")} />
           )}
         </TabsContent>
       </Tabs>

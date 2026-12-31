@@ -3,16 +3,10 @@
 import { assetKey } from "@/lib/media/utils";
 import { useState, type ReactNode } from "react";
 import { Link } from "@/components/link";
+import { MediaArtwork } from "@/components/media-empty-state";
 import { MediaPoster } from "@/components/media-poster";
 import { useMediaLoaded } from "@/components/media-cache";
-import {
-  ArrowUpRightIcon as ArrowUpRight,
-  CheckIcon as Check,
-  FireIcon as Fire,
-  HeartIcon as Heart,
-  ImagesIcon as Images,
-  PlayIcon as Play,
-} from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon as ArrowUpRight, CheckIcon as Check, PlayIcon as Play } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { cn } from "cn";
 import { ReferenceHoverVideo } from "@/components/media-reference/hover-video";
@@ -20,28 +14,7 @@ import type { MediaSourceFilter } from "@/lib/media/types";
 import { STUDIO_COPY } from "../constants";
 import type { MediaItem } from "@/lib/media/types";
 
-export function PickerMessage({
-  visual,
-  title,
-  body,
-  children,
-}: {
-  visual: ReactNode;
-  title: string;
-  body: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="flex w-full flex-1 flex-col items-center justify-center px-4 py-5 text-center">
-      {visual}
-      <h3 className="mt-3 card-title">{title}</h3>
-      <p className="mt-1.5 max-w-xs text-balance detail-text">{body}</p>
-      {children ? <div className="mt-4 flex flex-wrap items-center justify-center gap-2">{children}</div> : null}
-    </div>
-  );
-}
-
-export function ExploreAssetsLink() {
+function ExploreAssetsLink() {
   return (
     <Button asChild variant="secondary" size="sm" className="bg-surface-inset hover:bg-surface-hover">
       <Link href="/explore">
@@ -54,39 +27,52 @@ export function ExploreAssetsLink() {
 
 export function PickerEmpty({
   source,
-  canShowAll,
+  kind,
+  upload,
   onShowAll,
 }: {
   source: MediaSourceFilter;
-  canShowAll: boolean;
+  kind?: MediaItem["kind"];
+  upload?: ReactNode;
   onShowAll: () => void;
 }) {
-  const favorites = source === "favorites";
-  const viral = source === "viral";
   const { controls } = STUDIO_COPY;
-  const [title, body] = favorites
-    ? [controls.noFavorites, controls.noFavoritesBody]
-    : viral
-      ? [controls.noViral, controls.noViralBody]
-      : source === "all"
-        ? [controls.noAssets, controls.noAssetsBody]
-        : [controls.noMatches, controls.noMatchesBody];
-  const Icon = favorites ? Heart : viral ? Fire : Images;
-
+  const messages = {
+    all: [controls.noAssets, controls.noAssetsBody],
+    favorites: [controls.noFavorites, controls.noFavoritesBody],
+    viral: [controls.noViral, controls.noViralBody],
+    generated: [controls.noMatches, controls.noMatchesBody],
+    uploaded: kind
+      ? [controls.noUploadsByKind[kind], controls.noUploadsBodyByKind[kind]]
+      : [controls.noAssets, controls.noAssetsBody],
+  };
+  const [title, body] = messages[source];
+  const artwork =
+    source === "favorites"
+      ? "favorites"
+      : source === "viral"
+        ? "explore"
+        : kind === "image" || kind === "video"
+          ? kind
+          : "assets";
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <PickerMessage
-        visual={<Icon aria-hidden weight="duotone" className="size-9 shrink-0 text-brand" />}
-        title={title}
-        body={body}
-      >
-        <ExploreAssetsLink />
-        {canShowAll ? (
-          <Button variant="secondary" size="sm" onClick={onShowAll}>
-            {STUDIO_COPY.controls.showAll}
-          </Button>
-        ) : null}
-      </PickerMessage>
+      <div className="my-auto flex flex-col items-center px-4 py-5 text-center">
+        <div className="w-full max-w-72">
+          <MediaArtwork artwork={artwork} />
+        </div>
+        <h3 className="mt-3 card-title">{title}</h3>
+        <p className="mt-1.5 max-w-xs text-balance detail-text">{body}</p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {upload}
+          <ExploreAssetsLink />
+          {source === "generated" || source === "viral" ? (
+            <Button variant="secondary" size="sm" onClick={onShowAll}>
+              {controls.showAll}
+            </Button>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { CompassIcon as Compass, HeartIcon as Heart } from "@phosphor-icons/react/ssr";
+import { CompassIcon as Compass } from "@phosphor-icons/react/ssr";
 import { useMemo, useState } from "react";
 import { PresenceList } from "@/motion/presence-list";
 import { MediaPageRetry, MediaPageSentinel } from "@/components/assets/media-page-retry";
@@ -10,7 +10,7 @@ import { appendUniqueMedia, assetKey } from "@/lib/media/utils";
 import { MediaGridTiles } from "@/components/media-grid-skeleton";
 import { useMediaGrid } from "@/lib/media/use-media-pages";
 import type { MediaItem } from "@/lib/media/types";
-import { EmptyState } from "@/ui/empty-state";
+import { MediaEmptyState } from "@/components/media-empty-state";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
 import { FAVORITES_COPY } from "./constants";
@@ -60,19 +60,19 @@ export function Favorites({
       <FavoritesHeader />
 
       {empty ? (
-        <EmptyState
-          icon={Heart}
+        <MediaEmptyState
+          artwork="favorites"
           title={FAVORITES_COPY.emptyTitle}
           description={FAVORITES_COPY.emptyDescription}
           action={
-            <Button asChild size="cta-xs">
+            <Button asChild size="cta">
               <Link href="/explore">
-                <Compass weight="bold" className="size-3.5" />
+                <Compass aria-hidden className="size-4" />
                 {FAVORITES_COPY.browseExplore}
               </Link>
             </Button>
           }
-          className="mt-2 flex-1 sm:mt-6"
+          className="mt-2 sm:mt-6"
         />
       ) : (
         <>

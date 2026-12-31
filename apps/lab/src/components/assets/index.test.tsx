@@ -212,18 +212,12 @@ describe("assets", () => {
   });
 
   it("points an empty assets page at upload and generation", () => {
-    const trending = testMediaItems.filter((item) => item.kind === "video").slice(0, 3);
-    render(<Assets assets={[]} trending={trending} />);
-
+    render(<Assets assets={[]} />);
     expect(screen.getByText("No assets yet")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Generate a video/ })).toHaveAttribute("href", "/create/video");
     expect(screen.getByRole("link", { name: /Generate an image/ })).toHaveAttribute("href", "/create/image");
 
-    expect(screen.getByText("Trending now")).toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: "Video" })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("link").filter((link) => link.getAttribute("href")?.includes("prompt="))).toHaveLength(
-      3,
-    );
+    expect(screen.queryByText("Trending now")).not.toBeInTheDocument();
     expect(screen.getByText("Drop files here or click to upload")).toBeInTheDocument();
   });
 
