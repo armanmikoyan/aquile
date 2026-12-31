@@ -30,7 +30,7 @@ export default async function Page({ searchParams }: LoginPageProps) {
       next={next}
       initialError={error}
       artwork={
-        <Suspense fallback={<LoginBackdrop />}>
+        <Suspense fallback={<div aria-hidden className="hidden md:block" />}>
           <LoginArtwork />
         </Suspense>
       }
