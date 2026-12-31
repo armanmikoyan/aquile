@@ -408,6 +408,13 @@ export const motionVideos: SiteMediaSeed[] = shots.map(
   ({ width, height, durationMs, wallDurationMs, ...item }) => item,
 );
 
+const withOriginalAudio = new Set([
+  "carrier-deep",
+  "desert-strider",
+  "ember-cavalry",
+  "inside-the-pulse",
+]);
+
 export const motionAssets = shots.flatMap<SeedAsset>((shot) => {
   const wide = shot.width / shot.height > 2;
   const previewWidth = wide ? 1008 : 960;
@@ -422,7 +429,7 @@ export const motionAssets = shots.flatMap<SeedAsset>((shot) => {
     };
   }
   return [
-    asset(shot.assetId, "preview.mp4", shot.width, shot.height, shot.durationMs),
+    asset(shot.assetId, withOriginalAudio.has(shot.id) ? "original-audio/preview.mp4" : "preview.mp4", shot.width, shot.height, shot.durationMs),
     asset(shot.wallAssetId, "preview-wall.mp4", previewWidth, previewHeight, shot.wallDurationMs),
     asset(shot.posterAssetId, "poster.jpg", previewWidth, previewHeight, null),
     asset(shot.openingAssetId, "opening-v1.jpg", wide ? 1680 : 1440, wide ? 720 : 810, null),

@@ -198,6 +198,18 @@ export const brightVideos: SiteMediaSeed[] = shots.map(
   ({ width, height, durationMs, wallDurationMs, ...item }) => item,
 );
 
+const withOriginalAudio = new Set([
+  "antler-light",
+  "apple-chase",
+  "broadside-spray",
+  "garden-companion",
+  "golden-herd",
+  "prism-frames",
+  "reef-descent",
+  "ribbon-courtyard",
+  "summit-selfie",
+]);
+
 export const brightAssets = shots.flatMap<SeedAsset>((shot) => {
   const wide = shot.width / shot.height > 2;
   const previewWidth = wide ? 1008 : 960;
@@ -212,7 +224,7 @@ export const brightAssets = shots.flatMap<SeedAsset>((shot) => {
     };
   }
   return [
-    asset(shot.assetId, "preview.mp4", shot.width, shot.height, shot.durationMs),
+    asset(shot.assetId, withOriginalAudio.has(shot.id) ? "original-audio/preview.mp4" : "preview.mp4", shot.width, shot.height, shot.durationMs),
     asset(shot.wallAssetId, "preview-wall.mp4", previewWidth, previewHeight, shot.wallDurationMs),
     asset(shot.posterAssetId, "poster.jpg", previewWidth, previewHeight, null),
   ];

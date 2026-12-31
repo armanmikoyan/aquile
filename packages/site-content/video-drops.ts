@@ -143,6 +143,15 @@ export const videoDrops: SiteMediaSeed[] = drops.map(
   }),
 );
 
+const withOriginalAudio = new Set([
+  "arctic-simulation",
+  "desert-light",
+  "forest-encounter",
+  "kitchen-fire",
+  "lunar-landing",
+  "neon-pursuit",
+]);
+
 export const videoDropAssets = drops.flatMap<SeedAsset>((drop) => {
   function asset(id: string, file: string, width: number, height: number): SeedAsset {
     const localPath = `videos/${drop.id}/${file}`;
@@ -160,7 +169,7 @@ export const videoDropAssets = drops.flatMap<SeedAsset>((drop) => {
     };
   }
   return [
-    asset(drop.assetId, "preview.mp4", drop.width, drop.height),
+    asset(drop.assetId, withOriginalAudio.has(drop.id) ? "original-audio/preview.mp4" : "preview.mp4", drop.width, drop.height),
     asset(drop.wallAssetId, "preview-wall.mp4", 960, 540),
     asset(drop.posterAssetId, "poster.jpg", 800, drop.posterHeight),
   ];

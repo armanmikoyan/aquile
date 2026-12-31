@@ -37,6 +37,9 @@ describe("media video", () => {
     fireEvent.play(element);
     Object.defineProperty(element, "paused", { configurable: true, value: false });
     await userEvent.click(screen.getByRole("button", { name: "Pause" }));
+    expect(element.muted).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "Mute" }));
+    expect(element.muted).toBe(true);
     await userEvent.click(screen.getByRole("button", { name: "Unmute" }));
     await userEvent.click(screen.getByRole("button", { name: "Fullscreen" }));
     fireEvent.change(screen.getByRole("slider", { name: "Seek" }), { target: { value: "5" } });
@@ -47,6 +50,14 @@ describe("media video", () => {
     expect(element.muted).toBe(false);
     expect(HTMLElement.prototype.requestFullscreen).toHaveBeenCalled();
     expect(element.currentTime).toBe(5);
+  });
+
+  it("retries muted when the browser blocks audible autoplay", async () => {
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new DOMException("Blocked", "NotAllowedError"));
+    const { container } = render(<MediaVideo item={video} />);
+    await screen.findByRole("button", { name: "Unmute" });
+    expect(player(container).muted).toBe(true);
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
   });
 
   it("restores audible volume after dragging the slider to zero", async () => {

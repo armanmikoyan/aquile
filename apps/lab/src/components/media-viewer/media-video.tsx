@@ -1,7 +1,7 @@
 "use client";
 
 import { Skeleton } from "@/ui/skeleton";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import type { MediaItem } from "@/lib/media/types";
 import { MediaControls } from "./media-controls";
@@ -16,7 +16,7 @@ export function MediaVideo({ item, autoPlay = true, durationLabel }: MediaVideoP
   const [fullscreenError, setFullscreenError] = useState(false);
   const [src, setSrc] = useState(item.src);
   const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(1);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -24,6 +24,18 @@ export function MediaVideo({ item, autoPlay = true, durationLabel }: MediaVideoP
   const [duration, setDuration] = useState(0);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !autoPlay) return;
+    // A delayed dialog mount can outlive the browser's user activation.
+    void video.play()?.catch((error) => {
+      if (videoRef.current !== video || error.name !== "NotAllowedError" || video.muted) return;
+      video.muted = true;
+      setMuted(true);
+      void video.play()?.catch(() => {});
+    });
+  }, [autoPlay, src]);
 
   function togglePlay() {
     const video = videoRef.current;
@@ -89,7 +101,6 @@ export function MediaVideo({ item, autoPlay = true, durationLabel }: MediaVideoP
           src={src}
           poster={item.poster}
           muted={muted}
-          autoPlay={autoPlay}
           loop
           playsInline
           disablePictureInPicture
