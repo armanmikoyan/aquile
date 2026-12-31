@@ -1,3 +1,5 @@
+"use client";
+
 import { useImageGuide } from "@/components/studio/guides/use-image-guide";
 import { MediaPoster } from "@/components/media-poster";
 import type { LoginHeroProps } from "./types";

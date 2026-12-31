@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchMock } from "@/test/mocks/fetch";
 import { routerMock } from "@/test/mocks/navigation";
 import { navigate, replacePage } from "@/components/auth/utils";
+import { Link } from "@/components/link";
+import { LoginProvider } from "./provider";
 import { Login, LoginForm } from ".";
 import { OAUTH_PROVIDERS } from "@/lib/auth/oauth/constants";
 import { loginCopy, RESEND_COOLDOWN_SECONDS, SENDING_PHASE_MS } from "./constants";
@@ -31,6 +33,12 @@ async function enterCode(code = "123456") {
 }
 
 describe("login", () => {
+  it("shows the email field immediately when the dialog opens", () => {
+    render(<LoginProvider><Link href="/login">Open login</Link></LoginProvider>);
+    fireEvent.click(screen.getByText("Open login"));
+    expect(screen.getByRole("textbox", { name: loginCopy.emailLabel })).toBeEnabled();
+  });
+
   afterEach(() => {
     localStorage.removeItem("aquile.lastLoginMethod");
     vi.useRealTimers();

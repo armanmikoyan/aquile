@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { LoginBackdrop } from "@/components/login/login-backdrop";
+import { LoginHero } from "@/components/login/login-hero";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { readSession } from "@/lib/auth/session";
@@ -20,12 +23,27 @@ export default async function Page({ searchParams }: LoginPageProps) {
   if (session === "unavailable") return <SessionRetry />;
   if (session && session !== "rejected") redirect(safeNext(params.next));
 
-  const site = await getSite("login");
   const next = typeof params.next === "string" ? params.next : undefined;
   const error = typeof params.error === "string" ? params.error : undefined;
+  return (
+    <Login
+      next={next}
+      initialError={error}
+      artwork={
+        <Suspense fallback={<LoginBackdrop />}>
+          <LoginArtwork />
+        </Suspense>
+      }
+    />
+  );
+}
+
+async function LoginArtwork() {
+  const site = await getSite("login");
   const login = site.entries.login;
   const hero = login?.hero ? resolveMediaItem(login.hero, site.assets) : null;
   const thumbnails = resolveMediaItems(login?.thumbnails, site.assets);
 
-  return <Login next={next} initialError={error} hero={hero} thumbnails={thumbnails} />;
+  if (!hero && !thumbnails.length) return <LoginBackdrop />;
+  return <LoginHero hero={hero} thumbnails={thumbnails} />;
 }

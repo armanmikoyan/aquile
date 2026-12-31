@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Link } from "@/components/link";
 import { useReducedMotion } from "motion/react";
 import { BrandMark, LogoLockup } from "@/components/brand";
@@ -12,7 +13,7 @@ import { LoginHero } from "./login-hero";
 import { LoginOAuthButtons } from "./login-oauth-buttons";
 import type { LoginProps } from "./types";
 
-export function Login({ next, initialError, hero = null, thumbnails = [] }: LoginProps) {
+export function Login({ next, initialError, hero = null, thumbnails = [], artwork }: LoginProps & { artwork?: ReactNode }) {
   return (
     <main className="flex min-h-dvh w-full flex-col">
       <header className="flex min-h-18 items-center justify-between gap-3 px-4 sm:px-8">
@@ -23,9 +24,9 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
       </header>
       <div className="mx-auto grid w-[92%] max-w-[980px] flex-1 items-center py-4">
         <div
-          className={`grid bg-surface shadow-2xl max-md:rounded-2xl md:min-h-[clamp(522px,78svh,680px)] ${hero || thumbnails.length ? "md:grid-cols-[45%_55%]" : ""}`}
+          className={`grid bg-surface shadow-2xl max-md:rounded-2xl md:min-h-[clamp(522px,78svh,680px)] ${artwork || hero || thumbnails.length ? "md:grid-cols-[45%_55%]" : ""}`}
         >
-          <LoginHero hero={hero} thumbnails={thumbnails} />
+          {artwork ?? <LoginHero hero={hero} thumbnails={thumbnails} />}
           <section className="mx-auto flex w-full max-w-[432px] items-center">
             <LoginForm next={next} initialError={initialError} />
           </section>
