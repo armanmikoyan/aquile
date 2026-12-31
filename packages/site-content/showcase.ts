@@ -1,3 +1,4 @@
+import { brightVideos } from "./bright-videos";
 import { motionVideos } from "./motion-videos";
 import { withOpening } from "./video-openings";
 import { communityVideos } from "./community-videos";
@@ -595,6 +596,7 @@ const orderedVideos = videos.map(withOpening).toSorted(
   (a, b) => (videoRank.get(a.id) ?? Infinity) - (videoRank.get(b.id) ?? Infinity),
 );
 motionVideos.forEach((clip, index) => orderedVideos.splice(5 + index * 4, 0, clip));
+brightVideos.forEach((clip, index) => orderedVideos.splice(6 + index * 5, 0, clip));
 
 export const EXPLORE_ITEMS = [
   ...orderedVideos,

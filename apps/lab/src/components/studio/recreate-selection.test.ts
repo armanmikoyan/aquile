@@ -79,16 +79,17 @@ it("selects an editing task for a verified upload", () => {
   });
 });
 
-it("starts every published video from its numbered frame and preview prompt", () => {
+it("uses numbered frames only for videos with a reference", () => {
   const assets = publicAssets("assets.test");
   const models = modelsForMode(studioModels, "video");
   for (const seed of SITE_ENTRIES.explore!.items.filter((item) => item.kind === "video")) {
-    const frame = assets[seed.openingAssetId!];
-    expect(frame?.kind).toBe("image");
+    const frame = seed.openingAssetId ? assets[seed.openingAssetId] : undefined;
+    if (seed.openingAssetId) expect(frame?.kind).toBe("image");
     const item = resolveMediaItem(seed, assets)!;
     expect(item.prompt.includes("@Image 1")).toBe(Boolean(item.referenceThumbnail));
+    if (!frame) expect(item.referenceThumbnail).toBeUndefined();
     expect(item.prompt).not.toContain("opening frame");
-    if (!item.referenceThumbnail) continue;
+    if (!item.referenceThumbnail || !frame) continue;
     const query = new URLSearchParams({ recreate: "example", source: seed.assetId, prompt: item.prompt, model: item.model });
     const draft = recreateSelection("video", models, query, undefined, undefined, frame);
     expect(draft).toMatchObject({

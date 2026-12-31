@@ -168,7 +168,7 @@ describe("explore gallery", () => {
     for (const { assetId, src, prompt, referenceThumbnail } of featured) {
       expect(videos).toContainEqual(expect.objectContaining({ assetId, src, prompt, referenceThumbnail }));
     }
-    expect(videos.length).toBeGreaterThanOrEqual(99);
+    expect(videos).toHaveLength(SITE_ENTRIES.explore!.items.filter((item) => item.kind === "video").length);
     expect(videos.find((item) => item.id === "orange-room-003")).toMatchObject({
       referenceThumbnail: "/studio/video-references/street-style.webp",
       prompt: expect.stringContaining("magenta scarf"),
