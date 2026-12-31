@@ -9,7 +9,7 @@ const OUTLINE = `bg-surface text-foreground hover:bg-surface-hover ${EXPANDED}`;
 const GHOST = `hover:bg-surface-hover hover:text-foreground ${EXPANDED}`;
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg max-lg:text-label text-xs font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,transform] outline-none select-none duration-120 active:duration-80 focus-visible:ring-2 focus-visible:ring-foreground/50 aria-[haspopup=menu]:focus-visible:border-transparent aria-[haspopup=menu]:focus-visible:bg-surface-hover aria-[haspopup=menu]:focus-visible:ring-0 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger/50 aria-invalid:ring-3 aria-invalid:ring-danger/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg compact-action whitespace-nowrap transition-[color,background-color,border-color,box-shadow,opacity,transform] outline-none select-none duration-120 active:duration-80 focus-visible:ring-2 focus-visible:ring-foreground/50 aria-[haspopup=menu]:focus-visible:border-transparent aria-[haspopup=menu]:focus-visible:bg-surface-hover aria-[haspopup=menu]:focus-visible:ring-0 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger/50 aria-invalid:ring-3 aria-invalid:ring-danger/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -34,8 +34,8 @@ const buttonVariants = cva(
         cta: "h-action gap-1.5 px-3 text-sm max-lg:text-sm font-medium lg:px-4",
         compact:
           "h-control-sm gap-1.5 px-2.5 relative max-lg:text-label max-lg:after:absolute max-lg:after:-inset-y-1.5 max-lg:after:inset-x-0 lg:h-9 lg:px-3",
-        "cta-sm": "h-control gap-1.5 px-3 text-xs font-medium",
-        "cta-xs": "h-control-sm gap-1.5 px-3 text-xs font-medium",
+        "cta-sm": "h-control gap-1.5 px-3 compact-action",
+        "cta-xs": "h-control-sm gap-1.5 px-3 compact-action",
         icon: "size-8",
         "icon-xs": "size-6 in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-7 in-data-[slot=button-group]:rounded-lg",

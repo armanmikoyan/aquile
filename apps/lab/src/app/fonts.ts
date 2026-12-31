@@ -1,6 +1,12 @@
-import { Zalando_Sans } from "next/font/google";
+import { Inter, Roboto_Condensed } from "next/font/google";
 
-export const ZALANDO = Zalando_Sans({
-  variable: "--font-zalando",
+export const INTER = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+});
+
+export const HEADINGS = Roboto_Condensed({
+  variable: "--font-roboto-condensed",
+  subsets: ["latin"],
+  weight: "600",
 });

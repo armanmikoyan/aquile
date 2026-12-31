@@ -19,7 +19,8 @@
   --spacing-marker: 4.5px;
   --text-page: 1.75rem;
   --text-login-title: 1.5rem;
-  --text-section: 1.25rem;
+  --text-section: 1.375rem;
+  --text-amount: 1.25rem;
   --spacing-gallery: 0.12rem;
   --color-media-scrim: #000;
   --color-media-foreground: #fff;
@@ -94,19 +95,20 @@
   :root {
     --spacing-page: 1rem;
     --text-page: 1.875rem;
-    --text-section: 1.375rem;
+    --text-section: 1.5rem;
+    --text-amount: 1.375rem;
   }
 }
 
 @media (width >= 64rem) {
   :root {
     --spacing-page: 1.5rem;
-    --text-page: 2rem;
   }
 }
 
 @theme inline {
-  --font-sans: var(--font-zalando);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-roboto-condensed);
   --drop-shadow-brand-glow: 0 0 2px var(--color-brand), 0 0 6px color-mix(in srgb, var(--color-brand) 45%, transparent);
   --shadow-floating: 0 12px 32px #0005, 0 2px 6px #0002;
   --shadow-overlay: 0 24px 64px #0007, 0 8px 24px #0003;
@@ -198,15 +200,15 @@
 
 @layer components {
   .page-title {
-    @apply text-page leading-tight font-semibold text-foreground;
+    @apply font-heading text-page leading-[1.1] tracking-[-0.01em] font-semibold text-foreground;
   }
 
   .section-title {
-    @apply text-section leading-tight font-semibold text-foreground;
+    @apply font-heading text-section leading-[1.1667] font-semibold text-foreground;
   }
 
   .card-title {
-    @apply text-base font-semibold text-foreground;
+    @apply text-base leading-5 font-semibold text-foreground;
   }
 
   .reading-label {
@@ -229,8 +231,12 @@
     @apply text-label font-normal text-muted-foreground;
   }
 
+  .compact-action {
+    @apply text-label font-medium;
+  }
+
   .studio-nav-label {
-    @apply text-xs leading-[1.125rem] font-medium;
+    @apply text-sm font-medium;
   }
 
   .eyebrow {
@@ -243,7 +249,7 @@
   }
 
   .amount-value {
-    @apply text-section font-medium leading-tight tabular-nums;
+    @apply text-amount font-medium leading-tight tabular-nums;
   }
 }
 

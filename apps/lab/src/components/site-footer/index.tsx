@@ -21,7 +21,7 @@ function FooterLink({ label, href }: { label: string; href: string }) {
   return (
     <Link
       href={href}
-      className="block w-fit max-w-full break-inside-avoid py-1 detail-text wrap-anywhere transition-colors hover:text-brand focus-visible:text-brand"
+      className="block w-fit max-w-full break-inside-avoid py-1 supporting-label wrap-anywhere transition-colors hover:text-brand focus-visible:text-brand"
     >
       {label}
     </Link>
@@ -54,7 +54,7 @@ export function SiteFooter({
           </div>
           {allGroups.map((group) => (
             <div key={group.title} className={group.wide ? "col-span-2 min-w-0" : "min-w-0"}>
-              <p className="reading-label font-semibold">{group.title}</p>
+              <p className="eyebrow">{group.title}</p>
               <div className={group.wide ? "mt-1 columns-2 gap-4" : "mt-1"}>
                 {group.links.map((link) => (
                   <FooterLink key={link.href} {...link} />

@@ -18,7 +18,7 @@ export function ComposerModelMenu({ composer: { modelLabel, selectedModel, setMo
           size="lg"
           className={cn(
             COMPOSER_PICKER_CLASS,
-            "font-normal max-w-full lg:gap-1.5 @max-xs:px-1 @max-xs:[&>span:first-child]:hidden",
+            "lg:text-xs font-normal max-w-full lg:gap-1.5 @max-xs:px-1 @max-xs:[&>span:first-child]:hidden",
           )}
         >
           <ModelLogo vendor={selectedModel?.vendor ?? null} />
