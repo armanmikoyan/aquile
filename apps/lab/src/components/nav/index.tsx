@@ -33,9 +33,8 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
         className="sticky top-0 z-40 h-12 border-b border-border bg-background"
         onMouseLeave={(event) => menu.leave(event.clientX)}
       >
-        {/* Mirror the sidebar width on the right so the logo stays centered as the rail animates. */}
-        <div className="grid h-full w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_calc(100cqw-100%)] items-center">
-          <div className="ml-2 mr-1 flex min-w-0 items-center gap-1 sm:ml-4 lg:ml-2">
+        <div className="grid h-full w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 px-2 sm:px-4 lg:px-2">
+          <div className="flex min-w-0 items-center gap-1">
             <button
               type="button"
               ref={menuButtonRef}
@@ -61,7 +60,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
           <Link
             href="/pricing"
             aria-label="Pricing — 30% off"
-            className="col-span-2 mr-2 ml-auto flex h-10 sm:mr-4 lg:mr-2 shrink-0 items-center rounded-lg transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand"
+            className="ml-auto flex h-10 shrink-0 items-center rounded-lg transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand"
           >
             <span className="relative flex h-8 items-center gap-1.5 rounded-lg bg-brand/5 px-3 max-sm:px-2 max-sm:gap-1">
               <span aria-hidden className="absolute inset-0 rounded-lg border border-brand/60 drop-shadow-brand-glow" />
