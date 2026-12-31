@@ -42,26 +42,6 @@ const shots = [
     durationMs: 10000,
     wallDurationMs: 10000,
   },
-  // https://higgsfield.ai/@higgsfield.studio/blogs/how-to-create-consistent-ai-animated-characters
-  {
-    id: "summit-camp",
-    title: "Summit Camp",
-    category: "Cinematic",
-    prompt:
-      "Animate a quiet exchange at the entrance to an orange expedition tent. A red-haired climber in a teal hat and burgundy jacket steadies a cup between her gloves. Cut to the figure facing her as a luminous companion appears beside his backpack. Break out to a wide view of a tiny tent under a steep snow peak, then return to the woman's face as the warm light shifts to blue.",
-    model: "",
-    kind: "video",
-    cost: 0,
-    createdAt: "2026-12-31",
-    duration: "0:10",
-    assetId: "24aad42d-0c30-5e60-9b9d-c949dc956b04",
-    wallAssetId: "892de145-19a7-5892-bbd6-a62208e016e6",
-    posterAssetId: "a615ded7-3de7-5bdf-89bb-6ee07855e5b6",
-    width: 2206,
-    height: 946,
-    durationMs: 10000,
-    wallDurationMs: 10000,
-  },
   // https://higgsfield.ai/@code-oneshot/blogs/happy-wan-field-notes-what-one-night-of-testing-taught-me
   {
     id: "falling-armada",
@@ -360,26 +340,6 @@ const shots = [
     width: 2200,
     height: 940,
     durationMs: 10083,
-    wallDurationMs: 10000,
-  },
-  // https://higgsfield.ai/@higgsfield.studio/blogs/how-to-make-a-6-minute-animated-ai-thriller-in-one-chat
-  {
-    id: "night-drive-signal",
-    title: "Night Drive Signal",
-    category: "Cinematic",
-    prompt:
-      "Make a hand-drawn suspense scene in a dark blue palette. Frame a woman with dark red hair behind the wheel in profile, with the shadow of a forest sliding across the window. Bring a small orange circular indicator into focus on her wrist. Let her expression tighten as she checks it. Cut low across the steering wheel as she looks up and reaches forward in alarm.",
-    model: "",
-    kind: "video",
-    cost: 0,
-    createdAt: "2026-12-31",
-    duration: "0:10",
-    assetId: "dc55fea0-9d5b-5af1-b237-e7a8d34b95cf",
-    wallAssetId: "817775dc-8bc4-58bd-8eb5-e1cd2687f164",
-    posterAssetId: "bf48708c-6dad-516f-a21f-5ecaa455c4e9",
-    width: 2200,
-    height: 940,
-    durationMs: 10042,
     wallDurationMs: 10000,
   },
 ] as const;
