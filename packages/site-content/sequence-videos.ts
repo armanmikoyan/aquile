@@ -249,25 +249,6 @@ const shots = [
     durationMs: 6042,
     wallDurationMs: 6042,
   },
-  // https://higgsfield.ai/blog/Seedance-4k
-  {
-    id: "alloy-sleeve",
-    title: "Alloy Sleeve",
-    category: "Cinematic",
-    prompt: "Film a man in a loose black T-shirt standing by a glass wall at night. He looks down at his open hand and spreads his fingers. Follow his gaze as dark mechanical plates begin to lock into place around his wrist and extend up his forearm. Keep the room still and let red light from outside appear in the metal as he tests the movement of the joints.",
-    model: "Seedance 4K",
-    kind: "video",
-    cost: 0,
-    createdAt: "2026-12-31",
-    duration: "0:10",
-    assetId: "ce94b3a2-1641-5983-99db-29942222e737",
-    wallAssetId: "ec1e2398-3e24-535a-a585-b20d0e3007e4",
-    posterAssetId: "046861cf-7c53-59aa-9939-19bacc23af5f",
-    width: 2560,
-    height: 1440,
-    durationMs: 10000,
-    wallDurationMs: 10000,
-  },
   // https://wavespeed.ai/models/kwaivgi/kling-video-o3-4k/video-reference
   {
     id: "emerald-escape",
