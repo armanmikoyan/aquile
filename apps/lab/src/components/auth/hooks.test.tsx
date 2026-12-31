@@ -49,6 +49,21 @@ describe("useSessionUser", () => {
     expect(result.current.user).toBeNull();
   });
 
+  it("stops automatic session checks after three retries", async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation(async () => json({}, 503));
+      const { result } = renderHook(() => useSessionUser());
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(60000);
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(4);
+      expect(result.current.exhausted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("marks a failed check unavailable instead of signing out", async () => {
     fetchMock.mockResolvedValueOnce(json({ error: "Nope" }, 500));
     const { result } = renderHook(() => useSessionUser());

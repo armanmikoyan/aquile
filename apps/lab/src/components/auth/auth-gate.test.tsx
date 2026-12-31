@@ -13,12 +13,13 @@ function json(body: unknown, status = 200) {
 }
 
 describe("auth gate", () => {
-  it("offers retry instead of sending an unverified visitor to login", async () => {
+  it("automatically retries without sending an unverified visitor to login", async () => {
     setPathname("/settings/account");
-    fetchMock.mockResolvedValueOnce(json({}, 503));
+    fetchMock.mockResolvedValueOnce(json({}, 503)).mockResolvedValueOnce(json({ user: { id: "user-1" } }));
     render(<AuthGate>Account settings</AuthGate>);
-    expect(await screen.findByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toBeInTheDocument();
     expect(screen.queryByText("Account settings")).not.toBeInTheDocument();
+    expect(await screen.findByText("Account settings", {}, { timeout: 2000 })).toBeInTheDocument();
     expect(routerMock.replace).not.toHaveBeenCalled();
   });
 

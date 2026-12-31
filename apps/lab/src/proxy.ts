@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { clearSessionCookies, setSessionCookies } from "@/lib/auth/cookies";
-import { ENGINE_AUTH_PATHS, REFRESH_COOKIE, SESSION_COOKIE } from "@/lib/auth/constants";
+import { REFRESH_COOKIE, SESSION_COOKIE } from "@/lib/auth/constants";
 import { OAUTH_COOKIE } from "@/lib/auth/oauth/constants";
 import { isOAuthCookie } from "@/lib/auth/oauth/cookies";
 import { publicOrigin } from "@/lib/auth/origin";
 import type { AuthSession } from "@aquile/contracts/auth";
-import { isRejectedToken, loginHref } from "@/lib/auth/utils";
-import { engineRequest } from "@/lib/engine";
+import { loginHref } from "@/lib/auth/utils";
+import { renewSession } from "@/lib/auth/refresh";
 
 const studios = new Set(["video", "image", "audio"]);
 
@@ -19,21 +19,13 @@ async function refreshSession(request: NextRequest): Promise<AuthSession | "reje
 
   if (request.cookies.has(SESSION_COOKIE) || !refreshToken) return null;
 
-  const result = await engineRequest<AuthSession>(ENGINE_AUTH_PATHS.refresh, {
-    method: "POST",
-    body: { refreshToken },
-  });
-
-  if (!result.ok) {
-    if (!isRejectedToken(result.status)) return null;
-
-    request.cookies.delete(REFRESH_COOKIE);
-    return "rejected";
+  const session = await renewSession(refreshToken);
+  if (session === "rejected") request.cookies.delete(REFRESH_COOKIE);
+  else if (session) {
+    request.cookies.set(SESSION_COOKIE, session.accessToken);
+    request.cookies.set(REFRESH_COOKIE, session.refreshToken);
   }
-
-  request.cookies.set(SESSION_COOKIE, result.data.accessToken);
-  request.cookies.set(REFRESH_COOKIE, result.data.refreshToken);
-  return result.data;
+  return session;
 }
 
 function route(request: NextRequest): NextResponse {
@@ -70,10 +62,9 @@ function route(request: NextRequest): NextResponse {
 }
 
 export async function proxy(request: NextRequest) {
-  // Do not rotate a cookie while the route is clearing or replacing it.
+  // Auth routes own their cookies, including refresh during a session check.
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/api/auth/") && (pathname !== "/api/auth/session" || request.method !== "GET"))
-    return route(request);
+  if (pathname.startsWith("/api/auth/")) return route(request);
 
   const session = await refreshSession(request);
   const response = route(request);

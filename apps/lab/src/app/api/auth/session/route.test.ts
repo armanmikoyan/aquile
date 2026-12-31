@@ -20,8 +20,9 @@ it("only reports signed-out when no session remains", async () => {
   expect(response.headers.get("cache-control")).toContain("no-store");
 });
 
-it("keeps a refresh-only session retryable after proxy cannot refresh", async () => {
+it("keeps a refresh-only session retryable on a refresh outage", async () => {
   store.set(REFRESH_COOKIE, { value: "refresh" });
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
   const response = await GET();
   expect(response.status).toBe(503);
   expect(response.cookies.getAll()).toHaveLength(0);
@@ -41,5 +42,35 @@ it("expires both cookies when the engine rejects the token", async () => {
   const response = await GET();
   await expect(response.json()).resolves.toEqual({ user: null });
   expect(response.cookies.get(SESSION_COOKIE)?.maxAge).toBe(0);
+  expect(response.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(0);
+});
+
+it.each([true, false])("renews the session once with an expired access cookie present: %s", async (present) => {
+  store.set(REFRESH_COOKIE, { value: "refresh" });
+  if (present) {
+    store.set(SESSION_COOKIE, { value: "expired" });
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+  }
+  const user = { id: "u1" };
+  fetchMock.mockResolvedValueOnce(
+    Response.json({
+      user,
+      accessToken: "new-access",
+      refreshToken: "rotated",
+      expiresAt: Math.floor(Date.now() / 1000) + 3600,
+    }),
+  );
+  const response = await GET();
+  expect(fetchMock).toHaveBeenCalledTimes(present ? 2 : 1);
+  await expect(response.json()).resolves.toEqual({ user });
+  expect(response.cookies.get(SESSION_COOKIE)?.value).toBe("new-access");
+  expect(response.cookies.get(REFRESH_COOKIE)?.value).toBe("rotated");
+});
+
+it("ends a rejected refresh without asking the browser to retry", async () => {
+  store.set(REFRESH_COOKIE, { value: "revoked" });
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 400 }));
+  const response = await GET();
+  await expect(response.json()).resolves.toEqual({ user: null });
   expect(response.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(0);
 });

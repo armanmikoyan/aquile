@@ -1,15 +1,29 @@
 import { cookies } from "next/headers";
 import { after, NextResponse } from "next/server";
-import { clearSessionCookies } from "@/lib/auth/cookies";
-import { ENGINE_AUTH_PATHS, SESSION_COOKIE } from "@/lib/auth/constants";
+import { renewSession } from "@/lib/auth/refresh";
+import { clearSessionCookies, setSessionCookies } from "@/lib/auth/cookies";
+import { ENGINE_AUTH_PATHS, REFRESH_COOKIE, SESSION_COOKIE } from "@/lib/auth/constants";
 import { clearOAuthCookie, isOAuthCookie } from "@/lib/auth/oauth/cookies";
 import { engineRequest } from "@/lib/engine";
 
 import { readSession } from "@/lib/auth/session";
 
 export async function GET() {
-  const session = await readSession();
+  let session = await readSession();
   const headers = { "Cache-Control": "private, no-store" };
+
+  const store = await cookies();
+  const refresh = store.get(REFRESH_COOKIE)?.value;
+  // Only rotate a missing or rejected access token, never on a verification outage.
+  if (refresh && (!store.get(SESSION_COOKIE)?.value || session === "rejected")) {
+    const renewed = await renewSession(refresh);
+    if (renewed && renewed !== "rejected") {
+      const response = NextResponse.json({ user: renewed.user }, { headers });
+      setSessionCookies(response, renewed);
+      return response;
+    }
+    session = renewed === "rejected" ? "rejected" : "unavailable";
+  }
 
   if (session === "unavailable") {
     return NextResponse.json({ error: "Could not check your session." }, { status: 503, headers });

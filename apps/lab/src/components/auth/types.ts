@@ -6,6 +6,7 @@ export type SessionState = {
   user: SessionUser | null;
   loading: boolean;
   unavailable?: boolean;
+  exhausted?: boolean;
 };
 
 export type SessionResponse = {

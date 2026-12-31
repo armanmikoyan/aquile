@@ -7,6 +7,7 @@ import { resetLiveBalance } from "@/lib/billing/balance-store";
 import { loginHref } from "@/lib/auth/utils";
 import {
   SESSION_FRESH_MS,
+  SESSION_RETRY_DELAYS,
   SIGNED_IN_EVENT,
   SIGNED_OUT_EVENT,
   SIGN_OUT_FAILED_EVENT,
@@ -22,9 +23,17 @@ let session: SessionState = LOADING;
 let checkedAt: number | null = null;
 let inFlight: AbortController | null = null;
 let signingOut = false;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let retryIndex = 0;
+
+function resetRetries() {
+  clearTimeout(retryTimer);
+  retryIndex = 0;
+}
 const listeners = new Set<() => void>();
 
 function cancelCheck() {
+  resetRetries();
   inFlight?.abort();
   inFlight = null;
 }
@@ -70,6 +79,7 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
+    if (!listeners.size) resetRetries();
   };
 }
 
@@ -94,6 +104,7 @@ async function fetchSession(signal: AbortSignal): Promise<SessionState | null> {
 
 async function refreshSession() {
   if (inFlight || signingOut) return;
+  clearTimeout(retryTimer);
   const check = new AbortController();
   inFlight = check;
   const next = await fetchSession(check.signal);
@@ -104,10 +115,19 @@ async function refreshSession() {
     checkedAt = null;
     // Keep a known account through outages. With no account, keep actions
     // gated until a retry can tell a guest from an authenticated visitor.
-    if (!session.user) publish({ ...LOADING, unavailable: true });
+    const delay = SESSION_RETRY_DELAYS[retryIndex];
+    if (!session.user) publish({ ...LOADING, unavailable: true, exhausted: delay === undefined });
+    if (delay === undefined) return;
+    if (listeners.size && !document.hidden && navigator.onLine !== false) {
+      retryTimer = setTimeout(() => {
+        if (!document.hidden) void refreshSession();
+      }, delay);
+      retryIndex++;
+    }
     return;
   }
 
+  resetRetries();
   // Another tab changed accounts. Discard mounted data and the Next route
   // cache before rendering the new identity against the old account's data.
   if (session.user && session.user.id !== next.user?.id) {

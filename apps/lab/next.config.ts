@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   env: { STATIC_ASSETS_HOST: process.env.STATIC_ASSETS_HOST ?? "" },
   outputFileTracingRoot: path.join(__dirname, "../.."),
   experimental: {
+    // Keep Docker development rebuilds independent of stale compiler snapshots.
+    ...(process.env.WATCHPACK_POLLING === "true" ? { turbopackFileSystemCacheForDev: false } : {}),
     // Keep security-upgrade reminders on for future `next dev` / `next build`.
     agentUpgrade: "security",
     // Keep recently visited routes in the client cache so back/forward and
