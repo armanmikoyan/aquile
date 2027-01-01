@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { useInView } from "motion/react";
 import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
-import { Button } from "@/ui/button";
+
 import type { MediaItem } from "@/lib/media/types";
 
 type Clip = Pick<MediaItem, "src" | "poster">;
@@ -14,50 +14,44 @@ export function VideoStudioPromo({ clip }: { clip: Clip }) {
   const panel = useRef<HTMLElement>(null);
   const visible = useInView(panel);
   return (
-    <section
-      ref={panel}
-      aria-label="Aquile Video Studio"
-      className="relative isolate w-full mt-6 flex min-h-60 flex-col items-center justify-center gap-5 overflow-hidden bg-surface px-4 py-6 text-center sm:mt-8 sm:aspect-[10/3] sm:gap-6 lg:mt-12"
-    >
-      <video
-        autoPlay
-
-        aria-hidden
-        muted
-        playsInline
-        preload="none"
-        poster={clip.poster}
-        src={visible ? clip.src : undefined}
-        loop
-        className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
-      />
-      <div className="absolute inset-0 -z-10 bg-media-scrim/50" />
-      <h2 className="w-full max-w-5xl sm:w-2/3">
-        <Image
-          unoptimized
-          src="/brand/video-studio.webp"
-          alt="Aquile Video Studio"
-          width={2168}
-          height={490}
-          className="h-auto w-full brightness-0 invert"
-        />
-      </h2>
-      <Button
-        asChild
-        size="cta"
-        className="h-11 min-w-40 rounded-full border border-media-foreground bg-media-foreground pl-7 pr-1.5 text-background shadow-lg hover:bg-brand-secondary hover:border-brand-secondary sm:h-13 sm:min-w-52 sm:text-base"
+    <section ref={panel} aria-label="Aquile Video Studio" className="mt-6 w-full sm:mt-8 lg:mt-12">
+      <Link
+        href="/create/video"
+        aria-label="Try Aquile Video Studio"
+        className="group relative isolate flex w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand min-h-60 flex-col items-center justify-center gap-5 overflow-hidden bg-surface px-4 py-6 text-center sm:aspect-[10/3] sm:gap-8"
       >
-        <Link href="/create/video">
-          <span className="flex-1 font-semibold">Try</span>
-          <span className="grid size-8 place-items-center rounded-full bg-background text-brand sm:size-10">
-            <ArrowRightIcon
-              aria-hidden
-              weight="bold"
-              className="size-5 motion-safe:transition-transform motion-safe:group-hover/button:translate-x-0.5"
-            />
-          </span>
-        </Link>
-      </Button>
+        <video
+          autoPlay
+          aria-hidden
+          muted
+          playsInline
+          preload="none"
+          poster={clip.poster}
+          src={visible ? clip.src : undefined}
+          loop
+          className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-media-scrim/50" />
+        <h2 className="flex items-center gap-[0.24em] text-[clamp(1.5rem,7.5vw,6rem)] font-semibold leading-none tracking-[-0.045em] text-media-foreground">
+          <Image
+            unoptimized
+            src="/brand/aquile-mark.webp"
+            alt=""
+            width={112}
+            height={112}
+            className="size-[1.15em] shrink-0 grayscale brightness-150"
+          />
+          Aquile Video Studio
+        </h2>
+        <span className="inline-flex h-11 items-center gap-3 rounded-lg bg-brand px-6 text-sm font-semibold text-brand-foreground transition-colors group-hover:bg-brand-hover sm:h-12 sm:px-8 sm:text-base">
+          Try Video Studio{" "}
+          <ArrowRightIcon
+            aria-hidden
+            weight="bold"
+            className="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+          />
+        </span>
+      </Link>
     </section>
   );
 }
