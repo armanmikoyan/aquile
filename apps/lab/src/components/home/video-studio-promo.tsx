@@ -35,13 +35,13 @@ export function VideoStudioPromo({ clip }: { clip: Clip }) {
         <h2 className="flex items-center gap-[0.24em] text-[clamp(1.5rem,7.5vw,6rem)] font-semibold leading-none tracking-[-0.045em] text-media-foreground">
           <Image
             unoptimized
-            src="/brand/aquile-mark.webp"
+            src="/brand/aquile-mark-filled.png"
             alt=""
             width={112}
             height={112}
-            className="size-[1.15em] shrink-0 grayscale brightness-150"
+            className="size-[1.15em] shrink-0"
           />
-          Aquile Video Studio
+          <span className="drop-shadow-brand-glow">Aquile Video Studio</span>
         </h2>
         <span className="inline-flex h-11 items-center gap-3 rounded-lg bg-brand px-6 text-sm font-semibold text-brand-foreground transition-colors group-hover:bg-brand-hover sm:h-12 sm:px-8 sm:text-base">
           Try Video Studio{" "}
