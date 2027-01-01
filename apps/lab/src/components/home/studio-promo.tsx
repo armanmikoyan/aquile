@@ -63,7 +63,7 @@ export function StudioPromo({ mode, clip }: PromoProps) {
           </span>
           <span className="drop-shadow-brand-glow">Aquile {title}</span>
         </h2>
-        <span className="relative inline-flex h-11 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--color-brand)_10%,var(--color-background))] px-6 text-sm font-semibold text-foreground transition-[filter] group-hover:brightness-125 group-focus-visible:brightness-125 sm:h-12 sm:px-8 sm:text-base">
+        <span className="relative inline-flex h-11 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--color-brand)_10%,var(--color-background))] px-6 text-sm font-semibold text-foreground transition-[filter] hover:brightness-125 group-focus-visible:brightness-125 sm:h-12 sm:px-8 sm:text-base">
           <span aria-hidden className="absolute inset-0 rounded-lg border border-brand/60 drop-shadow-brand-glow" />
           Try {title}
         </span>
