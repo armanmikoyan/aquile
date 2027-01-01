@@ -1,3 +1,4 @@
+import { VideoStudioPromo } from "./video-studio-promo";
 import { SITE_ENTRIES, publicAssets } from "@aquile/site-content";
 const openMedia = vi.hoisted(() => vi.fn());
 vi.mock("@/components/media-viewer", () => ({ useMediaViewer: () => ({ openMedia }) }));
@@ -107,4 +108,18 @@ it("keeps the portrait wall distinct from Video Studio", () => {
   expect(wall).toHaveLength(15);
   expect(new Set([...wall, ...videoItems].map((item) => item.assetId)).size).toBe(wall.length + videoItems.length);
   for (const item of wall) expect(assets[item.wallAssetId!].aspectRatio).toBe("4:5");
+});
+
+it("links the muted video promo to Video Studio and allows pausing", async () => {
+  render(<VideoStudioPromo clips={[videoItem, { ...videoItem, src: "/next.mp4" }]} />);
+  const panel = screen.getByRole("region", { name: "Aquile Video Studio" });
+  expect(screen.getByRole("link", { name: "Try" })).toHaveAttribute("href", "/create/video");
+  const video = panel.querySelector("video")!;
+  expect(video.muted).toBe(true);
+  await act(async () => {
+    video.dispatchEvent(new Event("ended"));
+  });
+  expect(panel.querySelector("video")).toHaveAttribute("src", "/next.mp4");
+  await userEvent.click(screen.getByRole("button", { name: "Pause background video" }));
+  expect(screen.getByRole("button", { name: "Play background video" })).toBeEnabled();
 });
