@@ -227,6 +227,7 @@ describe("studio generation submit", () => {
     await generate();
 
     expect(await screen.findByText("Rendering your video…")).toBeInTheDocument();
+    expect(screen.getByText("Queued")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /My generations/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(submitGenerationMock).toHaveBeenCalledWith(
