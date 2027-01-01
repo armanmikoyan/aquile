@@ -39,7 +39,7 @@ export function VideoStudioPromo({ clip }: { clip: Clip }) {
             alt=""
             width={112}
             height={112}
-            className="size-[1.15em] shrink-0"
+            className="size-[1.15em] shrink-0 drop-shadow-brand-glow"
           />
           <span className="drop-shadow-brand-glow">Aquile Video Studio</span>
         </h2>
