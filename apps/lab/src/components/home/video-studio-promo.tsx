@@ -43,12 +43,16 @@ export function VideoStudioPromo({ clip }: { clip: Clip }) {
           />
           <span className="drop-shadow-brand-glow">Aquile Video Studio</span>
         </h2>
-        <span className="inline-flex h-11 items-center gap-3 rounded-lg bg-brand px-6 text-sm font-semibold text-brand-foreground transition-colors group-hover:bg-brand-hover sm:h-12 sm:px-8 sm:text-base">
+        <span className="relative inline-flex h-11 items-center gap-3 rounded-lg bg-background px-6 text-sm font-semibold text-foreground transition-[filter] group-hover:brightness-125 group-focus-visible:brightness-125 sm:h-12 sm:px-8 sm:text-base">
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-lg border border-brand/60 bg-brand/5 drop-shadow-brand-glow"
+          />
           Try Video Studio{" "}
           <ArrowRightIcon
             aria-hidden
             weight="bold"
-            className="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+            className="size-5 text-brand-secondary motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
           />
         </span>
       </Link>
