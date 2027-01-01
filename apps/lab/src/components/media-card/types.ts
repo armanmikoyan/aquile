@@ -8,7 +8,6 @@ export type MediaCardProps = {
   /** Show the card-shaped shimmer until the media is ready. */
   skeleton?: boolean;
   /** Current like state; omit to hide the heart. */
-  showRecreate?: boolean;
   favorite?: boolean;
   /** Called optimistically and again if the server rejects the like. */
   onFavoriteChange?: (favorite: boolean) => void;
@@ -26,7 +25,6 @@ export type MediaCardMediaProps = MediaCardItemProps & {
 
 export type MediaCardOverlayProps = MediaCardItemProps & {
   loaded: boolean;
-  showRecreate?: boolean;
   favorite?: boolean;
   onFavoriteChange?: (favorite: boolean) => void;
 };

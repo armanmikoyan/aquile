@@ -54,7 +54,7 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
   }, [compact, expanded, onExpandedChange]);
 
   const { taskFields } = studio;
-  const inlineInputs = !!studio.sceneId || studio.task === "character_swap";
+  const inlineInputs = studio.task === "character_swap";
   const showAspect = taskFields.aspect && studio.aspectOptions.length > 0;
   const showResolution = taskFields.resolution && studio.resolutionOptions.some((option) => option !== "Original");
   const showDuration = taskFields.duration && studio.durationOptions.length > 0;

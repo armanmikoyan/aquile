@@ -208,7 +208,7 @@ describe("media viewer", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("keeps Recreate for videos", async () => {
+  it("omits Recreate for videos", async () => {
     const video = { ...owned, kind: "video" as const };
     render(
       <MediaViewerProvider>
@@ -216,10 +216,7 @@ describe("media viewer", () => {
       </MediaViewerProvider>,
     );
     await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
-    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute(
-      "href",
-      `/create/video?recreate=${video.assetId}`,
-    );
+    expect(screen.queryByRole("link", { name: "Recreate" })).not.toBeInTheDocument();
   });
 
   it("can cancel a removal", async () => {

@@ -30,7 +30,6 @@ export function aspectLabel(cssAspect: string): string {
   return cssAspect.replace(/\s*\/\s*/, ":");
 }
 
-// Stable across Home, Explore and the server-side Recreate request.
 const IMAGE_EDITORS = ["Nano Banana Pro", "Nano Banana 3", "FLUX 3 Image"] as const;
 
 function suggestedEditor(id: string) {

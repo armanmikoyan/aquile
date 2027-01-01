@@ -63,7 +63,6 @@ export function StudioPromptField({
   | "mode"
   | "presets"
   | "prompt"
-  | "sceneId"
   | "promptRequired"
   | "setPrompt"
   | "task"
@@ -76,7 +75,7 @@ export function StudioPromptField({
   return (
     <PromptEditor
       studio={studio}
-      preserveReferences={!!studio.sceneId || studio.task === "character_swap"}
+      preserveReferences={studio.task === "character_swap"}
       required={required}
       invalid={invalid}
       version={studio.validation.version}

@@ -5,8 +5,7 @@ import { StudioFieldBadge } from "../studio-field-badge";
 import { STUDIO_COPY } from "../constants";
 import type { StudioScopedProps } from "../types";
 import type { InputRole, InputSlot } from "@/lib/catalog/types";
-import { referenceEntries } from "../utils";
-import { AssetThumb, InputSlotRow } from "./input-slot-row";
+import { InputSlotRow } from "./input-slot-row";
 
 export function StudioInputsField({ studio }: StudioScopedProps) {
   const [openRole, setOpenRole] = useState<InputRole | null>(null);
@@ -15,7 +14,7 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
 
   const video = studio.task === "text_to_video";
   const frames = video ? studio.slotsForModel.filter((slot) => slot.role !== "reference_image") : [];
-  const regular = studio.slotsForModel.filter((slot) => (!video && !studio.sceneId) || slot.role === "reference_image");
+  const regular = studio.slotsForModel.filter((slot) => !video || slot.role === "reference_image");
   const framesDisabledReason =
     frames.length && !studio.taskSlots.some((slot) => slot.role === "first_frame")
       ? "Remove reference images to use frames."
@@ -41,22 +40,8 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
       />
     );
   }
-  const scene =
-    studio.sceneId &&
-    referenceEntries(studio.inputs, [...studio.assets, ...studio.favorites], studio.presets).find(
-      (ref) => ref.asset.id === studio.sceneId,
-    );
   return (
     <div role="group" aria-label={STUDIO_COPY.controls.library}>
-      {scene && (
-        <div className="flex items-center gap-3">
-          <AssetThumb asset={scene.asset} />
-          <div>
-            <p className="field-label">Original scene</p>
-            <p className="supporting-label">{scene.label}</p>
-          </div>
-        </div>
-      )}
       {regular.length > 0 && <div>{regular.map(renderSlot)}</div>}
       {frames.length > 0 && (
         <div className="mt-4 first:mt-0">

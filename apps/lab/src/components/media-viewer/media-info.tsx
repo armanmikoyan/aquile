@@ -5,7 +5,6 @@ import { cn } from "cn";
 import { Skeleton } from "@/ui/skeleton";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowCounterClockwiseIcon as RotateCcw,
   CpuIcon as Cpu,
   StackIcon as Stack,
   CropIcon as Crop,
@@ -33,7 +32,6 @@ import { DialogDescription, DialogTitle } from "@/ui/dialog";
 import { getAssetGeneration } from "@/lib/media/client";
 import { removeAsset } from "./actions";
 import { useMarkAssetRemoved } from "./removed";
-import { cleanPrompt, rebuildHref } from "./recreate";
 import { MEDIA_VIEWER_COPY } from "./constants";
 import type { AssetGeneration, MediaInfoProps } from "./types";
 import type { MediaItem, MediaKind } from "@/lib/media/types";
@@ -122,6 +120,7 @@ function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; 
   );
 }
 
+const MIME_TYPE = /^[\w.+-]+\/[\w.+-]+$/;
 export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaInfoProps) {
   const { user, loading: sessionLoading } = useSessionUser();
   const loginHref = useLoginHref();
@@ -198,7 +197,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
     () => new Map(references.map((reference) => [reference.label, reference])),
     [references],
   );
-  const prompt = generation?.prompt ?? cleanPrompt(item.prompt);
+  const prompt = generation?.prompt ?? (MIME_TYPE.test(item.prompt.trim()) ? "" : item.prompt);
   const promptParts = useMemo(
     () =>
       prompt.split(/(@(?:Image|Video|Audio) \d+)/g).map((part) => ({
@@ -272,14 +271,6 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            {item.kind !== "image" ? (
-              <Button asChild className="flex-1">
-                <Link href={rebuildHref(item, prompt)} onClick={onClose}>
-                  <RotateCcw weight="bold" className="size-5 lg:size-4" />
-                  {MEDIA_VIEWER_COPY.recreate}
-                </Link>
-              </Button>
-            ) : null}
             <FavoriteButton
               assetId={assetKey(item)}
               item={item}

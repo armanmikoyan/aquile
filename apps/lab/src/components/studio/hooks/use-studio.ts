@@ -41,7 +41,7 @@ import {
   taskAtom,
 } from "@/lib/generations/draft";
 import { useSharedState } from "@/hooks/use-shared-state";
-import { scenePrompt, supportsScene } from "../recreate-selection";
+import { CHARACTER_SWAP_PROMPT } from "../constants";
 import { useEditSource } from "./use-edit-source";
 import { studioTaskFor } from "../studio-selection";
 import { syncStudioQuery } from "../studio-query";
@@ -57,7 +57,6 @@ const EMPTY_TAKES: StudioTake[] = [];
 
 export function useStudio({
   initialMode,
-  sceneId: initialScene,
   models: activeModels,
   selectedModel,
   takes = EMPTY_TAKES,
@@ -72,7 +71,6 @@ export function useStudio({
   initialFavoritesCursor = null,
 }: StudioWorkspaceProps) {
   const store = useStore();
-  const [sceneId, setSceneId] = useState(initialScene);
   const { signIn, user: signedInUser, loading: sessionLoading } = useLoginDraft(initialMode, activeModels);
   const refreshBalance = useRefreshBalance(readStudioBalance);
   const [task, setTaskValue] = useSharedState(taskAtom);
@@ -126,9 +124,8 @@ export function useStudio({
       const keepClip =
         (task === "character_swap" && next === "video_to_video") ||
         (task === "video_to_video" && next === "character_swap");
-      setSceneId(undefined);
-      if (next === "character_swap") setPrompt(scenePrompt("video"));
-      else if (sceneId || task === "character_swap") setPrompt("");
+      if (next === "character_swap") setPrompt(CHARACTER_SWAP_PROMPT);
+      else if (task === "character_swap") setPrompt("");
       setTaskValue(next);
       setInputs((current) => (keepClip ? current.filter((input) => input.role === "source_video") : []));
       setConsent(false);
@@ -153,7 +150,6 @@ export function useStudio({
       syncStudioQuery(next, nextModel.slug, syncResolution);
     },
     [
-      sceneId,
       task,
       setPrompt,
       activeModels,
@@ -203,7 +199,6 @@ export function useStudio({
     resolvedTask,
     presets,
     media,
-    sceneId,
   );
   const effectiveTask = resolvedTask ? resolveGenerationTask(resolvedTask, inputs) : null;
   const sourceEdit =
@@ -269,7 +264,6 @@ export function useStudio({
 
   const reuseRender = useCallback(
     (render: StudioRender) => {
-      setSceneId(undefined);
       setPrompt(render.prompt);
       setModel(render.modelId);
       const tool = studioTaskFor(initialMode, render.settings.task);
@@ -312,8 +306,7 @@ export function useStudio({
 
   const promptRequired =
     taskFields.prompt &&
-    (!!sceneId ||
-      effectiveTask === "character_swap" ||
+    (effectiveTask === "character_swap" ||
       (effectiveTask === "video_to_video" &&
         (caps.videoEditReferences === "selectable" || inputs.some((input) => input.role === "reference_image"))) ||
       (inputs.length === 0 && !taskSlots.some((slot) => slot.min > 0)));
@@ -326,12 +319,7 @@ export function useStudio({
         : "Could not read the clip length. Choose another clip."
       : null;
   const cost = {
-    total:
-      clip.pending ||
-      sourceError ||
-      (sceneId && (!supportsScene(selectedModel, initialMode) || inputs[0]?.assetId !== sceneId))
-        ? null
-        : quoteTotalFor(selectedModel, safeResolution, duration, audio, prompt),
+    total: clip.pending || sourceError ? null : quoteTotalFor(selectedModel, safeResolution, duration, audio, prompt),
     pending: clip.pending,
   };
 
@@ -347,7 +335,7 @@ export function useStudio({
     const promptMissing = promptRequired && !text;
     const consentMissing = taskFields.consent && !consent;
 
-    if ((signedInUser || sceneId) && (promptMissing || missingInputs.length > 0 || consentMissing)) {
+    if (signedInUser && (promptMissing || missingInputs.length > 0 || consentMissing)) {
       setValidation((current) => ({
         prompt: promptMissing,
         consent: consentMissing,
@@ -412,7 +400,7 @@ export function useStudio({
           ),
         );
         setActiveRenderId((current) => (current === localId ? accepted.id : current));
-        if (!sceneId && store.get(studioDraftAtom) === draft) {
+        if (store.get(studioDraftAtom) === draft) {
           setPrompt("");
           setInputs([]);
           setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
@@ -454,7 +442,6 @@ export function useStudio({
     setRenders,
     setActiveRenderId,
     submission.status,
-    sceneId,
     activeRenderCount,
     prompt,
     initialMode,
@@ -491,7 +478,6 @@ export function useStudio({
   const cssAspect = safeAspect.replace(":", " / ");
 
   return {
-    sceneId,
     prompt,
     setPrompt,
     setModel: changeModel,
@@ -548,7 +534,7 @@ export function useStudio({
     catalogPending: blocked,
     unavailable,
     historyPending,
-    activeModels: sceneId ? activeModels.filter((model) => supportsScene(model, initialMode)) : activeModels,
+    activeModels,
     selectedModel,
     aspectOptions: aspectRatiosFor(selectedModel, safeResolution),
     durationOptions,

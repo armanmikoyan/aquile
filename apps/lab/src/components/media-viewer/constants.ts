@@ -13,7 +13,6 @@ export const MEDIA_VIEWER_COPY = {
   origin: "Source",
   generated: "Generated",
   uploaded: "Uploaded",
-  recreate: "Recreate",
   download: "Download",
   remove: "Remove",
   confirmRemove: "Confirm remove",

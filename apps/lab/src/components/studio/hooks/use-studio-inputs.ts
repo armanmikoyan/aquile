@@ -13,7 +13,6 @@ export function useStudioInputs(
   resolvedTask: GenerationTask | null,
   presets: MediaItem[],
   { assets, favorites, assetPage, favoritePage, addAsset }: ReturnType<typeof useStudioMedia>,
-  sceneId?: string,
 ) {
   const store = useStore();
   const [inputRefs, setInputs] = useSharedState(inputsAtom);
@@ -23,13 +22,8 @@ export function useStudioInputs(
 
     const slots = inputSlotsForTask(selectedModel, resolvedTask);
 
-    if (sceneId) {
-      const count = resolvedTask === "image_to_image" ? 2 : 1;
-      return slots.map((slot) => (slot.role === "reference_image" ? { ...slot, min: count, max: count } : slot));
-    }
-
     return slots;
-  }, [selectedModel, resolvedTask, sceneId, inputRefs]);
+  }, [selectedModel, resolvedTask, inputRefs]);
 
   // Generate Video shows both groups, but the engine accepts only one per request.
   const taskSlots = useMemo(() => {

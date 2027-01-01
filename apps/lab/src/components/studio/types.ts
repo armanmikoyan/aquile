@@ -49,7 +49,6 @@ export type StudioTaskTabsProps = StudioHeaderProps & {
 };
 
 export type StudioProps = {
-  sceneId?: string;
   initialMode: GenerationMode;
   models?: ModelOption[];
   takes?: StudioTake[];
@@ -145,8 +144,6 @@ export type StudioValidation = {
 };
 
 export type StudioRouteProps = {
-  recreationPreset?: MediaItem;
-  recreation?: ReturnType<typeof import("./recreate-selection").recreateSelection>;
   initialSelection?: ReturnType<typeof import("./studio-selection").resolveStudioSelection>;
   mode: GenerationMode;
   initialModels: ModelOption[];

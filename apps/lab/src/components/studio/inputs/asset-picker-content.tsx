@@ -64,20 +64,13 @@ export function AssetPickerContent({
       studio={studio}
       autoSelectUpload={studio.task === "character_swap"}
       excludeId={
-        studio.sceneId ??
-        (studio.task === "text_to_video" ? studio.inputs.find((input) => input.role !== slot.role)?.assetId : undefined)
+        studio.task === "text_to_video" ? studio.inputs.find((input) => input.role !== slot.role)?.assetId : undefined
       }
-      label={studio.sceneId ? "Your character" : slotLabel(studio.task, slot.role)}
-      summary={studio.sceneId ? "Choose one character image." : slotSummary(studio.task, slot)}
+      label={slotLabel(studio.task, slot.role)}
+      summary={slotSummary(studio.task, slot)}
       kinds={[slot.kind]}
-      max={studio.sceneId ? 1 : slot.max}
-      selectedIds={
-        new Set(
-          studio.inputs
-            .filter((input) => input.role === slot.role && input.assetId !== studio.sceneId)
-            .map((input) => input.assetId),
-        )
-      }
+      max={slot.max}
+      selectedIds={new Set(studio.inputs.filter((input) => input.role === slot.role).map((input) => input.assetId))}
       outputs={studio.renders.flatMap((render) => (render.output ? [render.output] : []))}
       wrongType={STUDIO_COPY.controls.uploadWrongTypeByKind[slot.kind]}
       onPick={(item) => studio.addInput(item.id, slot.role)}

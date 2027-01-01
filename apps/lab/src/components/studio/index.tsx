@@ -8,7 +8,6 @@ import type { StudioProps } from "./types";
 
 export function Studio({
   initialMode,
-  sceneId,
   models = [],
   takes,
   presets,
@@ -37,7 +36,6 @@ export function Studio({
       <StudioPromptPrefill models={activeModels} mode={initialMode} />
       <StudioWorkspace
         key={initialMode}
-        sceneId={sceneId}
         catalog={models}
         initialMode={initialMode}
         models={activeModels}

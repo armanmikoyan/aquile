@@ -338,3 +338,5 @@ export const STUDIO_COPY = {
 };
 
 export const STUDIO_PREVIEW_SIZES = "(max-width: 1024px) 100vw, 1600px";
+export const CHARACTER_SWAP_PROMPT =
+  "Replace the main subject in @Video 1 with the character from @Image 1. Preserve the original action, timing, camera movement, lighting and background. Keep the character’s face and clothing consistent.";

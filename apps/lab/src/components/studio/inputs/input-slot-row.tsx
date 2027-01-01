@@ -65,12 +65,12 @@ export function InputSlotRow({
   const references = referenceEntries(studio.inputs, [...studio.assets, ...studio.favorites], studio.presets).filter(
     (reference) => reference.input.role === slot.role,
   );
-  const selected = references.filter((ref) => ref.asset.id !== studio.sceneId);
+  const selected = references;
   const full = references.length >= slot.max;
   const missing = slot.min > 0 && references.length < slot.min && studio.validation.inputs.includes(slot.role);
 
   if (!task) return null;
-  const label = studio.sceneId ? "Your character" : slotLabel(task, slot.role);
+  const label = slotLabel(task, slot.role);
 
   return (
     <div
@@ -86,9 +86,7 @@ export function InputSlotRow({
           <div className="min-w-0">
             <p className="field-label">{label}</p>
             <p id={summaryId} className="mt-0.5 supporting-label">
-              {studio.sceneId
-                ? "Add a clear image of the character to use in this scene."
-                : (disabledReason ?? slotSummary(task, slot))}
+              {disabledReason ?? slotSummary(task, slot)}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -97,7 +95,7 @@ export function InputSlotRow({
         </div>
       )}
       <div className={cn("flex flex-wrap gap-2", !compact && "mt-2")}>
-        {(!full || (!studio.sceneId && !compact)) && (
+        {(!full || !compact) && (
           <Popover open={open} onOpenChange={(next) => (next ? onOpen() : onClose())}>
             <PopoverTrigger asChild>
               <button

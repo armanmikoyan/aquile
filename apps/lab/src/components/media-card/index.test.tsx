@@ -11,7 +11,7 @@ const item = testMediaItems.find((entry) => entry.kind === "image")!;
 
 describe("media card", () => {
   it("omits Recreate on Explore images", () => {
-    render(<MediaCard item={{ ...item, prompt: "sun & sea" }} showRecreate />);
+    render(<MediaCard item={{ ...item, prompt: "sun & sea" }} />);
     fireEvent.load(screen.getByRole("img", { name: item.title }));
     expect(screen.queryByRole("link", { name: "Recreate" })).not.toBeInTheDocument();
   });

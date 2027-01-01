@@ -43,7 +43,6 @@ export function ExploreResults({
               aspect: kind === "video" ? exploreAspect(item.aspect) : item.aspect,
               content: (
                 <MediaCard
-                  showRecreate
                   item={item}
                   fill
                   className="h-full max-lg:rounded-sm"
