@@ -133,9 +133,11 @@ describe("studio", () => {
     expect(group.querySelector('[data-slot="tab-indicator"]')).toBeNull();
   });
 
-  it("opens mobile controls initially and preserves the draft when toggled", async () => {
+  it("starts with mobile controls closed and preserves the draft when toggled", async () => {
     await renderStudio("video");
-    const toggle = screen.getByRole("button", { name: "Close settings" });
+    const toggle = screen.getByRole("button", { name: "Open settings" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(toggle);
     const panel = document.getElementById(toggle.getAttribute("aria-controls")!);
     const field = screen.getByRole("textbox", { name: "Prompt" });
     expect(panel).toContainElement(field);

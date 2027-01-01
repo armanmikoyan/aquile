@@ -1202,6 +1202,7 @@ describe("studio generation submit", () => {
   it("keeps the keyboard closed when opening @ references on mobile", async () => {
     vi.mocked(useMobile).mockReturnValue(true);
     renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Open settings" }));
     await userEvent.click(screen.getByRole("button", { name: "Studio settings" }));
     expect(screen.queryByText("Task")).not.toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
@@ -1254,6 +1255,7 @@ describe("studio generation submit", () => {
   it("closes @ references when clicking outside the picker", async () => {
     vi.mocked(useMobile).mockReturnValue(true);
     renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Open settings" }));
     await userEvent.click(screen.getByRole("button", { name: "Studio settings" }));
     expect(screen.queryByText("Task")).not.toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);

@@ -24,7 +24,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps & { catalog: StudioW
   const studio = useStudio(props);
   const compact = useMobile();
   const [tab, setTab] = useAtom(previewTabAtom);
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [switching, setSwitching] = useState(false);
   if (!compact && switching) setSwitching(false);
   const workspace = useRef<HTMLDivElement>(null);
