@@ -16,11 +16,11 @@ export function StudioPromo({ mode, clip }: PromoProps) {
   const panel = useRef<HTMLElement>(null);
   const visible = useInView(panel);
   return (
-    <section ref={panel} aria-label={"Aquile " + title} className="mt-6 w-full sm:mt-8 lg:mt-12">
+    <section ref={panel} aria-label={"Aquile " + title} className="mt-6 w-full px-gallery sm:px-4 sm:mt-8 lg:mt-12">
       <Link
         href={"/create/" + mode}
         aria-label={"Try Aquile " + title}
-        className={`group relative isolate flex w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand min-h-60 flex-col items-center justify-center gap-5 overflow-hidden bg-surface px-4 py-6 text-center sm:aspect-[10/3] sm:gap-8 ${mode === "image" ? "max-sm:justify-between sm:pr-[12%]" : ""}`}
+        className={`group relative isolate flex w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand min-h-60 flex-col items-center justify-center gap-5 overflow-hidden rounded-sm sm:rounded-xl bg-surface px-4 py-6 text-center sm:aspect-[10/3] sm:gap-8 ${mode === "image" ? "max-sm:justify-end max-sm:gap-3 sm:pl-[36%]" : ""}`}
       >
         {clip ? (
           <video
@@ -40,7 +40,7 @@ export function StudioPromo({ mode, clip }: PromoProps) {
             alt=""
             fill
             unoptimized
-            className="pointer-events-none -z-20 object-cover object-[89%_center] sm:object-center"
+            className="pointer-events-none -z-20 object-cover object-[16%_center] sm:object-center"
           />
         )}
         <div
