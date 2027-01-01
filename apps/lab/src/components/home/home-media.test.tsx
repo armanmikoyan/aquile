@@ -131,7 +131,7 @@ it("links the muted video promo to Video Studio with automatic looping", () => {
   expect(video.autoplay).toBe(true);
   expect(screen.getByRole("heading", { name: "Aquile Video Studio" }).querySelector("img")).toHaveAttribute(
     "src",
-    "/brand/studio-mark.svg",
+    "/brand/quile-icon-up-to-data.png",
   );
   expect(panel.querySelector("button")).toBeNull();
 });
