@@ -17,7 +17,7 @@ export function VideoStudioPromo({ clip }: { clip: Clip }) {
     <section
       ref={panel}
       aria-label="Aquile Video Studio"
-      className="relative isolate mx-page mt-6 flex min-h-60 flex-col items-center justify-center gap-5 overflow-hidden rounded-xl bg-surface px-4 py-6 text-center sm:mx-4 sm:mt-8 sm:aspect-[10/3] sm:gap-6 lg:mt-12"
+      className="relative isolate w-full mt-6 flex min-h-60 flex-col items-center justify-center gap-5 overflow-hidden bg-surface px-4 py-6 text-center sm:mt-8 sm:aspect-[10/3] sm:gap-6 lg:mt-12"
     >
       <video
         autoPlay
