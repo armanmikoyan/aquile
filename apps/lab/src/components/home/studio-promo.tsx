@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { useInView } from "motion/react";
-import { BrandMark } from "@/components/brand";
 import { Link } from "@/components/link";
 
 import type { MediaItem } from "@/lib/media/types";
@@ -50,15 +49,17 @@ export function StudioPromo({ mode, clip }: PromoProps) {
         <h2
           className={`flex items-center gap-[0.24em] ${clip ? "text-[clamp(1.5rem,7.5vw,6rem)]" : "text-[clamp(1.5rem,7.5vw,6rem)] sm:text-[clamp(2rem,5vw,6rem)]"} font-semibold leading-none tracking-[-0.045em] text-media-foreground`}
         >
-          <span className="relative size-[1.15em] shrink-0 drop-shadow-brand-glow">
-            {/* Back the transparent beak without clipping the shared logo. */}
-            <svg aria-hidden viewBox="0 0 384 384" className="absolute inset-0 size-full">
-              <path
-                fill="black"
-                d="M192 135 L216 158 L276 121 L289 141 L322 134 L310 282 L244 254 L192 330 L140 254 L74 282 L62 134 L95 141 L108 121 L168 158 Z"
-              />
-            </svg>
-            <BrandMark className="relative size-full" />
+          <span className="size-[1.15em] shrink-0 drop-shadow-brand-glow">
+            {/* Keep the original opaque face and mask only the outside of the high-resolution artwork. */}
+            <Image
+              src="/brand/quile-icon-up-to-data.png"
+              alt=""
+              width={256}
+              height={256}
+              unoptimized
+              className="size-full"
+              style={{ maskImage: "url(/brand/studio-outline.svg)", maskSize: "100% 100%" }}
+            />
           </span>
           <span className="drop-shadow-brand-glow">Aquile {title}</span>
         </h2>
