@@ -40,7 +40,7 @@ export function StudioPromo({ mode, clip }: PromoProps) {
             alt=""
             fill
             unoptimized
-            className="pointer-events-none -z-20 object-cover object-[16%_center] sm:object-center"
+            className="pointer-events-none -z-20 object-cover object-[16%_center] sm:object-top"
           />
         )}
         <div
