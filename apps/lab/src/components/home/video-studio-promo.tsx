@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { useInView } from "motion/react";
-import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
 
 import type { MediaItem } from "@/lib/media/types";
@@ -43,17 +42,12 @@ export function VideoStudioPromo({ clip }: { clip: Clip }) {
           />
           <span className="drop-shadow-brand-glow">Aquile Video Studio</span>
         </h2>
-        <span className="relative inline-flex h-11 items-center gap-3 rounded-lg bg-background px-6 text-sm font-semibold text-foreground transition-[filter] group-hover:brightness-125 group-focus-visible:brightness-125 sm:h-12 sm:px-8 sm:text-base">
+        <span className="relative inline-flex h-11 items-center justify-center rounded-lg bg-background px-6 text-sm font-semibold text-foreground transition-[filter] group-hover:brightness-125 group-focus-visible:brightness-125 sm:h-12 sm:px-8 sm:text-base">
           <span
             aria-hidden
             className="absolute inset-0 rounded-lg border border-brand/60 bg-brand/5 drop-shadow-brand-glow"
           />
-          Try Video Studio{" "}
-          <ArrowRightIcon
-            aria-hidden
-            weight="bold"
-            className="size-5 text-brand-secondary motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
-          />
+          Try Video Studio
         </span>
       </Link>
     </section>
