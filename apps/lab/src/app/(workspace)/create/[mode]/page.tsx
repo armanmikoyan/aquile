@@ -48,16 +48,15 @@ async function RequestedStudio({ mode, searchParams }: { mode: GenerationMode; s
   const params = await searchParams;
   if (mode === "image" && params.recreate !== undefined) redirect("/create/image");
   const query = new URLSearchParams();
-  for (const key of ["model", "task", "resolution", "prompt", "recreate", "source", "upload", "duration", "aspect"]) {
+  for (const key of ["model", "task", "resolution", "prompt", "recreate", "upload", "duration", "aspect"]) {
     const value = params[key];
     const first = Array.isArray(value) ? value[0] : value;
     if (first) query.set(key, first);
   }
   const id = query.get("recreate");
-  const sourceId = query.get("source");
   const site = id === "example" && mode !== "audio" ? await getSite("explore") : null;
   const seed = site?.entries.explore?.items.find(
-    (item) => item.kind === mode && (sourceId ? item.assetId === sourceId : item.prompt === query.get("prompt")),
+    (item) => item.kind === mode && item.prompt === query.get("prompt"),
   );
   const opening =
     mode === "video" && query.get("task") === "image_to_video" && seed?.openingAssetId
