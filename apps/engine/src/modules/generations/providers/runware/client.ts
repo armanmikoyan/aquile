@@ -52,11 +52,12 @@ function retryableFor(status: number, error?: RunwareApiErrorShape): boolean {
 export async function runwareRequest<T extends RunwareTaskResult>(
   apiKey: string,
   body: readonly Record<string, unknown>[],
+  send: typeof fetch = fetch,
 ): Promise<T[]> {
   let response: Response;
 
   try {
-    response = await fetch(RUNWARE_PROVIDER.apiUrl, {
+    response = await send(RUNWARE_PROVIDER.apiUrl, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
       body: JSON.stringify(body),

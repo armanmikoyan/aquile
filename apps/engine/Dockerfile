@@ -32,6 +32,7 @@ RUN npm run build --workspace @aquile/engine
 # Development: workspaces and devDependencies are installed, source is
 # bind-mounted by docker-compose.yml, and tsx watch handles reloads.
 FROM deps AS dev
+RUN apk add --no-cache ffmpeg
 ENV NODE_ENV=development
 COPY tsconfig.base.json tsconfig.base.json
 COPY packages/contracts packages/contracts

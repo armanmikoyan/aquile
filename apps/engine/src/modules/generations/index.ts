@@ -10,6 +10,7 @@ export const generations = {
 };
 
 export { runwareProvider };
+export { createRunwareProvider } from "./providers/runware";
 
 export type { GenerationProvider, ProviderInput, ProviderJob, ProviderResult } from "./providers/types";
 export type { GenerationStatus, GenerationView } from "./types";

@@ -29,7 +29,8 @@ function startCatalogSync(signal: AbortSignal): void {
 }
 
 // A production startup error is preferable to charging for placeholder media.
-const provider = config.isProduction() || process.env.RUNWARE_API_KEY ? runwareProvider : fake.provider;
+const provider =
+  config.isProduction() || process.env.GENERATION_PROVIDER === "runware" ? runwareProvider : fake.provider;
 
 const jobs: WorkerJob[] = [
   { name: "upload-sweeper", start: media.runUploadSweeper },
@@ -41,7 +42,7 @@ const jobs: WorkerJob[] = [
 ];
 
 async function startWorker(): Promise<void> {
-  if (config.isProduction()) config.runwareApiKey();
+  if (provider === runwareProvider) config.runwareApiKey();
   logger.info("Worker process starting");
   await connectInfra();
 

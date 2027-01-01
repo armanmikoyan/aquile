@@ -110,6 +110,31 @@ function storedAspect(aspectRatio: string): AspectRatio | null {
 /** Render what the job asked for: a random gradient image, or a random gradient still clip. */
 export async function renderFakeOutput(job: ProviderJob): Promise<OutputFile> {
   const { mode, resolution, aspectRatio, durationSeconds } = job.settings;
+  if (mode === "audio") {
+    const rate = 16000;
+    const bytes = rate * 2 * Math.min(300, Math.max(1, durationSeconds ?? 5));
+    const body = Buffer.alloc(44 + bytes);
+    body.write("RIFF");
+    body.writeUInt32LE(36 + bytes, 4);
+    body.write("WAVEfmt ", 8);
+    body.writeUInt32LE(16, 16);
+    body.writeUInt16LE(1, 20);
+    body.writeUInt16LE(1, 22);
+    body.writeUInt32LE(rate, 24);
+    body.writeUInt32LE(rate * 2, 28);
+    body.writeUInt16LE(2, 32);
+    body.writeUInt16LE(16, 34);
+    body.write("data", 36);
+    body.writeUInt32LE(bytes, 40);
+    return {
+      body,
+      contentType: "audio/wav",
+      width: null,
+      height: null,
+      durationMs: (bytes * 500) / rate,
+      aspectRatio: null,
+    };
+  }
   const colors = randomGradient();
   const aspect = storedAspect(aspectRatio);
 

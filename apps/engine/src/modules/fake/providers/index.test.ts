@@ -3,6 +3,10 @@ import type { ProviderJob } from "@/modules/generations";
 import { fakeProvider } from "./index";
 import { FAKE_PROVIDER } from "./constants";
 
+vi.mock("node:timers/promises", () => ({
+  setTimeout: (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+}));
+
 const videoMock = vi.hoisted(() => ({ renderGradientVideo: vi.fn() }));
 
 vi.mock("./video", () => ({ renderGradientVideo: videoMock.renderGradientVideo }));
@@ -11,6 +15,10 @@ const job: ProviderJob = {
   generationId: "99999999-9999-4999-8999-999999999999",
   modelId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
   providerModelKey: "vendor:model@1",
+  presets: [
+    { resolution: "1024", aspectRatio: "1:1", width: 1024, height: 1024 },
+    { resolution: "480p", aspectRatio: "16:9", width: 854, height: 480 },
+  ],
   prompt: "a lighthouse",
   settings: { mode: "image", resolution: "1024", aspectRatio: "1:1", durationSeconds: null, audio: false, task: null },
   inputs: [],
@@ -78,9 +86,19 @@ describe("fake provider", () => {
   it("fails for good when the prompt asks to", async () => {
     await expect(run({ prompt: "a lighthouse [FAIL]" })).resolves.toEqual({
       ok: false,
-      code: "fake_failure",
+      code: "provider_error",
       retryable: false,
     });
+  });
+
+  it("returns playable audio and checkpoints only on first submission", async () => {
+    const onSubmitting = vi.fn();
+    const audio = { onSubmitting, settings: { ...job.settings, mode: "audio", resolution: "WAV", durationSeconds: 2 } };
+    const result = await run(audio);
+    expect(result.ok && result.output.contentType).toBe("audio/wav");
+    expect(result.ok && result.output.body.toString("ascii", 0, 4)).toBe("RIFF");
+    expect((await run({ ...audio, resumeTask: true })).ok).toBe(true);
+    expect(onSubmitting).toHaveBeenCalledTimes(1);
   });
 
   it("takes a moment, like a real render", async () => {

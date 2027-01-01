@@ -1,8 +1,8 @@
 export const FAKE_PROVIDER = {
   name: "fake",
-  renderDelayMs: 500,
+  renderDelayMs: 5000,
   failMarker: "[fail]",
-  failureCode: "fake_failure",
+  failureCode: "provider_error",
 } as const;
 
 /** How the dev stand-in renders: a random gradient, sized from the job's settings. */
