@@ -71,7 +71,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
                 aria-hidden
               />
               <span className="studio-nav-label text-foreground">Pricing</span>
-              <span className="status-badge absolute top-full left-1/2 h-3.5 -translate-x-1/2 -translate-y-1/2 -skew-x-12 rounded-sm bg-offer py-0 font-bold leading-none text-media-foreground">
+              <span className="status-badge absolute top-full left-1/2 h-3.5 -translate-x-1/2 -translate-y-1/2 -skew-x-12 rounded-sm bg-brand py-0 text-3xs font-bold leading-none text-brand-foreground">
                 30% OFF
               </span>
             </span>
