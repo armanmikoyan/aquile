@@ -23,11 +23,11 @@
   --spacing-gallery: 0.12rem;
   --color-media-scrim: #000;
   --color-media-foreground: #fff;
-  --color-background: #0b0d10;
-  --color-surface: #12151a;
-  --color-surface-inset: #191d24;
-  --color-surface-raised: #1c2129;
-  --color-surface-hover: #242a33;
+  --color-background: #0d0f12;
+  --color-surface: #14171c;
+  --color-surface-inset: #1b1f26;
+  --color-surface-raised: #1e232b;
+  --color-surface-hover: #262c35;
   --color-border: rgb(255 255 255 / 6%);
   --color-foreground: #f4f5f7;
   --color-secondary-foreground: #c5cbd4;
