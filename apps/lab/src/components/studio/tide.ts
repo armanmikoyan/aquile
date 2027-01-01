@@ -13,11 +13,11 @@ const vec3 C=vec3(163.,207.,255.)/255.;
 out vec4 pixel;
 void main(){
   vec2 v=(gl_FragCoord.xy-.5*size)/max(size.x,size.y);v.y=-v.y;
-  float x=v.x,y=v.y,p=t*.68;
+  float x=v.x,y=v.y,p=t*1.09;
   float a=-.32-.13*sin(p*.7);
   vec2 uv=v+vec2(.034*sin(6.*y+2.*x+p),.046*cos(5.*x+p*.83)+.025*sin(4.*y-3.*x-p));
   uv=mat2(cos(a),sin(a),-sin(a),cos(a))*uv;
-  float w=y*8.+1.88*sin(4.*x+p)+.36*sin(8.*x-1.24*p+3.*y)-p;
+  float w=y*9.4+2.85*sin(4.6*x+p)+.68*sin(9.*x-1.24*p+3.*y)-1.22*p;
   float l=.5+.5*cos(w);
   float phase=3.*x+5.*y+1.7*sin(.7*w)+p;
   vec2 grid=uv*scale*max(size.x,size.y);
@@ -31,8 +31,8 @@ void main(){
   float swell=.5+.5*cos(9.*x-5.*y-1.65*p+.52*sin(5.*y+p));
   float crest=exp(-6.*(1.-cos(w+.34)))*(.26+.74*swell);
   float echo=exp(-3.6*(1.-cos(w-1.27+.46*sin(5.*x-p))));
-  float lift=.12+.62*pow(l,1.45)+.34*crest+.16*echo;
-  float radius=.093+.092*lift+.018*crest;
+  float lift=.16+.74*pow(l,1.35)+.42*crest+.23*echo;
+  float radius=.1+.084*lift+.018*crest;
   float edge=.65*scale;
   float core=1.-smoothstep(radius-edge,radius+edge,dist);
   float haze=exp(-dist*dist*12.);
@@ -40,7 +40,7 @@ void main(){
   hue=mix(hue,vec3(.47,.96,1.),.48*crest);
   vec3 bed=vec3(.017,.033,.068)+strength*(A*(.056+.126*l)+hue*(.135*l+.085*crest)+vec3(.054,.029,.17)*echo);
   vec3 color=bed+(.045+strength*lift)*(hue*(1.26*core+.33*haze)+C*(.15*l+.52*crest)*core);
-  pixel=vec4(1.-exp(-color*1.55),1.);
+  pixel=vec4(1.-exp(-color*2.02),1.);
 
 }`;
 export function mountTide(canvas: HTMLCanvasElement, intensity: () => number) {
