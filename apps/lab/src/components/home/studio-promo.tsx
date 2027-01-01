@@ -49,23 +49,14 @@ export function StudioPromo({ mode, clip }: PromoProps) {
         <h2
           className={`flex items-center gap-[0.24em] ${clip ? "text-[clamp(1.5rem,7.5vw,6rem)]" : "text-[clamp(1.5rem,7.5vw,6rem)] sm:text-[clamp(2rem,5vw,6rem)]"} font-semibold leading-none tracking-[-0.045em] text-media-foreground`}
         >
-          <span className="relative size-[1.15em] shrink-0 drop-shadow-brand-glow">
-            {/* Back only the face in the original mark's 384 × 384 coordinate space. */}
-            <svg aria-hidden viewBox="0 0 384 384" className="absolute inset-0 size-full">
-              <path
-                fill="black"
-                d="M84 116 L92 108 Q192 170 292 108 L300 116 L322 131 L305 165 L300 224 L313 287 L267 260 L285 248 L283 274 L244 254 L217 297 L192 330 L167 297 L140 254 L101 274 L99 248 L117 260 L71 287 L84 224 L79 165 L62 131 Z"
-              />
-            </svg>
-            <Image
-              unoptimized
-              src="/brand/aquile-mark.webp"
-              alt=""
-              width={112}
-              height={112}
-              className="relative size-full"
-            />
-          </span>
+          <Image
+            unoptimized
+            src="/brand/studio-mark.svg"
+            alt=""
+            width={112}
+            height={112}
+            className="size-[1.15em] shrink-0 drop-shadow-brand-glow"
+          />
           <span className="drop-shadow-brand-glow">Aquile {title}</span>
         </h2>
         <span className="relative inline-flex h-11 items-center justify-center rounded-lg bg-background px-6 text-sm font-semibold text-foreground transition-[filter] group-hover:brightness-125 group-focus-visible:brightness-125 sm:h-12 sm:px-8 sm:text-base">
