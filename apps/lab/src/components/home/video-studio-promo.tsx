@@ -32,18 +32,6 @@ export function VideoStudioPromo({ clip }: { clip: Clip }) {
         className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
       />
       <div className="absolute inset-0 -z-10 bg-media-scrim/50" />
-      <svg aria-hidden width="0" height="0" className="absolute">
-        <defs>
-          <filter id="studio-pearl" colorInterpolationFilters="sRGB">
-            <feColorMatrix type="saturate" values="0" />
-            <feComponentTransfer>
-              <feFuncR type="table" tableValues="0.050980392156862744 0.5137254901960784 1 1" />
-              <feFuncG type="table" tableValues="0.06274509803921569 0.5372549019607843 1 1" />
-              <feFuncB type="table" tableValues="0.08235294117647059 0.5647058823529412 1 1" />
-            </feComponentTransfer>
-          </filter>
-        </defs>
-      </svg>
       <h2 className="w-full max-w-5xl sm:w-2/3">
         <Image
           unoptimized
@@ -51,8 +39,7 @@ export function VideoStudioPromo({ clip }: { clip: Clip }) {
           alt="Aquile Video Studio"
           width={2168}
           height={490}
-          className="h-auto w-full"
-          style={{ filter: "url(#studio-pearl) drop-shadow(0 3px 9px #0009)" }}
+          className="h-auto w-full brightness-0 invert"
         />
       </h2>
       <Button
