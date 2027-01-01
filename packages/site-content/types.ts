@@ -104,6 +104,7 @@ export interface SiteFooterEntry {
 export interface SiteHomeEntry {
   wallColumns: SiteMediaSeed[][];
   imageItems: SiteMediaSeed[];
+  promoVideo?: SiteMediaSeed;
   videoItems: SiteMediaSeed[];
 }
 

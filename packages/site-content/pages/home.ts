@@ -24,6 +24,7 @@ export const home = {
     [SHOWCASE_ITEMS.jetSet, SHOWCASE_ITEMS.coldDrop, SHOWCASE_ITEMS.orangeRoom],
   ].map((column) => column.map(withOpening)),
   imageItems: featuredImages,
+  promoVideo: pick("fleet-collision"),
   videoItems: [
     "pyramids-awake",
     "night-express",

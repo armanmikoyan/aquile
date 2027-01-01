@@ -111,15 +111,16 @@ it("keeps the portrait wall distinct from Video Studio", () => {
 });
 
 it("links the muted video promo to Video Studio and allows pausing", async () => {
-  render(<VideoStudioPromo clips={[videoItem, { ...videoItem, src: "/next.mp4" }]} />);
+  const seed = SITE_ENTRIES.home!.promoVideo!;
+  expect(seed.id).toBe("fleet-collision");
+  const src = publicAssets("media.example.com")[seed.assetId]!.url!;
+  render(<VideoStudioPromo clip={{ src }} />);
   const panel = screen.getByRole("region", { name: "Aquile Video Studio" });
   expect(screen.getByRole("link", { name: "Try" })).toHaveAttribute("href", "/create/video");
   const video = panel.querySelector("video")!;
   expect(video.muted).toBe(true);
-  await act(async () => {
-    video.dispatchEvent(new Event("ended"));
-  });
-  expect(panel.querySelector("video")).toHaveAttribute("src", "/next.mp4");
+  expect(video.loop).toBe(true);
+  expect(video).toHaveAttribute("src", src);
   await userEvent.click(screen.getByRole("button", { name: "Pause background video" }));
   expect(screen.getByRole("button", { name: "Play background video" })).toBeEnabled();
 });

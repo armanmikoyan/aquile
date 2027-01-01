@@ -10,14 +10,12 @@ import type { MediaItem } from "@/lib/media/types";
 
 type Clip = Pick<MediaItem, "src" | "poster">;
 
-export function VideoStudioPromo({ clips }: { clips: Clip[] }) {
+export function VideoStudioPromo({ clip }: { clip: Clip }) {
   const panel = useRef<HTMLElement>(null);
   const player = useRef<HTMLVideoElement>(null);
   const visible = useInView(panel);
   const reduced = useReducedMotion();
   const [playing, setPlaying] = useState<boolean>();
-  const [index, setIndex] = useState(0);
-  const clip = clips.length ? clips[index % clips.length] : undefined;
   const enabled = playing ?? !reduced;
 
   useEffect(() => {
@@ -31,9 +29,8 @@ export function VideoStudioPromo({ clips }: { clips: Clip[] }) {
       active = false;
       video.pause();
     };
-  }, [visible, enabled, clip?.src]);
+  }, [visible, enabled, clip.src]);
 
-  if (!clip) return null;
   return (
     <section
       ref={panel}
@@ -49,8 +46,7 @@ export function VideoStudioPromo({ clips }: { clips: Clip[] }) {
         preload="none"
         poster={clip.poster}
         src={clip.src}
-        loop={clips.length === 1}
-        onEnded={() => setIndex((i) => i + 1)}
+        loop
         className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
       />
       <div className="absolute inset-0 -z-10 bg-media-scrim/50" />
