@@ -1,4 +1,4 @@
-import { VideoStudioPromo } from "./video-studio-promo";
+import { StudioPromo } from "./studio-promo";
 import { Suspense, use } from "react";
 import { resolveMediaItem, resolveMediaItems } from "@/lib/site/utils";
 import { HomeHero } from "./home-hero";
@@ -19,8 +19,9 @@ function HomeGalleries({ site }: { site?: HomeProps["site"] }) {
   return (
     <>
       <HomeVideos loading={!data} items={itemsOfKind(videoItems, "video")} />
-      {promo && <VideoStudioPromo clip={{ src: promo.src, poster: promo.poster }} />}
+      {promo && <StudioPromo mode="video" clip={{ src: promo.src, poster: promo.poster }} />}
       <HomeImages loading={!data} items={itemsOfKind(imageItems, "image")} />
+      <StudioPromo mode="image" />
     </>
   );
 }

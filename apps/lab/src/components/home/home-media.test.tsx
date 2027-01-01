@@ -1,4 +1,4 @@
-import { VideoStudioPromo } from "./video-studio-promo";
+import { StudioPromo } from "./studio-promo";
 import { SITE_ENTRIES, publicAssets } from "@aquile/site-content";
 const openMedia = vi.hoisted(() => vi.fn());
 vi.mock("@/components/media-viewer", () => ({ useMediaViewer: () => ({ openMedia }) }));
@@ -66,7 +66,11 @@ it("keeps the composer usable and focused while media and live models stream in"
   });
   const sections = Array.from(document.querySelectorAll("section"));
   const counts = sections.map((section) => section.querySelectorAll("[data-media-skeleton]").length);
-  expect(counts).toEqual([15, 0, VIDEO_GRID_CELLS.length, IMAGE_GRID_CELLS.length]);
+  expect(counts).toEqual([15, 0, VIDEO_GRID_CELLS.length, IMAGE_GRID_CELLS.length, 0]);
+  const banner = screen.getByRole("link", { name: "Try Aquile Image Studio" });
+  expect(sections[4]).toContainElement(banner);
+  expect(banner).toHaveAttribute("href", "/create/image");
+  expect(banner.querySelector("img")).toHaveAttribute("src", "/brand/image-studio.webp");
   expect(screen.getByRole("heading", { name: "Limited time offer: 30% off all models" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Claim 30% off all models" })).toHaveAttribute("href", "/pricing");
   expect(screen.getByRole("link", { name: "Claim 30% off all models" }).querySelector("img")).toHaveAttribute(
@@ -114,7 +118,7 @@ it("links the muted video promo to Video Studio with automatic looping", () => {
   const seed = SITE_ENTRIES.home!.promoVideo!;
   expect(seed.id).toBe("fleet-collision");
   const src = publicAssets("media.example.com")[seed.assetId]!.url!;
-  render(<VideoStudioPromo clip={{ src }} />);
+  render(<StudioPromo mode="video" clip={{ src }} />);
   const panel = screen.getByRole("region", { name: "Aquile Video Studio" });
   const link = screen.getByRole("link", { name: "Try Aquile Video Studio" });
   expect(panel.firstElementChild).toBe(link);
