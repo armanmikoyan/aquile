@@ -110,7 +110,7 @@ it("keeps the portrait wall distinct from Video Studio", () => {
   for (const item of wall) expect(assets[item.wallAssetId!].aspectRatio).toBe("4:5");
 });
 
-it("links the muted video promo to Video Studio and allows pausing", async () => {
+it("links the muted video promo to Video Studio with automatic looping", async () => {
   const seed = SITE_ENTRIES.home!.promoVideo!;
   expect(seed.id).toBe("fleet-collision");
   const src = publicAssets("media.example.com")[seed.assetId]!.url!;
@@ -120,7 +120,10 @@ it("links the muted video promo to Video Studio and allows pausing", async () =>
   const video = panel.querySelector("video")!;
   expect(video.muted).toBe(true);
   expect(video.loop).toBe(true);
-  expect(video).toHaveAttribute("src", src);
-  await userEvent.click(screen.getByRole("button", { name: "Pause background video" }));
-  expect(screen.getByRole("button", { name: "Play background video" })).toBeEnabled();
+  expect(video.autoplay).toBe(true);
+  expect(screen.getByRole("heading", { name: "Aquile Video Studio" }).querySelector("img")).toHaveAttribute(
+    "src",
+    "/brand/video-studio.webp",
+  );
+  expect(panel.querySelector("button")).toBeNull();
 });

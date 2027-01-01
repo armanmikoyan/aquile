@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { useInView, useReducedMotion } from "motion/react";
-import { ArrowRightIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react/ssr";
+import { useRef } from "react";
+import { useInView } from "motion/react";
+import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
 import { Button } from "@/ui/button";
 import type { MediaItem } from "@/lib/media/types";
@@ -12,73 +12,51 @@ type Clip = Pick<MediaItem, "src" | "poster">;
 
 export function VideoStudioPromo({ clip }: { clip: Clip }) {
   const panel = useRef<HTMLElement>(null);
-  const player = useRef<HTMLVideoElement>(null);
   const visible = useInView(panel);
-  const reduced = useReducedMotion();
-  const [playing, setPlaying] = useState<boolean>();
-  const enabled = playing ?? !reduced;
-
-  useEffect(() => {
-    const video = player.current;
-    if (!video || !visible || !enabled) return;
-    let active = true;
-    void video.play()?.catch(() => {
-      if (active) setPlaying(false);
-    });
-    return () => {
-      active = false;
-      video.pause();
-    };
-  }, [visible, enabled, clip.src]);
-
   return (
     <section
       ref={panel}
       aria-label="Aquile Video Studio"
-      className="relative isolate mx-page mt-6 flex min-h-60 flex-col items-center justify-center gap-6 overflow-hidden rounded-xl bg-surface px-4 py-12 text-center sm:mx-4 sm:mt-8 sm:aspect-[10/3] sm:gap-8 lg:mt-12"
+      className="relative isolate mx-page mt-6 flex min-h-60 flex-col items-center justify-center gap-5 overflow-hidden rounded-xl bg-surface px-4 py-6 text-center sm:mx-4 sm:mt-8 sm:aspect-[10/3] sm:gap-6 lg:mt-12"
     >
       <video
-        ref={player}
-        key={clip.src}
+        autoPlay
+
         aria-hidden
         muted
         playsInline
         preload="none"
         poster={clip.poster}
-        src={clip.src}
+        src={visible ? clip.src : undefined}
         loop
         className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
       />
       <div className="absolute inset-0 -z-10 bg-media-scrim/50" />
-      <h2 className="flex items-center justify-center gap-[0.24em] text-[clamp(1.5rem,6vw,6rem)] font-semibold leading-none tracking-tight text-media-foreground">
+      <h2 className="w-full max-w-5xl sm:w-2/3">
         <Image
           unoptimized
-          src="/brand/aquile-mark.webp"
-          alt=""
-          width="96"
-          height="96"
-          loading="lazy"
-          className="size-[1.12em] shrink-0 drop-shadow-brand-glow"
+          src="/brand/video-studio.webp"
+          alt="Aquile Video Studio"
+          width={2168}
+          height={490}
+          className="h-auto w-full drop-shadow-lg"
         />
-        Aquile Video Studio
       </h2>
       <Button
         asChild
         size="cta"
-        className="min-w-36 rounded-full bg-media-foreground text-background hover:bg-media-foreground/90 sm:min-w-48"
+        className="h-11 min-w-40 rounded-full border border-media-foreground bg-media-foreground pl-7 pr-1.5 text-background shadow-lg hover:bg-brand-secondary hover:border-brand-secondary sm:h-13 sm:min-w-52 sm:text-base"
       >
         <Link href="/create/video">
-          Try <ArrowRightIcon aria-hidden weight="bold" />
+          <span className="flex-1 font-semibold">Try</span>
+          <span className="grid size-8 place-items-center rounded-full bg-background text-brand sm:size-10">
+            <ArrowRightIcon
+              aria-hidden
+              weight="bold"
+              className="size-5 motion-safe:transition-transform motion-safe:group-hover/button:translate-x-0.5"
+            />
+          </span>
         </Link>
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        aria-label={enabled ? "Pause background video" : "Play background video"}
-        onClick={() => setPlaying(!enabled)}
-        className="absolute right-2 bottom-2 size-10 rounded-full bg-media-scrim/40 p-0 text-media-foreground hover:bg-media-scrim/70 sm:right-4 sm:bottom-4"
-      >
-        {enabled ? <PauseIcon aria-hidden weight="fill" /> : <PlayIcon aria-hidden weight="fill" />}
       </Button>
     </section>
   );
