@@ -1,3 +1,4 @@
+import { StudioField } from "./studio-field";
 import { speechVoices } from "@aquile/contracts/workflows";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { StudioSelectField } from "./studio-select-field";
@@ -42,8 +43,7 @@ function SoundControl({
   onChange: (enabled: boolean) => void;
 }) {
   return (
-    <div className="space-y-2 text-label">
-      {label}
+    <StudioField label={label}>
       <SegmentedTabs<"on" | "off">
         fullWidth
         ariaLabel={label}
@@ -54,6 +54,6 @@ function SoundControl({
           { label: "Off", value: "off" },
         ]}
       />
-    </div>
+    </StudioField>
   );
 }

@@ -10,6 +10,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
+import { StudioSelectField } from "./studio-select-field";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { WORKFLOW_PARENT, STANDARD_LABEL, STUDIO_LABELS, TASK_ICON_KEYS } from "./constants";
 import type { StudioHeaderProps, StudioTaskTabsProps } from "./types";
@@ -86,28 +87,12 @@ export function StudioTaskSelect({ mode, task = null, taskTabs = [], onTaskChang
               onValueChange={(next) => onTaskChange?.(next)}
             />
           ) : (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  aria-label="Edit type"
-                  className="w-full justify-between bg-surface-inset"
-                >
-                  {options.find((o) => o.value === value)?.label}
-                  <CaretUpDown />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuRadioGroup value={value} onValueChange={(key) => onTaskChange?.(key as GenerationTask)}>
-                  {options.map((o) => (
-                    <DropdownMenuRadioItem key={o.value} value={o.value}>
-                      {o.label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <StudioSelectField
+              label="Edit type"
+              value={value}
+              options={options}
+              onChange={(key) => onTaskChange?.(key as GenerationTask)}
+            />
           )}
         </div>
       )}

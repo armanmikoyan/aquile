@@ -672,6 +672,8 @@ describe("Studio workflow inputs", () => {
     setSearchParams("preset=motion-control");
     await renderStudio("video", studioModels);
     expect(screen.getByText("Character image")).toBeInTheDocument();
-    expect(screen.getByText("Match orientation to")).toBeInTheDocument();
+    expect(screen.getByText("Match orientation to")).toHaveClass("field-label");
+    expect(screen.getByText("Keep original sound")).toHaveClass("field-label");
+    expect(screen.getByText("1 video. Movement to follow")).toHaveClass("supporting-label");
   });
 });

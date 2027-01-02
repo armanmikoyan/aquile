@@ -311,6 +311,10 @@ const TASK_ROLE_HINTS: Partial<Record<GenerationTask, Partial<Record<InputRole, 
   reference_image: { reference_image: "Guide the look, subject or style" },
   upscale: { reference_image: "Enhance detail and preserve framing" },
   image_to_image: { reference_image: "Guide the edit" },
+  motion_control: { reference_image: "Character to animate", source_video: "Movement to follow" },
+  extend_video: { source_video: "Clip to extend" },
+  lip_sync: { source_video: "Video of the speaker" },
+  video_to_audio: { source_video: "Scene to match with sound effects" },
   character_swap: { reference_image: "Use a clear character photo", source_video: "Scene and movement to keep" },
 };
 
