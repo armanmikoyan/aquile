@@ -8,7 +8,6 @@ import {
   MINIMAX_VOICE,
   RUNWARE_AUDIO_TYPES,
   RUNWARE_FALLBACK_TYPES,
-  RUNWARE_PROMPT_HANDLE,
   RUNWARE_TASK_TYPES,
   RUNWARE_URL_FIELDS,
   RUNWARE_VIDEO_TYPES,
@@ -21,6 +20,12 @@ const STORED_ASPECT_RATIOS = new Set<string>(["21:9", "16:9", "4:3", "4:5", "2:3
 
 function invalidRequest(message: string): RunwareError {
   return new RunwareError("unsupported_settings", message, false);
+}
+
+function legacyPromptModel(key: string) {
+  if (VEO_MODELS.has(key)) return "veo-3-1";
+  if (SEEDANCE_MODEL.test(key)) return "seedance-2-0";
+  return "";
 }
 
 function editFamily(job: ProviderJob) {
@@ -50,18 +55,6 @@ function dimensionsFor(job: ProviderJob): { width: number; height: number } | nu
   );
   if (!preset) throw invalidRequest(`No Runware preset for ${job.providerModelKey}: ${resolution} (${aspectRatio}).`);
   return { width: preset.width, height: preset.height };
-}
-
-/** Seedance addresses references by numbered mentions. Other models don't use the studio handles. */
-export function cleanPrompt(prompt: string | null, seedance = false): string | null {
-  if (!prompt) return null;
-
-  const cleaned = prompt
-    .replace(RUNWARE_PROMPT_HANDLE, seedance ? "@$1$2" : " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  return cleaned || null;
 }
 
 /** Map catalog roles to the nested Runware `inputs` fields. */
@@ -126,13 +119,14 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
       outputFormat: job.settings.outputFormat ?? "PNG",
     };
   }
-  const veo = VEO_MODELS.has(job.providerModelKey);
   const model = catalog.findPinnedModel(job.providerModelKey);
-  if (model) {
-    const { error } = promptRules(model.slug, task, job.inputs, job.prompt);
-    if (error) throw invalidRequest(error);
-  }
+  const veo = VEO_MODELS.has(job.providerModelKey);
   const seedance = SEEDANCE_MODEL.test(job.providerModelKey);
+  // Older queued jobs can reference versions no longer in the catalog.
+  const slug = model?.slug ?? legacyPromptModel(job.providerModelKey);
+  const { prompt, error } = promptRules(slug, task, job.inputs, job.prompt);
+  if (error) throw invalidRequest(error);
+
   const inputs = providerInputs(job);
   if (inputs) request.inputs = inputs;
 
@@ -142,33 +136,13 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
     if (model?.slug === "minimax-music-2-6") request.settings = { lyricsOptimizer: true };
     const miniMax = job.providerModelKey === MINIMAX_SPEECH;
     if (miniMax || job.providerModelKey === FISH_SPEECH) {
-      if (!job.prompt?.trim()) throw invalidRequest("Speech requires text.");
-      if (!miniMax && Array.from(job.prompt).length > 3000)
-        throw invalidRequest("Fish speech exceeds 3000 characters.");
-      request.speech = miniMax ? { text: job.prompt, voice: MINIMAX_VOICE } : { text: job.prompt };
+      request.speech = miniMax ? { text: prompt, voice: MINIMAX_VOICE } : { text: prompt };
       return request;
     }
     if (task === "text_to_speech") throw invalidRequest(`Unsupported speech model: ${job.providerModelKey}.`);
   }
 
   const edit = editFamily(job);
-  let text = job.prompt;
-  if (edit === "happywan" || (task === "image_to_image" && inputs?.referenceImages))
-    text = text?.replace(RUNWARE_PROMPT_HANDLE, "$1 $2") ?? null;
-  if (edit === "kling")
-    text =
-      text?.replace(
-        RUNWARE_PROMPT_HANDLE,
-        (_, kind: string, index: string) => `<<<${kind.toLowerCase()}_${index}>>>`,
-      ) ?? null;
-  const prompt = cleanPrompt(text, seedance);
-  if (!prompt && (edit === "kling" || (edit && inputs?.referenceImages)))
-    throw invalidRequest("Describe the video edit.");
-  const length = Array.from(prompt ?? "").length;
-  if (veo && (length < 2 || length > 3000)) throw invalidRequest("Veo requires a prompt of 2–3000 characters.");
-  if (seedance && (prompt || !inputs) && length < 2) throw invalidRequest("Seedance requires at least 2 characters.");
-  if (job.providerModelKey === "google:4@3" && length < 3)
-    throw invalidRequest("Nano Banana 2 requires at least 3 characters.");
   if (prompt) request.positivePrompt = prompt;
 
   const dimensions = dimensionsFor(job);

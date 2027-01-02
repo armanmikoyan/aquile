@@ -46,6 +46,7 @@ RUN apk add --no-cache ffmpeg
 ENV NODE_ENV=production
 ENV PORT=4000
 COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=builder /app/packages/contracts ./packages/contracts
 COPY --from=builder --chown=node:node /app/apps/engine/dist ./dist
 COPY --chown=node:node apps/engine/package.json ./package.json
 USER node

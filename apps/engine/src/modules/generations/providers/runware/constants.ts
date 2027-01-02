@@ -49,7 +49,6 @@ export const RUNWARE_VIDEO_TYPES: Readonly<Record<string, string>> = {
   MOV: "video/quicktime",
 };
 
-export const RUNWARE_PROMPT_HANDLE = /@(Image|Video|Audio)\s+(\d+)\b/gi;
 export const VEO_MODELS = new Set(["google:3@2", "google:3@3", "google:veo@3.1-lite"]);
 export const SEEDANCE_MODEL = /^bytedance:seedance@/;
 export const MINIMAX_SPEECH = "minimax:speech@2.8";

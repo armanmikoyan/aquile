@@ -2,10 +2,11 @@
   "name": "@aquile/contracts",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "exports": {
     "./prompt": {
-      "types": "./prompt.d.mts",
-      "default": "./prompt.mjs"
+      "types": "./prompt.ts",
+      "default": "./prompt.ts"
     },
     "./errors": {
       "types": "./errors.ts"
