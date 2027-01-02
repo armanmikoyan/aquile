@@ -1,4 +1,4 @@
-export const MARK_SRC = "/brand/aquile-mark.webp";
+export const MARK_SRC = "/brand/aquile-mark.svg";
 export const WORDMARK_SRC = "/brand/aquile-wordmark.svg";
 export const MARK_SIZE = 128;
 
