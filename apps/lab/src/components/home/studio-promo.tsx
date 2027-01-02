@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { useInView } from "motion/react";
+import { cn } from "cn";
 import { Link } from "@/components/link";
 
 import type { MediaItem } from "@/lib/media/types";
@@ -20,7 +21,10 @@ export function StudioPromo({ mode, clip }: PromoProps) {
       <Link
         href={"/create/" + mode}
         aria-label={"Try Aquile " + title}
-        className="group relative isolate flex w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand min-h-60 flex-col items-center justify-center gap-5 overflow-hidden rounded-sm sm:rounded-xl bg-surface px-4 py-6 text-center sm:aspect-[10/3] sm:gap-8"
+        className={cn(
+          "group relative isolate flex w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand flex-col items-center justify-center gap-5 overflow-hidden rounded-sm sm:rounded-xl bg-surface px-4 py-6 text-center sm:gap-8",
+          clip ? "min-h-60 sm:aspect-[10/3]" : "aspect-[10/3] min-h-40 sm:min-h-60",
+        )}
       >
         {clip ? (
           <video
@@ -35,8 +39,12 @@ export function StudioPromo({ mode, clip }: PromoProps) {
             className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
           />
         ) : (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-1/2 sm:h-auto sm:aspect-[10/3] max-[832px]:mask-t-from-90%">
-            <Image src="/brand/image-studio.webp" alt="" fill unoptimized className="object-cover object-left" />
+          <div className="pointer-events-none absolute inset-0 -z-20">
+            {/* Extend the sky behind the landscape on narrow screens so both edges stay visible. */}
+            <div className="absolute inset-0 bg-[url(/brand/image-studio.webp)] bg-size-[auto_200%] bg-top bg-no-repeat min-[832px]:hidden" />
+            <div className="absolute inset-x-0 bottom-0 aspect-[10/3] max-[832px]:mask-t-from-75%">
+              <Image src="/brand/image-studio.webp" alt="" fill unoptimized className="object-cover" />
+            </div>
           </div>
         )}
         <div
