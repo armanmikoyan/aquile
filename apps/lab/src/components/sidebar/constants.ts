@@ -1,4 +1,5 @@
 import {
+  PlugsConnectedIcon,
   CoinsIcon as Coins,
   QuestionIcon as CircleHelp,
   CompassIcon as Compass,
@@ -78,6 +79,7 @@ export const SECONDARY_LINKS: NavLink[] = [
     iconClassName:
       "text-brand-secondary transition-[filter] duration-200 group-hover:brightness-[1.2] motion-reduce:transition-none",
   },
+  { label: "MCP", href: "/mcp", icon: PlugsConnectedIcon },
   { label: "Help", href: "/help", icon: CircleHelp },
 ];
 

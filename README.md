@@ -196,3 +196,23 @@ USD 5 draft plus the processing fee. The script checks the saved line items,
 amount, user reference, fee version and checkout URL. It never pays the draft
 or credits an account. Test payment completion and webhook delivery separately
 against isolated infrastructure.
+
+## Connect an MCP client
+
+Open `/mcp` for setup instructions. The stateless Streamable HTTP endpoint
+at `/api/mcp` supports `list_models` and `quote` without a login. Use HTTPS
+outside localhost. Set `SITE_URL` to the public origin.
+
+To enable account tools, generate a 32-byte key with `openssl rand -hex 32`.
+Set it as `MCP_GRANT_KEY` in Lab's local environment or the production GitHub
+environment secrets. Use a different key per environment and the same key on
+all replicas within one environment. Rotating it invalidates all issued grants.
+
+Signed-in users can create a short-lived bearer key at `/mcp`. Send it in the
+`Authorization` header as `Bearer <key>`. The endpoint ignores browser cookies.
+Keys grant balance and generation lookup, including signed asset links, for
+up to 15 minutes, limited by the underlying session token's lifetime. A positive
+spending limit also authorizes one generation. The engine enforces its price
+ceiling and uses the same idempotency key for every submission under that grant.
+A new job needs a new grant. Do not log keys or store them in shared client
+configuration. Clients without custom authorization headers can use public tools.

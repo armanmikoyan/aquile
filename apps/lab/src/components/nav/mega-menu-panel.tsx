@@ -1,5 +1,8 @@
 "use client";
 
+import { Link } from "@/components/link";
+import { clients, ClientLogo } from "@/components/mcp/clients";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
@@ -81,6 +84,20 @@ function MegaMenuContent({
           />
         )}
       </div>
+      <Link
+        href="/mcp"
+        onClick={onClose}
+        className="mx-2 mb-2 flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-surface-hover focus-visible:bg-surface-hover"
+      >
+        <span className="card-title">MCP</span>
+        <span className="description-text">Connect an assistant</span>
+        <span className="ml-auto flex gap-2">
+          {clients.map((c) => (
+            <ClientLogo key={c.id} id={c.id} />
+          ))}
+        </span>
+        <ArrowUpRightIcon className="size-4 text-muted-foreground" />
+      </Link>
     </>
   );
 }

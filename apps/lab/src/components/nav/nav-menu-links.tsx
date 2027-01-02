@@ -88,6 +88,19 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
           );
         })}
       </div>
+      <Link
+        href="/mcp"
+        aria-current={pathname === "/mcp" ? "page" : undefined}
+        onMouseEnter={menu.close}
+        onFocus={menu.close}
+        onClick={menu.close}
+        className={cn(
+          "studio-nav-label hidden h-8 items-center rounded-lg px-2.5 transition-colors hover:text-foreground @min-[24rem]/tools:flex",
+          pathname === "/mcp" ? "text-brand" : "text-muted-foreground",
+        )}
+      >
+        MCP
+      </Link>
     </nav>
   );
 }
