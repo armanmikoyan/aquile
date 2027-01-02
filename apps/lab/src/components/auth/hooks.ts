@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { NAVIGATION_SETTLED_EVENT, NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
+import { clearSubmissionRetries } from "@/lib/generations/submission-retries";
 import { resetLiveBalance } from "@/lib/billing/balance-store";
 import { loginHref } from "@/lib/auth/utils";
 import {
@@ -25,10 +26,13 @@ let inFlight: AbortController | null = null;
 let signingOut = false;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 let retryIndex = 0;
+let retriesExhausted = false;
+const signOutStorageKey = "aquile:sign-out";
 
 function resetRetries() {
   clearTimeout(retryTimer);
   retryIndex = 0;
+  retriesExhausted = false;
 }
 const listeners = new Set<() => void>();
 
@@ -65,6 +69,14 @@ function watchAuthEvents() {
     checkedAt = Date.now();
     publish(SIGNED_OUT);
   });
+  window.addEventListener("storage", (event) => {
+    if (event.key !== signOutStorageKey || !event.newValue || signingOut) return;
+
+    clearSubmissionRetries();
+    window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+    reloadPage();
+  });
+
   window.addEventListener("online", () => {
     if (listeners.size > 0 && checkedAt === null) void refreshSession();
   });
@@ -79,7 +91,7 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
-    if (!listeners.size) resetRetries();
+    if (!listeners.size) clearTimeout(retryTimer);
   };
 }
 
@@ -103,11 +115,12 @@ async function fetchSession(signal: AbortSignal): Promise<SessionState | null> {
 }
 
 async function refreshSession() {
-  if (inFlight || signingOut) return;
+  if (inFlight || signingOut || retriesExhausted) return;
   clearTimeout(retryTimer);
   const check = new AbortController();
   inFlight = check;
-  const next = await fetchSession(check.signal);
+  const deadline = AbortSignal.timeout(45_000);
+  const next = await fetchSession(AbortSignal.any([check.signal, deadline]));
   if (check.signal.aborted) return;
   inFlight = null;
 
@@ -116,18 +129,28 @@ async function refreshSession() {
     // Keep a known account through outages. With no account, keep actions
     // gated until a retry can tell a guest from an authenticated visitor.
     const delay = SESSION_RETRY_DELAYS[retryIndex];
-    if (!session.user) publish({ ...LOADING, unavailable: true, exhausted: delay === undefined });
+    retriesExhausted = delay === undefined;
+    if (!session.user) {
+      publish({ ...LOADING, unavailable: true, exhausted: retriesExhausted });
+    }
+
     if (delay === undefined) return;
+
+    // Count failures even if the last subscriber unmounted during the request.
+    retryIndex++;
     if (listeners.size && !document.hidden && navigator.onLine !== false) {
       retryTimer = setTimeout(() => {
         if (!document.hidden) void refreshSession();
       }, delay);
-      retryIndex++;
     }
     return;
   }
 
   resetRetries();
+  if (next.user && session.user?.id !== next.user.id) {
+    clearSubmissionRetries(next.user.id);
+  }
+
   // Another tab changed accounts. Discard mounted data and the Next route
   // cache before rendering the new identity against the old account's data.
   if (session.user && session.user.id !== next.user?.id) {
@@ -140,6 +163,27 @@ async function refreshSession() {
   checkedAt = Date.now();
   publish(next);
   if (becameAuthenticated) reloadPage();
+}
+
+/** Resume a suspended request only after a fresh check confirms its original owner. */
+export function onSessionVerified(ownerId: string, resume: () => void) {
+  function verified() {
+    if (session.loading || session.user?.id !== ownerId) return;
+    listeners.delete(verified);
+    resume();
+  }
+
+  listeners.add(verified);
+  void refreshSession();
+  return () => listeners.delete(verified);
+}
+
+export function retrySession() {
+  if (signingOut || inFlight) return;
+
+  resetRetries();
+  if (!session.user) publish(LOADING);
+  void refreshSession();
 }
 
 function isFresh() {
@@ -162,7 +206,7 @@ export function useSessionUser(): SessionState {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   useEffect(() => {
-    if (!isFresh()) void refreshSession();
+    if (!isFresh() && !retriesExhausted) void refreshSession();
   }, []);
 
   return state;
@@ -191,6 +235,13 @@ export function useSignOut() {
       settleNavigation();
       window.dispatchEvent(new Event(SIGN_OUT_FAILED_EVENT));
       return;
+    }
+
+    clearSubmissionRetries();
+    try {
+      localStorage.setItem(signOutStorageKey, crypto.randomUUID());
+    } catch {
+      // Restricted storage falls back to the visibility check.
     }
 
     window.dispatchEvent(new Event(SIGNED_OUT_EVENT));

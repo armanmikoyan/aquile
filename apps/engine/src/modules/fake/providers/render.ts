@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { createHash } from "node:crypto";
 import type { ProviderJob } from "@/modules/generations";
 import type { AspectRatio, OutputFile } from "@/modules/media";
 import { FAKE_MEDIA } from "./constants";
@@ -80,24 +80,23 @@ export function videoDurationMs(durationSeconds: number | null): number {
   return seconds * 1000;
 }
 
-function randomChannel() {
-  return randomInt(FAKE_MEDIA.colorMin, FAKE_MEDIA.colorMax + 1);
-}
+/** A retried task must render the same placeholder even on a different worker. */
+function jobGradient(generationId: string): Gradient {
+  const seed = createHash("sha256").update(generationId).digest();
+  const { colorMin, colorMax } = FAKE_MEDIA;
+  const range = colorMax - colorMin + 1;
 
-export function randomColor(): Rgb {
-  return [randomChannel(), randomChannel(), randomChannel()];
-}
+  function channel(index: number) {
+    return colorMin + (seed[index] % range);
+  }
 
-function colorDistance(a: Rgb, b: Rgb): number {
-  return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
-}
+  const from: Rgb = [channel(0), channel(1), channel(2)];
+  const to: Rgb = [channel(3), channel(4), channel(5)];
+  const distance = from.reduce((sum, value, index) => sum + Math.abs(value - to[index]), 0);
 
-export function randomGradient(): Gradient {
-  const from = randomColor();
-  let to = randomColor();
-
-  for (let attempt = 0; attempt < 8 && colorDistance(from, to) < FAKE_MEDIA.colorMinDistance; attempt += 1) {
-    to = randomColor();
+  if (distance < FAKE_MEDIA.colorMinDistance) {
+    const contrast = from[0] + from[1] + from[2] > (3 * (colorMin + colorMax)) / 2 ? colorMin : colorMax;
+    return [from, [contrast, contrast, contrast]];
   }
 
   return [from, to];
@@ -107,7 +106,7 @@ function storedAspect(aspectRatio: string): AspectRatio | null {
   return STORED_ASPECT_RATIOS.has(aspectRatio) ? (aspectRatio as AspectRatio) : null;
 }
 
-/** Render what the job asked for: a random gradient image, or a random gradient still clip. */
+/** Render what the job asked for: a repeatable gradient image or still clip. */
 export async function renderFakeOutput(job: ProviderJob): Promise<OutputFile> {
   const { mode, resolution, aspectRatio, durationSeconds } = job.settings;
   if (mode === "audio") {
@@ -135,7 +134,7 @@ export async function renderFakeOutput(job: ProviderJob): Promise<OutputFile> {
       aspectRatio: null,
     };
   }
-  const colors = randomGradient();
+  const colors = jobGradient(job.generationId);
   const aspect = storedAspect(aspectRatio);
 
   if (mode === "video") {

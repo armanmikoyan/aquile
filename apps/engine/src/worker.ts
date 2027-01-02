@@ -1,5 +1,8 @@
+import { setTimeout as sleep } from "node:timers/promises";
+import { billing } from "@/modules/billing";
+import { startQueue, stopQueue } from "@/infra/queue";
 import { connectInfra, disconnectInfra } from "@/infra";
-import { claimSchedule } from "@/infra/database/schedule";
+import { claimSchedule, heartbeat } from "@/infra/database/schedule";
 import { config } from "@/infra/config";
 import { logger } from "@/infra/logger";
 import { catalog } from "@/modules/catalog";
@@ -29,15 +32,34 @@ function startCatalogSync(signal: AbortSignal): void {
 }
 
 // A production startup error is preferable to charging for placeholder media.
-const provider =
-  config.isProduction() || process.env.GENERATION_PROVIDER === "runware" ? runwareProvider : fake.provider;
+const provider = config.generationProvider() === "runware" ? runwareProvider : fake.provider;
+
+const generationSlots = config.generationConcurrency();
+
+function repeat(name: string, intervalMs: number, task: (signal: AbortSignal) => Promise<void>): WorkerJob {
+  return {
+    name,
+    async start(signal) {
+      while (!signal.aborted) {
+        try {
+          await task(signal);
+        } catch (error) {
+          logger.error({ err: error, name }, "Worker maintenance failed");
+        }
+        await sleep(intervalMs, undefined, { signal }).catch(() => undefined);
+      }
+    },
+  };
+}
 
 const jobs: WorkerJob[] = [
+  repeat("heartbeat", 15000, () => heartbeat(config.deployment())),
+  repeat("checkout-recovery", 60000, billing.recoverCheckouts),
   { name: "upload-sweeper", start: media.runUploadSweeper },
-  { name: "catalog-sync", start: startCatalogSync },
+  ...(config.isProduction() ? [{ name: "catalog-sync", start: startCatalogSync }] : []),
   {
     name: "generations",
-    start: (signal) => generations.runWorker(signal, provider),
+    start: (signal) => generations.runWorker(signal, provider, generationSlots),
   },
 ];
 
@@ -45,6 +67,7 @@ async function startWorker(): Promise<void> {
   if (provider === runwareProvider) config.runwareApiKey();
   logger.info("Worker process starting");
   await connectInfra();
+  await startQueue(true);
 
   const controller = new AbortController();
   const shutdown = (signal: NodeJS.Signals) => {
@@ -61,6 +84,7 @@ async function startWorker(): Promise<void> {
     await Promise.all(jobs.map((job) => job.start(controller.signal)));
   } finally {
     controller.abort();
+    await stopQueue();
     await disconnectInfra();
     logger.info("Worker process stopped");
   }

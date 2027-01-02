@@ -39,7 +39,8 @@ describe("catalog availability", () => {
     const [sql, params] = query.mock.lastCall!;
 
     expect(sql).toContain("provider_available = excluded.provider_available");
-    expect(sql).not.toMatch(/\bactive\s*=/);
+    const update = sql.split("do update set")[1]!;
+    expect(update).not.toMatch(/\b(active|name|slug|summary|sort_order|price|cost)\s*=/);
     expect(sql).toContain("size_presets = excluded.size_presets");
     expect(query).toHaveBeenCalledOnce();
     expect(params).toContain("another");

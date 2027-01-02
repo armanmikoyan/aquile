@@ -8,7 +8,7 @@ import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { GENERATION_MODES, GENERATIONS_PAGE_SIZE } from "./constants";
 
 export function historyPath(mode: GenerationMode, cursor?: string | null) {
-  const params = new URLSearchParams({ status: "succeeded", mode, limit: String(GENERATIONS_PAGE_SIZE) });
+  const params = new URLSearchParams({ status: "completed", mode, limit: String(GENERATIONS_PAGE_SIZE) });
   if (cursor) params.set("cursor", cursor);
   return `${ENGINE_PATHS.generations}?${params}`;
 }

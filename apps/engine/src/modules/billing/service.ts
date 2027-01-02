@@ -233,34 +233,40 @@ export async function cancelIfUnfunded(userId: string, generationId: string): Pr
  * while the balance is checked, so concurrent holds cannot overspend; holding
  * the same generation again is a no-op. A free generation holds nothing.
  */
-export async function reserve(request: ReserveRequest): Promise<void> {
+export async function reserve(request: ReserveRequest, existing?: Transaction): Promise<void> {
   if (request.amountMicros <= 0) return;
 
-  await transaction(async (tx) => {
-    await repository.lockUser(tx, request.userId);
+  if (existing) {
+    return reserveInTransaction(request, existing);
+  }
 
-    const key = reserveKey(request.generationId);
+  await transaction((tx) => reserveInTransaction(request, tx));
+}
 
-    if (await repository.findByKey(key, tx)) return;
-    if (await repository.reservationCancelled(tx, request.generationId)) {
-      throw conflict("This generation was not funded. Submit it again.");
-    }
+async function reserveInTransaction(request: ReserveRequest, tx: Transaction) {
+  await repository.lockUser(tx, request.userId);
 
-    const balance = await repository.getBalance(request.userId, tx);
+  const key = reserveKey(request.generationId);
 
-    if (balance.availableMicros < request.amountMicros) throw paymentRequired(BILLING_ERRORS.insufficientFunds);
+  if (await repository.findByKey(key, tx)) return;
+  if (await repository.reservationCancelled(tx, request.generationId)) {
+    throw conflict("This generation was not funded. Submit it again.");
+  }
 
-    await repository.insertEntry(
-      {
-        userId: request.userId,
-        generationId: request.generationId,
-        type: "reserve",
-        amountMicros: request.amountMicros,
-        idempotencyKey: key,
-      },
-      tx,
-    );
-  });
+  const balance = await repository.getBalance(request.userId, tx);
+
+  if (balance.availableMicros < request.amountMicros) throw paymentRequired(BILLING_ERRORS.insufficientFunds);
+
+  await repository.insertEntry(
+    {
+      userId: request.userId,
+      generationId: request.generationId,
+      type: "reserve",
+      amountMicros: request.amountMicros,
+      idempotencyKey: key,
+    },
+    tx,
+  );
 }
 
 /** End a generation's hold once, for its exact amount; a second settlement of either kind is a no-op. */
@@ -289,4 +295,28 @@ export async function capture(generationId: string, tx?: Transaction): Promise<v
 /** Return a failed generation's hold to the available balance. */
 export async function release(generationId: string, tx?: Transaction): Promise<void> {
   await settle(generationId, "release", tx);
+}
+
+/** Recover a missed webhook using the same locked settlement as a browser confirmation. */
+export async function recoverCheckouts(signal: AbortSignal) {
+  const pending = await repository.claimPendingCheckouts();
+
+  for (const checkout of pending) {
+    if (signal.aborted) return;
+
+    const { transactionId, userId, amountCents } = checkout;
+    try {
+      const payment = await paddle.completedCheckout(transactionId);
+      if (!payment) continue;
+
+      if (payment.userId !== userId || payment.amountCents !== amountCents) {
+        logger.error({ transactionId }, "Checkout terms mismatch");
+        continue;
+      }
+
+      await transaction((tx) => reconcilePayment(payment, tx));
+    } catch (error) {
+      logger.warn({ err: error, transactionId }, "Checkout recovery will retry");
+    }
+  }
 }

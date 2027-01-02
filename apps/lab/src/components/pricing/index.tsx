@@ -11,12 +11,7 @@ import { PricingTopUps } from "./pricing-top-ups";
 
 import type { PricingModelsProps, TopUpPack } from "./types";
 
-export function Pricing({
-  topUpPacks,
-  models,
-  paddleClientToken,
-  paddleEnvironment,
-}: PricingModelsProps & { topUpPacks?: TopUpPack[] }) {
+export function Pricing({ topUpPacks, models }: PricingModelsProps & { topUpPacks?: TopUpPack[] }) {
   return (
     <PageShell>
       <section className="flex flex-col justify-between gap-4 sm:gap-5 lg:flex-row lg:items-end">
@@ -40,12 +35,7 @@ export function Pricing({
       </section>
 
       <section id="top-ups" className="@container/packs mt-6 sm:mt-8 lg:mt-12 scroll-mt-20">
-        <PricingTopUps
-          packs={topUpPacks}
-          models={models}
-          paddleClientToken={paddleClientToken}
-          paddleEnvironment={paddleEnvironment}
-        />
+        <PricingTopUps packs={topUpPacks} models={models} />
       </section>
 
       <div id="model-rates" className="mt-6 sm:mt-8 lg:mt-12 scroll-mt-20">

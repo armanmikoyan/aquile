@@ -1,3 +1,4 @@
+import type { EngineErrorResponse } from "@aquile/contracts/errors";
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { logger } from "@/infra/logger";
 import { notFound as notFoundError } from "@/shared/utils";
@@ -17,5 +18,9 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, nex
 
   if (status >= 500) logger.error({ err: error, status }, "Request failed");
 
-  response.status(status).json({ error: { message: messageOf(error, status), status } });
+  const body: EngineErrorResponse = {
+    error: { message: messageOf(error, status), status },
+  };
+
+  response.status(status).json(body);
 };

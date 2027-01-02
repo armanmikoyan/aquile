@@ -1,3 +1,4 @@
+import { inspectMedia } from "./inspect";
 import type { Transaction } from "@/infra/database/types";
 import { randomUUID } from "node:crypto";
 import { logger } from "@/infra/logger";
@@ -159,7 +160,11 @@ export async function completeUpload(ownerUserId: string, assetId: string): Prom
     throw unprocessable(MEDIA_ERRORS.mismatch);
   }
 
-  const ready = await repository.markCompleted(asset.id, stored.contentLength);
+  const object = await storage.getObject(objectLocation(asset), stored.contentLength);
+  if (!object || object.body.length !== stored.contentLength) throw conflict(MEDIA_ERRORS.notUploaded);
+
+  const metadata = await inspectMedia(object.body, asset.contentType);
+  const ready = await repository.markCompleted(asset.id, stored.contentLength, metadata);
   if (!ready) throw notFound(MEDIA_ERRORS.notFound);
   return signedView(ready);
 }
@@ -209,6 +214,7 @@ export async function registerOutput(ownerUserId: string, file: OutputFile): Pro
 
   if (!type) throw unsupportedMediaType(MEDIA_ERRORS.unsupportedType);
 
+  const metadata = await inspectMedia(file.body, type.contentType);
   const id = randomUUID();
   const key = storageKey(ownerUserId, id, type.extension);
 
@@ -220,9 +226,9 @@ export async function registerOutput(ownerUserId: string, file: OutputFile): Pro
     contentType: type.contentType,
     sizeBytes: file.body.length,
     storageKey: key,
-    width: file.width ?? null,
-    height: file.height ?? null,
-    durationMs: file.durationMs ?? null,
+    width: metadata.width ?? file.width ?? null,
+    height: metadata.height ?? file.height ?? null,
+    durationMs: metadata.durationMs ?? file.durationMs ?? null,
     aspectRatio: file.aspectRatio ?? null,
   });
   await storage.putObject({ bucket: bucketFor({ ownerUserId }), key, body: file.body, contentType: type.contentType });

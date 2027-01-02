@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProviderJob } from "@/modules/generations";
-import { fakeProvider } from "./index";
+import { createFakeTransport, fakeProvider } from "./index";
 import { FAKE_PROVIDER } from "./constants";
 
 vi.mock("node:timers/promises", () => ({
@@ -37,7 +37,26 @@ describe("fake provider", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     vi.clearAllMocks();
+  });
+
+  it("simulates submission, polls and download without a key or network access", async () => {
+    const network = vi.fn().mockRejectedValue(new Error("Unexpected provider traffic"));
+    vi.stubGlobal("fetch", network);
+    vi.stubEnv("RUNWARE_API_KEY", undefined);
+    const result = await run();
+    expect(result.ok).toBe(true);
+    expect(network).not.toHaveBeenCalled();
+  });
+
+  it("returns identical image bytes when a completed task is retrieved again", async () => {
+    const first = await run();
+    const resumed = await run({ resumeTask: true });
+
+    if (!first.ok || !resumed.ok) throw new Error("Expected both downloads to succeed");
+    expect(first.output.body.equals(resumed.output.body)).toBe(true);
   });
 
   it("renders a real PNG sized from the job", async () => {
@@ -50,6 +69,21 @@ describe("fake provider", () => {
     expect(result.output.body.readUInt32BE(16)).toBe(1024);
     expect(result.output.body.readUInt32BE(20)).toBe(1024);
     expect(result.output).toMatchObject({ width: 1024, height: 1024, durationMs: null });
+  });
+
+  it("reports the fallback clip dimensions instead of the requested preset", async () => {
+    videoMock.renderGradientVideo.mockResolvedValueOnce({
+      body: Buffer.from("fallback"),
+      width: 160,
+      height: 90,
+      durationMs: 1000,
+    });
+    const settings = { ...job.settings, mode: "video", resolution: "480p", aspectRatio: "16:9", durationSeconds: 5 };
+
+    expect(await run({ settings })).toMatchObject({
+      ok: true,
+      output: { width: 160, height: 90, durationMs: 1000 },
+    });
   });
 
   it("renders a gradient MP4 for a video job", async () => {
@@ -101,6 +135,21 @@ describe("fake provider", () => {
     expect(onSubmitting).toHaveBeenCalledTimes(1);
   });
 
+  it.each(["timeout", "rate-limit", "retry", "lost-response", "expired-url"])(
+    "recovers %s without a second submission",
+    async (marker) => {
+      const onSubmitting = vi.fn();
+      const prompt = "first shot [" + marker + "]";
+      expect(await run({ prompt, onSubmitting })).toMatchObject({ ok: false, retryable: true });
+      expect((await run({ prompt, onSubmitting, resumeTask: true })).ok).toBe(true);
+      expect(onSubmitting).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each(["unauthorized", "invalid-output"])("rejects %s instead of publishing an asset", async (marker) => {
+    expect(await run({ prompt: "scene [" + marker + "]" })).toMatchObject({ ok: false, retryable: false });
+  });
+
   it("takes a moment, like a real render", async () => {
     let settled = false;
     const pending = fakeProvider.run(job).finally(() => {
@@ -113,4 +162,34 @@ describe("fake provider", () => {
     expect(settled).toBe(true);
     await pending;
   });
+});
+
+it.each([
+  ["Bearer wrong", "application/json", "[]", 401],
+  ["Bearer local", "text/plain", "[]", 415],
+  ["Bearer local", "application/json", "{", 400],
+  ["Bearer local", "application/json", "null", 400],
+  ["Bearer local", "application/json", "[]", 400],
+])("rejects invalid local requests with status %s %s %s %i", async (authorization, type, body, status) => {
+  const send = createFakeTransport(job);
+  const response = await send("https://api.runware.ai/v1", {
+    method: "POST",
+    headers: { authorization, "content-type": type },
+    body,
+  });
+
+  expect(response.status).toBe(status);
+  expect(await response.json()).toMatchObject({ errors: [{ taskUUID: job.generationId }] });
+});
+
+it("resumes an already completed task immediately after a worker restart", async () => {
+  const submittedAt = new Date(Date.now() - 60000).toISOString();
+  const send = createFakeTransport({ ...job, resumeTask: true, submittedAt });
+  const response = await send("https://api.runware.ai/v1", {
+    method: "POST",
+    headers: { authorization: "Bearer local", "content-type": "application/json" },
+    body: JSON.stringify([{ taskUUID: job.generationId, taskType: "getResponse" }]),
+  });
+
+  expect(await response.json()).toMatchObject({ data: [{ status: "success", taskUUID: job.generationId }] });
 });

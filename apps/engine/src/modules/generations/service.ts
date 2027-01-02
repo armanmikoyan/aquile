@@ -1,3 +1,5 @@
+import { config } from "@/infra/config";
+import { consumeGenerations, enqueueGeneration, queueEnvironment } from "@/infra/queue";
 import { claimSchedule } from "@/infra/database/schedule";
 import { transaction } from "@/infra/database";
 import { createHash, randomUUID } from "node:crypto";
@@ -90,9 +92,9 @@ async function admit(generation: Generation): Promise<Generation> {
 /** Active jobs never consume slots in the completed history cursor. */
 export async function getHistory(userId: string, mode: string, limit: number) {
   const rows = await repository.historyForUser(userId, mode, limit + 1);
-  const active = rows.filter((row) => row.status !== "succeeded");
+  const active = rows.filter((row) => row.status === "queued" || row.status === "running");
   const page = toPage(
-    rows.filter((row) => row.status === "succeeded"),
+    rows.filter((row) => row.status === "succeeded" || row.status === "failed"),
     limit,
   );
   return { generations: await toViews([...active, ...page.items]), nextCursor: page.nextCursor };
@@ -146,23 +148,44 @@ export async function createGeneration(
     throw conflict(GENERATION_ERRORS.priceChanged);
   }
 
-  const created =
-    (await repository.insert({
-      id: randomUUID(),
-      userId,
-      idempotencyKey,
-      requestHash,
-      kind: request.kind,
-      prompt: request.prompt,
-      modelId: quote.modelId,
-      settings: request.settings,
-      inputs: request.inputs,
-      quote,
-    })) ?? (await repository.findByIdempotencyKey(userId, idempotencyKey));
+  const created = await transaction(async (tx) => {
+    const inserted = await repository.insert(
+      {
+        id: randomUUID(),
+        userId,
+        idempotencyKey,
+        requestHash,
+        kind: request.kind,
+        prompt: request.prompt,
+        modelId: quote.modelId,
+        settings: request.settings,
+        inputs: request.inputs,
+        quote,
+      },
+      tx,
+    );
 
-  if (!created) throw conflict(GENERATION_ERRORS.retry);
+    if (!inserted) return null;
 
-  return replay(created);
+    await billing.reserve({ userId, generationId: inserted.id, amountMicros: quote.totalMicros }, tx);
+    const due = await repository.markDue(inserted.id, tx);
+    if (!due) throw conflict(GENERATION_ERRORS.retry);
+
+    if (config.queueDriver() === "pg-boss") {
+      await repository.assignQueue(tx, due.id, queueEnvironment());
+      await enqueueGeneration(tx, due.id, due.settings.mode);
+    }
+
+    return due;
+  });
+
+  if (created) return toView(created);
+
+  // A concurrent submission may have committed while this transaction waited.
+  const duplicate = await repository.findByIdempotencyKey(userId, idempotencyKey);
+  if (!duplicate) throw conflict(GENERATION_ERRORS.retry);
+
+  return replay(duplicate);
 }
 
 export async function listGenerations(userId: string, query: GenerationListQuery) {
@@ -237,6 +260,7 @@ export async function recoverInterruptedJobs(): Promise<void> {
     try {
       if (job.status === "succeeded" || job.status === "failed") {
         await settle(job, job.status);
+        await repository.acknowledge(job.id);
       } else if (job.status === "queued" && !job.runAfter) {
         if (job.quote.totalMicros > 0 && (await billing.cancelIfUnfunded(job.userId, job.id))) {
           await repository.removeUnpaid(job.id);
@@ -263,7 +287,16 @@ async function finish(job: Generation, outcome: Parameters<typeof repository.fin
 }
 
 async function succeed(job: Generation, output: OutputFile): Promise<void> {
-  const asset = await media.registerOutput(job.userId, output);
+  let asset: AssetView;
+  try {
+    asset = await media.registerOutput(job.userId, output);
+  } catch (error) {
+    // A corrupt file is terminal. Storage outages still use lease recovery.
+    if (!isRecord(error) || (error.status !== 422 && error.status !== 415)) throw error;
+    await fail(job, "invalid_output");
+    return;
+  }
+
   const done = await finish(job, {
     status: "succeeded",
     failureCode: null,
@@ -305,6 +338,7 @@ async function prepareJob(generation: Generation): Promise<PreparedJob> {
         ...toProviderJob(generation, model.providerModelKey, roles),
         presets: model.presets,
         resumeTask: true,
+        ...(generation.submittedAt ? { submittedAt: generation.submittedAt } : {}),
       },
     };
   }
@@ -385,7 +419,16 @@ async function processClaimedJob(provider: GenerationProvider, job: Generation) 
     if (result.ok) {
       await succeed(job, result.output);
     } else if (result.retryable && job.attempts < QUEUE.maxAttempts) {
-      await repository.requeue(job.id, job.attempts, retryDelaySeconds(job.attempts));
+      const delay = retryDelaySeconds(job.attempts);
+      if (config.queueDriver() === "pg-boss") {
+        await transaction(async (tx) => {
+          if (await repository.requeue(job.id, job.attempts, delay, result.code, tx)) {
+            await enqueueGeneration(tx, job.id, job.settings.mode, delay);
+          }
+        });
+      } else {
+        await repository.requeue(job.id, job.attempts, delay, result.code);
+      }
     } else {
       await fail(job, result.code);
     }
@@ -441,10 +484,24 @@ async function runQueue(signal: AbortSignal, provider: GenerationProvider, slots
 }
 
 /** Reconcile independently so long-running renders cannot delay refunds. */
-export async function runWorker(signal: AbortSignal, provider: GenerationProvider): Promise<void> {
+export async function runWorker(signal: AbortSignal, provider: GenerationProvider, slots: number): Promise<void> {
   logger.info({ provider: provider.name, idleDelayMs: QUEUE.idleDelayMs }, "Generation worker loop running");
-  const slots = Number(process.env.GENERATION_CONCURRENCY ?? 3);
-  if (!Number.isInteger(slots) || slots < 1 || slots > 32)
-    throw new Error("GENERATION_CONCURRENCY must be between 1 and 32");
+
+  if (config.queueDriver() === "pg-boss") {
+    const dispatch = consumeGenerations(signal, slots, async (id, dead) => {
+      const job = await repository.claimDispatched(id, queueEnvironment(), QUEUE.leaseSeconds);
+      if (!job) return;
+
+      if (dead) {
+        await fail(job, FAILURE_CODES.attemptsExhausted);
+        return;
+      }
+
+      await processClaimedJob(provider, job);
+    });
+    await Promise.all([dispatch, runRecovery(signal)]);
+    return;
+  }
+
   await Promise.all([runQueue(signal, provider, slots), runRecovery(signal)]);
 }

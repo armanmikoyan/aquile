@@ -109,7 +109,7 @@ describe("getGenerations", () => {
       nextCursor: "next-id",
       total: 5,
     });
-    expect(engineSendMock).toHaveBeenCalledWith("/api/v1/generations?status=succeeded&mode=video&limit=20", {});
+    expect(engineSendMock).toHaveBeenCalledWith("/api/v1/generations?status=completed&mode=video&limit=20", {});
   });
 
   it("passes the cursor and read failure through", async () => {
@@ -121,7 +121,7 @@ describe("getGenerations", () => {
       message: "Sign in.",
     });
     expect(engineSendMock).toHaveBeenCalledWith(
-      "/api/v1/generations?status=succeeded&mode=image&limit=20&cursor=next-id",
+      "/api/v1/generations?status=completed&mode=image&limit=20&cursor=next-id",
       {},
     );
   });

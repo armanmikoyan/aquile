@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { refreshSession } from "./index";
+import { refreshSession, verifyAccessToken } from "./index";
 
 vi.mock("@/infra/config", () => ({
   config: { supabaseUrl: () => "https://auth.invalid", supabaseKey: () => "test-key" },
@@ -31,3 +31,14 @@ it("keeps simultaneous refreshes for different users isolated in the Supabase SD
   ]);
   expect(transport).toHaveBeenCalledTimes(2);
 });
+
+it.each(["invalid", "YWJj.YWJj.YWJj", "bnVsbA.bnVsbA.YWJj"])(
+  "treats a malformed access cookie as a rejected token (%s)",
+  async (token) => {
+    const network = vi.fn();
+    vi.stubGlobal("fetch", network);
+
+    await expect(verifyAccessToken(token)).resolves.toBeNull();
+    expect(network).not.toHaveBeenCalled();
+  },
+);

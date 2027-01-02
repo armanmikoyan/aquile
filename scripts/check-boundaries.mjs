@@ -49,9 +49,23 @@ function inspect(file, specifier, typesOnly) {
     if (forbidden[from]?.includes(to)) fail(`${from} cannot depend on ${to}`);
   }
 
-  if (root === "apps/engine" && file.startsWith(root + "/src/modules/") && dest.startsWith(root + "/src/modules/")) {
-    const [, , , , moduleName, internal] = dest.split("/");
-    if (moduleName !== file.split("/")[4] && internal && internal !== "index") fail("use the module public interface");
+  if (root === "apps/engine") {
+    const source = path.relative(root + "/src", file);
+    const destination = path.relative(root + "/src", dest).replace(/\.[jt]s$/, "");
+    const [layer, moduleName, ...parts] = destination.split("/");
+    const isTest = source.endsWith(".test.ts");
+
+    if (layer === "modules" && !source.startsWith(`modules/${moduleName}/`)) {
+      const entry = parts.join("/");
+      const isRouter = source === "app.ts" && entry === "router";
+      const isDatabaseTest = source === "infra/database/postgres.test.ts";
+
+      if (source.startsWith("infra/") && !isTest) {
+        fail("infrastructure cannot depend on business modules");
+      } else if (entry && entry !== "index" && !isRouter && !isDatabaseTest) {
+        fail("use the module public interface");
+      }
+    }
   }
   if (typesOnly) return;
   const base = dest.replace(/\.js$/, "");

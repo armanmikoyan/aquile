@@ -17,12 +17,14 @@ const repositoryMock = vi.hoisted(() => ({
 const storageMock = vi.hoisted(() => ({
   putObject: vi.fn(),
   headObject: vi.fn(),
+  getObject: vi.fn(async () => ({ body: new Uint8Array(4096) })),
   deleteObject: vi.fn(),
   presignPutObject: vi.fn(),
   presignGetObject: vi.fn(),
   publicObjectUrl: vi.fn(),
 }));
 
+vi.mock("./inspect", () => ({ inspectMedia: async () => ({}) }));
 vi.mock("./repository", () => repositoryMock);
 vi.mock("@/infra/storage", () => storageMock);
 vi.mock("@/infra/logger", () => ({ logger: { warn: vi.fn() } }));
@@ -93,7 +95,7 @@ describe("media service", () => {
       const [{ bucket, key, body: stored, contentType }] = storageMock.putObject.mock.calls[0];
 
       expect([bucket, stored, contentType]).toEqual(["media", body, "image/png"]);
-      expect(key).toMatch(new RegExp(`^${OWNER}/[0-9a-f-]{36}\\.png$`));
+      expect(key).toMatch(new RegExp(`^development/${OWNER}/[0-9a-f-]{36}\\.png$`));
       expect(repositoryMock.insert).toHaveBeenCalledWith(
         expect.objectContaining({ ownerUserId: OWNER, sizeBytes: body.length, storageKey: key }),
       );
@@ -119,7 +121,7 @@ describe("media service", () => {
         contentLength: 2048,
         expiresIn: 900,
       });
-      expect(key).toMatch(new RegExp(`^${OWNER}/[0-9a-f-]{36}\\.png$`));
+      expect(key).toMatch(new RegExp(`^development/${OWNER}/[0-9a-f-]{36}\\.png$`));
       expect(repositoryMock.insert).toHaveBeenCalledWith(
         expect.objectContaining({ ownerUserId: OWNER, kind: "image", storageKey: key }),
       );
@@ -162,7 +164,7 @@ describe("media service", () => {
       const asset = await service.completeUpload(OWNER, ASSET_ID);
 
       expect(storageMock.headObject).toHaveBeenCalledWith({ bucket: "media", key: pending.storageKey });
-      expect(repositoryMock.markCompleted).toHaveBeenCalledWith(ASSET_ID, 4096);
+      expect(repositoryMock.markCompleted).toHaveBeenCalledWith(ASSET_ID, 4096, {});
       expect(storageMock.presignGetObject).toHaveBeenCalledWith({
         bucket: "media",
         key: pending.storageKey,

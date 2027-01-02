@@ -7,16 +7,18 @@ it in development. Stage 12 is follow-up work.
 
 Use two environments only. Share one R2 bucket across both for now.
 
-- [ ] Verify that development and production use separate Supabase projects
-      for authentication, data, balances and queues. Reject mismatched
-      configuration at startup before workers claim jobs.
+- [ ] Move development off the temporarily shared Supabase project before launch
+      for authentication, data, balances and queues.
+- [x] Reject mismatched Auth and database project references before startup.
+      Allow matching hosted endpoints in development without an extra setting.
+- [x] Prefix new private media by deployment and scope background deletions.
 - [ ] Map static and private media storage to the shared bucket. Scope new
       object keys by environment and purpose. Inventory existing keys before
       changing paths so existing URLs and references keep working.
 - [ ] Keep the bucket private. Serve only public static paths through a
       filtered CDN route. Verify private media requires authorized access
       and development cleanup cannot delete production objects.
-- [ ] Select generation through one shared provider interface at worker startup.
+- [x] Select generation through one shared provider interface at worker startup.
       Use the fake in development and Runware in production. Remove the local
       paid override and reject conflicting configuration before claiming jobs.
 - [ ] Use Paddle sandbox in development and live Paddle in production. Verify
@@ -25,10 +27,13 @@ Use two environments only. Share one R2 bucket across both for now.
 
 ### Match the Runware API in development
 
-- [ ] Extend the existing fake at the network boundary. Use the production
+- [x] Extend the existing fake at the network boundary. Use the production
       request builder, response parser, polling, retries and download code.
       Reject unexpected requests locally. Prove fake mode works without a
       provider key and cannot send generation requests to Runware.
+- [x] Check local authorization, JSON content type, task type and request
+      shape. Reproduce image bytes for the same generation and report the
+      actual local output dimensions and duration.
 - [ ] Build versioned fixtures from documented examples and sanitized Runware
       exchanges for each supported task. Validate HTTP methods, paths, headers,
       task IDs, inputs and settings. Reject invalid requests as Runware does.
@@ -46,43 +51,57 @@ Use two environments only. Share one R2 bucket across both for now.
 
 ## 2. Clarify module ownership and contracts
 
-- [ ] Extend the existing module boundary checks to new queue and provider
-      code as it moves into independently runnable workers.
+- [x] Enforce public module imports for worker entry points and prevent
+      queue infrastructure from importing business modules.
+- [x] Validate database targets through shared startup for API, workers,
+      catalog sync and seeding. Validate concurrency before starting jobs.
+- [x] Share the HTTP error response type and test Lab handling of Engine errors.
 - [ ] Keep authorization, validation, pricing and financial writes in Engine.
       Route all balance changes through Billing. Keep Lab focused on rendering,
       cookies, user interactions and forwarding requests.
-- [ ] Centralize validated configuration and shared request, response and
-      error contracts. Test compatibility between Lab and Engine.
+- [ ] Centralize remaining configuration and shared request and response
+      contracts. Test compatibility between Lab and Engine.
 
 ## 3. Make sessions reliable
 
-- [ ] Centralize refresh for missing, expired and rejected access tokens.
-      Coordinate simultaneous requests and handle rotated refresh tokens.
-- [ ] Add deadlines for refresh and other writes. Test that existing retry
-      limits hold across remounts and invalid tokens cannot cause redirect loops.
+- [x] Treat malformed access-token JSON as rejected credentials before
+      calling Supabase. Cover invalid cookies without network access.
+- [x] Share overlapping refreshes for the same token within one Engine
+      process. Keep different accounts isolated and discard settled requests.
+- [x] Bound Lab requests to Engine and Supabase refresh requests. Keep
+      automatic session retries bounded across component remounts.
+- [x] Propagate confirmed sign-out across tabs and clear stored submission
+      keys on explicit sign-out or switching accounts.
+- [ ] Verify rotation across multiple Engine instances, late cookie writes
+      and redirect recovery for missing, expired and rejected access tokens.
 - [ ] Preserve drafts, pending jobs and retry keys during same-account recovery.
-      Synchronize sign-out across tabs and clear private state on account changes.
+      Exercise account changes and draft recovery in two browser tabs.
 
 ## 4. Protect payments and balances
 
-- [ ] Fix checkout after internal navigation. Test direct visits and Help →
-      Pricing in a production build using development credentials.
+- [x] Resolve the checkout token at submission. Verify direct visits and Help →
+      Pricing reach a local Engine stub in a production build.
 - [ ] Persist checkout terms and versioned fees. Prevent duplicate checkouts
       and handle cancellation, expiration and abandoned payments.
-- [ ] Verify signed webhook replay, out-of-order adjustments, partial refunds
-      and chargebacks. Reconcile missing credits even after the browser closes.
-- [ ] Keep an immutable ledger. Test concurrent reservations and exactly one
-      capture or release per job. Verify balances against ledger history.
-- [ ] Fix repeated settlement of finished jobs. Verify ledger entries before
-      clearing existing stuck records and confirm completed jobs can be deleted.
+- [x] Verify locally signed Paddle webhook replay, refund before completion,
+      partial refunds and chargeback reversals against disposable PostgreSQL.
+- [x] Test simultaneous holds, duplicate credits and competing capture and
+      release operations against the ledger in disposable PostgreSQL.
+- [x] Lease and reconcile recorded pending checkouts after browser closure.
+- [ ] Validate the full delivery path in Paddle Sandbox.
+- [ ] Enforce immutable ledger history and verify balances against it.
+- [x] Stop repeated settlement and verify deletion in disposable PostgreSQL.
+- [ ] Verify existing stuck records against the ledger during deployment.
 
 ## 5. Move queue execution to pg-boss
 
 - [ ] Verify Supabase pooler compatibility, schema permissions and transaction
-      integration. Prove a rollback removes the job, generation and hold together.
-- [ ] Keep generation IDs public and queue IDs internal. Enqueue work in the
+      integration on hosted infrastructure.
+- [x] Prove a rollback removes the job, generation and hold together locally.
+- [x] Keep generation IDs public and queue IDs internal. Enqueue work in the
       same transaction that creates the generation and reserves funds.
-- [ ] Configure video, image and audio queues plus recovery, settlement,
+- [x] Add opt-in pg-boss audio, image and video queues with dead-letter handling.
+- [ ] Migrate the remaining scheduled tasks for recovery, settlement,
       payment reconciliation, cleanup and catalog sync jobs.
 - [ ] Set concurrency, retry backoff, expiry, retention and dead-letter handling
       per queue. Test graceful shutdown, restarts and multiple workers.
@@ -93,18 +112,22 @@ Use two environments only. Share one R2 bucket across both for now.
 
 - [ ] Define provider operations for submission, status, results, recovery,
       validation, normalized errors and cancellation where supported.
-- [ ] Record each provider attempt, task ID, timestamps, outcome, error code
-      and actual cost when available. Preserve public generation statuses.
-- [ ] Store every unresolved submission key per user. Test double-clicks,
-      lost responses and retrying A after submitting B.
-- [ ] Align provider, Studio and API limits, including Seedance's 30 versus
-      16 references. Validate prompts, inputs, duration, aspect ratio,
+- [x] Record attempt times, retries, lease expiry and outcomes against the
+      generation ID used as the provider task ID. Resume the fake render clock.
+- [ ] Collect actual provider costs and compare attempts with provider records.
+- [x] Retain unresolved keys per account, tab, mode and payload. Restore
+      older single-key records and handle out-of-order responses.
+- [ ] Verify double-clicks and lost responses end to end across login.
+- [x] Accept 30 references at the API parsing layer while retaining per-model limits.
+- [ ] Verify provider limits and validate prompts, inputs, duration, aspect ratio,
       resolution and price before placing a hold.
 - [ ] Distinguish confirmed rejection from uncertain acceptance. Resume existing
       tasks safely after timeouts or crashes and refresh expired output URLs.
-- [ ] Bound download size and validate decodable output before publication
-      and capture. Test invalid media, storage failures and refunds.
-- [ ] Include failed jobs alongside active jobs after reload. Verify Recreate preserves
+- [x] Bound provider downloads using both declared and streamed size.
+- [x] Decode a sample before publication and release holds on corrupt output.
+- [ ] Verify storage outage recovery and refunds end to end.
+- [x] Include failed jobs in initial Studio history and subsequent pages.
+- [ ] Verify Recreate preserves
       compatible prompts, references, mentions and settings.
 
 ## 7. Harden assets and storage
@@ -122,8 +145,8 @@ Use two environments only. Share one R2 bucket across both for now.
       generation polling. Keep drafts and local controls in Jotai.
 - [ ] Consolidate request deduplication, retries and cache invalidation for
       balances, jobs, assets, favorites, billing history and model availability.
-- [ ] Pause polling on authentication failures and resume for the same user.
-      Keep loading, empty, unavailable and failed states distinct.
+- [x] Pause generation polling on 401 and retry after same-owner verification.
+- [ ] Verify recovery through prolonged outages and real token rotation.
 
 ## 9. Protect catalog and pricing ownership
 
@@ -136,7 +159,8 @@ Use two environments only. Share one R2 bucket across both for now.
 
 - [ ] Connect Sentry and structured logs. Correlate requests, generations,
       queue jobs, provider attempts, settlements and assets. Redact secrets.
-- [ ] Add API readiness checks, independent worker heartbeats and a dashboard
+- [x] Expose API readiness and worker heartbeat checks. Test incident deduplication.
+- [ ] Add a dashboard
       for queue age, failures, latency, connection pools and unpaid credits.
 - [ ] Start with 15-second heartbeats, 30-second job recovery, one-minute
       settlement checks and five-minute payment reconciliation. Tune using
@@ -159,6 +183,8 @@ Use two environments only. Share one R2 bucket across both for now.
 
 ### Automate critical end-to-end journeys
 
+- [x] Run duplicate submission through pg-boss, fake inference, decoding,
+      publication and settlement on disposable PostgreSQL with a storage stub.
 - [ ] Run Playwright against a production build of Lab connected to Engine,
       PostgreSQL and the worker. Use isolated development accounts, Paddle
       sandbox, fake generation and a per-run storage prefix. Clean up test data.
@@ -192,8 +218,9 @@ Use two environments only. Share one R2 bucket across both for now.
 
 ### Deployment and release checks
 
-- [ ] Replace obsolete event assertions with settlement and deletion tests.
-      Gate image publication on Engine, PostgreSQL, queue, migration and Lab tests.
+- [x] Replace obsolete event assertions with settlement and deletion tests.
+      Gate image publication on Engine, PostgreSQL and Lab tests.
+- [ ] Add queue and migration tests to the release gate.
 - [ ] Exercise concurrent submissions, browser closure, outages, worker crashes
       and deployments during generation. Verify job outcomes and ledger balances.
 - [ ] Validate configuration, HTTPS, secure cookies and migrations. Wait for

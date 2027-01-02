@@ -59,7 +59,7 @@ describe("Runware submission and recovery", () => {
     fetchMock
       .mockResolvedValueOnce(Response.json({ data: [{ taskUUID }] }))
       .mockResolvedValueOnce(Response.json({ data: [completed] }))
-      .mockResolvedValueOnce(new Response("image"));
+      .mockResolvedValueOnce(new Response("image", { headers: { "content-type": "image/png" } }));
     const onSubmitting = vi.fn(async () => {
       await Promise.resolve();
       expect(fetchMock).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe("Runware submission and recovery", () => {
       .mockRejectedValueOnce(new TypeError("connection reset"))
       .mockResolvedValueOnce(Response.json({ data: [{ taskUUID, status: "processing" }] }))
       .mockResolvedValueOnce(Response.json({ data: [completed] }))
-      .mockResolvedValueOnce(new Response("image"));
+      .mockResolvedValueOnce(new Response("image", { headers: { "content-type": "image/png" } }));
 
     await expect(provider.run({ ...job, resumeTask, onSubmitting })).resolves.toEqual(retryable);
     await expect(provider.run({ ...job, resumeTask, onSubmitting })).resolves.toMatchObject({ ok: true });
@@ -110,7 +110,9 @@ describe("Runware submission and recovery", () => {
 
   it("resumes directly after a worker restart without rebuilding the model request", async () => {
     const onSubmitting = vi.fn<() => Promise<void>>();
-    fetchMock.mockResolvedValueOnce(Response.json({ data: [completed] })).mockResolvedValueOnce(new Response("image"));
+    fetchMock
+      .mockResolvedValueOnce(Response.json({ data: [completed] }))
+      .mockResolvedValueOnce(new Response("image", { headers: { "content-type": "image/png" } }));
 
     await expect(provider.run({ ...job, resumeTask: true, prompt: null, onSubmitting })).resolves.toMatchObject({
       ok: true,
@@ -144,7 +146,7 @@ describe("Runware submission and recovery", () => {
       .mockResolvedValueOnce(Response.json({ data: [completed] }))
       .mockResolvedValueOnce(new Response(null, { status }))
       .mockResolvedValueOnce(Response.json({ data: [refreshed] }))
-      .mockResolvedValueOnce(new Response("image"));
+      .mockResolvedValueOnce(new Response("image", { headers: { "content-type": "image/png" } }));
 
     await expect(provider.run(job)).resolves.toEqual(retryable);
     await expect(provider.run({ ...job, resumeTask: true })).resolves.toMatchObject({ ok: true });

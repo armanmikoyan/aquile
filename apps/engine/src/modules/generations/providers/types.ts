@@ -13,6 +13,7 @@ export interface ProviderJob {
   generationId: string;
   /** A previous attempt may have submitted this generation; only retrieve its result. */
   resumeTask?: boolean;
+  submittedAt?: string;
   /** Persist the submission checkpoint before sending a paid inference request. */
   onSubmitting?: () => Promise<void>;
   modelId: string;

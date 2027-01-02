@@ -1,3 +1,4 @@
+import { config } from "@/infra/config";
 import type { Transaction } from "@/infra/database/types";
 import { pageRow } from "@/shared/utils";
 import { query } from "@/infra/database";
@@ -92,19 +93,22 @@ export async function findVisibleReady(ownerUserId: string, ids: string[]): Prom
 
 /** Row locks make completion and expiration mutually exclusive. The delete trigger queues storage cleanup. */
 export async function claimDeletions(olderThanSeconds: number, limit: number) {
+  // Legacy unprefixed objects stay under production ownership.
+  const development = config.deployment() === "development";
   await query(
     `delete from media_assets where id in (
  select id from media_assets where completed_at is null and owner_user_id is not null
+ and starts_with(storage_key, 'development/') = $3
  and created_at < now()-make_interval(secs=>$1)
  order by created_at limit $2 for update skip locked)`,
-    [olderThanSeconds, limit],
+    [olderThanSeconds, limit, development],
   );
   return query<{ id: string; storageKey: string }>(
     `update media_deletions set retry_after=now()+interval '10 minutes'
- where id in (select id from media_deletions where retry_after<=now()
+ where id in (select id from media_deletions where retry_after<=now() and starts_with(storage_key, 'development/') = $2
  order by retry_after limit $1 for update skip locked)
  returning id,storage_key as "storageKey"`,
-    [limit],
+    [limit, development],
   );
 }
 
@@ -118,13 +122,17 @@ export async function deleteOwned(id: string, ownerUserId: string, tx?: Transact
 }
 
 /** Record the checked size and mark the upload complete; a second call keeps the first time. */
-export async function markCompleted(id: string, sizeBytes: number): Promise<MediaAsset | null> {
+export async function markCompleted(
+  id: string,
+  sizeBytes: number,
+  metadata?: Pick<MediaAsset, "width" | "height" | "durationMs">,
+): Promise<MediaAsset | null> {
   const rows = await query<AssetRow>(
     `update media_assets
-     set size_bytes = $2, completed_at = coalesce(completed_at, now())
+     set size_bytes = $2, width = $3, height = $4, duration_ms = $5, completed_at = coalesce(completed_at, now())
      where id = $1
      returning ${columns}`,
-    [id, sizeBytes],
+    [id, sizeBytes, metadata?.width, metadata?.height, metadata?.durationMs],
   );
 
   return rows[0] ? mapAssetRow(rows[0]) : null;

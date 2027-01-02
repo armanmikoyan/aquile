@@ -1,7 +1,8 @@
 "use client";
 
 import { useModelAvailability } from "./use-model-availability";
-import { prepareSubmission, submissionRetry } from "../submission";
+import { submissionRetry } from "@/lib/generations/submission-retries";
+import { prepareSubmission } from "../submission";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSetAtom, useStore } from "jotai";
 import { useStudioMedia } from "./use-studio-media";
@@ -392,7 +393,7 @@ export function useStudio({
 
       if (result.ok) {
         const accepted = generationToRender(result.generation, selectedModel.displayName);
-        retry.save(null);
+        retry.resolve(prepared.retry);
         setRenders((current) =>
           mergeRenders(
             current.filter((item) => item.id !== localId),
@@ -415,20 +416,19 @@ export function useStudio({
       setActiveRenderId((current) => (current === localId ? "" : current));
 
       if (result.status === 401) {
-        retry.save(null);
         setSubmission({ status: "idle" });
         signIn();
         return;
       }
 
       if (result.status === 402) {
-        retry.save(null);
+        retry.resolve(prepared.retry);
         setSubmission({ status: "funds", message: result.message });
         void refreshBalance();
         return;
       }
 
-      if (result.status === 400 || result.status === 409 || result.status === 422) retry.save(null);
+      if (result.status === 400 || result.status === 409 || result.status === 422) retry.resolve(prepared.retry);
 
       const message = /is not supported by/i.test(result.message) ? STUDIO_COPY.queue.errorBody : result.message;
 
@@ -469,7 +469,7 @@ export function useStudio({
     setPreviewTab,
   ]);
 
-  useGenerationPolling(renders, setRenders, refreshBalance);
+  useGenerationPolling(signedInUser?.id, renders, setRenders, refreshBalance);
   const active = takes.find((item) => item.id === activeId) ?? null;
   const isVideo = initialMode === "video";
   const isAudio = initialMode === "audio";

@@ -1,3 +1,4 @@
+import { config } from "@/infra/config";
 import { STORAGE_BUCKETS } from "@/infra/storage/constants";
 import type { ObjectLocation, StorageBucket } from "@/infra/storage/types";
 import type { ParseResult } from "@/shared/types";
@@ -30,7 +31,7 @@ export function mediaType(contentType: string) {
 
 /** The server picks every path: the owner's folder and the asset's own id. */
 export function storageKey(ownerUserId: string, assetId: string, extension: string): string {
-  return `${ownerUserId}/${assetId}.${extension}`;
+  return `${config.deployment()}/${ownerUserId}/${assetId}.${extension}`;
 }
 
 export function uploadLimitMessage(kind: MediaKind): string {

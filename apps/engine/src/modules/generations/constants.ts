@@ -14,7 +14,7 @@ export const LIMITS = {
   promptLength: 4000,
   modelIdLength: 200,
   settingLength: 40,
-  inputs: 16,
+  inputs: 30,
   roleLength: 40,
 } as const;
 
@@ -51,7 +51,7 @@ export const GENERATION_ERRORS = {
   invalidInputs: `inputs must be up to ${LIMITS.inputs} items of { assetId, role }.`,
   nothingToGenerate: "Send a prompt or at least one input.",
   inputNotReady: "Every input must be an asset that has finished uploading.",
-  invalidStatus: "status must be active, queued, running, succeeded or failed.",
+  invalidStatus: "status must be active, completed, queued, running, succeeded or failed.",
   invalidMode: "mode must be video, image or audio.",
   retry: "The generation could not be recorded. Retry with the same Idempotency-Key.",
 } as const;

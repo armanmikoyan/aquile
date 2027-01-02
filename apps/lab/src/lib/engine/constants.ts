@@ -1,6 +1,8 @@
 /** Keep a slow upstream read from holding a page open indefinitely. */
 export const ENGINE_READ_TIMEOUT_MS = 8_000;
 
+export const ENGINE_WRITE_TIMEOUT_MS = 30_000;
+
 export const ENGINE_PATHS = {
   offerings: "/api/v1/offerings",
   availability: "/api/v1/models/availability",

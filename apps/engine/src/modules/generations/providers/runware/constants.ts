@@ -4,6 +4,11 @@ export const RUNWARE_PROVIDER = {
   name: "runware",
   apiUrl: "https://api.runware.ai/v1",
   timeoutMs: 30_000,
+  maxOutputBytes: {
+    image: 32 * 1024 * 1024,
+    audio: 64 * 1024 * 1024,
+    video: 256 * 1024 * 1024,
+  },
   downloadTimeoutMs: 60_000,
   poll: {
     initialMs: 2_000,

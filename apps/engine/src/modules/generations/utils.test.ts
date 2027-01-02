@@ -43,6 +43,10 @@ describe("parseGenerationListQuery", () => {
   });
 
   it("accepts active and concrete statuses", () => {
+    expect(parseGenerationListQuery({ status: "completed" })).toMatchObject({
+      ok: true,
+      value: { status: "completed" },
+    });
     expect(parseGenerationListQuery({ status: "active" })).toMatchObject({ ok: true, value: { status: "active" } });
     expect(parseGenerationListQuery({ status: "succeeded" })).toMatchObject({
       ok: true,
@@ -152,4 +156,11 @@ it("accepts a single image without a prompt and validates the upscale output for
   };
   expect(parseCreateRequest(request)).toMatchObject({ ok: true, value: { settings, prompt: null } });
   expect(parseCreateRequest({ ...request, settings: { ...settings, outputFormat: "SVG" } }).ok).toBe(false);
+});
+
+it("accepts the largest catalog reference set before applying model-specific limits", () => {
+  const reference = { assetId: ASSET, role: "reference_image" };
+
+  expect(parseCreateRequest({ ...body, inputs: Array.from({ length: 30 }, () => ({ ...reference })) }).ok).toBe(true);
+  expect(parseCreateRequest({ ...body, inputs: Array.from({ length: 31 }, () => ({ ...reference })) }).ok).toBe(false);
 });

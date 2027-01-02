@@ -85,7 +85,24 @@ export async function getSessionUser(accessToken: string): Promise<SessionUser |
   return user ? ensureUser(toAuthSubject(user)) : null;
 }
 
-export async function refreshSession(refreshToken: string): Promise<AuthSession> {
+// A refresh token rotates on use. Only share an in-flight exchange for that exact token.
+const pendingRefreshes = new Map<string, Promise<AuthSession>>();
+
+export function refreshSession(refreshToken: string): Promise<AuthSession> {
+  const pending = pendingRefreshes.get(refreshToken);
+  if (pending) {
+    return pending;
+  }
+
+  const exchange = renewSession(refreshToken).finally(() => {
+    pendingRefreshes.delete(refreshToken);
+  });
+
+  pendingRefreshes.set(refreshToken, exchange);
+  return exchange;
+}
+
+async function renewSession(refreshToken: string): Promise<AuthSession> {
   const session = await supabase.refreshSession(refreshToken);
   const user = await ensureUser(toAuthSubject(session.user));
 

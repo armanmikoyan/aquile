@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "exports": {
+    "./errors": {
+      "types": "./errors.ts"
+    },
     "./auth": {
       "types": "./auth.ts"
     },

@@ -5,7 +5,7 @@ export const FAKE_PROVIDER = {
   failureCode: "provider_error",
 } as const;
 
-/** How the dev stand-in renders: a random gradient, sized from the job's settings. */
+/** How the dev stand-in renders: a per-job gradient, sized from the job's settings. */
 export const FAKE_MEDIA = {
   imageDefaultEdge: 1024,
   imageMaxEdge: 4096,

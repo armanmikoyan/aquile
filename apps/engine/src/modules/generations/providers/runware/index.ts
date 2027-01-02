@@ -4,6 +4,7 @@ import { logger } from "@/infra/logger";
 import type { GenerationProvider, ProviderJob, ProviderResult } from "../types";
 import { type RunwareApiErrorShape, RunwareError, runwareRequest, type RunwareTaskResult } from "./client";
 import { RUNWARE_PROVIDER } from "./constants";
+import { readOutput } from "./download";
 import { buildRunwareTask, outputUrl, toOutputFile } from "./utils";
 
 function errorCode(error: RunwareError): string {
@@ -32,14 +33,31 @@ async function downloadOutput(job: ProviderJob, url: string, send: typeof fetch)
   }
 
   if (!response.ok) {
+    await response.body?.cancel();
     return {
       ok: false,
       code: "provider_error",
-      retryable: response.status === 408 || response.status === 429 || response.status >= 500,
+      retryable:
+        response.status === 403 || response.status === 408 || response.status === 429 || response.status >= 500,
     };
   }
 
-  const body = Buffer.from(await response.arrayBuffer());
+  const type = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  if (type && type !== "application/octet-stream" && !type.startsWith(job.settings.mode + "/")) {
+    await response.body?.cancel();
+    return { ok: false, code: "provider_error", retryable: false };
+  }
+
+  const mode = job.settings.mode;
+  if (mode !== "image" && mode !== "video" && mode !== "audio") {
+    await response.body?.cancel();
+    return { ok: false, code: "provider_error", retryable: false };
+  }
+
+  const body = await readOutput(response, RUNWARE_PROVIDER.maxOutputBytes[mode]);
+  if (body === null) {
+    return { ok: false, code: "provider_error", retryable: false };
+  }
 
   if (body.length === 0) return { ok: false, code: "provider_error", retryable: true };
 

@@ -484,3 +484,25 @@ describe("collapsed rail tooltip", () => {
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 });
+
+it.each(["rail", "drawer"])("replaces the %s placeholder with a working retry after an outage", async (layout) => {
+  vi.useFakeTimers();
+  try {
+    fetchMock.mockImplementation(async () => Response.json({}, { status: 503 }));
+    if (layout === "rail") renderSidebar(false);
+    else renderDrawer();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10000);
+    });
+
+    const retry = screen.getByRole("button", { name: "Retry session" });
+    fetchMock.mockResolvedValueOnce(Response.json({ user: null }));
+    await act(async () => {
+      fireEvent.click(retry);
+    });
+    expect(screen.getByRole("link", { name: "Log in" })).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
+});

@@ -23,9 +23,7 @@ export interface OtpRequestBody {
 
 export type SessionCredentials = { email: string; token: string } | { credential: string; nonce: string };
 
-export interface RefreshBody {
-  refreshToken?: unknown;
-}
+export type RefreshBody = Partial<Record<keyof import("@aquile/contracts/auth").RefreshSessionRequest, unknown>>;
 
 export interface OAuthBody {
   redirectTo?: unknown;

@@ -29,6 +29,26 @@ Supabase project. Supabase lives only in the engine: the browser never sees its
 URL or key. Generations are processed by the worker, so keep `dev:worker`
 running alongside the API or jobs stay queued.
 
+Development can use local Supabase or the shared hosted project. Set
+`SUPABASE_URL` and `DATABASE_URL` to the same project. No extra project
+reference is required. With a shared database, migrations affect both
+environments. Upgraded workers claim jobs by deployment and balances are
+separate. Accounts and media records still share a database. Older binaries
+ignore the deployment column. Stop all old workers before testing generation. For local sign-in without
+starting the fake worker, use `docker compose up lab engine`. Compose also
+runs the migration service unless you pass `--no-deps`.
+
+Use Paddle
+sandbox credentials for development and set `AQUILE_ENV=development` in Lab
+when testing a production build locally.
+
+Development uses the fake provider with a five-second default render. Add a
+marker to a development prompt to test a specific outcome. Use `[fail]`,
+`[invalid-output]` or `[unauthorized]` for terminal errors, `[slow]` for a
+longer render, and `[retry]`, `[timeout]`, `[rate-limit]`, `[expired-url]`
+or `[lost-response]` to test retrieval after a retry. The worker still uses
+the configured ledger and media storage. Production always uses Runware.
+
 Engine owns the reviewed catalog in `apps/engine/src/modules/catalog/models.json`
 and the private USD rate card in `apps/engine/src/shared/pricing.json`. Keep
 provider rates in their original units. For a matching unit, select the
@@ -125,3 +145,38 @@ The root favicon URL rewrites to `/brand/favicon.ico`.
 
 The brand cyan is `#00ECFF` (`--color-brand` in
 `apps/lab/src/app/globals.css`). Use `text-brand-foreground` on cyan fills.
+
+### Queue rollout and recovery
+
+Install FFmpeg including ffprobe on hosts running Engine outside Docker.
+Rebuild both Engine images for the new dependencies. Before the dispatch
+migration, back up PostgreSQL, stop submissions and drain jobs in both
+environments. Review historical sandbox credits and test generations.
+The migration assigns existing transactions and generations to production.
+It leaves historical Paddle checkouts out of automatic reconciliation.
+
+1. Stop old API and worker processes. Apply migrations once using the
+   migration role. Start the upgraded processes with `GENERATION_QUEUE=legacy`.
+2. On isolated PostgreSQL, verify the API and worker roles can create and
+   access their private pg-boss schema and run the disposable PostgreSQL test above.
+   Check connection budgets for three additional connections per process.
+3. Pause submissions. Wait for zero queued and running generations in the
+   deployment. Set `GENERATION_QUEUE=pg-boss` on both services, restart and
+   check `/health/ready` and `/health/worker`. Submit a smoke job in development.
+   Confirm a single hold and terminal settlement before enabling traffic.
+4. To roll back, pause submissions and drain pg-boss with its worker before
+   switching both processes back to legacy. Never clear queue ownership or
+   resubmit an uncertain provider request. Keep the upgraded schema in place.
+
+New private media keys begin with `development/` or `production/`. The live
+sweeper owns legacy unprefixed keys. Only production runs automatic catalog
+sync. New pending checkouts become eligible for recovery after five minutes.
+The worker checks ten at a time each minute, retries after fifteen minutes
+and stops checking after seven days. Review older unpaid orders manually.
+
+The optional production Compose profile `alerts` requires
+`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. It checks API and worker health
+every 15 seconds and reports three consecutive failures and recovery.
+Run the monitor on a separate host for coverage of host failures. Set
+`ENGINE_ORIGIN` to the reachable Engine address when running it separately.
+No credentials or payment data belong in alert messages.

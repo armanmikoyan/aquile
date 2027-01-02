@@ -1,13 +1,12 @@
+import {
+  assertDatabaseTarget,
+  generationConcurrency,
+  generationProvider,
+  paymentEnvironment,
+  queueDriver,
+} from "./runtime";
 import { DEFAULT_CATALOG_SYNC_INTERVAL_MS, DEFAULT_CORS_ORIGIN, DEFAULT_PORT } from "./constants";
 import { parseOrigins, positiveInt, r2Endpoint, required } from "./utils";
-
-/** Sandbox unless production asks for live; an unknown value never turns live mode on by accident. */
-function paddleEnvironment(): "sandbox" | "production" {
-  if (process.env.PADDLE_ENVIRONMENT === "sandbox") return "sandbox";
-  if (process.env.PADDLE_ENVIRONMENT === "production") return "production";
-
-  return process.env.NODE_ENV === "production" ? "production" : "sandbox";
-}
 
 /**
  * Environment access for the engine. Values are read on demand so importing the
@@ -15,6 +14,7 @@ function paddleEnvironment(): "sandbox" | "production" {
  * without one, and a missing value fails the request that needs it.
  */
 export const config = {
+  deployment: () => (process.env.NODE_ENV === "production" ? "production" : "development"),
   databaseUrl: () => required("DATABASE_URL"),
   supabaseUrl: () => required("SUPABASE_URL"),
   supabaseKey: () => required("SUPABASE_PUBLISHABLE_KEY"),
@@ -28,7 +28,11 @@ export const config = {
   paddleApiKey: () => required("PADDLE_API_KEY"),
   paddleWebhookSecret: () => required("PADDLE_WEBHOOK_SECRET"),
   paddleProductId: () => required("PADDLE_PRODUCT_ID"),
-  paddleEnvironment,
+  paddleEnvironment: () => paymentEnvironment(config.isProduction()),
+  generationConcurrency,
+  queueDriver,
+  generationProvider: () => generationProvider(config.isProduction()),
+  validateDatabase: () => assertDatabaseTarget(config.databaseUrl(), config.supabaseUrl(), config.isProduction()),
   corsOrigins: () => parseOrigins(process.env.CORS_ORIGIN ?? DEFAULT_CORS_ORIGIN),
   port: () => positiveInt("PORT", DEFAULT_PORT),
   catalogSyncIntervalMs: () => positiveInt("CATALOG_SYNC_INTERVAL_MS", DEFAULT_CATALOG_SYNC_INTERVAL_MS),

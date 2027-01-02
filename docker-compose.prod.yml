@@ -17,6 +17,7 @@ x-engine: &engine
 x-engine-env: &engine-env
   NODE_ENV: production
   PORT: "4000"
+  GENERATION_QUEUE: "${GENERATION_QUEUE:-legacy}"
   CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:3000}"
   LOG_LEVEL: "${LOG_LEVEL:-info}"
   DATABASE_URL: "${DATABASE_URL:?DATABASE_URL is required}"
@@ -65,7 +66,7 @@ services:
     environment:
       <<: *engine-env
       GENERATION_CONCURRENCY: "${GENERATION_CONCURRENCY:-3}"
-      RUNWARE_API_KEY: "${RUNWARE_API_KEY:-}"
+      RUNWARE_API_KEY: "${RUNWARE_API_KEY:?RUNWARE_API_KEY is required}"
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -73,10 +74,21 @@ services:
     restart: unless-stopped
     stop_grace_period: 30s
 
+  monitor:
+    <<: *engine
+    profiles: ["alerts"]
+    command: ["node", "dist/monitor.js"]
+    environment:
+      ENGINE_ORIGIN: http://engine:4000
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
+      TELEGRAM_CHAT_ID: "${TELEGRAM_CHAT_ID:-}"
+    restart: unless-stopped
+
   lab:
     image: ${LAB_IMAGE:?LAB_IMAGE is required}
     environment:
       NODE_ENV: production
+      AQUILE_ENV: production
       HOSTNAME: 0.0.0.0
       PORT: "3000"
       SITE_URL: "${SITE_URL:-http://localhost:3000}"

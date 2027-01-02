@@ -18,3 +18,11 @@ export interface OAuthStart {
 }
 
 export type OAuthProvider = "google" | "github";
+
+export interface RefreshSessionRequest {
+  refreshToken: string;
+}
+
+export interface SessionResponse {
+  user: SessionUser;
+}

@@ -13,6 +13,8 @@ describe("top-up checkout action", () => {
     engineSendMock.mockReset();
     vi.stubEnv("NEXT_PUBLIC_PADDLE_CLIENT_TOKEN", " ");
     vi.stubEnv("PADDLE_CLIENT_TOKEN", "test_runtime");
+    vi.stubEnv("AQUILE_ENV", "development");
+    vi.stubEnv("PADDLE_ENVIRONMENT", "sandbox");
   });
 
   afterEach(() => {
@@ -21,6 +23,18 @@ describe("top-up checkout action", () => {
 
   it("does not create an unusable checkout when the client token is missing", async () => {
     vi.stubEnv("PADDLE_CLIENT_TOKEN", "");
+    await expect(createTopUpCheckout(50)).resolves.toMatchObject({ ok: false, status: 503 });
+    expect(engineSendMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["development", "sandbox", "live_example"],
+    ["production", "production", "test_example"],
+    ["development", "production", "test_example"],
+  ])("blocks mismatched checkout configuration for %s and %s", async (app, environment, token) => {
+    vi.stubEnv("AQUILE_ENV", app);
+    vi.stubEnv("PADDLE_ENVIRONMENT", environment);
+    vi.stubEnv("PADDLE_CLIENT_TOKEN", token);
     await expect(createTopUpCheckout(50)).resolves.toMatchObject({ ok: false, status: 503 });
     expect(engineSendMock).not.toHaveBeenCalled();
   });
@@ -37,6 +51,8 @@ describe("top-up checkout action", () => {
 
     await expect(createTopUpCheckout(50)).resolves.toEqual({
       ok: true,
+      paddleClientToken: "test_runtime",
+      paddleEnvironment: "sandbox",
       transactionId: "txn_1",
       checkoutUrl: "https://checkout.paddle.test/txn_1",
       feeCents: 176,

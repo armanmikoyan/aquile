@@ -12,7 +12,7 @@ export type GenerationStatus = (typeof GENERATION_STATUS)[keyof typeof GENERATIO
 
 export type TerminalStatus = Extract<GenerationStatus, "succeeded" | "failed">;
 
-export type GenerationListStatus = GenerationStatus | "active";
+export type GenerationListStatus = GenerationStatus | "active" | "completed";
 
 export interface GenerationListQuery extends PageQuery {
   ids?: string[];
@@ -50,6 +50,7 @@ export interface Generation {
   outputAssetId: string | null;
   attempts: number;
   providerSubmitted?: boolean;
+  submittedAt?: string;
   reconcileAfter?: string | null;
   runAfter: string | null;
   createdAt: string;
@@ -72,6 +73,7 @@ export interface GenerationRow {
   output_asset_id: string | null;
   attempts: number;
   provider_submitted: boolean;
+  provider_submitted_at?: Date | string | null;
   reconcile_after: Date | string | null;
   run_after: Date | string | null;
   created_at: Date | string;

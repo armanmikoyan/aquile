@@ -11,7 +11,8 @@ import { isPaddleTransactionId } from "./utils";
 
 /** Ask the engine for a Paddle checkout; the balance is credited by its webhook. */
 export async function createTopUpCheckout(amount: number): Promise<TopUpCheckoutResult> {
-  if (!getPaddleConfig().paddleClientToken) {
+  const config = getPaddleConfig();
+  if (!config.paddleClientToken) {
     return { ok: false, status: 503, message: PRICING_COPY.topUps.custom.unavailable };
   }
 
@@ -39,7 +40,7 @@ export async function createTopUpCheckout(amount: number): Promise<TopUpCheckout
     return { ok: false, status: 502, message: "The checkout could not be started." };
   }
 
-  return { ok: true, transactionId, checkoutUrl, feeCents };
+  return { ok: true, transactionId, checkoutUrl, feeCents, ...config };
 }
 
 /** Confirm the completed checkout with the engine and read the credited balance. */

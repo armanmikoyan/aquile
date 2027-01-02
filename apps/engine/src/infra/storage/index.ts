@@ -67,12 +67,18 @@ export async function headObject({ bucket, key }: ObjectLocation): Promise<Objec
 }
 
 /** The object's bytes and stored type, or `null` when nothing is there. */
-export async function getObject({
-  bucket,
-  key,
-}: ObjectLocation): Promise<{ body: Uint8Array; contentType: string | null } | null> {
+export async function getObject(
+  { bucket, key }: ObjectLocation,
+  maxBytes?: number,
+): Promise<{ body: Uint8Array; contentType: string | null } | null> {
   try {
-    const object = await getClient().send(new GetObjectCommand({ Bucket: bucketName(bucket), Key: key }));
+    const object = await getClient().send(
+      new GetObjectCommand({
+        Bucket: bucketName(bucket),
+        Key: key,
+        ...(maxBytes ? { Range: `bytes=0-${maxBytes}` } : {}),
+      }),
+    );
 
     return {
       body: object.Body ? await object.Body.transformToByteArray() : new Uint8Array(),

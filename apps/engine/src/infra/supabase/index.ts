@@ -7,11 +7,41 @@ import { authOptions, avatarFromMetadata, createVerifierStorage, mapSession, thr
 // refreshes per client. Only explicit-token claims checks can share a client.
 let claimsClient: SupabaseClient | undefined;
 
-function createAuthClient(): SupabaseClient {
-  return createClient(config.supabaseUrl(), config.supabaseKey(), authOptions());
+function createAuthClient(deadline?: AbortSignal): SupabaseClient {
+  if (!deadline) {
+    return createClient(config.supabaseUrl(), config.supabaseKey(), authOptions());
+  }
+
+  return createClient(config.supabaseUrl(), config.supabaseKey(), {
+    ...authOptions(),
+    global: {
+      fetch: (input, init) => {
+        const signal = init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline;
+        return fetch(input, { ...init, signal });
+      },
+    },
+  });
+}
+
+// The SDK can throw during JSON parsing before it returns invalid_jwt.
+// Check syntax only. Supabase still verifies every token we accept.
+function hasTokenStructure(token: string): boolean {
+  const parts = token.split(".");
+  if (parts.length !== 3 || !parts[2]) return false;
+
+  try {
+    return parts.slice(0, 2).every((part) => {
+      const value: unknown = JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
+      return typeof value === "object" && value !== null && !Array.isArray(value);
+    });
+  } catch {
+    return false;
+  }
 }
 
 export async function verifyAccessToken(accessToken: string): Promise<SupabaseUser | null> {
+  if (!hasTokenStructure(accessToken)) return null;
+
   claimsClient ??= createAuthClient();
   const { data, error } = await claimsClient.auth.getClaims(accessToken);
 
@@ -62,7 +92,12 @@ export async function verifyOtpCode(email: string, token: string): Promise<Supab
 }
 
 export async function refreshSession(refreshToken: string): Promise<SupabaseSession> {
-  const { data, error } = await createAuthClient().auth.refreshSession({ refresh_token: refreshToken });
+  const deadline = AbortSignal.timeout(8_000);
+  const { data, error } = await createAuthClient(deadline).auth.refreshSession({ refresh_token: refreshToken });
+
+  if (deadline.aborted || (error && !error.status)) {
+    throw Object.assign(new Error("Session refresh unavailable"), { status: 503 });
+  }
 
   if (error) throwAuthError(error, "Could not refresh the session");
 

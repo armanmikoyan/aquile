@@ -1,13 +1,15 @@
 import "server-only";
 
-/** Read at request time: the same Lab image can run with different client tokens. */
+/** Resolve the public checkout token only when a transaction is opened. */
 export function getPaddleConfig() {
   const env = process.env;
-  const token = env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN?.trim() || env.PADDLE_CLIENT_TOKEN?.trim() || "";
-  const environment = env.NEXT_PUBLIC_PADDLE_ENV?.trim() || env.PADDLE_ENVIRONMENT?.trim();
-
+  const token = env.PADDLE_CLIENT_TOKEN?.trim() || env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN?.trim() || "";
+  const environment = env.PADDLE_ENVIRONMENT?.trim() || env.NEXT_PUBLIC_PADDLE_ENV?.trim();
+  const production = env.AQUILE_ENV ? env.AQUILE_ENV === "production" : env.NODE_ENV === "production";
+  const expected = production ? "production" : "sandbox";
+  const valid = (!environment || environment === expected) && token.startsWith(production ? "live_" : "test_");
   return {
-    paddleClientToken: token,
-    paddleEnvironment: environment === "sandbox" || environment === "production" ? environment : undefined,
+    paddleClientToken: valid ? token : "",
+    paddleEnvironment: expected,
   } as const;
 }

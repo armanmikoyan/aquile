@@ -33,7 +33,9 @@ export function useStudioHistory(
     if (previous.rows === initialGenerations && previous.cursor === initialGenerationsCursor) return;
     // Replace the refreshed page, but retain older pages and local submissions.
     // Active rows stay under the status poll until their final outcome is known.
-    const replaced = new Set(previous.rows.filter((row) => row.status === "succeeded").map((row) => row.id));
+    const replaced = new Set(
+      previous.rows.filter((row) => row.status === "succeeded" || row.status === "failed").map((row) => row.id),
+    );
     previousPage.current = { rows: initialGenerations, cursor: initialGenerationsCursor };
     setRenders((current) =>
       mergeRenders(

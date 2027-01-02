@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { EngineErrorResponse } from "@aquile/contracts/errors";
 import { fetchMock } from "@/test/mocks/fetch";
 import { engineRequest, errorResponse } from ".";
 
@@ -8,6 +9,19 @@ afterEach(() => {
 });
 
 describe("engineRequest", () => {
+  it("reads the Engine error contract and trusts the HTTP status", async () => {
+    vi.stubEnv("ENGINE_URL", "https://engine.test");
+    const body: EngineErrorResponse = {
+      error: { message: "Session expired", status: 401 },
+    };
+
+    fetchMock.mockResolvedValueOnce(Response.json(body, { status: 401 }));
+
+    const result = await engineRequest("/api/v1/billing/balance");
+
+    expect(result).toEqual({ ok: false, ...body.error });
+  });
+
   it("returns a configuration failure without fetching when ENGINE_URL is unset", async () => {
     vi.stubEnv("ENGINE_URL", "");
     const result = await engineRequest("/api/v1/tools");
@@ -41,12 +55,13 @@ describe("engineRequest", () => {
         authorization: "Bearer token-1",
         "x-custom": "custom",
       },
+      signal: expect.any(AbortSignal),
       body: JSON.stringify({ name: "demo" }),
       cache: "no-store",
     });
   });
 
-  it("bounds upstream reads including stalled response bodies", async () => {
+  it.each(["GET", "POST", "DELETE"])("bounds %s including stalled response bodies", async (method) => {
     vi.stubEnv("ENGINE_URL", "https://engine.test");
     const controller = new AbortController();
     vi.spyOn(AbortSignal, "timeout").mockReturnValue(controller.signal);
@@ -55,7 +70,7 @@ describe("engineRequest", () => {
       return Response.json({});
     });
 
-    expect(await engineRequest("/api/v1/media")).toMatchObject({ ok: false, status: 504 });
+    expect(await engineRequest("/api/v1/media", { method })).toMatchObject({ ok: false, status: 504 });
   });
 
   it("handles an empty 204 response", async () => {

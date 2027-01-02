@@ -9,21 +9,17 @@ import { createTopUpCheckout } from "./actions";
 import { PRICING_COPY } from "./constants";
 import { useTopUpEstimate } from "./hooks";
 import { PaddleTopUpDialog } from "./paddle-top-up-dialog";
-import type { PricingTopUpEstimateProps } from "./types";
+import type { PricingTopUpEstimateProps, TopUpCheckoutResult } from "./types";
 import { ModelLogo } from "@/components/model/model-logo";
 import { ModelPicker } from "@/components/model/model-picker";
 
-export function PricingTopUpEstimate({
-  videoModels,
-  imageModels,
-  amount,
-  paddleClientToken = "",
-  paddleEnvironment,
-}: PricingTopUpEstimateProps) {
+export function PricingTopUpEstimate({ videoModels, imageModels, amount }: PricingTopUpEstimateProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const [checkout, setCheckout] = useState<{ transactionId: string; amount: number; feeCents: number } | null>(null);
+  const [checkout, setCheckout] = useState<(Extract<TopUpCheckoutResult, { ok: true }> & { amount: number }) | null>(
+    null,
+  );
   const { models, selectedModel, capacity, unit, setSelectedSlug } = useTopUpEstimate({
     videoModels,
     imageModels,
@@ -32,11 +28,6 @@ export function PricingTopUpEstimate({
 
   const topUp = () => {
     setCheckout(null);
-    if (!paddleClientToken) {
-      setError(PRICING_COPY.topUps.custom.unavailable);
-      return;
-    }
-
     setError(null);
     startTransition(async () => {
       let result;
@@ -57,7 +48,7 @@ export function PricingTopUpEstimate({
         return;
       }
 
-      setCheckout({ transactionId: result.transactionId, amount, feeCents: result.feeCents });
+      setCheckout({ ...result, amount });
     });
   };
 
@@ -127,8 +118,8 @@ export function PricingTopUpEstimate({
           key={checkout.transactionId}
           transactionId={checkout.transactionId}
           summary={checkout}
-          token={paddleClientToken}
-          environment={paddleEnvironment}
+          token={checkout.paddleClientToken}
+          environment={checkout.paddleEnvironment}
         />
       ) : null}
     </div>

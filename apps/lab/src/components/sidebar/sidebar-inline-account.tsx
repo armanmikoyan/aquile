@@ -7,6 +7,7 @@ import { Link } from "@/components/link";
 import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { useLoginHref, useSessionUser, useSignOut } from "@/components/auth/hooks";
+import { AccountRetry } from "./account-retry";
 import { AccountAvatar } from "./account-avatar";
 import { AccountRowLabel } from "./account-row-label";
 import { ACCOUNT_MENU_COPY, SIDEBAR_COPY } from "./constants";
@@ -21,9 +22,13 @@ const loginRow = cn(NAVIGATION_ROW, "text-left outline-none transition-colors ho
 export function SidebarInlineAccount({ onNavigate, balance, accountLinks }: SidebarInlineAccountProps) {
   const [open, setOpen] = useState(false);
 
-  const { user, loading } = useSessionUser();
+  const { user, loading, exhausted } = useSessionUser();
   const { signOut, pending } = useSignOut();
   const loginHref = useLoginHref();
+  if (exhausted) {
+    return <AccountRetry expanded className={loginRow} />;
+  }
+
   if (loading) {
     return (
       <div aria-hidden className={accountRow}>

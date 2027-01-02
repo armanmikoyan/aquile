@@ -1,3 +1,4 @@
+import { config } from "@/infra/config";
 import { pageRow } from "@/shared/utils";
 import { query } from "@/infra/database";
 import type { Transaction } from "@/infra/database/types";
@@ -60,8 +61,8 @@ export async function getBalance(userId: string, db: Transaction = pool): Promis
          else 0
        end), 0) as reserved_micros
      from transactions
-     where user_id = $1`,
-    [userId],
+     where user_id = $1 and deployment = $2`,
+    [userId, config.deployment()],
   );
 
   return mapBalanceRow(rows[0]);
@@ -72,16 +73,18 @@ export async function topUpStatus(userId: string, transactionId: string) {
     `select case when status = 'refunded' then 'refunded'
                  when status = 'completed' and credited_at is not null then 'credited'
                  else 'pending' end as status
-       from payments where user_id = $1 and provider_transaction_id = $2`,
-    [userId, transactionId],
+       from payments where user_id = $1 and provider_transaction_id = $2
+        and coalesce(paddle_environment, 'production') = $3`,
+    [userId, transactionId, config.paddleEnvironment()],
   );
   return row?.status;
 }
 
 export async function findByKey(idempotencyKey: string, db: Transaction = pool): Promise<LedgerEntry | null> {
-  const rows = await db.query<TransactionRow>(`select ${columns} from transactions where idempotency_key = $1`, [
-    idempotencyKey,
-  ]);
+  const rows = await db.query<TransactionRow>(
+    `select ${columns} from transactions where idempotency_key = $1 and deployment = $2`,
+    [idempotencyKey, config.deployment()],
+  );
 
   return rows[0] ? mapTransactionRow(rows[0]) : null;
 }
@@ -89,11 +92,11 @@ export async function findByKey(idempotencyKey: string, db: Transaction = pool):
 /** Add one ledger row; null when its idempotency key was already written. */
 export async function insertEntry(entry: NewEntry, db: Transaction = pool): Promise<LedgerEntry | null> {
   const rows = await db.query<TransactionRow>(
-    `insert into transactions (user_id, generation_id, type, amount_micros, idempotency_key)
-     values ($1, $2, $3, $4, $5)
+    `insert into transactions (user_id, generation_id, type, amount_micros, idempotency_key, deployment)
+     values ($1, $2, $3, $4, $5, $6)
      on conflict (idempotency_key) do nothing
      returning ${columns}`,
-    [entry.userId, entry.generationId, entry.type, entry.amountMicros, entry.idempotencyKey],
+    [entry.userId, entry.generationId, entry.type, entry.amountMicros, entry.idempotencyKey, config.deployment()],
   );
 
   return rows[0] ? mapTransactionRow(rows[0]) : null;
@@ -134,12 +137,12 @@ export async function insertPayment(payment: NewPayment, db: Transaction = pool)
   const rows = await db.query<PaymentRow>(
     `insert into payments (
        user_id, provider, provider_transaction_id, provider_customer_id, status,
-       amount_micros, amount_cents, currency, checkout_url, raw
+       amount_micros, amount_cents, currency, checkout_url, raw, paddle_environment, check_after
      )
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, now() + interval '5 minutes')
      on conflict (provider_transaction_id) do nothing
      returning ${paymentColumns}`,
-    paymentValues(payment),
+    [...paymentValues(payment), config.paddleEnvironment()],
   );
 
   return rows[0] ? mapPaymentRow(rows[0]) : null;
@@ -160,9 +163,9 @@ export async function upsertPayment(payment: NewPayment, db: Transaction): Promi
   const rows = await db.query(
     `insert into payments (
        user_id, provider, provider_transaction_id, provider_customer_id, status,
-       amount_micros, amount_cents, currency, checkout_url, raw
+       amount_micros, amount_cents, currency, checkout_url, raw, paddle_environment
      )
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11)
      on conflict (provider_transaction_id) do update set
        provider_customer_id = coalesce(excluded.provider_customer_id, payments.provider_customer_id),
        status = case when payments.status = 'refunded' then 'refunded' else 'completed' end,
@@ -171,8 +174,9 @@ export async function upsertPayment(payment: NewPayment, db: Transaction): Promi
      where payments.user_id = excluded.user_id and payments.provider = excluded.provider
        and payments.amount_cents = excluded.amount_cents and payments.amount_micros = excluded.amount_micros
        and payments.currency = excluded.currency
+       and coalesce(payments.paddle_environment, 'production') = excluded.paddle_environment
      returning id`,
-    paymentValues(payment),
+    [...paymentValues(payment), config.paddleEnvironment()],
   );
 
   if (!rows.length) throw new Error("Paddle confirmation does not match the original checkout");
@@ -212,8 +216,9 @@ export async function lockConfirmedPayment(transactionId: string, db: Transactio
     `select user_id as "userId", amount_cents::int as "amountCents", reversed_cents::int as "reversedCents",
             adjustment_revision as revision, credited_at is not null as credited, raw
      from payments where provider_transaction_id = $1 and status in ('completed', 'refunded')
+       and coalesce(paddle_environment, 'production') = $2
      for update`,
-    [transactionId],
+    [transactionId, config.paddleEnvironment()],
   );
 
   return rows[0] ?? null;
@@ -246,9 +251,10 @@ export async function findCustomerId(userId: string, db: Transaction = pool): Pr
     `select provider_customer_id
      from payments
      where user_id = $1 and provider = 'paddle' and provider_customer_id is not null
+       and coalesce(paddle_environment, 'production') = $2
      order by created_at desc
      limit 1`,
-    [userId],
+    [userId, config.paddleEnvironment()],
   );
 
   return rows[0]?.provider_customer_id ?? null;
@@ -277,14 +283,14 @@ export async function listForUser(userId: string, limit: number, afterId: string
   const rows = await query<TransactionRow & { boundary: string }>(
     `select to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as boundary, ${columns}
      from transactions
-     where user_id = $1
+     where user_id = $1 and deployment = $4
        and (
          $3::text is null
          or (created_at, id) < (split_part($3,'~',2)::timestamptz, split_part($3,'~',1)::uuid)
        )
      order by created_at desc, id desc
      limit $2`,
-    [userId, limit, afterId],
+    [userId, limit, afterId, config.deployment()],
   );
 
   return rows.map((row) => pageRow(mapTransactionRow(row), row.boundary));
@@ -306,8 +312,8 @@ export async function getUsageSummary(userId: string, db: Transaction = pool): P
        end), 0) as month_micros,
        coalesce(sum(case when type = 'capture' then amount_micros when type = 'refund' then -amount_micros else 0 end), 0) as all_time_micros
      from transactions
-     where user_id = $1`,
-    [userId],
+     where user_id = $1 and deployment = $2`,
+    [userId, config.deployment()],
   );
   const row = rows[0];
 
@@ -316,4 +322,19 @@ export async function getUsageSummary(userId: string, db: Transaction = pool): P
     monthMicros: Math.max(0, toSafeInteger(row?.month_micros ?? 0)),
     allTimeMicros: Math.max(0, toSafeInteger(row?.all_time_micros ?? 0)),
   };
+}
+
+/** Lease a small batch without keeping database locks during Paddle requests. */
+export async function claimPendingCheckouts() {
+  return query<{ transactionId: string; userId: string; amountCents: number }>(
+    `update payments set check_after = now() + interval '15 minutes'
+     where id in (
+       select id from payments
+       where status = 'created' and paddle_environment = $1
+         and check_after <= now() and created_at > now() - interval '7 days'
+       order by check_after limit 10 for update skip locked
+     )
+     returning provider_transaction_id as "transactionId", user_id as "userId", amount_cents::int as "amountCents"`,
+    [config.paddleEnvironment()],
+  );
 }

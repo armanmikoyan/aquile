@@ -22,8 +22,6 @@ export type PricingTopUpModelSet = Pick<PricingModelSet, "videoModels" | "imageM
 
 export type PricingModelsProps = {
   models?: ModelOption[];
-  paddleClientToken?: string;
-  paddleEnvironment?: PaddleEnvironment;
 };
 
 export type AmountControlProps = {
@@ -31,22 +29,23 @@ export type AmountControlProps = {
   onAmountChange: (amount: number) => void;
 };
 
-export type PricingCustomTopUpProps = PricingTopUpModelSet &
-  AmountControlProps & {
-    paddleClientToken?: string;
-    paddleEnvironment?: PaddleEnvironment;
-  };
+export type PricingCustomTopUpProps = PricingTopUpModelSet & AmountControlProps;
 
 export type PricingTopUpAmountProps = AmountControlProps;
 
 export type PricingTopUpEstimateProps = PricingTopUpModelSet & {
   amount: number;
-  paddleClientToken?: string;
-  paddleEnvironment?: PaddleEnvironment;
 };
 
 export type TopUpCheckoutResult =
-  | { ok: true; transactionId: string; checkoutUrl: string; feeCents: number }
+  | {
+      ok: true;
+      transactionId: string;
+      checkoutUrl: string;
+      feeCents: number;
+      paddleClientToken: string;
+      paddleEnvironment?: PaddleEnvironment;
+    }
   | { ok: false; status: number; message: string };
 
 export type TopUpConfirmResult = { ok: true; balance: number } | { ok: false; status: number; message: string };

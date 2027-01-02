@@ -11,8 +11,6 @@ import type { PricingModelsProps, TopUpPack } from "./types";
 export function PricingTopUps({
   packs = DEFAULT_TOP_UP_PACKS,
   models = [],
-  paddleClientToken,
-  paddleEnvironment,
 }: PricingModelsProps & { packs?: TopUpPack[] }) {
   const effectivePacks = packs.length > 0 ? packs : DEFAULT_TOP_UP_PACKS;
   const popular = effectivePacks.find((pack) => pack.popular) ?? effectivePacks[0];
@@ -34,8 +32,6 @@ export function PricingTopUps({
         imageModels={imageModels}
         amount={amount}
         onAmountChange={setAmount}
-        paddleClientToken={paddleClientToken}
-        paddleEnvironment={paddleEnvironment}
       />
     </>
   );

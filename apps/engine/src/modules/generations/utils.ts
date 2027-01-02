@@ -14,7 +14,7 @@ import type {
   GenerationView,
 } from "./types";
 
-const LIST_STATUSES = ["active", ...Object.values(GENERATION_STATUS)] as const;
+const LIST_STATUSES = ["active", "completed", ...Object.values(GENERATION_STATUS)] as const;
 
 export function parseGenerationListQuery(query: unknown): ParseResult<GenerationListQuery> {
   const page = parsePageQuery(query);
@@ -166,6 +166,7 @@ export function mapGenerationRow(row: GenerationRow): Generation {
     outputAssetId: row.output_asset_id,
     attempts: row.attempts,
     providerSubmitted: row.provider_submitted,
+    ...(row.provider_submitted_at ? { submittedAt: new Date(row.provider_submitted_at).toISOString() } : {}),
     reconcileAfter: toNullableIso(row.reconcile_after),
     runAfter: toNullableIso(row.run_after),
     createdAt: toIsoString(row.created_at),

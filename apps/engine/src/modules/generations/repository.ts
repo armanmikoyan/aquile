@@ -1,3 +1,4 @@
+import { config } from "@/infra/config";
 import type { PendingGeneration } from "@aquile/contracts/generations";
 import type { Transaction } from "@/infra/database/types";
 import { pageRow } from "@/shared/utils";
@@ -20,6 +21,7 @@ const columns = `
   output_asset_id,
   attempts,
   provider_submitted,
+  provider_submitted_at,
   reconcile_after,
   run_after,
   created_at,
@@ -31,13 +33,13 @@ function first(rows: GenerationRow[]): Generation | null {
 }
 
 /** Record a generation that is not due yet; null when the user already sent this idempotency key. */
-export async function insert(generation: NewGeneration): Promise<Generation | null> {
-  const rows = await query<GenerationRow>(
+export async function insert(generation: NewGeneration, tx: Transaction = { query }): Promise<Generation | null> {
+  const rows = await tx.query<GenerationRow>(
     `with receipt as (
  insert into generation_receipts(user_id,idempotency_key,generation_id) values ($2,$3,$1)
  on conflict(user_id,idempotency_key) do nothing returning generation_id)
- insert into generations (id, user_id, idempotency_key, kind, prompt, model_id, settings, inputs, quote, reconcile_after,request_hash)
- select generation_id,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb,now()+interval '2 minutes',$10 from receipt
+ insert into generations (id, user_id, idempotency_key, kind, prompt, model_id, settings, inputs, quote, reconcile_after,request_hash,deployment)
+ select generation_id,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb,now()+interval '2 minutes',$10,$11 from receipt
      on conflict (user_id, idempotency_key) do nothing
      returning ${columns}`,
     [
@@ -51,6 +53,7 @@ export async function insert(generation: NewGeneration): Promise<Generation | nu
       JSON.stringify(generation.inputs),
       JSON.stringify(generation.quote),
       generation.requestHash,
+      config.deployment(),
     ],
   );
 
@@ -59,16 +62,19 @@ export async function insert(generation: NewGeneration): Promise<Generation | nu
 
 export async function findByIdempotencyKey(userId: string, idempotencyKey: string): Promise<Generation | null> {
   return first(
-    await query<GenerationRow>(`select ${columns} from generations where user_id = $1 and idempotency_key = $2`, [
-      userId,
-      idempotencyKey,
-    ]),
+    await query<GenerationRow>(
+      `select ${columns} from generations where user_id = $1 and deployment = $3 and idempotency_key = $2`,
+      [userId, idempotencyKey, config.deployment()],
+    ),
   );
 }
 
 export async function findForUser(userId: string, id: string): Promise<Generation | null> {
   return first(
-    await query<GenerationRow>(`select ${columns} from generations where user_id = $1 and id = $2`, [userId, id]),
+    await query<GenerationRow>(
+      `select ${columns} from generations where user_id = $1 and deployment = $3 and id = $2`,
+      [userId, id, config.deployment()],
+    ),
   );
 }
 
@@ -78,8 +84,8 @@ export async function findByOutputAssetForUser(userId: string, assetId: string):
     await query<GenerationRow>(
       `select ${columns}
        from generations
-       where user_id = $1 and output_asset_id = $2 and status = 'succeeded'`,
-      [userId, assetId],
+       where user_id = $1 and deployment = $3 and output_asset_id = $2 and status = 'succeeded'`,
+      [userId, assetId, config.deployment()],
     ),
   );
 }
@@ -89,13 +95,13 @@ export async function deleteFinishedForUser(userId: string, id: string, tx: Tran
   return first(
     await tx.query<GenerationRow>(
       `with removed as (
- delete from generations where user_id=$1 and id=$2 and status in ('succeeded','failed') and reconcile_after is null
+ delete from generations where user_id=$1 and deployment=$3 and id=$2 and status in ('succeeded','failed') and reconcile_after is null
  returning ${columns}
  ), retained as (
  update generation_receipts r set expires_at=now()+interval '7 days'
  from removed where r.user_id=removed.user_id and r.idempotency_key=removed.idempotency_key)
  select * from removed`,
-      [userId, id],
+      [userId, id, config.deployment()],
     ),
   );
 }
@@ -108,15 +114,15 @@ export async function expireReceipts() {
 export async function historyForUser(userId: string, mode: string, limit: number): Promise<Generation[]> {
   const rows = await query<GenerationRow & { boundary: string }>(
     `select to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as boundary, ${columns} from generations
-       where user_id = $1 and settings->>'mode' = $2
+       where user_id = $1 and deployment = $4 and settings->>'mode' = $2
          and status in ('queued', 'running') and run_after is not null
      union all
      (select to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as boundary, ${columns} from generations
-       where user_id = $1 and settings->>'mode' = $2
-         and status = 'succeeded' and output_asset_id is not null
+       where user_id = $1 and deployment = $4 and settings->>'mode' = $2
+         and (status = 'failed' or (status = 'succeeded' and output_asset_id is not null))
        order by created_at desc, id desc limit $3)
      order by created_at desc, id desc`,
-    [userId, mode, limit],
+    [userId, mode, limit, config.deployment()],
   );
   return rows.map((row) => pageRow(mapGenerationRow(row), row.boundary));
 }
@@ -126,11 +132,11 @@ export async function listActiveForUser(userId: string): Promise<Generation[]> {
   const rows = await query<GenerationRow>(
     `select ${columns}
      from generations
-     where user_id = $1
+     where user_id = $1 and deployment = $2
        and status in ('queued', 'running')
        and run_after is not null
      order by created_at desc, id desc`,
-    [userId],
+    [userId, config.deployment()],
   );
 
   return rows.map(mapGenerationRow);
@@ -141,23 +147,24 @@ export async function listForUser(
   userId: string,
   limit: number,
   afterId: string | null,
-  status: GenerationStatus | null,
+  status: GenerationStatus | "completed" | null,
   mode: string | null,
 ): Promise<Generation[]> {
   const rows = await query<GenerationRow & { boundary: string }>(
     `select to_char(created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as boundary, ${columns}
      from generations
-     where user_id = $1
+     where user_id = $1 and deployment = $6
        and (
          $3::text is null
          or (created_at, id) < (split_part($3,'~',2)::timestamptz, split_part($3,'~',1)::uuid)
        )
-       and ($4::text is null or status = $4)
+       and ($4::text is null or status = $4
+            or ($4 = 'completed' and status in ('succeeded', 'failed')))
        and ($5::text is null or settings->>'mode' = $5)
        and (status <> 'succeeded' or output_asset_id is not null)
      order by created_at desc, id desc
      limit $2`,
-    [userId, limit, afterId, status, mode],
+    [userId, limit, afterId, status, mode, config.deployment()],
   );
 
   return rows.map((row) => pageRow(mapGenerationRow(row), row.boundary));
@@ -166,26 +173,27 @@ export async function listForUser(
 /** How many generations match the same filters as `listForUser`, ignoring the page. */
 export async function countForUser(
   userId: string,
-  status: GenerationStatus | null,
+  status: GenerationStatus | "completed" | null,
   mode: string | null,
 ): Promise<number> {
   const rows = await query<{ count: number }>(
     `select count(*)::int as count
      from generations
-     where user_id = $1
-       and ($2::text is null or status = $2)
+     where user_id = $1 and deployment = $4
+       and ($2::text is null or status = $2
+            or ($2 = 'completed' and status in ('succeeded', 'failed')))
        and ($3::text is null or settings->>'mode' = $3)
        and (status <> 'succeeded' or output_asset_id is not null)`,
-    [userId, status, mode],
+    [userId, status, mode, config.deployment()],
   );
 
   return rows[0]?.count ?? 0;
 }
 
 /** Make a generation due once its price is held. */
-export async function markDue(id: string): Promise<Generation | null> {
+export async function markDue(id: string, tx: Transaction = { query }): Promise<Generation | null> {
   return first(
-    await query<GenerationRow>(
+    await tx.query<GenerationRow>(
       `update generations
        set run_after = coalesce(run_after, now()),
            reconcile_after = case when run_after is null then null else reconcile_after end
@@ -209,10 +217,10 @@ export async function claimRecovery(limit: number): Promise<Generation[]> {
   const rows = await query<GenerationRow>(
     `update generations set reconcile_after = now() + interval '1 minute'
      where id in (
-       select id from generations where reconcile_after <= now()
+       select id from generations where reconcile_after <= now() and deployment = $2
        order by reconcile_after limit $1 for update skip locked
      ) returning ${columns}`,
-    [limit],
+    [limit, config.deployment()],
   );
   return rows.map(mapGenerationRow);
 }
@@ -232,7 +240,7 @@ export async function renewLease(id: string, attempt: number, seconds: number): 
 /** Only the current worker can cross the paid provider boundary, and only once. */
 export async function checkpointSubmission(id: string, attempt: number): Promise<boolean> {
   const rows = await query(
-    `update generations set provider_submitted = true
+    `update generations set provider_submitted = true, provider_submitted_at = now()
      where id = $1 and status = 'running' and attempts = $2 and not provider_submitted
      returning id`,
     [id, attempt],
@@ -254,26 +262,34 @@ export async function claimNext(leaseSeconds: number): Promise<Generation | null
        where id = (
          select id
          from generations
-         where (status = 'queued' and run_after <= now())
-            or (status = 'running' and lease_expires_at < now())
+         where queue_environment is null and deployment = $2
+           and ((status = 'queued' and run_after <= now())
+             or (status = 'running' and lease_expires_at < now()))
          order by run_after
          limit 1
          for update skip locked
        )
        returning ${columns}`,
-      [leaseSeconds],
+      [leaseSeconds, config.deployment()],
     ),
   );
 }
 
 /** Put a failed attempt back in the queue; ignored when another worker has claimed the job since. */
-export async function requeue(id: string, attempt: number, delaySeconds: number): Promise<void> {
-  await query(
+export async function requeue(
+  id: string,
+  attempt: number,
+  delaySeconds: number,
+  code: string,
+  tx: Transaction = { query },
+) {
+  const rows = await tx.query(
     `update generations
-     set status = 'queued', run_after = now() + make_interval(secs => $3), lease_expires_at = null
-     where id = $1 and status = 'running' and attempts = $2`,
-    [id, attempt, delaySeconds],
+     set status = 'queued', last_retry_code = $4, run_after = now() + make_interval(secs => $3), lease_expires_at = null
+     where id = $1 and status = 'running' and attempts = $2 returning id`,
+    [id, attempt, delaySeconds, code],
   );
+  return rows.length > 0;
 }
 
 /** Close a claimed attempt; null when another worker has claimed the job since. */
@@ -287,7 +303,7 @@ export async function finish(
     await tx.query<GenerationRow>(
       `update generations
        set status = $3, failure_code = $4, output_asset_id = $5, completed_at = now(), lease_expires_at = null,
-           reconcile_after = now() + interval '30 seconds'
+           reconcile_after = null
        where id = $1 and status = 'running' and attempts = $2
        returning ${columns}`,
       [id, attempt, outcome.status, outcome.failureCode, outcome.outputAssetId],
@@ -299,8 +315,34 @@ export async function listByIdsForUser(userId: string, ids: string[]): Promise<(
   const rows = await query<{ id: string; status: PendingGeneration["status"]; finished: GenerationRow | null }>(
     `select id,status,
  case when status in ('succeeded','failed') then to_jsonb(g) end as finished
- from generations g where user_id=$1 and id=any($2::uuid[])`,
-    [userId, ids],
+ from generations g where user_id=$1 and deployment=$3 and id=any($2::uuid[])`,
+    [userId, ids, config.deployment()],
   );
   return rows.map((row) => (row.finished ? mapGenerationRow(row.finished) : { id: row.id, status: row.status }));
+}
+
+export async function assignQueue(tx: Transaction, id: string, environment: string) {
+  await tx.query("update generations set queue_environment = $2 where id = $1", [id, environment]);
+}
+
+export async function claimDispatched(id: string, environment: string, leaseSeconds: number) {
+  const rows = await query<GenerationRow>(
+    `update generations
+        set status = 'running', attempts = attempts + 1,
+            lease_expires_at = now() + make_interval(secs => $3)
+      where id = $1 and queue_environment = $2
+        and ((status = 'queued' and run_after <= now())
+          or (status = 'running' and lease_expires_at < now()))
+      returning ${columns}`,
+    [id, environment, leaseSeconds],
+  );
+  if (rows.length) return first(rows);
+
+  const pending = await query(
+    "select id from generations where id = $1 and queue_environment = $2 and status in ('queued','running')",
+    [id, environment],
+  );
+
+  if (pending.length) throw new Error("Generation still leased or not yet due");
+  return null;
 }

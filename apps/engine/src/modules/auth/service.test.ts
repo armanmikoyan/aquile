@@ -105,3 +105,23 @@ describe("auth service", () => {
     });
   });
 });
+
+it("shares one concurrent token rotation and forgets the result once settled", async () => {
+  supabaseMock.refreshSession.mockReset();
+  const session = { user: { id: subject.authSubject }, refreshToken: "rotated" };
+  usersMock.getById.mockResolvedValue({ ...session.user, avatarUrl: null });
+  supabaseMock.refreshSession.mockResolvedValue(session);
+
+  const first = service.refreshSession("original");
+  const second = service.refreshSession("original");
+  const other = service.refreshSession("other");
+
+  expect(first).toBe(second);
+  expect(first).not.toBe(other);
+  await Promise.all([first, second, other]);
+  expect(supabaseMock.refreshSession).toHaveBeenCalledTimes(2);
+
+  supabaseMock.refreshSession.mockRejectedValueOnce(new Error("expired"));
+  await expect(service.refreshSession("original")).rejects.toThrow("expired");
+  await expect(service.refreshSession("original")).resolves.toMatchObject({ refreshToken: "rotated" });
+});

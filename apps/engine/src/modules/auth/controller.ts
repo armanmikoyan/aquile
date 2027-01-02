@@ -1,3 +1,4 @@
+import type { SessionResponse } from "@aquile/contracts/auth";
 import type { Request, Response } from "express";
 import { badRequest, unauthorized } from "@/shared/utils";
 import * as service from "./service";
@@ -31,7 +32,7 @@ export async function getSessionUser(request: Request, response: Response) {
 
   if (!user) throw unauthorized();
 
-  response.status(200).json({ user });
+  response.status(200).json({ user } satisfies SessionResponse);
 }
 
 export async function refreshSession(request: Request, response: Response) {

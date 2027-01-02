@@ -1,5 +1,6 @@
 "use client";
 
+import { onSessionVerified } from "@/components/auth/hooks";
 import { useEffect } from "react";
 import { getGenerationStatuses } from "@/lib/media/client";
 import type { StudioRender } from "../types";
@@ -11,6 +12,7 @@ const RENDER_POLL_MS = 2000;
 const RENDER_POLL_RETRY_MS = 5000;
 
 export function useGenerationPolling(
+  ownerId: string | undefined,
   renders: StudioRender[],
   setRenders: Dispatch<SetStateAction<StudioRender[]>>,
   refreshBalance: () => Promise<void>,
@@ -22,7 +24,11 @@ export function useGenerationPolling(
     .toSorted()
     .join(",");
   useEffect(() => {
-    if (!pendingKey) return;
+    if (!pendingKey || !ownerId) return;
+    const owner = ownerId;
+    let paused = false;
+    let attemptedRefresh = false;
+    let unsubscribe: (() => void) | undefined;
     const pendingIds = new Set(pendingKey.split(","));
     const started = Date.now();
     let cancelled = false;
@@ -33,7 +39,7 @@ export function useGenerationPolling(
     }
 
     async function poll() {
-      if (cancelled || inFlight) return;
+      if (cancelled || inFlight || paused) return;
 
       if (document.visibilityState === "hidden" || !navigator.onLine) return;
 
@@ -43,11 +49,24 @@ export function useGenerationPolling(
         const result = await getGenerationStatuses([...pendingIds]);
 
         if (cancelled) return;
-        if (!result.ok && result.status !== 401 && result.status !== 404) {
+        if (!result.ok && result.status === 401) {
+          paused = true;
+          if (!attemptedRefresh) {
+            attemptedRefresh = true;
+            unsubscribe = onSessionVerified(owner, () => {
+              paused = false;
+              schedule(0);
+            });
+          }
+          return;
+        }
+
+        if (!result.ok && result.status !== 404) {
           schedule(RENDER_POLL_RETRY_MS);
           return;
         }
 
+        attemptedRefresh = false;
         const generations = result.ok ? result.generations : [];
         const byId = new Map(generations.map((generation) => [generation.id, generation]));
         setRenders((current) => {
@@ -99,9 +118,10 @@ export function useGenerationPolling(
 
     return () => {
       cancelled = true;
+      unsubscribe?.();
       if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", wake);
       window.removeEventListener("online", wake);
     };
-  }, [pendingKey, setRenders, refreshBalance]);
+  }, [ownerId, pendingKey, setRenders, refreshBalance]);
 }

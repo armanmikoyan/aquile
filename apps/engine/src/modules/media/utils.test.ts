@@ -47,7 +47,7 @@ describe("mediaType", () => {
 
 describe("storageKey", () => {
   it("puts the asset in its owner's folder under its own id", () => {
-    expect(storageKey("user-1", "asset-1", "png")).toBe("user-1/asset-1.png");
+    expect(storageKey("user-1", "asset-1", "png")).toBe("development/user-1/asset-1.png");
   });
 });
 

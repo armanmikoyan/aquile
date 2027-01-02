@@ -20,12 +20,17 @@ const ledger = `
 `;
 
 async function migrate(): Promise<void> {
+  config.validateDatabase();
   const client = new Client({ connectionString: config.databaseUrl() });
 
   await client.connect();
 
   try {
+    // Transaction locks also work through a transaction-mode pooler.
+    await client.query("begin");
+    await client.query("select pg_advisory_xact_lock(hashtextextended('aquile:migrations', 0))");
     await client.query(ledger);
+    await client.query("commit");
 
     const { rows } = await client.query<{ name: string }>("select name from public.schema_migrations");
     const applied = new Set(rows.map((row) => row.name));
@@ -38,6 +43,7 @@ async function migrate(): Promise<void> {
       return;
     }
 
+    let appliedCount = 0;
     for (const file of pending) {
       const sql = await readFile(join(migrationsDirectory, file), "utf8");
 
@@ -46,6 +52,13 @@ async function migrate(): Promise<void> {
       await client.query("begin");
 
       try {
+        await client.query("lock table public.schema_migrations in exclusive mode");
+        const existing = await client.query("select 1 from public.schema_migrations where name = $1", [file]);
+        if (existing.rowCount) {
+          await client.query("commit");
+          continue;
+        }
+
         await client.query(sql);
         await client.query("insert into public.schema_migrations (name) values ($1)", [file]);
         await client.query("commit");
@@ -54,10 +67,11 @@ async function migrate(): Promise<void> {
         throw error;
       }
 
+      appliedCount++;
       console.info(`applied ${file}`);
     }
 
-    console.info(`Done: ${pending.length} migration(s) applied.`);
+    console.info(`Done: ${appliedCount} migration(s) applied.`);
   } finally {
     await client.end();
   }

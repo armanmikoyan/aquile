@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuTrigger } from "@/ui/dropdown-menu";
 import { cn } from "cn";
 import { useLoginHref, useSessionUser, useSignOut } from "@/components/auth/hooks";
 import { useDelayedClose } from "@/hooks/use-delayed-close";
+import { AccountRetry } from "./account-retry";
 import { AccountAvatar } from "./account-avatar";
 import { AccountRowLabel } from "./account-row-label";
 import { ACCOUNT_MENU_CLOSE_DELAY_MS, ACCOUNT_MENU_COPY, SIDEBAR_COPY } from "./constants";
@@ -15,7 +16,7 @@ import { RailTooltip } from "./rail-tooltip";
 import type { SidebarAccountTriggerProps } from "./types";
 
 export function SidebarAccountTrigger({ expanded, showToggle, balance, accountLinks }: SidebarAccountTriggerProps) {
-  const { user, loading } = useSessionUser();
+  const { user, loading, exhausted } = useSessionUser();
   const { signOut, pending } = useSignOut();
   const loginHref = useLoginHref();
   const [open, setOpen] = useState(false);
@@ -34,6 +35,10 @@ export function SidebarAccountTrigger({ expanded, showToggle, balance, accountLi
     "flex w-full shrink-0 items-center self-center overflow-hidden rounded-lg px-2.25 text-left text-foreground/50 outline-none transition-[max-width,height,background-color,color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-surface-hover hover:text-foreground focus-visible:bg-surface-hover motion-reduce:transition-none",
     expanded ? (showToggle ? "h-9 max-w-45 gap-2.5" : "h-9 max-w-full gap-2.5") : "h-9 max-w-9 gap-2.5",
   );
+
+  if (exhausted) {
+    return <AccountRetry expanded={expanded} className={loginRowClass} />;
+  }
 
   if (loading) {
     return (

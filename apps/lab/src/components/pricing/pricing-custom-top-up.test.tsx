@@ -33,17 +33,11 @@ const models = offerings.map(toModelOption);
 const videoRates = modelsForMode(models, "video");
 const imageRates = modelsForMode(models, "image");
 
-function Harness({ token = "test_token" }: { token?: string }) {
+function Harness() {
   const [amount, setAmount] = useState(5);
 
   return (
-    <PricingCustomTopUp
-      videoModels={videoRates}
-      imageModels={imageRates}
-      amount={amount}
-      onAmountChange={setAmount}
-      paddleClientToken={token}
-    />
+    <PricingCustomTopUp videoModels={videoRates} imageModels={imageRates} amount={amount} onAmountChange={setAmount} />
   );
 }
 
@@ -139,16 +133,18 @@ describe("custom top-up", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Checkout could not start.");
   });
 
-  it("does not create a transaction without a client token", async () => {
-    render(<Harness token="" />);
+  it("shows missing runtime configuration without initializing Paddle", async () => {
+    createTopUpCheckoutMock.mockResolvedValue({ ok: false, status: 503, message: "Checkout is unavailable" });
+    renderCard();
     await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Checkout is unavailable");
-    expect(createTopUpCheckoutMock).not.toHaveBeenCalled();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Checkout is unavailable");
+    expect(initializePaddleCheckoutMock).not.toHaveBeenCalled();
   });
 
   it("shows a local error when Paddle cannot load instead of following a payment link loop", async () => {
     createTopUpCheckoutMock.mockResolvedValue({
       ok: true,
+      paddleClientToken: "test_token",
       transactionId: "txn_1",
       checkoutUrl: "/settings/billing?_ptxn=txn_1",
       feeCents: 46,
@@ -163,6 +159,7 @@ describe("custom top-up", () => {
   it("opens the Paddle checkout modal for the created transaction", async () => {
     createTopUpCheckoutMock.mockResolvedValue({
       ok: true,
+      paddleClientToken: "test_token",
       transactionId: "txn_1",
       checkoutUrl: "https://checkout.paddle.test/txn_1",
       feeCents: 46,
@@ -224,6 +221,7 @@ describe("custom top-up", () => {
   it("shows Paddle's calculated tax and total once checkout emits totals", async () => {
     createTopUpCheckoutMock.mockResolvedValue({
       ok: true,
+      paddleClientToken: "test_token",
       transactionId: "txn_1",
       checkoutUrl: "https://checkout.paddle.test/txn_1",
       feeCents: 46,
@@ -247,6 +245,7 @@ describe("custom top-up", () => {
   it("leaves payment processing to Paddle without rendering a custom overlay", async () => {
     createTopUpCheckoutMock.mockResolvedValue({
       ok: true,
+      paddleClientToken: "test_token",
       transactionId: "txn_1",
       checkoutUrl: "https://checkout.paddle.test/txn_1",
       feeCents: 46,
@@ -274,6 +273,7 @@ describe("custom top-up", () => {
     setLiveBalance(10);
     createTopUpCheckoutMock.mockResolvedValue({
       ok: true,
+      paddleClientToken: "test_token",
       transactionId: "txn_1",
       checkoutUrl: "https://checkout.paddle.test/txn_1",
       feeCents: 46,
@@ -326,6 +326,7 @@ describe("custom top-up", () => {
     setLiveBalance(10);
     createTopUpCheckoutMock.mockResolvedValue({
       ok: true,
+      paddleClientToken: "test_token",
       transactionId: "txn_1",
       checkoutUrl: "https://checkout.paddle.test/txn_1",
       feeCents: 46,
@@ -348,8 +349,8 @@ describe("custom top-up", () => {
 
   it("ignores closed, mismatched, duplicate and missing-ID events and confirms only the active transaction", async () => {
     createTopUpCheckoutMock
-      .mockResolvedValueOnce({ ok: true, transactionId: "txn_1", feeCents: 46 })
-      .mockResolvedValueOnce({ ok: true, transactionId: "txn_2", feeCents: 46 });
+      .mockResolvedValueOnce({ ok: true, paddleClientToken: "test_token", transactionId: "txn_1", feeCents: 46 })
+      .mockResolvedValueOnce({ ok: true, paddleClientToken: "test_token", transactionId: "txn_2", feeCents: 46 });
     renderCard();
     await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
     const stale = paddleEvent();
@@ -372,7 +373,12 @@ describe("custom top-up", () => {
   });
 
   it("keeps unrelated balance changes separate from a pending payment even after closing", async () => {
-    createTopUpCheckoutMock.mockResolvedValue({ ok: true, transactionId: "txn_1", feeCents: 46 });
+    createTopUpCheckoutMock.mockResolvedValue({
+      ok: true,
+      paddleClientToken: "test_token",
+      transactionId: "txn_1",
+      feeCents: 46,
+    });
     confirmTopUpCheckoutMock.mockResolvedValue({ ok: false, status: 409 });
     renderCard();
     await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
@@ -390,7 +396,12 @@ describe("custom top-up", () => {
   });
 
   it("shows a terminal confirmation error without crediting the balance", async () => {
-    createTopUpCheckoutMock.mockResolvedValue({ ok: true, transactionId: "txn_1", feeCents: 46 });
+    createTopUpCheckoutMock.mockResolvedValue({
+      ok: true,
+      paddleClientToken: "test_token",
+      transactionId: "txn_1",
+      feeCents: 46,
+    });
     confirmTopUpCheckoutMock.mockResolvedValue({ ok: false, status: 404 });
     renderCard();
     await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
@@ -402,8 +413,8 @@ describe("custom top-up", () => {
 
   it("ignores a slow confirmation from a previous checkout", async () => {
     createTopUpCheckoutMock
-      .mockResolvedValueOnce({ ok: true, transactionId: "txn_1", feeCents: 46 })
-      .mockResolvedValueOnce({ ok: true, transactionId: "txn_2", feeCents: 46 });
+      .mockResolvedValueOnce({ ok: true, paddleClientToken: "test_token", transactionId: "txn_1", feeCents: 46 })
+      .mockResolvedValueOnce({ ok: true, paddleClientToken: "test_token", transactionId: "txn_2", feeCents: 46 });
     let finish!: (value: { ok: true; balance: number }) => void;
     confirmTopUpCheckoutMock.mockImplementationOnce(
       () =>
@@ -423,7 +434,12 @@ describe("custom top-up", () => {
   });
 
   it("surfaces Paddle payment failures and flat checkout errors", async () => {
-    createTopUpCheckoutMock.mockResolvedValue({ ok: true, transactionId: "txn_1", feeCents: 46 });
+    createTopUpCheckoutMock.mockResolvedValue({
+      ok: true,
+      paddleClientToken: "test_token",
+      transactionId: "txn_1",
+      feeCents: 46,
+    });
     renderCard();
     await userEvent.click(screen.getByRole("button", { name: /Top up/ }));
     act(() => paddleEvent()({ name: "checkout.payment.failed", data: { transaction_id: "txn_1" } }));

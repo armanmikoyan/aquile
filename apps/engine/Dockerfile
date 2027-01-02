@@ -42,6 +42,7 @@ EXPOSE 4000
 CMD ["npm", "run", "dev", "--workspace", "@aquile/engine"]
 
 FROM base AS runtime
+RUN apk add --no-cache ffmpeg
 ENV NODE_ENV=production
 ENV PORT=4000
 COPY --from=prod-deps /app/node_modules ./node_modules

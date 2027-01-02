@@ -49,6 +49,10 @@ vi.mock("./hooks/use-model-availability", () => ({
   useModelAvailability: () => ({ checking: false, unavailable: false }),
 }));
 vi.mock("@/components/auth/hooks", () => ({
+  onSessionVerified: (owner: string, resume: () => void) => {
+    if (owner === "user-1") queueMicrotask(resume);
+    return () => {};
+  },
   useSessionUser: () => ({
     user: authMock.signedIn ? { id: "user-1", email: "test@example.com" } : null,
     loading: false,
@@ -360,6 +364,19 @@ describe("studio generation submit", () => {
     await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
     expect(await screen.findByText("Nothing rendered yet")).toBeInTheDocument();
     expect(getGenerationStatusesMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps queued work through an expired session and resumes after verification", async () => {
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+    getGenerationStatusesMock
+      .mockResolvedValueOnce({ ok: false, status: 401 })
+      .mockResolvedValueOnce({ ok: true, generations: [generationView] });
+
+    renderStudio();
+    await generate();
+
+    expect(await screen.findByRole("link", { name: "Download" })).toBeInTheDocument();
+    expect(getGenerationStatusesMock).toHaveBeenCalledTimes(2);
   });
 
   it("moves a queued render to ready when polling completes", async () => {

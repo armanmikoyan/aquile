@@ -11,7 +11,7 @@ import {
   SIGN_OUT_FAILED_EVENT,
   SIGN_OUT_MIN_MS,
 } from "./constants";
-import { useLoginHref, useRequireAuth, useSessionUser, useSignOut } from "./hooks";
+import { retrySession, useLoginHref, useRequireAuth, useSessionUser, useSignOut } from "./hooks";
 import { reloadPage, replacePage } from "./utils";
 
 vi.mock("./utils", () => ({ reloadPage: vi.fn(), replacePage: vi.fn() }));
@@ -32,6 +32,19 @@ function json(body: unknown, status = 200) {
 const user = { id: "user-1", email: "arman@aquile.ai" };
 
 describe("useSessionUser", () => {
+  it("clears the current account when another tab confirms sign-out", async () => {
+    fetchMock.mockResolvedValueOnce(json({ user }));
+    const { result } = renderHook(() => useSessionUser());
+    await waitFor(() => expect(result.current.user).toEqual(user));
+
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: "aquile:sign-out", newValue: "event" }));
+    });
+
+    expect(result.current.user).toBeNull();
+    expect(reloadPage).toHaveBeenCalledOnce();
+  });
+
   it("loads the current user", async () => {
     fetchMock.mockResolvedValueOnce(json({ user }));
     const { result } = renderHook(() => useSessionUser());
@@ -53,12 +66,29 @@ describe("useSessionUser", () => {
     vi.useFakeTimers();
     try {
       fetchMock.mockImplementation(async () => json({}, 503));
-      const { result } = renderHook(() => useSessionUser());
+      const { result, unmount } = renderHook(() => useSessionUser());
       await act(async () => {
         await vi.advanceTimersByTimeAsync(60000);
       });
       expect(fetchMock).toHaveBeenCalledTimes(4);
       expect(result.current.exhausted).toBe(true);
+
+      unmount();
+      const remounted = renderHook(() => useSessionUser());
+      await act(async () => {
+        document.dispatchEvent(new Event("visibilitychange"));
+        window.dispatchEvent(new Event("online"));
+        await vi.advanceTimersByTimeAsync(60000);
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(4);
+
+      fetchMock.mockResolvedValueOnce(json({ user }));
+      await act(async () => {
+        retrySession();
+        retrySession();
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(5);
+      expect(remounted.result.current.user).toEqual(user);
     } finally {
       vi.useRealTimers();
     }

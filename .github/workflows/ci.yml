@@ -29,6 +29,12 @@ jobs:
 
       - run: npm ci
       - run: npm run check
+      - name: Install media decoder for fixture checks
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Engine and disposable PostgreSQL tests
+        run: npm run test --workspace @aquile/engine
+        env:
+          TEST_POSTGRES: "1"
 
   build-and-push:
     name: Build and push images
