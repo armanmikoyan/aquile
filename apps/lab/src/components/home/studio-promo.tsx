@@ -17,7 +17,7 @@ export function StudioPromo({ mode, clip }: PromoProps) {
   const panel = useRef<HTMLElement>(null);
   const visible = useInView(panel);
   return (
-    <section ref={panel} aria-label={"Aquile " + title} className="mt-6 w-full px-gallery sm:px-4 sm:mt-8 lg:mt-12">
+    <section ref={panel} aria-label={"Aquile " + title} className="@container mt-6 w-full px-gallery sm:px-4 sm:mt-8 lg:mt-12">
       <Link
         href={"/create/" + mode}
         aria-label={"Try Aquile " + title}
@@ -50,7 +50,12 @@ export function StudioPromo({ mode, clip }: PromoProps) {
         <div
           className={clip ? "absolute inset-0 -z-10 bg-media-scrim/50" : "absolute inset-0 -z-10 bg-media-scrim/20"}
         />
-        <h2 className="flex items-center gap-[0.24em] text-[clamp(1.5rem,7.5vw,6rem)] font-semibold leading-none tracking-[-0.045em] text-media-foreground">
+        <h2
+          className={cn(
+            "flex items-center gap-[0.24em] font-semibold leading-none tracking-[-0.045em] text-media-foreground",
+            clip ? "text-[clamp(1.5rem,7.5vw,6rem)]" : "text-[length:min(6.4cqw,6rem)]",
+          )}
+        >
           <span className="size-[1.15em] shrink-0 drop-shadow-brand-glow">
             {/* Keep the original opaque face and mask only the outside of the high-resolution artwork. */}
             <Image
