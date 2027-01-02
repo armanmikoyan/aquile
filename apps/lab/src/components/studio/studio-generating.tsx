@@ -25,15 +25,19 @@ export function StudioGenerating({ studio }: StudioScopedProps<"activeRender" | 
   return (
     <div
       aria-live="polite"
-      className="relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface shadow-[0_1.875rem_6.25rem_-2.5rem_rgba(0,0,0,0.9)] xl:aspect-auto xl:h-full"
+      className="relative mx-auto aspect-[4/3] w-full overflow-hidden xl:aspect-auto xl:h-full"
     >
       <canvas
         aria-hidden="true"
         ref={canvas}
-        className="absolute inset-0 size-full bg-cover bg-center"
-        style={{ backgroundImage: "url(/studio/tide.webp)" }}
+        className="absolute inset-0 size-full bg-[url(/studio/tide.webp)] bg-cover bg-center"
+        style={{
+          maskImage:
+            "linear-gradient(to right, transparent 2%, black 20% 80%, transparent 98%), linear-gradient(to bottom, transparent 2%, black 17% 55%, rgba(0,0,0,.24) 78%, transparent 98%)",
+          maskComposite: "intersect",
+        }}
       />
-      <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-background via-background/10 to-transparent p-[5%]">
+      <div className="absolute inset-0 flex flex-col justify-end p-[5%]">
         {status === "queued" && <p className="mb-1 text-xs text-brand">{STUDIO_COPY.preview.generating.queued}</p>}
         <p className="card-title">{title}</p>
         <p className="mt-1.5 max-w-sm text-sm text-foreground/85">{STUDIO_COPY.preview.generating.body}</p>

@@ -38,9 +38,10 @@ void main(){
   float haze=exp(-dist*dist*12.);
   vec3 hue=mix(A,B,.12+.82*(.5+.5*sin(phase*.82+.4*sin(p*.63))));
   hue=mix(hue,vec3(.47,.96,1.),.48*crest);
-  vec3 bed=vec3(.017,.033,.068)+strength*(A*(.056+.126*l)+hue*(.135*l+.085*crest)+vec3(.054,.029,.17)*echo);
+  vec3 bed=strength*(A*(.126*l)+hue*(.135*l+.085*crest)+vec3(.054,.029,.17)*echo);
   vec3 color=bed+(.045+strength*lift)*(hue*(1.26*core+.33*haze)+C*(.15*l+.52*crest)*core);
-  pixel=vec4(1.-exp(-color*2.02),1.);
+  vec3 light=1.-exp(-color*2.02);
+  pixel=vec4(light,max(light.r,max(light.g,light.b)));
 
 }`;
 export function mountTide(canvas: HTMLCanvasElement, intensity: () => number) {
@@ -99,6 +100,7 @@ export function mountTide(canvas: HTMLCanvasElement, intensity: () => number) {
     gl.uniform1f(scale, 1 / (Math.max(10, Math.max(w, h) / 52) * ratio * 0.8));
   });
   resize.observe(canvas);
+  canvas.style.backgroundImage = "none";
   const visibility = new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(frame);
     if (entry?.isIntersecting) frame = requestAnimationFrame(draw);
@@ -106,6 +108,8 @@ export function mountTide(canvas: HTMLCanvasElement, intensity: () => number) {
   visibility.observe(canvas);
   return () => {
     visibility.disconnect();
+    canvas.style.removeProperty("background-image");
+    gl.clear(gl.COLOR_BUFFER_BIT);
     resize.disconnect();
     cancelAnimationFrame(frame);
     gl.useProgram(null);
