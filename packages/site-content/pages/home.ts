@@ -2,13 +2,23 @@ import { withHomePreview } from "../home-previews";
 import { withOpening } from "../video-openings";
 import { featuredImages } from "../collection";
 import { communityVideos } from "../community-videos";
+import { frontierVideos } from "../frontier-videos";
+import { horizonVideos } from "../horizon-videos";
+import { motionVideos } from "../motion-videos";
 import type { SiteEntries } from "../types";
 import { SHOWCASE_ITEMS } from "../showcase";
 import { videoDrops } from "../video-drops";
 
 const bridge = SHOWCASE_ITEMS.bridgeClash;
 // The wall rendition is cropped to portrait. Keep both sorcerers in the landscape tile.
-const videos = [...videoDrops, ...communityVideos, { ...bridge, wallAssetId: bridge.assetId }];
+const videos = [
+  ...videoDrops,
+  ...communityVideos,
+  ...frontierVideos,
+  ...motionVideos,
+  ...horizonVideos,
+  { ...bridge, wallAssetId: bridge.assetId },
+];
 function pick(id: string) {
   const item = videos.find((video) => video.id === id);
   if (!item) throw new Error(`Missing home video: ${id}`);
@@ -36,16 +46,16 @@ export const home = {
     "plasma-tide",
     "brass-dragonfly",
     "studio-portrait",
-    "storm-cavalry",
-    "reef-dive",
-    "polar-ignition",
+    "tower-clearance",
+    "station-escape",
+    "carrier-deep",
     "firefly-run",
     "tiny-kingdom",
     "sunlit-wings",
     "aurora-rider",
     "jade-flight",
     "nebula-rush",
-    "petal-blade",
+    "frontier-motion-28",
   ]
     .map(pick)
     .map(withOpening)
