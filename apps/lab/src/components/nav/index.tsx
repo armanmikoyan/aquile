@@ -3,6 +3,7 @@
 import { useEffect, useMemo } from "react";
 import { Link } from "@/components/link";
 import { CoinsIcon, SidebarSimpleIcon } from "@phosphor-icons/react/ssr";
+import { GiftOffer } from "./gift-offer";
 import { BrandMark, BrandWordmark } from "@/components/brand";
 import { cn } from "cn";
 import { NAV_COPY } from "./constants";
@@ -57,25 +58,28 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
             <BrandWordmark className="h-6.5! w-auto max-[22rem]:h-6! sm:h-7.5!" />
           </Link>
 
-          <Link
-            href="/pricing"
-            aria-label="Pricing — 30% off"
-            className="ml-auto flex h-10 shrink-0 items-center rounded-lg transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand"
-          >
-            <span className="relative flex h-8 items-center gap-1.5 rounded-lg bg-brand/5 px-3 max-sm:px-2 max-sm:gap-1">
-              <span aria-hidden className="absolute inset-0 rounded-lg border border-brand/60 drop-shadow-brand-glow" />
-              <CoinsIcon
-                weight="regular"
-                strokeWidth={1.8}
-                className="size-4 text-brand-secondary max-[22rem]:hidden"
-                aria-hidden
-              />
-              <span className="studio-nav-label text-foreground">Pricing</span>
-              <span className="status-badge absolute top-full left-1/2 h-3.5 -translate-x-1/2 -translate-y-1/2 -skew-x-12 rounded-sm bg-offer py-0 text-3xs font-bold leading-none text-media-foreground">
-                30% OFF
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            {process.env.NODE_ENV === "development" && <GiftOffer />}
+            <Link
+              href="/pricing"
+              aria-label="Pricing — 30% off"
+              className="flex h-10 shrink-0 items-center rounded-lg transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-brand"
+            >
+              <span className="relative flex h-8 items-center gap-1.5 rounded-lg bg-brand/5 px-3 max-sm:px-2 max-sm:gap-1">
+                <span aria-hidden className="absolute inset-0 rounded-lg border border-brand/60 drop-shadow-brand-glow" />
+                <CoinsIcon
+                  weight="regular"
+                  strokeWidth={1.8}
+                  className="size-4 text-brand-secondary max-[22rem]:hidden"
+                  aria-hidden
+                />
+                <span className="studio-nav-label text-foreground">Pricing</span>
+                <span className="status-badge absolute top-full left-1/2 h-3.5 -translate-x-1/2 -translate-y-1/2 -skew-x-12 rounded-sm bg-offer py-0 text-3xs font-bold leading-none text-media-foreground">
+                  30% OFF
+                </span>
               </span>
-            </span>
-          </Link>
+            </Link>
+          </div>
         </div>
 
         {activeMenu ? (
