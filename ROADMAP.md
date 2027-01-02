@@ -103,6 +103,12 @@ Use two environments only. Share one R2 bucket across both for now.
 
 ## 5. Move queue execution to pg-boss
 
+- [ ] Prevent Supabase session exhaustion (`EMAXCONNSESSION`). Measure usage
+      across shared environments, replicas and overlapping deployments. Test
+      caps of 5 database and 1 pg-boss connections for the API, and 3 database
+      and 2 pg-boss connections for the worker. One pair would use at most 11
+      of 15 sessions. Verify under concurrent load and during rollout that
+      `/health` stays healthy and jobs complete without connection errors.
 - [ ] Verify Supabase pooler compatibility, schema permissions and transaction
       integration on hosted infrastructure.
 - [x] Prove a rollback removes the job, generation and hold together locally.
