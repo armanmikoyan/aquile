@@ -35,13 +35,9 @@ export function StudioPromo({ mode, clip }: PromoProps) {
             className="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
           />
         ) : (
-          <Image
-            src="/brand/image-studio.webp"
-            alt=""
-            fill
-            unoptimized
-            className="pointer-events-none -z-20 object-cover object-left"
-          />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-full max-xl:h-[65%] max-xl:mask-t-from-70%">
+            <Image src="/brand/image-studio.webp" alt="" fill unoptimized className="object-cover object-left" />
+          </div>
         )}
         <div
           className={clip ? "absolute inset-0 -z-10 bg-media-scrim/50" : "absolute inset-0 -z-10 bg-media-scrim/20"}
