@@ -1,8 +1,11 @@
 import * as service from "./service";
+import { pinnedModels } from "./manifest";
 import { isGenerationMode, isGenerationTask } from "./utils";
 
 /** Model registry: active models, capability validation, and provider sync. */
 export const catalog = {
+  findPinnedModel: (key: string) =>
+    pinnedModels.find((m) => m.id === key || m.slug === key || m.providerModelKey === key),
   isGenerationMode,
   isGenerationTask,
   listActiveModels: service.listActiveModels,

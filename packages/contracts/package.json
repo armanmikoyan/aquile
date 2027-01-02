@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "exports": {
+    "./prompt": {
+      "types": "./prompt.d.mts",
+      "default": "./prompt.mjs"
+    },
     "./errors": {
       "types": "./errors.ts"
     },

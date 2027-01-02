@@ -944,7 +944,7 @@ describe("studio generation submit", () => {
 
   it("requires the first frame when the ending is selected first and submits in frame order", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
-    renderStudio();
+    renderStudio("video", testMediaItems, [{ ...testModels[0]!, slug: "seedance-2-6" }]);
     await userEvent.click(screen.getByRole("button", { name: "Add reference: Last frame" }));
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 04" }));
     expect(screen.getByRole("button", { name: "Add reference: Reference images" })).toBeDisabled();
@@ -1003,7 +1003,7 @@ describe("studio generation submit", () => {
 
   it("animates a first frame alone in Generate Video", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
-    renderStudio();
+    renderStudio("video", testMediaItems, [{ ...testModels[0]!, slug: "seedance-2-6" }]);
     await userEvent.click(screen.getByRole("button", { name: "Add reference: First frame" }));
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
     expect(screen.getByRole("button", { name: "Add reference: Last frame" })).toBeVisible();
@@ -1015,6 +1015,19 @@ describe("studio generation submit", () => {
         settings: expect.objectContaining({ task: "image_to_video" }),
       }),
     );
+  });
+
+  it("keeps the Veo prompt required after attaching a reference image", async () => {
+    renderStudio("video", testMediaItems, [{ ...testModels[0]!, slug: "veo-3-1" }]);
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Reference images" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    expect(prompt).toHaveAttribute("aria-required", "true");
+    await userEvent.type(prompt, "x");
+    await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
+    expect(screen.getByRole("alert")).toHaveTextContent("at least 2 characters");
+    expect(submitGenerationMock).not.toHaveBeenCalled();
   });
 
   it("marks the prompt as required instead of submitting", async () => {

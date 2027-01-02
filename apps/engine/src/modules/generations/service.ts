@@ -1,4 +1,5 @@
 import { config } from "@/infra/config";
+import { promptRules } from "@aquile/contracts/prompt";
 import { consumeGenerations, enqueueGeneration, queueEnvironment } from "@/infra/queue";
 import { claimSchedule } from "@/infra/database/schedule";
 import { transaction } from "@/infra/database";
@@ -144,6 +145,11 @@ export async function createGeneration(
     inputs,
   );
 
+  const model = catalog.findPinnedModel(quote.modelId);
+  if (model) {
+    const { error } = promptRules(model.slug, request.settings.task, request.inputs, request.prompt);
+    if (error) throw unprocessable(error);
+  }
   if (request.maxPriceMicros !== undefined && quote.totalMicros > request.maxPriceMicros) {
     throw conflict(GENERATION_ERRORS.priceChanged);
   }

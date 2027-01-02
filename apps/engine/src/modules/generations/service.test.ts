@@ -31,7 +31,7 @@ const billingMock = vi.hoisted(() => ({
   release: vi.fn(),
   cancelIfUnfunded: vi.fn(),
 }));
-const catalogMock = vi.hoisted(() => ({ getStoredModel: vi.fn() }));
+const catalogMock = vi.hoisted(() => ({ getStoredModel: vi.fn(), findPinnedModel: vi.fn() }));
 const mediaMock = vi.hoisted(() => ({
   deleteOwnedAsset: vi.fn(),
   getVisibleAssets: vi.fn(),

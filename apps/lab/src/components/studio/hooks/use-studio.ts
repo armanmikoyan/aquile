@@ -1,6 +1,7 @@
 "use client";
 
 import { useModelAvailability } from "./use-model-availability";
+import { inputSizing, promptRules } from "@aquile/contracts/prompt";
 import { submissionRetry } from "@/lib/generations/submission-retries";
 import { prepareSubmission } from "../submission";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -222,12 +223,20 @@ export function useStudio({
   }, [clip.seconds, durationOptions, duration, store, setDuration]);
 
   const [outputFormat, setOutputFormat] = useState<"PNG" | "JPG" | "WEBP">("PNG");
+  const sizing = inputSizing(selectedModel.slug, inputs);
   const taskFields = useMemo(
     () =>
       sourceEdit
         ? { ...TASK_FIELDS.video_to_video, aspect: false, duration: false }
         : resolvedTask
-          ? TASK_FIELDS[resolvedTask]
+          ? {
+              ...TASK_FIELDS[resolvedTask],
+              aspect: sizing === "dimensions" && TASK_FIELDS[resolvedTask].aspect,
+              resolution: sizing !== "source" && TASK_FIELDS[resolvedTask].resolution,
+              duration:
+                !(selectedModel.slug === "luma-ray-3-2" && effectiveTask === "video_to_video") &&
+                TASK_FIELDS[resolvedTask].duration,
+            }
           : {
               prompt: true,
               inputs: false,
@@ -237,7 +246,7 @@ export function useStudio({
               audio: false,
               consent: false,
             },
-    [sourceEdit, resolvedTask, initialMode],
+    [sourceEdit, resolvedTask, initialMode, sizing, selectedModel.slug, effectiveTask],
   );
 
   const resetSubmission = useCallback(() => {
@@ -305,12 +314,9 @@ export function useStudio({
     (item) => item.status === "submitting" || item.status === "queued" || item.status === "running",
   ).length;
 
-  const promptRequired =
-    taskFields.prompt &&
-    (effectiveTask === "character_swap" ||
-      (effectiveTask === "video_to_video" &&
-        (caps.videoEditReferences === "selectable" || inputs.some((input) => input.role === "reference_image"))) ||
-      (inputs.length === 0 && !taskSlots.some((slot) => slot.min > 0)));
+  const rules = promptRules(selectedModel.slug, effectiveTask, inputs, prompt);
+  const promptRequired = taskFields.prompt && rules.required;
+  const promptError = taskFields.prompt ? rules.error : null;
   const { checking, unavailable } = useModelAvailability(selectedModel.slug);
   const blocked = catalogPending || checking || unavailable;
   const sourceError =
@@ -333,7 +339,7 @@ export function useStudio({
     const missingInputs = taskSlots
       .filter((slot) => inputs.filter((input) => input.role === slot.role).length < slot.min)
       .map((slot) => slot.role);
-    const promptMissing = promptRequired && !text;
+    const promptMissing = !!promptError;
     const consentMissing = taskFields.consent && !consent;
 
     if (signedInUser && (promptMissing || missingInputs.length > 0 || consentMissing)) {
@@ -454,7 +460,7 @@ export function useStudio({
     outputFormat,
     taskSlots,
     taskFields,
-    promptRequired,
+    promptError,
     inputs,
     consent,
     cost.total,
@@ -490,6 +496,7 @@ export function useStudio({
     taskSlots,
     taskFields,
     promptRequired,
+    promptError,
     taskLabel:
       taskTabs.find((tab) => tab.task === resolvedTask)?.label ??
       STUDIO_TASKS[initialMode].find((tab) => tab.task === resolvedTask)?.label,

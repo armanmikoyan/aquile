@@ -161,6 +161,7 @@ it("accepts a single image without a prompt and validates the upscale output for
 it("accepts the largest catalog reference set before applying model-specific limits", () => {
   const reference = { assetId: ASSET, role: "reference_image" };
 
-  expect(parseCreateRequest({ ...body, inputs: Array.from({ length: 30 }, () => ({ ...reference })) }).ok).toBe(true);
-  expect(parseCreateRequest({ ...body, inputs: Array.from({ length: 31 }, () => ({ ...reference })) }).ok).toBe(false);
+  const inputs = [{ assetId: ASSET, role: "source_video" }, ...Array.from({ length: 50 }, () => ({ ...reference }))];
+  expect(parseCreateRequest({ ...body, inputs }).ok).toBe(true);
+  expect(parseCreateRequest({ ...body, inputs: [...inputs, reference] }).ok).toBe(false);
 });

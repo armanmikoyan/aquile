@@ -18,7 +18,7 @@ export function StudioCostFooter({
   | "inputs"
   | "maxRenders"
   | "mode"
-  | "prompt"
+  | "promptError"
   | "promptRequired"
   | "submission"
   | "submit"
@@ -30,7 +30,7 @@ export function StudioCostFooter({
   const requirements: boolean[] = [];
 
   if (studio.promptRequired) {
-    requirements.push(studio.prompt.trim().length > 0);
+    requirements.push(!studio.promptError);
   }
 
   for (const slot of studio.taskSlots) {
@@ -48,6 +48,11 @@ export function StudioCostFooter({
 
   return (
     <div className="shrink-0 bg-surface max-lg:bg-surface-raised px-3 sm:px-4 pt-2 pb-[max(.75rem,var(--safe-bottom))] lg:p-4">
+      {studio.validation.prompt && studio.promptError ? (
+        <p role="alert" className="mb-2 text-label text-danger">
+          {studio.promptError}
+        </p>
+      ) : null}
       {studio.sourceError ? (
         <p role="alert" className="mb-2 text-label text-danger">
           {studio.sourceError}

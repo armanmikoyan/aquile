@@ -1,5 +1,7 @@
 import type { AspectRatio, OutputFile } from "@/modules/media";
 import type { ProviderJob } from "../types";
+import { inputSizing, promptRules } from "@aquile/contracts/prompt";
+import { catalog } from "@/modules/catalog";
 import {
   FISH_SPEECH,
   MINIMAX_SPEECH,
@@ -30,6 +32,8 @@ function editFamily(job: ProviderJob) {
 
 /** These video models take the aspect ratio from a frame or source clip. */
 function usesInputSize(job: ProviderJob): boolean {
+  const model = catalog.findPinnedModel(job.providerModelKey);
+  if (model) return inputSizing(model.slug, job.inputs) !== "dimensions";
   return (
     job.settings.mode === "video" &&
     (editFamily(job) || VEO_MODELS.has(job.providerModelKey) || SEEDANCE_MODEL.test(job.providerModelKey)) &&
@@ -123,12 +127,19 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
     };
   }
   const veo = VEO_MODELS.has(job.providerModelKey);
+  const model = catalog.findPinnedModel(job.providerModelKey);
+  if (model) {
+    const { error } = promptRules(model.slug, task, job.inputs, job.prompt);
+    if (error) throw invalidRequest(error);
+  }
   const seedance = SEEDANCE_MODEL.test(job.providerModelKey);
   const inputs = providerInputs(job);
   if (inputs) request.inputs = inputs;
 
   if (mode === "audio") {
     request.outputFormat = resolution.trim().toUpperCase();
+    // Without supplied lyrics, MiniMax requires a prompt-based lyrics or instrumental mode.
+    if (model?.slug === "minimax-music-2-6") request.settings = { lyricsOptimizer: true };
     const miniMax = job.providerModelKey === MINIMAX_SPEECH;
     if (miniMax || job.providerModelKey === FISH_SPEECH) {
       if (!job.prompt?.trim()) throw invalidRequest("Speech requires text.");
@@ -164,19 +175,25 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
   if (dimensions) {
     request.width = dimensions.width;
     request.height = dimensions.height;
-  } else if (usesInputSize(job) && !(veo && inputs?.video) && resolution !== "Original") {
+  } else if (
+    usesInputSize(job) &&
+    inputSizing(model?.slug ?? "", job.inputs) !== "source" &&
+    !(veo && inputs?.video) &&
+    resolution !== "Original"
+  ) {
     request.resolution = resolution;
   }
 
   if ((mode === "video" || mode === "audio") && durationSeconds !== null) request.duration = durationSeconds;
   if (mode === "video") {
-    // Both default to audio on, so omission would turn a silent request into paid audio.
+    if (inputs?.video && model?.slug === "luma-ray-3-2") delete request.duration;
     if (edit === "seedance" || edit === "happywan") {
       request.duration = "auto";
       request.settings = { operation: "edit", audio };
     } else if (edit === "kling") request.settings = { preserveAudio: audio };
     else if (veo) request.providerSettings = { google: { generateAudio: audio } };
-    else if (seedance || audio) request.settings = { audio };
+    else if (seedance || audio || model?.capabilities.audio || model?.slug.startsWith("happywan"))
+      request.settings = { audio };
   }
 
   return request;

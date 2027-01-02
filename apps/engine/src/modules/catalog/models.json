@@ -4431,7 +4431,7 @@
       "capabilities": {
         "modes": ["audio"],
         "inputs": [],
-        "resolutions": ["MP3", "WAV", "FLAC", "OGG", "MP4", "MOV", "WEBM"],
+        "resolutions": ["MP3", "WAV", "FLAC", "OGG"],
         "durationsSeconds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         "aspectRatios": ["1:1"],
         "audio": false,

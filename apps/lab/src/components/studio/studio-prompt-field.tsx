@@ -64,6 +64,7 @@ export function StudioPromptField({
   | "presets"
   | "prompt"
   | "promptRequired"
+  | "promptError"
   | "setPrompt"
   | "task"
   | "taskFields"
@@ -71,7 +72,7 @@ export function StudioPromptField({
   | "validation"
 >) {
   const required = studio.promptRequired;
-  const invalid = studio.validation.prompt && !studio.prompt.trim() && required;
+  const invalid = studio.validation.prompt && !!studio.promptError;
   return (
     <PromptEditor
       studio={studio}

@@ -14,7 +14,7 @@ export const LIMITS = {
   promptLength: 4000,
   modelIdLength: 200,
   settingLength: 40,
-  inputs: 30,
+  inputs: 51, // HappyWan accepts 50 references alongside a source video.
   roleLength: 40,
 } as const;
 

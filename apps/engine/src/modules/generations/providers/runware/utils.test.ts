@@ -40,6 +40,33 @@ const sourceVideo: ProviderInput = {
 };
 
 describe("runware generation utils", () => {
+  it("allows a Seedance reference alone but requires text for Muse", () => {
+    const input = job({ mode: "video", resolution: "720p", aspectRatio: "16:9", task: "reference_image" }, [reference]);
+    input.prompt = null;
+    expect(buildRunwareTask({ ...input, providerModelKey: "bytedance:seedance@2.6" }, "reference")).not.toHaveProperty(
+      "positivePrompt",
+    );
+    expect(() => buildRunwareTask({ ...input, providerModelKey: "meta:muse@video-2" }, "reference")).toThrow(
+      "Enter a prompt",
+    );
+  });
+
+  it("uses input sizing for PixVerse and explicitly disables default Wan audio", () => {
+    const input = job({ mode: "video", resolution: "720p", aspectRatio: "16:9", task: "reference_image" }, [reference]);
+    const request = buildRunwareTask({ ...input, providerModelKey: "pixverse:1@8" }, "reference");
+    expect(request.resolution).toBe("720p");
+    expect(request).not.toHaveProperty("width");
+    expect(buildRunwareTask({ ...input, providerModelKey: "alibaba:wan@3.0" }, "wan").settings).toEqual({
+      audio: false,
+    });
+  });
+
+  it("enables lyrics generation for prompt-only MiniMax music", () => {
+    const input = job({ mode: "audio", resolution: "MP3", task: "text_to_music" });
+    expect(buildRunwareTask({ ...input, providerModelKey: "minimax:music@2.6" }, "music").settings).toEqual({
+      lyricsOptimizer: true,
+    });
+  });
   it("sends reference images through imageInference with its prompt and dimensions", () => {
     const request = buildRunwareTask(job({ resolution: "2K" }, [reference]), "task_1");
 
