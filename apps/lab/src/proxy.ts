@@ -55,7 +55,7 @@ function route(request: NextRequest): NextResponse {
 
   const [section, mode, ...rest] = pathname.split("/").filter(Boolean);
 
-  if (section !== "create" || rest.length > 0) return next();
+  if (section !== "studio" || rest.length > 0) return next();
   if (mode && studios.has(mode)) return next();
 
   return NextResponse.rewrite(new URL("/_not-found", request.url), { status: 404 });

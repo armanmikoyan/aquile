@@ -27,7 +27,7 @@ function ModelCard({ model }: { model: ModelOption }) {
 
   return (
     <Link
-      href={`/create/${mode}?model=${model.slug}`}
+      href={`/studio/${mode}?model=${model.slug}`}
       className="group flex min-w-0 max-lg:min-h-24 max-sm:basis-full shrink-0 snap-start snap-always flex-col justify-center gap-1.5 rounded-xl bg-surface px-4 py-4.5 lg:p-2 @min-[74rem]:p-3 transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:outline-none max-lg:focus-visible:ring-inset"
     >
       <div className="flex items-center gap-x-2 lg:gap-x-1">

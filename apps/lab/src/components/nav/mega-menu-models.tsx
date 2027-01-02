@@ -108,7 +108,7 @@ function ModelRow({
   onShow: (element: HTMLElement) => void;
   onHover: (model: MenuModel, element: HTMLElement) => void;
 }) {
-  const href = `/create/${mode}?model=${model.slug}`;
+  const href = `/studio/${mode}?model=${model.slug}`;
 
   return (
     <Link

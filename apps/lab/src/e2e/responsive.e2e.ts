@@ -93,7 +93,7 @@ test("Studio tabs match the viewport before hydration", async ({ page }) => {
   const current = page.getByRole("tablist", { name: "Preview" }).getByRole("tab", { selected: true });
   try {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/create/video", { waitUntil: "commit" });
+    await page.goto("/studio/video", { waitUntil: "commit" });
     await expect(current).toHaveAccessibleName("Create");
     await page.setViewportSize({ width: 1024, height: 768 });
     await expect(current).toHaveAccessibleName("How it works");
@@ -170,7 +170,7 @@ test.describe("phone controls", () => {
   });
 
   test("a Studio dropdown tracks a drag from an option without selecting it", async ({ page }) => {
-    await openApp(page, "/create/video");
+    await openApp(page, "/studio/video");
     const trigger = page.locator("main [aria-haspopup=menu]").first();
     const original = await trigger.innerText();
     await trigger.tap();
@@ -200,7 +200,7 @@ test.describe("phone controls", () => {
 
   test("the model picker scrolls its list first and pulls down only at the top", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await openApp(page, "/create/video");
+    await openApp(page, "/studio/video");
     await page.locator("main aside [aria-haspopup=dialog]").first().tap();
     const picker = page.getByRole("dialog", { name: "Choose a model" });
     const list = picker.locator(".overflow-y-auto");
@@ -223,7 +223,7 @@ test.describe("phone controls", () => {
   });
 
   test("switches between creation and history without losing the prompt", async ({ page }) => {
-    await openApp(page, "/create/video");
+    await openApp(page, "/studio/video");
     const prompt = page.getByRole("textbox", { name: "Prompt" });
     await prompt.fill("A lighthouse");
     await page.getByRole("tab", { name: "My generations" }).tap();
@@ -236,7 +236,7 @@ test.describe("phone controls", () => {
 test("tablet model choices fit on screen at both ends of the stacked layout", async ({ page }) => {
   for (const width of [768, 1023]) {
     await page.setViewportSize({ width, height: 1024 });
-    await openApp(page, "/create/video");
+    await openApp(page, "/studio/video");
     await page.locator("main aside [aria-haspopup=dialog]").first().click();
     const picker = page.getByRole("dialog", { name: "Choose a model" });
     await expect(picker).toBeInViewport({ ratio: 1 });
@@ -248,7 +248,7 @@ test("tablet model choices fit on screen at both ends of the stacked layout", as
 
 test("initial laptop prompt is visible without scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto("/create/video", { waitUntil: "domcontentloaded" });
+  await page.goto("/studio/video", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("textbox", { name: "Prompt" })).toBeInViewport({ ratio: 1 });
 });
 

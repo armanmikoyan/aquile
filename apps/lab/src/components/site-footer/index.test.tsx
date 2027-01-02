@@ -6,9 +6,9 @@ import { SiteFooter } from ".";
 describe("site footer", () => {
   it("links to the studio areas", () => {
     render(<SiteFooter />);
-    expect(screen.getByRole("link", { name: /Video studio/ })).toHaveAttribute("href", "/create/video");
-    expect(screen.getByRole("link", { name: /Image studio/ })).toHaveAttribute("href", "/create/image");
-    expect(screen.getByRole("link", { name: /Audio studio/ })).toHaveAttribute("href", "/create/audio");
+    expect(screen.getByRole("link", { name: /Video studio/ })).toHaveAttribute("href", "/studio/video");
+    expect(screen.getByRole("link", { name: /Image studio/ })).toHaveAttribute("href", "/studio/image");
+    expect(screen.getByRole("link", { name: /Audio studio/ })).toHaveAttribute("href", "/studio/audio");
     expect(screen.getByRole("link", { name: /Billing/ })).toHaveAttribute("href", "/settings/billing");
   });
 
@@ -18,15 +18,15 @@ describe("site footer", () => {
     expect(screen.getByText("Video models")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Aquile Motion 2" })).toHaveAttribute(
       "href",
-      "/create/video?model=aquile-motion-2",
+      "/studio/video?model=aquile-motion-2",
     );
     expect(screen.getByRole("link", { name: "Aquile Image 2" })).toHaveAttribute(
       "href",
-      "/create/image?model=aquile-image-2",
+      "/studio/image?model=aquile-image-2",
     );
     expect(screen.getByRole("link", { name: "Aquile Voice" })).toHaveAttribute(
       "href",
-      "/create/audio?model=aquile-voice",
+      "/studio/audio?model=aquile-voice",
     );
   });
 

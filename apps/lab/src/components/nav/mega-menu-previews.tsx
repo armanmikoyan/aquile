@@ -67,7 +67,7 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
         return (
           <Link
             key={`${item.id}-${index}`}
-            href={feature?.href ?? `/create/${item.kind}`}
+            href={feature?.href ?? `/studio/${item.kind}`}
             onClick={onClose}
             className="group block"
           >

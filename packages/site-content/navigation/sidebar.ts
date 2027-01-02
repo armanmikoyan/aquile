@@ -2,7 +2,7 @@ import type { SiteEntries } from "../types";
 
 export const sidebar = {
   primaryLinks: [
-    { label: "Create", href: "/create/video", icon: "film" },
+    { label: "Create", href: "/studio/video", icon: "film" },
     { label: "Explore", href: "/explore", icon: "compass" },
     { label: "Assets", href: "/assets", icon: "folder-open" },
     { label: "Favorites", href: "/favorites", icon: "heart" },

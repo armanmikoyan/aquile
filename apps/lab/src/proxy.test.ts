@@ -128,12 +128,12 @@ describe("oauth callback fallback", () => {
 describe("studio routing", () => {
   it("leaves a known studio alone", async () => {
     for (const mode of ["video", "image", "audio"]) {
-      expect((await proxy(request(`/create/${mode}`))).headers.get("x-middleware-next")).toBe("1");
+      expect((await proxy(request(`/studio/${mode}`))).headers.get("x-middleware-next")).toBe("1");
     }
   });
 
   it("404s an unknown studio and the bare section", async () => {
-    for (const path of ["/create/unknown", "/create"]) {
+    for (const path of ["/studio/unknown", "/studio"]) {
       const response = await proxy(request(path));
 
       expect(response.status).toBe(404);
@@ -142,7 +142,7 @@ describe("studio routing", () => {
   });
 
   it("leaves deeper paths and other sections alone", async () => {
-    expect((await proxy(request("/create/video/abc"))).headers.get("x-middleware-next")).toBe("1");
+    expect((await proxy(request("/studio/video/abc"))).headers.get("x-middleware-next")).toBe("1");
     expect((await proxy(request("/assets"))).headers.get("x-middleware-next")).toBe("1");
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { studioPath } from "@/components/studio/studio-path";
 import { useAtom } from "jotai";
 import { useEffect, useRef, useState } from "react";
 import { CaretUpDownIcon, CheckIcon } from "@phosphor-icons/react/ssr";
@@ -144,7 +145,7 @@ function StudioFeatures({
               asChild={mode !== studio.mode}
               onClick={select}
             >
-              {mode === studio.mode ? content : <Link href={`/create/${mode}?task=${task}`}>{content}</Link>}
+              {mode === studio.mode ? content : <Link href={studioPath(mode, task)}>{content}</Link>}
             </Button>
           );
         })}

@@ -5,7 +5,7 @@ import { Button } from "@/ui/button";
 export function StudioLink({ label = "Open studio" }: { label?: string }) {
   return (
     <Button asChild variant="secondary" size="compact">
-      <Link href="/create/video">
+      <Link href="/studio/video">
         {label}
         <ArrowUpRightIcon weight="bold" className="size-3.5" aria-hidden />
       </Link>

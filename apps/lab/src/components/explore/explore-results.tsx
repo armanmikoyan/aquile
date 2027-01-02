@@ -66,7 +66,7 @@ export function ExploreResults({
               </Button>
             ) : (
               <Button asChild size="cta">
-                <Link href="/create/video">
+                <Link href="/studio/video">
                   <ArrowUpRightIcon aria-hidden className="size-4" />
                   {empty.action}
                 </Link>

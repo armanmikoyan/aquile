@@ -106,7 +106,7 @@ describe("explore gallery", () => {
 
   it("opens Studio when neither tab has content", () => {
     render(<ExploreGallery items={[]} />);
-    expect(screen.getByRole("link", { name: "Open Studio" })).toHaveAttribute("href", "/create/video");
+    expect(screen.getByRole("link", { name: "Open Studio" })).toHaveAttribute("href", "/studio/video");
   });
 
   it("switches to images from an empty video tab", async () => {

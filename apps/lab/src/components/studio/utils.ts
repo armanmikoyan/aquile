@@ -10,21 +10,6 @@ import type { GenerationMode, GenerationTask, InputRole, InputSlot, ModelOption 
 import { DURATION_SPOKEN_UNIT, PRICE_UNIT_SUFFIX, STUDIO_TASKS, TASK_ROLES } from "./constants";
 import { supportsModelTask } from "@/lib/catalog/options";
 /** Only tasks an active model in this studio can run, in the studio's presentation order. */
-export function availableTaskTabs(...args: Parameters<typeof availableWorkflows>) {
-  return availableWorkflows(...args).filter(({ task }) =>
-    [
-      "text_to_video",
-      "video_to_video",
-      "character_swap",
-      "text_to_image",
-      "image_to_image",
-      "upscale",
-      "text_to_speech",
-      "text_to_music",
-    ].includes(task),
-  );
-}
-
 export function availableWorkflows(
   mode: GenerationMode,
   models: readonly (Pick<ModelOption, "capabilities"> & { slug?: string })[],

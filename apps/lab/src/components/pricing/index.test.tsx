@@ -15,7 +15,7 @@ describe("pricing", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Open .*studio/i })).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Open video studio" })).toHaveAttribute("href", "/create/video");
+    expect(screen.getByRole("link", { name: "Open video studio" })).toHaveAttribute("href", "/studio/video");
     expect(screen.getByRole("link", { name: "See model rates" })).toHaveAttribute("href", "#model-rates");
     expect(screen.getAllByText(/\/ second/).length).toBeGreaterThan(0);
     expect(screen.queryByRole("tab", { name: "All models" })).toBeNull();
@@ -80,17 +80,17 @@ describe("pricing", () => {
     const rates = within(screen.getByRole("region", { name: "Model rates" }));
     expect(rates.getByRole("link", { name: /Aquile Motion 2.*720p/ })).toHaveAttribute(
       "href",
-      "/create/video?model=aquile-motion-2&resolution=720p",
+      "/studio/video?model=aquile-motion-2&resolution=720p",
     );
     expect(rates.getByRole("link", { name: /Aquile Motion 2.*1080p/ })).toHaveAttribute(
       "href",
-      "/create/video?model=aquile-motion-2&resolution=1080p",
+      "/studio/video?model=aquile-motion-2&resolution=1080p",
     );
 
     await userEvent.click(screen.getByRole("tab", { name: "Audio models" }));
     expect(rates.getByRole("link", { name: /Aquile Voice/ })).toHaveAttribute(
       "href",
-      "/create/audio?model=aquile-voice",
+      "/studio/audio?model=aquile-voice",
     );
   });
 

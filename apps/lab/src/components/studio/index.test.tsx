@@ -162,7 +162,8 @@ describe("studio", () => {
   });
 
   it("opens the requested image task with a compatible model", async () => {
-    setSearchParams("task=image_to_image&model=text-only-image");
+    setPathname("/studio/image/edit");
+    setSearchParams("model=text-only-image");
     await renderStudio("image", imageTaskModels());
 
     await waitFor(() =>
@@ -253,7 +254,8 @@ describe("studio", () => {
   });
 
   it("keeps a requested model when it supports the requested image task", async () => {
-    setSearchParams("task=image_to_image&model=aquile-image-2&prompt=Replace%20the%20sky");
+    setPathname("/studio/image/edit");
+    setSearchParams("model=aquile-image-2&prompt=Replace%20the%20sky");
     await renderStudio("image", imageTaskModels());
 
     await waitFor(() =>
@@ -283,8 +285,8 @@ describe("studio", () => {
     expect(within(menu).queryByRole("menuitemradio", { name: "Motion Control" })).not.toBeInTheDocument();
 
     const links = screen.queryAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(links).not.toContain("/create/video");
-    expect(links).not.toContain("/create/image");
+    expect(links).not.toContain("/studio/video");
+    expect(links).not.toContain("/studio/image");
   });
 
   it("prices the generation instantly from the catalog", async () => {
@@ -313,7 +315,7 @@ describe("studio", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: /Seedance/ }));
 
     expect((await screen.findAllByText(priced("$0.45"))).length).toBeGreaterThan(0);
-    expect(window.location.search).toBe("?task=text_to_video&model=seedance");
+    expect(window.location.pathname + window.location.search).toBe("/studio/video/generate?model=seedance");
   });
 
   it("updates the task query param when switching studio tabs", async () => {
@@ -321,40 +323,50 @@ describe("studio", () => {
 
     await selectTask("Edit Image");
 
-    await waitFor(() => expect(window.location.search).toBe("?task=image_to_image&model=aquile-image-2"));
+    await waitFor(() =>
+      expect(window.location.pathname + window.location.search).toBe("/studio/image/edit?model=aquile-image-2"),
+    );
   });
 
   it("fills and normalizes task and model query params from a model-only link", async () => {
     setSearchParams("model=seedance");
     await renderStudio("video");
 
-    await waitFor(() => expect(window.location.search).toBe("?task=text_to_video&model=seedance"));
+    await waitFor(() =>
+      expect(window.location.pathname + window.location.search).toBe("/studio/video/generate?model=seedance"),
+    );
   });
 
   it("applies the requested model and resolution from a pricing link", async () => {
     setSearchParams("model=aquile-motion-2&resolution=720p");
-    window.history.replaceState(null, "", "/create/video?model=aquile-motion-2&resolution=720p");
+    window.history.replaceState(null, "", "/studio/video?model=aquile-motion-2&resolution=720p");
     await renderStudio("video");
 
     await waitFor(() =>
-      expect(window.location.search).toBe("?task=text_to_video&model=aquile-motion-2&resolution=720p"),
+      expect(window.location.pathname + window.location.search).toBe(
+        "/studio/video/generate?model=aquile-motion-2&resolution=720p",
+      ),
     );
     expect(screen.getByRole("button", { name: "720p" })).toBeInTheDocument();
   });
 
   it("updates the resolution query param when the resolution changes", async () => {
     setSearchParams("model=aquile-motion-2&resolution=720p");
-    window.history.replaceState(null, "", "/create/video?model=aquile-motion-2&resolution=720p");
+    window.history.replaceState(null, "", "/studio/video?model=aquile-motion-2&resolution=720p");
     await renderStudio("video");
 
     await waitFor(() =>
-      expect(window.location.search).toBe("?task=text_to_video&model=aquile-motion-2&resolution=720p"),
+      expect(window.location.pathname + window.location.search).toBe(
+        "/studio/video/generate?model=aquile-motion-2&resolution=720p",
+      ),
     );
     await userEvent.click(screen.getByRole("button", { name: "720p" }));
     await userEvent.click(await screen.findByRole("menuitemradio", { name: "1080p" }));
 
     await waitFor(() =>
-      expect(window.location.search).toBe("?task=text_to_video&model=aquile-motion-2&resolution=1080p"),
+      expect(window.location.pathname + window.location.search).toBe(
+        "/studio/video/generate?model=aquile-motion-2&resolution=1080p",
+      ),
     );
   });
 
@@ -362,7 +374,9 @@ describe("studio", () => {
     setSearchParams("model=aquile-score");
     await renderStudio("audio");
 
-    await waitFor(() => expect(window.location.search).toBe("?task=text_to_music&model=aquile-score"));
+    await waitFor(() =>
+      expect(window.location.pathname + window.location.search).toBe("/studio/audio/music?model=aquile-score"),
+    );
     expect(
       within(screen.getByRole("group", { name: "Audio Studio" })).getByRole("button", { name: "Create Music" }),
     ).toBeInTheDocument();
@@ -560,7 +574,7 @@ describe("studio", () => {
 describe("static Studio controls", () => {
   it.each([
     {
-      path: "/create/image",
+      path: "/studio/image",
       title: "Image Studio",
       generate: "Generate image",
       assets: true,
@@ -569,7 +583,7 @@ describe("static Studio controls", () => {
       format: false,
     },
     {
-      path: "/create/video",
+      path: "/studio/video",
       title: "Video Studio",
       generate: "Generate video",
       assets: true,
@@ -578,7 +592,7 @@ describe("static Studio controls", () => {
       format: false,
     },
     {
-      path: "/create/audio",
+      path: "/studio/audio",
       title: "Audio Studio",
       generate: "Generate audio",
       assets: false,
@@ -639,20 +653,23 @@ it("lets users switch preview tabs while Studio resolves the requested task", as
 
 describe("Studio workflow inputs", () => {
   it("keeps Character Swap inside Edit with empty instructions", async () => {
-    setSearchParams("task=character_swap&prompt=old");
+    setPathname("/studio/video/edit");
+    setSearchParams("preset=character-swap&prompt=old");
     await renderStudio("video", studioModels);
     expect(screen.getByRole("button", { name: "Edit Video" })).toBeInTheDocument();
     expect(screen.getByText("Your character")).toBeInTheDocument();
     expect(screen.getByRole("textbox")).toHaveValue("");
   });
   it("asks for speech and a video instead of a prompt for Lip Sync", async () => {
-    setSearchParams("task=lip_sync");
+    setPathname("/studio/video/edit");
+    setSearchParams("preset=lip-sync");
     await renderStudio("video", studioModels);
     expect(screen.getByText("Audio track")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).toBeNull();
   });
   it("allows the motion orientation to be selected", async () => {
-    setSearchParams("task=motion_control");
+    setPathname("/studio/video/generate");
+    setSearchParams("preset=motion-control");
     await renderStudio("video", studioModels);
     expect(screen.getByText("Character image")).toBeInTheDocument();
     expect(screen.getByText("Match orientation to")).toBeInTheDocument();

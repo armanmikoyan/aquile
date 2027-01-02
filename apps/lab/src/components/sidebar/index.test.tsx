@@ -74,7 +74,7 @@ describe("sidebar rail", () => {
   it("lists the primary destinations", () => {
     renderSidebar(false);
     const hrefs = railNavLinks().map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/create/video", "/explore", "/assets", "/favorites"]);
+    expect(hrefs).toEqual(["/studio/video", "/explore", "/assets", "/favorites"]);
   });
 
   it("fades the labels out when collapsed and back in when expanded", () => {
@@ -118,7 +118,7 @@ describe("sidebar rail", () => {
   });
 
   it("treats every create route as the create destination", () => {
-    setPathname("/create/image");
+    setPathname("/studio/image");
     renderSidebar(true);
     expect(screen.getByRole("link", { name: "Create" })).toHaveClass("bg-surface-inset");
   });
@@ -132,7 +132,7 @@ describe("sidebar rail", () => {
 
   it("links to the composer from the new generation call to action", () => {
     renderSidebar(true);
-    expect(screen.getByRole("link", { name: /New generation/ })).toHaveAttribute("href", "/create/video");
+    expect(screen.getByRole("link", { name: /New generation/ })).toHaveAttribute("href", "/studio/video");
   });
 });
 

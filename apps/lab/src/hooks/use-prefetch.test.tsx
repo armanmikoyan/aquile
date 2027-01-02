@@ -19,13 +19,13 @@ describe("usePrefetch", () => {
     const { result } = renderHook(() => usePrefetch());
 
     setConnection(undefined);
-    act(() => result.current("/create/video"));
-    expect(routerMock.prefetch).toHaveBeenCalledWith("/create/video");
+    act(() => result.current("/studio/video"));
+    expect(routerMock.prefetch).toHaveBeenCalledWith("/studio/video");
 
     routerMock.prefetch.mockReset();
     setConnection({ saveData: false, effectiveType: "4g" });
-    act(() => result.current("/create/image"));
-    expect(routerMock.prefetch).toHaveBeenCalledWith("/create/image");
+    act(() => result.current("/studio/image"));
+    expect(routerMock.prefetch).toHaveBeenCalledWith("/studio/image");
   });
 
   it("skips prefetching when data saving or the connection is slow", () => {
@@ -33,7 +33,7 @@ describe("usePrefetch", () => {
 
     for (const connection of [{ saveData: true }, { effectiveType: "slow-2g" }, { effectiveType: "2g" }]) {
       setConnection(connection);
-      act(() => result.current("/create/video"));
+      act(() => result.current("/studio/video"));
     }
 
     expect(routerMock.prefetch).not.toHaveBeenCalled();

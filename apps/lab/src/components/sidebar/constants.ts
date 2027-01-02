@@ -64,7 +64,7 @@ export const SIDEBAR_COPY = {
 };
 
 export const PRIMARY_LINKS: NavLink[] = [
-  { label: "Create", href: "/create/video", icon: Film },
+  { label: "Create", href: "/studio/video", icon: Film },
   { label: "Explore", href: "/explore", icon: Compass },
   { label: "Assets", href: "/assets", icon: FolderOpen },
   { label: "Favorites", href: "/favorites", icon: Heart },

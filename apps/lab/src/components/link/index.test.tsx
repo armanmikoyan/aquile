@@ -29,11 +29,11 @@ describe("Link", () => {
     const open = vi.fn();
     render(
       <LoginContext.Provider value={open}>
-        <Link href="/login?next=%2Fcreate%2Fvideo">Get started</Link>
+        <Link href="/login?next=%2Fstudio%2Fvideo">Get started</Link>
       </LoginContext.Provider>,
     );
     expect(fireEvent.click(screen.getByRole("link"))).toBe(false);
-    expect(open).toHaveBeenCalledWith("/create/video");
+    expect(open).toHaveBeenCalledWith("/studio/video");
   });
   afterEach(() => {
     status.pending = false;
@@ -101,7 +101,7 @@ describe("Link", () => {
     window.addEventListener(NAVIGATION_START_EVENT, started);
     const path = window.location.pathname;
 
-    render(<Link href={`${path}?task=text_to_audio`}>Task</Link>);
+    render(<Link href={`${path}?preset=instrumental`}>Task</Link>);
     fireEvent.click(screen.getByRole("link", { name: "Task" }));
 
     expect(started).not.toHaveBeenCalled();

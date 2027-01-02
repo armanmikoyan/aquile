@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useLayoutEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { taskFromPath } from "./studio-path";
+import { usePathname, useSearchParams } from "next/navigation";
 import { promptAtom, resolutionAtom, selectedModelAtom, taskAtom } from "@/lib/generations/draft";
 import { syncStudioQuery } from "@/components/studio/studio-query";
 import { useSharedState } from "@/hooks/use-shared-state";
@@ -14,7 +15,7 @@ function PromptPrefill({ models, mode }: { models: readonly ModelOption[]; mode:
   const searchParams = useSearchParams();
   const prompt = searchParams.get("prompt");
   const modelSlug = searchParams.get("model");
-  const taskSlug = searchParams.get("task");
+  const taskSlug = taskFromPath(mode, usePathname(), searchParams.get("preset"));
   const resolution = searchParams.get("resolution");
   const [, setPrompt] = useSharedState(promptAtom);
   const [, setModel] = useSharedState(selectedModelAtom);
@@ -34,7 +35,7 @@ function PromptPrefill({ models, mode }: { models: readonly ModelOption[]; mode:
     setModel(selection.modelId);
     if (!selection.task) return;
     setTask(selection.task);
-    syncStudioQuery(selection.task, selection.slug, selection.resolution);
+    syncStudioQuery(mode, selection.task, selection.slug, selection.resolution);
   }, [mode, modelSlug, models, resolution, setModel, setResolution, setTask, taskSlug]);
 
   return null;

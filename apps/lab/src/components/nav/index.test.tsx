@@ -151,13 +151,13 @@ describe("top nav", () => {
     expect(screen.getAllByText("Models").length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: /Aquile Image 2/ })).toHaveAttribute(
       "href",
-      "/create/image?model=aquile-image-2",
+      "/studio/image?model=aquile-image-2",
     );
 
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Video" }).parentElement as HTMLElement);
     expect(screen.getByRole("link", { name: /Aquile Motion 2/ })).toHaveAttribute(
       "href",
-      "/create/video?model=aquile-motion-2",
+      "/studio/video?model=aquile-motion-2",
     );
   });
 
@@ -177,7 +177,7 @@ describe("top nav", () => {
 
     expect(screen.getByRole("link", { name: /Image Model 6/ })).toHaveAttribute(
       "href",
-      "/create/image?model=image-model-6",
+      "/studio/image?model=image-model-6",
     );
     expect(screen.getByRole("button", { name: "Less models" })).toHaveAttribute("aria-expanded", "true");
 
@@ -192,7 +192,7 @@ describe("top nav", () => {
     expect(screen.queryByText("Soon")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Aquile Voice/ })).toHaveAttribute(
       "href",
-      "/create/audio?model=aquile-voice",
+      "/studio/audio?model=aquile-voice",
     );
     const score = screen.getByRole("link", { name: /Aquile Score/ });
     expect(score.querySelector("svg")).toHaveClass("group-hover:scale-115", "group-hover:text-brand-secondary");
@@ -205,7 +205,7 @@ describe("top nav", () => {
     expect(screen.queryByRole("link", { name: /Video to Audio/ })).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Create Music/ })[0]).toHaveAttribute(
       "href",
-      "/create/audio?task=text_to_music&model=aquile-score",
+      "/studio/audio/music?model=aquile-score",
     );
     expect(screen.queryByRole("link", { name: /Voice Change/ })).not.toBeInTheDocument();
   });
@@ -282,11 +282,11 @@ describe("top nav", () => {
     }
   });
 
-  it("starts with five features and expands the rest from More", async () => {
-    const features = Array.from({ length: 6 }, (_, index) => ({
+  it("starts with six features and expands the rest from More", async () => {
+    const features = Array.from({ length: 7 }, (_, index) => ({
       name: `Image Feature ${index + 1}`,
       description: "A feature.",
-      href: `/create/image?task=text_to_image&model=aquile-image-2&variant=${index + 1}`,
+      href: `/studio/image/generate?model=aquile-image-2&variant=${index + 1}`,
       icon: "image",
     }));
     const menus = menusFromOfferings().map((menu) => (menu.key === "image" ? { ...menu, features } : menu));
@@ -300,21 +300,21 @@ describe("top nav", () => {
 
     expect(screen.getByRole("link", { name: /Image Feature 1/ })).toHaveAttribute(
       "href",
-      "/create/image?task=text_to_image&model=aquile-image-2&variant=1",
+      "/studio/image/generate?model=aquile-image-2&variant=1",
     );
-    expect(screen.getByRole("link", { name: /Image Feature 5/ })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Image Feature 6/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Image Feature 6/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Image Feature 7/ })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "More features" }));
 
-    expect(screen.getByRole("link", { name: /Image Feature 6/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Image Feature 7/ })).toHaveAttribute(
       "href",
-      "/create/image?task=text_to_image&model=aquile-image-2&variant=6",
+      "/studio/image/generate?model=aquile-image-2&variant=7",
     );
     expect(screen.getByRole("button", { name: "Less features" })).toHaveAttribute("aria-expanded", "true");
 
     await userEvent.click(screen.getByRole("button", { name: "Less features" }));
-    await waitFor(() => expect(screen.queryByRole("link", { name: /Image Feature 6/ })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("link", { name: /Image Feature 7/ })).not.toBeInTheDocument());
   });
 
   it("keeps a short model list compact without a More control", () => {
@@ -341,7 +341,7 @@ describe("top nav", () => {
 
     expect(screen.queryByRole("button", { name: "More models" })).not.toBeInTheDocument();
     const link = screen.getByRole("link", { name: /Solo Model/ });
-    expect(link).toHaveAttribute("href", "/create/image?model=solo-model");
+    expect(link).toHaveAttribute("href", "/studio/image?model=solo-model");
 
     fireEvent.pointerEnter(link);
     expect(screen.getAllByText("Solo Model")).toHaveLength(2);

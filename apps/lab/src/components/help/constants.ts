@@ -4,7 +4,7 @@ export const HELP_GUIDES = [
   {
     title: "Your first shot",
     description: "Prompting, references and settings.",
-    href: "/create/video",
+    href: "/studio/video",
   },
   {
     title: "Use favorites as references",
@@ -21,7 +21,7 @@ export const HELP_GUIDES = [
 export const HELP_TOPICS = [
   {
     title: "Getting started",
-    href: "/create/video",
+    href: "/studio/video",
     items: [
       {
         question: "How do I make my first video?",

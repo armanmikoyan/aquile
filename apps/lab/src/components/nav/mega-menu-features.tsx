@@ -9,7 +9,7 @@ import { useHoverIndicator } from "@/hooks/use-hover-indicator";
 import { INSTANT_TRANSITION, LAYOUT_SPRING } from "@/motion/constants";
 import type { MenuFeature, MegaMenuFeaturesProps } from "./types";
 
-const VISIBLE_FEATURES = 5;
+const VISIBLE_FEATURES = 6;
 
 function FeatureRow({
   feature,

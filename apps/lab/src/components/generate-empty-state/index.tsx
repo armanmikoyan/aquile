@@ -14,13 +14,13 @@ export function GenerateEmptyState() {
       action={
         <div className="grid gap-2 sm:grid-cols-2">
           <Button asChild size="cta">
-            <Link href="/create/video">
+            <Link href="/studio/video">
               <Clapperboard weight="bold" className="size-4.5" />
               {GENERATE_EMPTY_COPY.video}
             </Link>
           </Button>
           <Button asChild variant="secondary" size="cta">
-            <Link href="/create/image">
+            <Link href="/studio/image">
               <ImageIcon weight="bold" className="size-4.5" />
               {GENERATE_EMPTY_COPY.image}
             </Link>

@@ -92,7 +92,7 @@ export function useLoginDraft(destination: GenerationMode | "home", models: read
         ? saved.resolution
         : null
       : undefined;
-    syncStudioQuery(task, model.slug, syncResolution);
+    syncStudioQuery(mode, task, model.slug, syncResolution);
   }, [destination, loading, models, owner, store]);
 
   const signIn = useCallback(() => {

@@ -62,7 +62,7 @@ export function modelStudioHref(kind: GenerationKind, model: ModelOption, resolu
   const params = new URLSearchParams({ model: model.slug });
   if (resolution) params.set("resolution", resolution);
 
-  return `/create/${kind}?${params.toString()}`;
+  return `/studio/${kind}?${params.toString()}`;
 }
 
 /** Audio rates are per output or per second already; their capability list is formats, not resolutions. */

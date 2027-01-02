@@ -12,7 +12,7 @@ import type { MediaItem } from "@/lib/media/types";
 import { PromptComposer } from "@/components/studio/prompt-composer";
 import { shellChromeAtom, EMPTY_APP_SHELL_CHROME } from "@/components/shell/state";
 import { StudioRoute } from "./studio-route";
-import { routerMock, setSearchParams } from "@/test/mocks/navigation";
+import { routerMock, setPathname, setSearchParams } from "@/test/mocks/navigation";
 import { getLiveBalance, resetLiveBalance } from "@/lib/billing/balance-store";
 import { Studio } from ".";
 import { attachmentAtom } from "@/lib/generations/draft";
@@ -158,6 +158,7 @@ function TransitionHarness({ mode }: { mode: GenerationMode }) {
 
   useEffect(() => {
     routerMock.push.mockImplementation((href: string) => {
+      setPathname(href.split("?")[0]!);
       setSearchParams(href.split("?")[1] ?? "");
       setInStudio(true);
     });
@@ -549,7 +550,7 @@ describe("studio generation submit", () => {
     await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
 
     expect(await screen.findByRole("textbox", { name: "Prompt" })).toHaveValue("a lighthouse");
-    expect(routerMock.push).toHaveBeenCalledWith("/create/video?model=aquile-motion-2");
+    expect(routerMock.push).toHaveBeenCalledWith("/studio/video/generate?model=aquile-motion-2");
   });
 
   it("carries the chosen model and opens a task that accepts the uploaded clip", async () => {
@@ -1227,7 +1228,7 @@ describe("studio generation submit", () => {
     expect(picker.getByRole("tab", { name: "Video" })).toHaveAttribute("aria-selected", "true");
     await userEvent.click(picker.getByRole("tab", { name: "Image" }));
     expect(picker.getByRole("tab", { name: "Image" })).toHaveAttribute("aria-selected", "true");
-    expect(picker.getAllByRole("link")[0]).toHaveAttribute("href", expect.stringMatching(/^\/create\/image\?task=/));
+    expect(picker.getAllByRole("link")[0]).toHaveAttribute("href", expect.stringMatching(/^\/studio\/image\/generate/));
   });
 
   it("keeps the keyboard closed when opening @ references on mobile", async () => {

@@ -54,7 +54,7 @@ test.describe("routes", () => {
 
   test("video studio loads", async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto("/create/video", { waitUntil: "domcontentloaded" });
+    await page.goto("/studio/video", { waitUntil: "domcontentloaded" });
 
     await expect(page.getByText("Video Studio")).toBeVisible();
     await expect(page.getByRole("button", { name: "Generate video" })).toBeVisible();
@@ -63,7 +63,7 @@ test.describe("routes", () => {
 
   test("image studio loads", async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto("/create/image", { waitUntil: "domcontentloaded" });
+    await page.goto("/studio/image", { waitUntil: "domcontentloaded" });
 
     await expect(page.getByText("Image Studio")).toBeVisible();
     await expect(page.getByRole("button", { name: "Generate image" })).toBeVisible();
@@ -72,7 +72,7 @@ test.describe("routes", () => {
 
   test("audio studio loads", async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto("/create/audio", { waitUntil: "domcontentloaded" });
+    await page.goto("/studio/audio", { waitUntil: "domcontentloaded" });
 
     await expect(page.getByText("Audio Studio")).toBeVisible();
     await expect(page.getByRole("button", { name: "Generate audio" })).toBeVisible();
@@ -89,7 +89,7 @@ test.describe("routes", () => {
   });
 
   test("unknown create mode is a 404", async ({ page }) => {
-    const response = await page.goto("/create/motion", {
+    const response = await page.goto("/studio/motion", {
       waitUntil: "domcontentloaded",
     });
     expect(response?.status()).toBe(404);

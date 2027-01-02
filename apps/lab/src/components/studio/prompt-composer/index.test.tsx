@@ -93,7 +93,7 @@ describe("home prompt composer", () => {
     await userEvent.type(prompt(), "a lighthouse in fog");
     await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
 
-    expect(routerMock.push).toHaveBeenCalledWith("/create/video?model=aquile-motion-2");
+    expect(routerMock.push).toHaveBeenCalledWith("/studio/video/generate?model=aquile-motion-2");
   });
 
   it("does not show a keyboard shortcut badge", () => {
@@ -106,7 +106,7 @@ describe("home prompt composer", () => {
     await userEvent.type(prompt(), "a lighthouse in fog");
     await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
 
-    expect(routerMock.push).toHaveBeenCalledWith("/create/video?model=aquile-motion-2");
+    expect(routerMock.push).toHaveBeenCalledWith("/studio/video/generate?model=aquile-motion-2");
   });
 
   it("routes image generations to the image studio", async () => {
@@ -115,7 +115,7 @@ describe("home prompt composer", () => {
     await userEvent.type(prompt(), "a soft ceramic form");
     await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
 
-    expect(routerMock.push).toHaveBeenCalledWith("/create/image?model=aquile-image-2");
+    expect(routerMock.push).toHaveBeenCalledWith("/studio/image/generate?model=aquile-image-2");
   });
 
   it("routes audio generations to the audio studio", async () => {
@@ -125,7 +125,7 @@ describe("home prompt composer", () => {
     await userEvent.type(prompt(), "a low synth drone");
     await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
 
-    expect(routerMock.push).toHaveBeenCalledWith("/create/audio?model=aquile-voice");
+    expect(routerMock.push).toHaveBeenCalledWith("/studio/audio/speech?model=aquile-voice");
   });
 
   it("routes a still into a compatible image editing task", async () => {
@@ -138,7 +138,7 @@ describe("home prompt composer", () => {
     });
     await screen.findByText("frame.png");
     await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
-    expect(routerMock.push).toHaveBeenCalledWith("/create/image?task=image_to_image&model=aquile-image-2");
+    expect(routerMock.push).toHaveBeenCalledWith("/studio/image/edit?model=aquile-image-2");
   });
 
   it("uploads a reference, shows it and clears it", async () => {
@@ -215,7 +215,7 @@ describe("home prompt composer", () => {
     await userEvent.click(await screen.findByRole("option", { name: /@Image 2/ }));
     expect(prompt()).toHaveValue("@Image 2 ");
     await userEvent.click(screen.getByRole("button", { name: "Continue to Studio" }));
-    expect(routerMock.push).toHaveBeenCalledWith("/create/video?task=text_to_video&model=aquile-motion-2");
+    expect(routerMock.push).toHaveBeenCalledWith("/studio/video/generate?model=aquile-motion-2");
     expect(store.get(inputsAtom)).toEqual(["02", "04"].map((assetId) => ({ assetId, role: "reference_image" })));
     expect(store.get(promptAtom)).toBe("@Image 2 ");
   });

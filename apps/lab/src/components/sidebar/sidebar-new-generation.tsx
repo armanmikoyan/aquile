@@ -11,7 +11,7 @@ export function SidebarNewGeneration({ expanded, showToggle, onNavigate }: Sideb
   return (
     <RailTooltip expanded={expanded} label={SIDEBAR_COPY.newGeneration}>
       <Link
-        href="/create/video"
+        href="/studio/video"
         onClick={onNavigate}
         aria-label={SIDEBAR_COPY.newGeneration}
         className={cn(

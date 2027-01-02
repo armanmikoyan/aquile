@@ -59,7 +59,7 @@ function handleLinkClick(event: MouseEvent<HTMLAnchorElement>, openLogin: ((next
   }
 
   if (link.search === window.location.search) return;
-  if (!link.pathname.startsWith("/create/") && link.pathname !== "/assets") return;
+  if (!link.pathname.startsWith("/studio/") && link.pathname !== "/assets") return;
 
   event.preventDefault();
   window.history.pushState(null, "", link.href);

@@ -66,7 +66,7 @@ describe("menuFeaturesFromOfferings", () => {
         name: "Generate Video",
         preview: "text_to_video",
         description: TASK_GUIDES.text_to_video.body,
-        href: "/create/video?task=text_to_video&model=aquile-motion-2",
+        href: "/studio/video/generate?model=aquile-motion-2",
         icon: "film",
       },
     ]);
@@ -85,12 +85,32 @@ describe("menuFeaturesFromOfferings", () => {
     }));
 
     expect(menuFeaturesFromOfferings(offerings, "image").map((feature) => feature.href)).toEqual([
-      "/create/image?task=text_to_image&model=aquile-image-2",
-      "/create/image?task=image_to_image&model=aquile-image-2",
-      "/create/image?task=upscale&model=aquile-image-2",
+      "/studio/image/generate?model=aquile-image-2",
+      "/studio/image/edit?model=aquile-image-2",
+      "/studio/image/upscale?model=aquile-image-2",
     ]);
     expect(menuFeaturesFromOfferings(offerings, "unknown")).toEqual([]);
     expect(menuMode("audio")).toBe("audio");
     expect(menuMode("unknown")).toBeNull();
   });
+});
+
+it("links specialized video tools directly to their own presets", () => {
+  const offerings = testOfferings.map((offering) => ({
+    ...offering,
+    model: {
+      ...offering.model,
+      capabilities: {
+        ...offering.model.capabilities,
+        tasks: ["video_to_video" as const, "lip_sync" as const, "character_swap" as const, "motion_control" as const],
+      },
+    },
+  }));
+  const features = menuFeaturesFromOfferings(offerings, "video");
+  expect(features.map((f) => f.href.split("&")[0])).toEqual([
+    "/studio/video/generate?preset=motion-control",
+    "/studio/video/edit?model=aquile-motion-2",
+    "/studio/video/edit?preset=character-swap",
+    "/studio/video/edit?preset=lip-sync",
+  ]);
 });

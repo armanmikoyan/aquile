@@ -24,7 +24,7 @@ describe("startOAuth", () => {
     const request = new NextRequest("http://0.0.0.0:3000/api/auth/oauth/google", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ next: "/create/video" }),
+      body: JSON.stringify({ next: "/studio/video" }),
     });
 
     const response = await startOAuth(request, "google");

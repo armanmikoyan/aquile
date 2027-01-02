@@ -214,8 +214,8 @@ describe("assets", () => {
   it("points an empty assets page at upload and generation", () => {
     render(<Assets assets={[]} />);
     expect(screen.getByText("No assets yet")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Generate a video/ })).toHaveAttribute("href", "/create/video");
-    expect(screen.getByRole("link", { name: /Generate an image/ })).toHaveAttribute("href", "/create/image");
+    expect(screen.getByRole("link", { name: /Generate a video/ })).toHaveAttribute("href", "/studio/video");
+    expect(screen.getByRole("link", { name: /Generate an image/ })).toHaveAttribute("href", "/studio/image");
 
     expect(screen.queryByText("Trending now")).not.toBeInTheDocument();
     expect(screen.getByText("Drop files here or click to upload")).toBeInTheDocument();

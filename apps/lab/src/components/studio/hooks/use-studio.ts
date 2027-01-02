@@ -90,7 +90,6 @@ export function useStudio({
   const [orientation, setOrientation] = useState<"image" | "video">("video");
   const [keepOriginalSound, setKeepOriginalSound] = useState(true);
   const [voice, setVoice] = useState("English_expressive_narrator");
-  const [lyrics, setLyrics] = useState("");
   const [consent, setConsent] = useSharedState(consentAtom);
   const [submission, setSubmission] = useState<StudioSubmission>({ status: "idle" });
   const [validation, setValidation] = useState<StudioValidation>({
@@ -140,7 +139,7 @@ export function useStudio({
       setActiveRenderId("");
 
       if (!next) {
-        syncStudioQuery(null, selectedModel.slug);
+        syncStudioQuery(initialMode, null, selectedModel.slug);
         return;
       }
 
@@ -153,9 +152,10 @@ export function useStudio({
           ? resolution
           : (nextModel.capabilities.resolutions[0] ?? null)
         : undefined;
-      syncStudioQuery(next, nextModel.slug, syncResolution);
+      syncStudioQuery(initialMode, next, nextModel.slug, syncResolution);
     },
     [
+      initialMode,
       task,
       setPrompt,
       activeModels,
@@ -180,9 +180,9 @@ export function useStudio({
   const setResolution = useCallback(
     (nextResolution: string) => {
       setResolutionAtom(nextResolution);
-      syncStudioQuery(resolvedTask, selectedModel.slug, nextResolution);
+      syncStudioQuery(initialMode, resolvedTask, selectedModel.slug, nextResolution);
     },
-    [resolvedTask, selectedModel.slug, setResolutionAtom],
+    [initialMode, resolvedTask, selectedModel.slug, setResolutionAtom],
   );
 
   const changeModel = useCallback(
@@ -195,9 +195,9 @@ export function useStudio({
           ? resolution
           : (model.capabilities.resolutions[0] ?? null)
         : undefined;
-      syncStudioQuery(resolvedTask, model.slug, syncResolution);
+      syncStudioQuery(initialMode, resolvedTask, model.slug, syncResolution);
     },
-    [activeModels, resolvedTask, resolution, setModel],
+    [initialMode, activeModels, resolvedTask, resolution, setModel],
   );
 
   const { inputs, addInput, removeInput, taskSlots, slotsForModel } = useStudioInputs(
@@ -292,7 +292,6 @@ export function useStudio({
       setVoice(render.settings.voice ?? "English_expressive_narrator");
       setOrientation(render.settings.orientation ?? "video");
       setKeepOriginalSound(render.settings.keepOriginalSound ?? true);
-      setLyrics(render.settings.lyrics ?? "");
       setOutputFormat(render.settings.outputFormat ?? "PNG");
       setAspect(render.settings.aspectRatio || "1:1");
       setResolution(render.settings.resolution);
@@ -304,7 +303,7 @@ export function useStudio({
       setActiveRenderId("");
       setPreviewTab("guide");
       const model = activeModels.find((item) => item.id === render.modelId) ?? selectedModel;
-      syncStudioQuery(tool, model.slug, render.settings.resolution);
+      syncStudioQuery(initialMode, tool, model.slug, render.settings.resolution);
     },
     [
       activeModels,
@@ -396,9 +395,6 @@ export function useStudio({
           task: effectiveTask,
           ...(effectiveTask === "motion_control" ? { orientation, keepOriginalSound } : {}),
           ...(effectiveTask === "text_to_speech" && selectedModel.slug === "minimax-speech-2-8" ? { voice } : {}),
-          ...(effectiveTask === "text_to_music" && selectedModel.slug === "minimax-music-2-6" && lyrics.trim()
-            ? { lyrics: lyrics.trim() }
-            : {}),
           ...(effectiveTask === "upscale" ? { outputFormat } : {}),
         },
       },
@@ -479,7 +475,6 @@ export function useStudio({
     orientation,
     keepOriginalSound,
     voice,
-    lyrics,
     effectiveTask,
     outputFormat,
     taskSlots,
@@ -517,8 +512,6 @@ export function useStudio({
     setKeepOriginalSound,
     voice,
     setVoice,
-    lyrics,
-    setLyrics,
     task: resolvedTask,
     outputFormat,
     setOutputFormat,

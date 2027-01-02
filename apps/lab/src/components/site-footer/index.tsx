@@ -10,7 +10,7 @@ function modelGroups(models: readonly ModelOption[]) {
       .filter((model) => model.capabilities.modes.includes(mode))
       .map((model) => ({
         label: model.displayName,
-        href: `/create/${mode}?model=${model.slug}`,
+        href: `/studio/${mode}?model=${model.slug}`,
       }));
 
     return links.length > 0 ? [{ title, links }] : [];

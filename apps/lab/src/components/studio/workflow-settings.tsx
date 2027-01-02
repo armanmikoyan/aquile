@@ -1,6 +1,5 @@
 import { speechVoices } from "@aquile/contracts/workflows";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
-import { Textarea } from "@/ui/textarea";
 import { StudioSelectField } from "./studio-select-field";
 import type { StudioScopedProps } from "./types";
 
@@ -28,19 +27,6 @@ export function WorkflowSettings({ studio }: StudioScopedProps) {
   if (task === "text_to_speech" && selectedModel.slug === "minimax-speech-2-8")
     return (
       <StudioSelectField label="Voice" value={studio.voice} options={[...speechVoices]} onChange={studio.setVoice} />
-    );
-  if (task === "text_to_music" && selectedModel.slug === "minimax-music-2-6")
-    return (
-      <label htmlFor="studio-lyrics" className="block text-label">
-        Lyrics (optional)
-        <Textarea
-          id="studio-lyrics"
-          className="mt-2"
-          maxLength={3500}
-          value={studio.lyrics}
-          onChange={(event) => studio.setLyrics(event.target.value)}
-        />
-      </label>
     );
   if (studio.taskFields.audio && selectedModel.capabilities.audio)
     return <SoundControl label="Generate audio" enabled={studio.audio} onChange={studio.setAudio} />;

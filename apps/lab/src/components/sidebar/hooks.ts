@@ -33,7 +33,7 @@ export function hydrateSidebarLinks(config?: SiteSidebarEntry | null) {
 export function useIsActive() {
   const pathname = usePathname();
   return (href: string) => {
-    if (href === "/create/video") return pathname.startsWith("/create");
+    if (href === "/studio/video") return pathname.startsWith("/studio");
     return pathname === href;
   };
 }

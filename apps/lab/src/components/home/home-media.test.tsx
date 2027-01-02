@@ -69,7 +69,7 @@ it("keeps the composer usable and focused while media and live models stream in"
   expect(counts).toEqual([15, 0, VIDEO_GRID_CELLS.length, IMAGE_GRID_CELLS.length, 0]);
   const banner = screen.getByRole("link", { name: "Try Aquile Image Studio" });
   expect(sections[4]).toContainElement(banner);
-  expect(banner).toHaveAttribute("href", "/create/image");
+  expect(banner).toHaveAttribute("href", "/studio/image");
   expect(banner.querySelector("h2 img")).toHaveAttribute("src", "/brand/quile-icon-up-to-data.png");
   expect(banner.querySelector("img")).toHaveAttribute("src", "/brand/image-studio.webp");
   expect(banner.querySelector("h2")).toHaveTextContent("Aquile Image Studio");
@@ -81,15 +81,15 @@ it("keeps the composer usable and focused while media and live models stream in"
   );
   expect(screen.getByRole("link", { name: /Seedance 2\.6/ })).toHaveAttribute(
     "href",
-    "/create/video?model=seedance-2-6",
+    "/studio/video?model=seedance-2-6",
   );
   expect(screen.getByRole("link", { name: /Muse Video 2/ })).toHaveAttribute(
     "href",
-    "/create/video?model=muse-video-2",
+    "/studio/video?model=muse-video-2",
   );
   expect(screen.getByRole("link", { name: /HappyWan Prime/ })).toHaveAttribute(
     "href",
-    "/create/video?model=happywan-prime",
+    "/studio/video?model=happywan-prime",
   );
   expect(screen.queryByRole("heading", { name: /Pricing per output/ })).not.toBeInTheDocument();
   const prompt = screen.getByRole("textbox", { name: "Describe your generation" });
@@ -124,7 +124,7 @@ it("links the muted video promo to Video Studio with automatic looping", () => {
   const panel = screen.getByRole("region", { name: "Aquile Video Studio" });
   const link = screen.getByRole("link", { name: "Try Aquile Video Studio" });
   expect(panel.firstElementChild).toBe(link);
-  expect(link).toHaveAttribute("href", "/create/video");
+  expect(link).toHaveAttribute("href", "/studio/video");
   const video = panel.querySelector("video")!;
   expect(link).toContainElement(video);
   expect(link).toContainElement(screen.getByText("Try Video Studio"));

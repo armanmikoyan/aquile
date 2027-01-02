@@ -1,5 +1,7 @@
 "use client";
 
+import { STUDIO_TASKS } from "../constants";
+import { studioPath } from "@/components/studio/studio-path";
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useSetAtom } from "jotai";
@@ -114,11 +116,13 @@ export function usePromptComposer(catalog: readonly ModelOption[]) {
 
   const submit = () => {
     const params = new URLSearchParams();
-    const task = studioTaskFor(mode, attachmentTask);
+    const task =
+      studioTaskFor(mode, attachmentTask) ??
+      (selectedModel && STUDIO_TASKS[mode].find((tab) => supportsModelTask(selectedModel, tab.task))?.task);
     if (attachments.length !== inputs.length) {
       return;
     }
-    if (task) params.set("task", task);
+
     if (selectedModel) params.set("model", selectedModel.slug);
     transferPrompt(prompt);
     transferAttachment(null);
@@ -129,7 +133,7 @@ export function usePromptComposer(catalog: readonly ModelOption[]) {
     setPreviewTab("guide");
     setInputs(inputs);
     window.dispatchEvent(new Event(NAVIGATION_START_EVENT));
-    router.push(`/create/${mode}${params.size ? `?${params}` : ""}`);
+    router.push(studioPath(mode, task, params));
   };
 
   return {

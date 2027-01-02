@@ -19,8 +19,8 @@ vi.mock("@/lib/site/query", () => ({ getSite: () => ({ entries: {}, assets: {} }
 
 it("keeps login accessible with a rejected cookie", async () => {
   session.mockResolvedValueOnce({ ok: false, status: 401 });
-  const page = await Page({ searchParams: Promise.resolve({ next: "/create/video" }) });
-  expect(page.props.next).toBe("/create/video");
+  const page = await Page({ searchParams: Promise.resolve({ next: "/studio/video" }) });
+  expect(page.props.next).toBe("/studio/video");
 });
 
 it("redirects home for a verified session", async () => {
@@ -30,7 +30,7 @@ it("redirects home for a verified session", async () => {
 
 it("honors the verified visitor's safe return path and query", async () => {
   session.mockResolvedValueOnce({ ok: true, data: { user: { id: "user" } } });
-  const next = "/create/video?model=test&task=text_to_video";
+  const next = "/studio/video/generate?model=test";
   await expect(Page({ searchParams: Promise.resolve({ next }) })).rejects.toThrow(`redirect to ${next}`);
 });
 

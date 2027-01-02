@@ -18,7 +18,7 @@ export function StudioPromo({ mode, clip }: PromoProps) {
   return (
     <section ref={panel} aria-label={"Aquile " + title} className="mt-6 w-full px-gallery sm:px-4 sm:mt-8 lg:mt-12">
       <Link
-        href={"/create/" + mode}
+        href={"/studio/" + mode}
         aria-label={"Try Aquile " + title}
         className="group relative isolate flex w-full cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand min-h-60 flex-col items-center justify-center gap-5 overflow-hidden rounded-sm sm:rounded-xl bg-surface px-4 py-6 text-center sm:aspect-[10/3] sm:gap-8"
       >

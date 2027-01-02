@@ -1,6 +1,7 @@
+import { studioPath } from "@/components/studio/studio-path";
 import { TASK_ICON_KEYS, type StudioTaskTab } from "@/components/studio/constants";
 import { TASK_GUIDES } from "@/components/studio/guides/guide-constants";
-import { availableTaskTabs } from "@/components/studio/utils";
+import { availableWorkflows } from "@/components/studio/utils";
 import { MODEL_BADGES } from "@/lib/catalog/constants";
 import { supportsModelTask } from "@/lib/catalog/options";
 import type { MenuFeatureSeed } from "./types";
@@ -42,11 +43,11 @@ export function menuModelsFromOfferings(
 }
 
 function featureSeed(mode: GenerationMode, task: StudioTaskTab, modelSlug?: string): MenuFeatureSeed {
-  const params = new URLSearchParams({ task: task.task });
+  const params = new URLSearchParams();
   if (modelSlug) params.set("model", modelSlug);
 
   return {
-    name: task.label,
+    name: task.task === "video_to_audio" ? "Video to Sound Effects" : task.label,
     ...(task.task === "text_to_image" ||
     task.task === "image_to_image" ||
     task.task === "upscale" ||
@@ -56,7 +57,7 @@ function featureSeed(mode: GenerationMode, task: StudioTaskTab, modelSlug?: stri
       ? { preview: task.task }
       : {}),
     description: TASK_GUIDES[task.task].body,
-    href: `/create/${mode}?${params.toString()}`,
+    href: studioPath(mode, task.task, params),
     icon: TASK_ICON_KEYS[task.task],
   };
 }
@@ -72,7 +73,7 @@ export function menuFeaturesFromOfferings(
 
   const models = (offerings ?? []).map(({ model }) => model).filter((model) => model.capabilities.modes.includes(mode));
 
-  return availableTaskTabs(mode, models).map((task) =>
+  return availableWorkflows(mode, models).map((task) =>
     featureSeed(mode, task, models.find((model) => supportsModelTask(model, task.task))?.slug),
   );
 }
