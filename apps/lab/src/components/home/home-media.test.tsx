@@ -70,7 +70,9 @@ it("keeps the composer usable and focused while media and live models stream in"
   const banner = screen.getByRole("link", { name: "Try Aquile Image Studio" });
   expect(sections[4]).toContainElement(banner);
   expect(banner).toHaveAttribute("href", "/create/image");
+  expect(banner.querySelectorAll("img")).toHaveLength(1);
   expect(banner.querySelector("img")).toHaveAttribute("src", "/brand/image-studio.webp");
+  expect(banner.querySelector("h2")).toHaveTextContent("Aquile Image Studio");
   expect(screen.getByRole("heading", { name: "Limited time offer: 30% off all models" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Claim 30% off all models" })).toHaveAttribute("href", "/pricing");
   expect(screen.getByRole("link", { name: "Claim 30% off all models" }).querySelector("img")).toHaveAttribute(
