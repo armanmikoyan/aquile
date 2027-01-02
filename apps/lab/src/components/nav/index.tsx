@@ -53,7 +53,7 @@ export function TopNav({ onOpenMenu, menuButtonRef, menus: serialized }: TopNavP
             aria-label={NAV_COPY.home}
             className="group/home flex h-11 shrink-0 items-center justify-self-center gap-1.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
           >
-            <BrandMark className="size-7 sm:size-8 transition-[filter] group-hover/home:brightness-125 group-focus-visible/home:brightness-125 motion-reduce:transition-none" />
+            <BrandMark className="size-9 sm:size-10 transition-[filter] group-hover/home:brightness-125 group-focus-visible/home:brightness-125 motion-reduce:transition-none" />
             <BrandWordmark className="h-6.5! w-auto max-[22rem]:h-6! sm:h-7.5!" />
           </Link>
 
