@@ -64,13 +64,3 @@ export function paymentEnvironment(production: boolean) {
 
   return expectedEnvironment;
 }
-
-export function queueDriver() {
-  const driver = process.env.GENERATION_QUEUE ?? "legacy";
-
-  if (driver !== "legacy" && driver !== "pg-boss") {
-    throw new Error("GENERATION_QUEUE must be legacy or pg-boss");
-  }
-
-  return driver;
-}

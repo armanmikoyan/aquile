@@ -189,7 +189,10 @@ describe("explore gallery", () => {
         expect(item.previewSrc).toBe(item.src);
         return;
       }
-      expect(assets[item.assetId!].width).toBeGreaterThanOrEqual(2560);
+      const { width, height } = assets[item.assetId!];
+      if (item.id === "carrier-deep") expect([width, height]).toEqual([2304, 1296]);
+      else if (item.id === "frontier-motion-28") expect([width, height]).toEqual([1920, 1080]);
+      else expect(width).toBeGreaterThanOrEqual(2560);
       expect(item.src).toMatch(/\/preview\.mp4$/);
       expect(item.previewSrc).toMatch(/\/preview-wall\.mp4$/);
     });

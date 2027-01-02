@@ -77,7 +77,7 @@ describe("Paddle checkout links", () => {
           },
         },
       ],
-      customData: { userId: USER, amountCents: 500, processingFeeCents: 46 },
+      customData: { userId: USER, amountCents: 500, processingFeeCents: 46, feeVersion: 1 },
       currencyCode: "USD",
     });
   });
@@ -110,7 +110,7 @@ describe("Paddle checkout links", () => {
             }),
           }),
         ]),
-        customData: { userId: USER, amountCents: 5_000, processingFeeCents: 181 },
+        customData: { userId: USER, amountCents: 5_000, processingFeeCents: 181, feeVersion: 1 },
       }),
     );
   });
@@ -121,7 +121,7 @@ describe("Paddle completed checkout lookup", () => {
     return {
       id: "txn_1",
       status: "completed",
-      customData: { userId: USER, amountCents: 500, processingFeeCents: 46 },
+      customData: { userId: USER, amountCents: 500, processingFeeCents: 46, feeVersion: 1 },
       currencyCode: "USD",
       customerId: "ctm_1",
       items: ["500", "46"].map((amount) => ({

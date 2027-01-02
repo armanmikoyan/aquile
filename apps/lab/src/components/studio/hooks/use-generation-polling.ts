@@ -51,13 +51,17 @@ export function useGenerationPolling(
         if (cancelled) return;
         if (!result.ok && result.status === 401) {
           paused = true;
-          if (!attemptedRefresh) {
-            attemptedRefresh = true;
-            unsubscribe = onSessionVerified(owner, () => {
+          // Repeated rejection waits for an independent auth event, so an
+          // invalid session cannot create a refresh/poll loop.
+          unsubscribe = onSessionVerified(
+            owner,
+            () => {
               paused = false;
               schedule(0);
-            });
-          }
+            },
+            !attemptedRefresh,
+          );
+          attemptedRefresh = true;
           return;
         }
 

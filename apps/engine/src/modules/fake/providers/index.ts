@@ -33,7 +33,7 @@ function rejectTask(job: ProviderJob, status: number, code: string) {
   const errors = [{ code, taskUUID: job.generationId }];
   const headers = status === 429 ? { "retry-after": "2" } : undefined;
 
-  return Response.json({ errors }, { status, headers });
+  return Response.json({ data: [], errors }, { status, headers });
 }
 
 function poll(job: ProviderJob, readyAt: number, url: string) {
@@ -63,11 +63,15 @@ export function createFakeTransport(job: ProviderJob, reportMetadata?: ReportMet
   const delay = hasMarker(job, "slow") ? 30_000 : FAKE_PROVIDER.renderDelayMs;
   // A restarted worker retrieves the original task without restarting its clock.
   const startedAt = job.resumeTask && job.submittedAt ? Date.parse(job.submittedAt) : Date.now();
-  const readyAt = startedAt + delay;
+  let readyAt = job.resumeTask ? startedAt + delay : null;
+  let acceptedBody: string | undefined;
   const url = "https://output.invalid/" + job.generationId;
 
   return async (input, init) => {
     if (input === url && (init?.method ?? "GET") === "GET") {
+      if (readyAt === null || Date.now() < readyAt || asksToFail(job.prompt)) {
+        return new Response(null, { status: 404 });
+      }
       return download(job, reportMetadata);
     }
 
@@ -97,6 +101,7 @@ export function createFakeTransport(job: ProviderJob, reportMetadata?: ReportMet
 
     const [task] = tasks;
     if (task.taskType === "getResponse") {
+      if (readyAt === null) return rejectTask(job, 404, "task_not_found");
       return poll(job, readyAt, url);
     }
 
@@ -104,6 +109,12 @@ export function createFakeTransport(job: ProviderJob, reportMetadata?: ReportMet
     if (task.taskType !== expectedType || task.model !== job.providerModelKey || task.deliveryMethod !== "async") {
       return rejectTask(job, 400, "invalid_task");
     }
+
+    if (acceptedBody !== undefined && acceptedBody !== init.body) {
+      return rejectTask(job, 400, "task_conflict");
+    }
+    acceptedBody = String(init.body);
+    readyAt ??= Date.now() + delay;
 
     if (hasMarker(job, "lost-response")) {
       throw new TypeError("Connection closed after acceptance");

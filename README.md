@@ -32,9 +32,8 @@ running alongside the API or jobs stay queued.
 Development can use local Supabase or the shared hosted project. Set
 `SUPABASE_URL` and `DATABASE_URL` to the same project. No extra project
 reference is required. With a shared database, migrations affect both
-environments. Upgraded workers claim jobs by deployment and balances are
-separate. Accounts and media records still share a database. Older binaries
-ignore the deployment column. Stop all old workers before testing generation. For local sign-in without
+environments. Workers, generation retry keys, private media and balances are scoped by deployment.
+Accounts and public media are shared. For local sign-in without
 starting the fake worker, use `docker compose up lab engine`. Compose also
 runs the migration service unless you pass `--no-deps`.
 
@@ -81,10 +80,13 @@ one that has already been applied.
 
 ### Upgrading checkout and generation recovery
 
-1. Pause new submissions, drain the old queue and stop old workers. Legacy
-   Runware requests did not persist their task IDs and cannot be resumed safely.
-2. Apply all pending migrations, including the December 4 compatibility file
-   for fresh databases. Run `npm run catalog:sync` with the new Engine. The public catalog
+1. Pause submissions, drain jobs and stop writers in both deployments. Review
+   pending Paddle orders before switching. New credits require the current fee
+   version and external tax pricing. Reconcile any unversioned orders first.
+   Inventory owner files without a deployment prefix. Copy them under the
+   correct prefix, verify the copies and update their database references
+   before rollout. The API and cleanup workers skip unprefixed private files.
+2. Apply all pending migrations. Run `npm run catalog:sync` with the new Engine. The public catalog
    needs no key. Set `RUNWARE_API_KEY` for real generation. Verify the expected models in `/api/v1/offerings` before
    reopening submissions. Runware models stay unavailable until synced. Audio pricing follows the configured unit. Speech quotes use textUnits
    (Unicode code points or UTF-8 bytes). Generation recalculates this from
@@ -155,22 +157,21 @@ environments. Review historical sandbox credits and test generations.
 The migration assigns existing transactions and generations to production.
 It leaves historical Paddle checkouts out of automatic reconciliation.
 
-1. Stop old API and worker processes. Apply migrations once using the
-   migration role. Start the upgraded processes with `GENERATION_QUEUE=legacy`.
-2. On isolated PostgreSQL, verify the API and worker roles can create and
-   access their private pg-boss schema and run the disposable PostgreSQL test above.
-   Check connection budgets for three additional connections per process.
-3. Pause submissions. Wait for zero queued and running generations in the
-   deployment. Set `GENERATION_QUEUE=pg-boss` on both services, restart and
-   check `/health/ready` and `/health/worker`. Submit a smoke job in development.
-   Confirm a single hold and terminal settlement before enabling traffic.
-4. To roll back, pause submissions and drain pg-boss with its worker before
-   switching both processes back to legacy. Never clear queue ownership or
-   resubmit an uncertain provider request. Keep the upgraded schema in place.
+Generation uses pg-boss for every deployment. Before upgrading an existing
+database, pause submissions and drain queued and running jobs with the current
+worker. Stop both processes, apply migrations, and ensure the database role
+can create and use the deployment's pg-boss schema. Budget three additional
+connections per process. Start API and worker together and check
+`/health/ready` and `/health/worker` before enabling traffic. Never resubmit
+a job with uncertain provider acceptance.
 
-New private media keys begin with `development/` or `production/`. The live
-sweeper owns legacy unprefixed keys. Only production runs automatic catalog
-sync. New pending checkouts become eligible for recovery after five minutes.
+Each deployment uses its own pg-boss schema. Exclusive recurring queues
+run generation recovery and checkout recovery every minute, upload cleanup
+every 15 minutes, receipt expiry hourly and ledger audits daily. Production
+also syncs the catalog every six hours. The worker reports health every
+15 seconds. Only the worker schedules jobs.
+
+Private media keys begin with `development/` or `production/`. New pending checkouts become eligible for recovery after five minutes.
 The worker checks ten at a time each minute, retries after fifteen minutes
 and stops checking after seven days. Review older unpaid orders manually.
 
@@ -180,3 +181,18 @@ every 15 seconds and reports three consecutive failures and recovery.
 Run the monitor on a separate host for coverage of host failures. Set
 `ENGINE_ORIGIN` to the reachable Engine address when running it separately.
 No credentials or payment data belong in alert messages.
+
+### Isolated verification
+
+Run `npm run test:e2e -w @aquile/lab -- session.e2e.ts --workers=1` after
+installing Chromium with `npm run test:e2e:install -w @aquile/lab`. The tests
+simulate session responses in two browser tabs. Use a checkout without live
+credentials. Local generation tests require FFmpeg and ffprobe. Install
+`cwebp` if FFmpeg lacks the libwebp encoder.
+
+With Paddle test credentials in `apps/engine/.env`, run
+`npm run test:paddle-checkout -w @aquile/engine` to create one new synthetic
+USD 5 draft plus the processing fee. The script checks the saved line items,
+amount, user reference, fee version and checkout URL. It never pays the draft
+or credits an account. Test payment completion and webhook delivery separately
+against isolated infrastructure.

@@ -11,7 +11,7 @@ import {
   SIGN_OUT_FAILED_EVENT,
   SIGN_OUT_MIN_MS,
 } from "./constants";
-import { retrySession, useLoginHref, useRequireAuth, useSessionUser, useSignOut } from "./hooks";
+import { onSessionVerified, retrySession, useLoginHref, useRequireAuth, useSessionUser, useSignOut } from "./hooks";
 import { reloadPage, replacePage } from "./utils";
 
 vi.mock("./utils", () => ({ reloadPage: vi.fn(), replacePage: vi.fn() }));
@@ -32,6 +32,23 @@ function json(body: unknown, status = 200) {
 const user = { id: "user-1", email: "arman@aquile.ai" };
 
 describe("useSessionUser", () => {
+  it("waits for an independent same-account check after repeated authorization failures", async () => {
+    fetchMock.mockResolvedValueOnce(json({ user }));
+    const { result } = renderHook(() => useSessionUser());
+    await waitFor(() => expect(result.current.user).toEqual(user));
+
+    const resume = vi.fn();
+    const wrongAccount = vi.fn();
+    const stop = onSessionVerified("another-user", wrongAccount, false);
+    onSessionVerified(user.id, resume, false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fetchMock.mockResolvedValueOnce(json({ user }));
+    act(() => retrySession());
+    await waitFor(() => expect(resume).toHaveBeenCalledOnce());
+    expect(wrongAccount).not.toHaveBeenCalled();
+    stop();
+  });
+
   it("clears the current account when another tab confirms sign-out", async () => {
     fetchMock.mockResolvedValueOnce(json({ user }));
     const { result } = renderHook(() => useSessionUser());

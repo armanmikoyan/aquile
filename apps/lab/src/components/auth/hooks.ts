@@ -166,7 +166,7 @@ async function refreshSession() {
 }
 
 /** Resume a suspended request only after a fresh check confirms its original owner. */
-export function onSessionVerified(ownerId: string, resume: () => void) {
+export function onSessionVerified(ownerId: string, resume: () => void, requestCheck = true) {
   function verified() {
     if (session.loading || session.user?.id !== ownerId) return;
     listeners.delete(verified);
@@ -174,7 +174,7 @@ export function onSessionVerified(ownerId: string, resume: () => void) {
   }
 
   listeners.add(verified);
-  void refreshSession();
+  if (requestCheck) void refreshSession();
   return () => listeners.delete(verified);
 }
 

@@ -14,6 +14,7 @@ export const TOP_UP = {
 } as const;
 
 export const PROCESSING_FEE = {
+  version: 1,
   rateBps: 290,
   fixedCents: 30,
 } as const;

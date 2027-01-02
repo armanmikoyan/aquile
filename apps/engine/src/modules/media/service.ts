@@ -19,7 +19,6 @@ import {
   MEDIA_ERRORS,
   UPLOAD_HEADERS,
   UPLOAD_SWEEP_BATCH,
-  UPLOAD_SWEEP_INTERVAL_MS,
   UPLOAD_URL_TTL_SECONDS,
 } from "./constants";
 import { previewUrl } from "./preview";
@@ -329,23 +328,4 @@ export async function sweepAbandonedUploads(): Promise<number> {
   }
 
   return removed;
-}
-
-/** One logged pass; a failure waits for the next interval instead of stopping the sweeper. */
-async function sweepOnce(): Promise<void> {
-  try {
-    const removed = await sweepAbandonedUploads();
-
-    if (removed > 0) logger.info({ removed }, "Removed abandoned uploads");
-  } catch (error) {
-    logger.warn({ err: error }, "Upload sweep failed");
-  }
-}
-
-/** Sweep on start and then on an interval until the signal aborts. */
-export function runUploadSweeper(signal: AbortSignal): void {
-  void sweepOnce();
-  const timer = setInterval(() => void sweepOnce(), UPLOAD_SWEEP_INTERVAL_MS);
-
-  signal.addEventListener("abort", () => clearInterval(timer), { once: true });
 }

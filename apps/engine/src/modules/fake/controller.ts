@@ -16,9 +16,3 @@ export async function topUp(request: Request, response: Response) {
 
   response.status(200).json({ balance });
 }
-
-export async function runNextJob(_request: Request, response: Response) {
-  const ran = await service.runNextJob();
-
-  response.status(200).json({ ran });
-}

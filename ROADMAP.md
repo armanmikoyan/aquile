@@ -1,7 +1,7 @@
 # Aquile roadmap
 
-Work through stages 1–11 before launch. Check off each item after verifying
-it in development. Stage 12 is follow-up work.
+Finish and verify stages 1–11 before starting cleanup. Stage 12 is the final
+pre-launch stage. Stage 13 covers follow-up work after launch.
 
 ## 1. Isolate development and production
 
@@ -40,9 +40,11 @@ Use two environments only. Share one R2 bucket across both for now.
 - [ ] Match success and error responses, including HTTP status, headers,
       JSON structure, field types, omitted fields, error codes, messages and
       retry hints. Record gaps where real behavior is still unverified.
-- [ ] Track each task across polls and worker restarts. Match duplicate
-      submissions and unknown task IDs. Default to a five-second render and
-      return stable placeholder files with matching format and media metadata.
+- [x] Start the local five-second render on acceptance, preserve the clock on
+      duplicate requests, reject premature downloads and resume from the saved
+      submission time. Verify JPEG, WebP, MP3, OGG, FLAC and M4A with ffprobe.
+- [ ] Compare duplicate submissions and unknown IDs against recorded Runware
+      responses. Verify media dimensions and duration against real results.
 - [ ] Provide repeatable scenarios for validation and authentication errors,
       rate limits, outages, timeouts, lost responses after acceptance, slow
       jobs, permanent failures, expired output links and corrupt downloads.
@@ -72,6 +74,8 @@ Use two environments only. Share one R2 bucket across both for now.
       automatic session retries bounded across component remounts.
 - [x] Propagate confirmed sign-out across tabs and clear stored submission
       keys on explicit sign-out or switching accounts.
+- [x] Verify bounded retries, manual recovery and cross-tab sign-out with
+      simulated session responses in Chromium.
 - [ ] Verify rotation across multiple Engine instances, late cookie writes
       and redirect recovery for missing, expired and rejected access tokens.
 - [ ] Preserve drafts, pending jobs and retry keys during same-account recovery.
@@ -81,15 +85,19 @@ Use two environments only. Share one R2 bucket across both for now.
 
 - [x] Resolve the checkout token at submission. Verify direct visits and Help →
       Pricing reach a local Engine stub in a production build.
-- [ ] Persist checkout terms and versioned fees. Prevent duplicate checkouts
-      and handle cancellation, expiration and abandoned payments.
+- [x] Store versioned checkout fees, share simultaneous clicks within one
+      Engine process and verify a synthetic Paddle draft by reading it back.
+- [ ] Prevent duplicate checkout creation across instances and handle
+      cancellation, expiration and abandoned payments.
 - [x] Verify locally signed Paddle webhook replay, refund before completion,
       partial refunds and chargeback reversals against disposable PostgreSQL.
 - [x] Test simultaneous holds, duplicate credits and competing capture and
       release operations against the ledger in disposable PostgreSQL.
 - [x] Lease and reconcile recorded pending checkouts after browser closure.
 - [ ] Validate the full delivery path in Paddle Sandbox.
-- [ ] Enforce immutable ledger history and verify balances against it.
+- [x] Test ledger mutation guards and daily hold and settlement audits in
+      isolated PostgreSQL. Preserve account erasure and generation deletion.
+- [ ] Review and deploy the ledger migration and reconcile account balances.
 - [x] Stop repeated settlement and verify deletion in disposable PostgreSQL.
 - [ ] Verify existing stuck records against the ledger during deployment.
 
@@ -100,13 +108,13 @@ Use two environments only. Share one R2 bucket across both for now.
 - [x] Prove a rollback removes the job, generation and hold together locally.
 - [x] Keep generation IDs public and queue IDs internal. Enqueue work in the
       same transaction that creates the generation and reserves funds.
-- [x] Add opt-in pg-boss audio, image and video queues with dead-letter handling.
-- [ ] Migrate the remaining scheduled tasks for recovery, settlement,
-      payment reconciliation, cleanup and catalog sync jobs.
+- [x] Use pg-boss exclusively for audio, image and video queues with dead-letter handling.
+- [x] Use pg-boss schedules for generation and payment recovery, storage
+      cleanup, receipt expiry, catalog sync and ledger audits.
+- [ ] Verify recurring jobs under overlapping workers and clock changes.
 - [ ] Set concurrency, retry backoff, expiry, retention and dead-letter handling
       per queue. Test graceful shutdown, restarts and multiple workers.
-- [ ] Plan a reversible cutover for queued and running jobs. Verify no job is
-      lost or submitted twice before retiring the custom dispatcher.
+- [x] Remove the custom generation dispatcher and queue driver switch.
 
 ## 6. Make generation provider-independent
 
@@ -139,7 +147,7 @@ Use two environments only. Share one R2 bucket across both for now.
 - [ ] Test existing deletion retries and abandoned upload cleanup with mixed
       environment fixtures. Verify orphaned outputs are reclaimed safely.
 
-## 8. Simplify frontend data handling
+## 8. Frontend data handling and server caching
 
 - [ ] Evaluate TanStack Query for authenticated server data, starting with
       generation polling. Keep drafts and local controls in Jotai.
@@ -148,12 +156,32 @@ Use two environments only. Share one R2 bucket across both for now.
 - [x] Pause generation polling on 401 and retry after same-owner verification.
 - [ ] Verify recovery through prolonged outages and real token rotation.
 
+### Redis caching in Engine
+
+- [ ] Measure repeated database reads and add Redis for frequently requested
+      public catalog and model availability data. Keep static homepage URLs
+      in code. Keep pg-boss responsible for durable job delivery.
+- [ ] Separate development and production keys and credentials. Restrict network
+      access, encrypt connections and set memory and eviction limits.
+- [ ] Define expiry and invalidation rules per key. Invalidate after committed
+      catalog changes, stagger expiry and combine concurrent requests for the
+      same missing key. Verify updates propagate across Engine instances.
+- [ ] Keep private data, tokens and signed URLs out of shared caches. Recheck
+      model availability, prices, permissions and balances against authoritative
+      records before accepting a job. Never rely on Redis for settlement,
+      idempotency or payment confirmation.
+- [ ] Bound Redis waits and database fallback concurrency. Test outages,
+      reconnects, eviction, stale entries and simultaneous misses. Monitor
+      hit rate, latency, errors, memory, evictions and database load.
+
 ## 9. Protect catalog and pricing ownership
 
 - [ ] Verify catalog sync updates availability without overriding curated
       settings or customer prices. Route existing rate and capability warnings
       to the review process in stage 10.
-- [ ] Track actual generation costs and report margins by model and price version.
+- [x] Request provider cost and log reported cost and quoted margin by model
+      and price version when present.
+- [ ] Persist and reconcile provider costs and aggregate margins across attempts.
 
 ## 10. Monitor operations and automate recovery
 
@@ -162,11 +190,8 @@ Use two environments only. Share one R2 bucket across both for now.
 - [x] Expose API readiness and worker heartbeat checks. Test incident deduplication.
 - [ ] Add a dashboard
       for queue age, failures, latency, connection pools and unpaid credits.
-- [ ] Start with 15-second heartbeats, 30-second job recovery, one-minute
-      settlement checks and five-minute payment reconciliation. Tune using
-      observed workload and provider limits.
-- [ ] Check availability every 15 minutes, sweep storage hourly, sync the
-      catalog every six hours and audit ledger consistency and retention daily.
+- [ ] Measure recovery delays, heartbeat gaps and cleanup throughput against
+      the schedule documented in README. Tune with observed production load.
 - [ ] Send operational alerts to a private Telegram chat through an Aquile bot.
   - [ ] Monitor worker heartbeats and database availability independently so
         outages can still trigger alerts.
@@ -180,6 +205,28 @@ Use two environments only. Share one R2 bucket across both for now.
         and restarting a worker.
 
 ## 11. Verify deployments and release readiness
+
+### Non-negotiable production guarantees
+
+Each guarantee blocks release until a repeatable test demonstrates it.
+Link the test and its final result to each item.
+
+- [ ] Concurrent requests cannot spend the same available balance twice.
+- [ ] One generation intent cannot create two paid provider jobs, even after
+      a double-click, timeout or retry.
+- [ ] A terminal generation failure releases its hold exactly once. Alert on
+      reservations that remain open beyond the recovery deadline.
+- [ ] Every successful payment is accounted for and credited exactly once,
+      even if the browser closes or a webhook is lost.
+- [ ] Users cannot list, preview, download, modify or delete another account's
+      private assets.
+- [ ] Accepted jobs survive API and worker restarts and reach a recorded outcome.
+- [ ] Provider outages cannot cause unbounded retries or spending. Verify both
+      retry limits and spending limits during a prolonged outage.
+- [ ] Development cannot submit paid generation requests, even if live
+      credentials are supplied accidentally.
+- [ ] Every critical failure has a detection signal, an alert recipient and
+      a recovery procedure demonstrated in an isolated rehearsal.
 
 ### Automate critical end-to-end journeys
 
@@ -208,19 +255,142 @@ Use two environments only. Share one R2 bucket across both for now.
 - [ ] **Recovery** — double-click Generate, lose a submission response, restart
       the worker and reconnect after session expiry. Verify one job per intent,
       no duplicate charges and full release of holds on terminal failure.
-- [ ] **Assets and Explore** — upload a reference, favorite it, recreate a scene
-      and verify the prompt, attachments and settings. Test expired links,
-      deletion and denied access from a second account.
+- [ ] **Complete account journey** — sign in with an empty account, try to
+      generate without funds, top up through Paddle sandbox, upload and select
+      a reference, generate, preview, favorite and download the result. Sign
+      out and back in, verify history and balance, then unfavorite and delete.
+      Match the visible result to the stored asset, job and ledger entries.
+- [ ] **Uploads** — exercise file selection and drag and drop for supported
+      images, videos and audio. Cover cancellation, invalid formats, size and
+      duration limits, interrupted transfers, retry and expired signed URLs.
+      Verify only completed uploads become selectable and no duplicates appear.
+- [ ] **Selection and Studio** — cover every mode and feature, model switching,
+      dependent options, price updates, asset picker tabs, single and multiple
+      selection, limits, deselection, replacement, cancellation and confirmation.
+      Verify attachment order, roles and prompt mentions in the submitted job.
+- [ ] **Explore and Favorites** — test likes and unlikes from every entry point,
+      rapid clicks, failed saves, pagination and empty states. Verify counts,
+      membership and persistence after navigation and reload. Exercise Recreate,
+      Edit Video and Character Swap with the expected sources and settings.
+- [ ] **Preview and deletion** — verify playback, download contents, sharing
+      and copy actions where offered. Cancel and confirm deletion of uploads
+      and generations. Check active jobs, stale references, failed deletes,
+      cleanup retries, history, favorites and access from another account.
 - [ ] Gate pull requests on repeatable critical journeys using controlled
       external responses. Require the real Paddle sandbox suite before release.
       Reject live payment credentials and endpoints in the test runner.
       Save redacted failure traces and screenshots for diagnosis.
 
+### Critical edge cases and recovery
+
+For each case, record the starting state, failure point, expected user message,
+allowed retry and final stored state. Use isolated fixtures and deterministic
+failure injection. Check the outcome again after reload and reconciliation.
+
+- [ ] **Session races** — expire a session during upload, checkout and Generate.
+      Sign out or switch accounts in another tab while refresh is in flight.
+      A late response must never restore the previous user, expose their draft
+      or repeat an action under the new account.
+- [ ] **Concurrent spending** — submit two distinct jobs from different tabs
+      with funds for only one. Test exact balance, one unit short, a price
+      change after quoting and a refund during an active hold. Verify only
+      funded jobs reach the provider and every ledger change is explainable.
+- [ ] **Payment ordering** — simulate a successful payment with a lost browser
+      response, a webhook before checkout persistence, concurrent reconciliation
+      and duplicate or out-of-order adjustments. Reject invalid signatures and
+      mismatched transaction terms. Verify exactly one net credit or reversal.
+- [ ] **Uncertain generation acceptance** — interrupt the worker before send,
+      after provider acceptance, after output storage and after settlement but
+      before queue acknowledgement. Replay identical requests and reuse the
+      key with changed inputs. Never blindly resubmit an uncertain paid task.
+      Verify one published result at most, one terminal settlement and a
+      visible recovery path for unresolved jobs.
+- [ ] **Media races** — delete a selected reference before submission, expire
+      a signed URL mid-transfer and interrupt a multipart upload. Simulate
+      missing, corrupt and partially written outputs. Verify actionable errors,
+      safe retries, cleanup and no charge for unusable results.
+- [ ] **Dependency outages** — interrupt the database connection during commit,
+      exhaust the connection pool, return provider rate limits and disable a
+      model while jobs are queued. Verify bounded retries, failure isolation,
+      recovery after restart and alerts for work that cannot recover.
+- [ ] **Release and restore** — submit from an old browser tab after deployment.
+      Restore an isolated backup taken before recent payments and completed
+      jobs. Reconcile against simulated external records before resuming
+      dispatch. Verify no repeated charge, credit or provider submission.
+
+### Verify every user interaction
+
+- [ ] Maintain a checklist by route, account state, screen size and control.
+      Record the expected outcome, browser test and supporting unit or
+      integration tests for each action. Include menus, dialogs, mobile sheets,
+      loading, empty and error states, and actions revealed on hover or focus.
+- [ ] Cover remaining navigation, links, forms, tabs, filters, settings, billing
+      history, help, account actions and recovery buttons. Exercise mouse,
+      keyboard and touch, including dismissal, back navigation and reload.
+- [ ] Make each browser test assert the intended outcome. A successful click
+      alone is insufficient. Verify the destination, visible state, downloaded
+      file or saved change as applicable. For blocked actions, verify the
+      reason is visible and no unintended request, charge or mutation occurs.
+- [ ] Add unit tests for validation, permissions, pricing, selection rules,
+      state transitions, duplicate actions, retries and error recovery.
+      Use integration tests to verify API, database, queue and storage effects.
+- [ ] Require new or changed controls to update the checklist and tests in
+      the same pull request. Block release for unverified actions, broken
+      links, enabled controls with no effect, unexpected browser errors or
+      skipped critical journeys. Record evidence against the tested revision.
+
+### Zero-downtime deployments only
+
+- [ ] Keep the current release serving traffic until replacement Lab, Engine
+      and worker instances pass readiness checks. Shift traffic gradually,
+      drain in-flight requests and hand off jobs without duplicate submission.
+- [ ] Keep database changes compatible with both releases during rollout and
+      rollback. Defer destructive cleanup until the previous version is retired.
+      Block any release that requires a service interruption.
+- [ ] Rehearse rollout, failed readiness and rollback under continuous traffic.
+      Monitor public pages and signed-in sessions, including already-open tabs,
+      uploads, checkout callbacks and active jobs. Require zero downtime,
+      zero deployment-caused request failures and no lost or duplicated work.
+
+### SEO and generative engine optimization (GEO)
+
+- [ ] Crawl public pages and verify status codes, redirects, canonical URLs,
+      titles, descriptions, internal links, robots directives and sitemap coverage.
+      Keep private pages, signed URLs and test environments out of search results.
+- [ ] Check that crawlers can read public product, model, pricing and help
+      content in rendered HTML. Compare factual answers and structured data
+      with visible content and current catalog and pricing records.
+
+### Accessibility
+
+- [ ] Audit public and signed-in journeys against WCAG 2.2 AA using automated
+      checks and manual keyboard, screen reader, zoom and mobile testing.
+      Verify focus order and restoration, accessible names, contrast, reflow,
+      reduced motion and alternatives to drag-only controls.
+- [ ] Verify validation errors, upload progress, balance changes and generation
+      outcomes are announced and understandable without relying on color.
+
+### Analytics integration
+
+- [ ] Integrate consent-aware analytics before launch. Define event names,
+      triggers and allowed properties for visits, sign-in, checkout, confirmed
+      payment, upload, generation submission, completion and failure.
+- [ ] Verify consent refusal and withdrawal, account switching and duplicate
+      prevention across retries and reloads. Exclude prompts, media, signed
+      URLs, credentials and payment details. Keep test traffic separate.
+- [ ] Compare conversion counts with confirmed payments and generation records
+      for consented test journeys. Verify blocked or unavailable analytics
+      never interrupt product flows.
+
 ### Deployment and release checks
 
 - [x] Replace obsolete event assertions with settlement and deletion tests.
       Gate image publication on Engine, PostgreSQL and Lab tests.
-- [ ] Add queue and migration tests to the release gate.
+- [x] Include disposable migration and queue checks and Chromium session
+      recovery tests in the release gate.
+- [x] Verify a stale worker cannot finalize a reclaimed job. Simulate a failed
+      object write and verify recovery with one charge. Verify a terminal fake
+      provider failure releases the hold in disposable PostgreSQL.
 - [ ] Exercise concurrent submissions, browser closure, outages, worker crashes
       and deployments during generation. Verify job outcomes and ledger balances.
 - [ ] Validate configuration, HTTPS, secure cookies and migrations. Wait for
@@ -232,10 +402,12 @@ Use two environments only. Share one R2 bucket across both for now.
 - [ ] Run `npm run catalog:sync` against the public index. Before enabling live
       generation, configure the worker’s Runware key and verify account access to
       the models offered for sale.
-- [ ] Verify the favorites backfill and confirm no deployed Engine still reads
-      `media_assets.favorite` before dropping the legacy column and index.
-- [ ] Load-test generation throughput, queue wait, memory and provider limits.
-      Tune concurrency by workload and compare database plans on realistic data.
+- [ ] Before rollout, reconcile unversioned Paddle orders, unprefixed private
+      assets and unmatched favorite flags. Verify migration guards, deployment
+      isolation of retry keys and rollback on an isolated database copy.
+- [ ] Prepare the Stage 12 load test with realistic data volumes and measured
+      request rates. Compare database plans and set worker concurrency against
+      memory, connection budgets and provider limits.
 - [ ] Verify storage retries, slow networks, empty results, accessibility
       and reduced motion in a seeded browser session.
 - [ ] Repeat the full visual UI audit on the release candidate.
@@ -255,7 +427,84 @@ Use two environments only. Share one R2 bucket across both for now.
         comparison toggle for each changed component.
 - [ ] Verify owner isolation and rate limits.
 
-## 12. After launch
+## 12. Final cleanup and full verification
+
+Start only when stages 1–11 are complete. Run final verification after all
+cleanup changes have landed.
+
+- [ ] Remove legacy code paths, compatibility branches, retired feature flags
+      and obsolete API aliases after verifying active callers and stored data
+      use the current implementation. Update fixtures and documentation.
+- [ ] Remove dead code, duplicate logic, unused dependencies, obsolete scripts,
+      configuration and infrastructure. Simplify overlapping implementations.
+      Profile slow queries and request paths before and after optimization.
+- [ ] Cross-check static analysis, imports, dynamic entry points and coverage
+      against the interaction checklist. Investigate unreferenced handlers
+      and unreachable branches. Fix or remove inert controls and rerun their
+      journeys after cleanup. Uncovered code alone does not prove it is unused.
+- [ ] Trace asset usage through dynamic paths, manifests, stored references,
+      public URLs and generated content. Remove confirmed duplicates and
+      unused files without breaking existing links.
+- [ ] Inventory tables, columns, indexes, triggers, functions, stale rows and
+      orphaned objects. Check all consumers, retention rules and ownership.
+      Preview affected counts and verify backup restoration on an isolated
+      copy before approved deletions. Preserve ledger and audit history.
+- [ ] Identify obsolete migrations and remove superseded files only after
+      verifying a replacement baseline, migration history and recovery path.
+      Compare fresh installs and upgrades from existing databases for equivalent
+      schemas, permissions and data. Document any migrations that must remain.
+- [ ] Run `npm run check`, `npm test`, disposable PostgreSQL integration tests,
+      the full browser suite, Paddle sandbox journeys, fake generation workflows
+      and production builds for Lab and Engine. Verify fresh install, upgrade
+      and rollback on isolated databases.
+
+### Final capacity test with 10,000 concurrent users overall
+
+- [ ] Run after cleanup and functional verification on isolated infrastructure
+      matching the intended server sizes, replica counts, database pool limits
+      and worker configuration. Give each visitor separate cookies and storage.
+      Use distinct synthetic accounts for signed-in users. Never load-test shared production data, real payment
+      services, external login providers or paid generation endpoints.
+- [ ] Count signed-out visitors and signed-in users together. Run guest-heavy,
+      balanced and signed-in-heavy scenarios. Record the split for each run.
+      Count a visitor who signs in once, even across multiple tabs.
+- [ ] Exercise signed-out browsing on Home, Explore, model pages, Pricing and
+      Help. Include media previews, cold and warm caches, sign-in prompts and
+      transitions into authenticated sessions. Verify private actions stay
+      protected and cached responses never expose account data.
+- [ ] Verify signed-in browser journeys with new, returning, funded and
+      zero-balance accounts. Include simultaneous tabs, token expiry, refresh,
+      sign-out and account switching. Check private data isolation under load.
+- [ ] Ramp through 100, 1,000, 5,000 and 10,000 concurrent users. Sustain
+      10,000 total for at least 30 minutes per scenario with realistic pauses between actions.
+      Mix browsing, favorites, uploads, selection, generation, status polling,
+      billing history, simulated top-ups, downloads and deletion. Record the
+      mix, requests per second, jobs per minute and concurrent renders.
+- [ ] Exercise login and refresh bursts, slow dependencies, worker restarts
+      and traffic spikes. Measure API and database latency, pool waits, CPU,
+      memory, storage throughput, queue age, retries and time to drain.
+      Confirm the load generators can sustain the requested volume.
+- [ ] Before running, set numeric pass limits for p95 and p99 response times,
+      error rates, queue wait, job completion and recovery. Require zero
+      cross-account leaks, duplicate charges, lost accepted jobs or unexplained
+      balance differences. Reconcile every hold after the queue drains.
+- [ ] Publish a capacity report for the final revision with measured results,
+      bottlenecks, resource headroom and external provider quota requirements.
+      Block release if the target is missed. Tune and repeat until it passes.
+
+- [ ] Compare cold and warm Redis performance at the target load. Simulate
+      Redis failure and recovery. Verify bounded database load, continued
+      service for critical actions and correct balances and job outcomes.
+
+### Final sign-off
+
+- [ ] Attach results for all nine production guarantees, the zero-downtime
+      rehearsal, SEO and GEO, accessibility and analytics to the final revision.
+- [ ] Fix failures and rerun the full verification on the final revision.
+      Record results, skipped checks and blockers. Report completion only
+      when all required checks pass and no launch blockers remain.
+
+## 13. After launch
 
 - [ ] Separate development and production R2 buckets and credentials. Copy
       and verify objects, switch reads and writes, test rollback and retire
@@ -269,7 +518,6 @@ Use two environments only. Share one R2 bucket across both for now.
 
 - [ ] Add price administration and schedule the margin reports from stage 9.
 - [ ] Design programmatic access, revocation and OpenAPI documentation.
-- [ ] Define consent-aware analytics for the creation flow.
 
 ## Launch blockers to remember
 

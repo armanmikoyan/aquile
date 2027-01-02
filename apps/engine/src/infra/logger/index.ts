@@ -7,6 +7,19 @@ import { config } from "@/infra/config";
  */
 export const logger = pino({
   level: config.logLevel(),
+  redact: {
+    paths: [
+      "req.headers.authorization",
+      "req.headers.cookie",
+      'res.headers["set-cookie"]',
+      "headers.authorization",
+      "headers.cookie",
+      ...["accessToken", "refreshToken", "access_token", "refresh_token", "password", "apiKey", "signedUrl"].flatMap(
+        (key) => [key, "*." + key],
+      ),
+    ],
+    censor: "[redacted]",
+  },
   ...(config.isProduction()
     ? {}
     : {

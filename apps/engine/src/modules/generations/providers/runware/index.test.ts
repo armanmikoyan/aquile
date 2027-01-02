@@ -38,6 +38,16 @@ afterEach(() => {
 });
 
 describe("Runware submission and recovery", () => {
+  it("reports provider cost in microdollars independently of file retrieval", async () => {
+    const onCost = vi.fn();
+    fetchMock
+      .mockResolvedValueOnce(Response.json({ data: [{ ...completed, cost: 0.123456 }] }))
+      .mockResolvedValueOnce(new Response(null, { status: 403 }));
+    await provider.run({ ...job, onCost });
+    expect(onCost).toHaveBeenCalledWith(123456);
+    expect(requests()[0][0].includeCost).toBe(true);
+  });
+
   it.each(["PNG", "JPG", "WEBP"] as const)(
     "stores the exact %s bytes returned by Real-ESRGAN",
     async (outputFormat) => {

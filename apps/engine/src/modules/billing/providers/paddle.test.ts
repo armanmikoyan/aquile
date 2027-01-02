@@ -91,24 +91,30 @@ describe("Paddle completed payments", () => {
   });
 
   it.each(["account_setting", "internal", "location"])(
-    "accepts legitimate inclusive %s checkouts and retains the net basis",
+    "rejects new inclusive %s checkouts but can reconcile stored refunds",
     (mode) => {
       const completed = fromSdk(transaction(mode, true));
       const lines = { principalId: "balance", feeId: "fee", principalSubtotalCents: 417 };
-      expect(completedPayment(completed)).toMatchObject({ amountCents: 500, lines });
+      expect(completedPayment(completed)).toBeNull();
       expect(storedPaymentLines(completed, 500)).toEqual(lines);
       expect(storedPaymentLines(completed.data, 500)).toEqual(lines);
     },
   );
 
+  it("rejects a checkout missing its fee schedule", () => {
+    const data = transaction();
+    Reflect.deleteProperty(data.custom_data, "feeVersion");
+    expect(completedPayment(fromSdk(data))).toBeNull();
+  });
+
   it("requires the entire pre-tax amount on an external checkout", () => {
     expect(completedPayment(fromSdk(transaction("external", true)))).toBeNull();
   });
 
-  it.each(["", "546.0", "5.46e2", "9007199254740993", "-546", "545"])(
+  it.each(["", "546.0", "5.46e2", "9007199254740993", "-655", "654"])(
     "rejects a short or malformed capture %j",
     (amount) => {
-      const data = transaction("account_setting", true);
+      const data = transaction();
       data.payments[0].amount = amount;
       expect(completedPayment(fromSdk(data))).toBeNull();
     },

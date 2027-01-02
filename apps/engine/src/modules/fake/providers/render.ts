@@ -1,3 +1,4 @@
+import { encode, encodeImage } from "./encode";
 import { createHash } from "node:crypto";
 import type { ProviderJob } from "@/modules/generations";
 import type { AspectRatio, OutputFile } from "@/modules/media";
@@ -106,6 +107,13 @@ function storedAspect(aspectRatio: string): AspectRatio | null {
   return STORED_ASPECT_RATIOS.has(aspectRatio) ? (aspectRatio as AspectRatio) : null;
 }
 
+const audioFormats = new Map<string, [string, string[]]>([
+  ["MP3", ["audio/mpeg", ["-f", "mp3"]]],
+  ["FLAC", ["audio/flac", ["-f", "flac"]]],
+  ["OGG", ["audio/ogg", ["-c:a", "libopus", "-f", "ogg"]]],
+  ["M4A", ["audio/mp4", ["-c:a", "aac", "-movflags", "frag_keyframe+empty_moov", "-f", "mp4"]]],
+]);
+
 /** Render what the job asked for: a repeatable gradient image or still clip. */
 export async function renderFakeOutput(job: ProviderJob): Promise<OutputFile> {
   const { mode, resolution, aspectRatio, durationSeconds } = job.settings;
@@ -125,9 +133,10 @@ export async function renderFakeOutput(job: ProviderJob): Promise<OutputFile> {
     body.writeUInt16LE(16, 34);
     body.write("data", 36);
     body.writeUInt32LE(bytes, 40);
+    const format = audioFormats.get(resolution.trim().toUpperCase());
     return {
-      body,
-      contentType: "audio/wav",
+      body: format ? await encode(["-v", "error", "-i", "pipe:0", ...format[1], "pipe:1"], body) : body,
+      contentType: format?.[0] ?? "audio/wav",
       width: null,
       height: null,
       durationMs: (bytes * 500) / rate,
@@ -160,9 +169,12 @@ export async function renderFakeOutput(job: ProviderJob): Promise<OutputFile> {
 
   const { width, height } = imageSize(resolution, aspectRatio);
 
+  const png = renderGradientPng(width, height, colors);
+  const format = job.settings.task === "upscale" ? job.settings.outputFormat : "PNG";
+  const codec = format === "JPG" ? "mjpeg" : format === "WEBP" ? "libwebp" : null;
   return {
-    contentType: "image/png",
-    body: renderGradientPng(width, height, colors),
+    contentType: format === "JPG" ? "image/jpeg" : format === "WEBP" ? "image/webp" : "image/png",
+    body: codec ? await encodeImage(png, codec) : png,
     width,
     height,
     durationMs: null,

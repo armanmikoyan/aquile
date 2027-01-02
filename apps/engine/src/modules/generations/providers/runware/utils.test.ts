@@ -165,6 +165,7 @@ describe("runware generation utils", () => {
         model: "minimax:speech@2.8",
         taskType: "audioInference",
         deliveryMethod: "async",
+        includeCost: true,
         outputFormat: "WAV",
         speech: { text: "Part one.\nPart two.", voice: "English_expressive_narrator" },
       });
@@ -316,6 +317,7 @@ it("uses Real-ESRGAN at 4x without a generation prompt or preset dimensions", ()
     taskType: "upscale",
     model: "runware:504@1",
     deliveryMethod: "async",
+    includeCost: true,
     inputs: { image: reference.url },
     upscaleFactor: 4,
     outputFormat: "WEBP",

@@ -14,15 +14,13 @@ export function queueEnvironment() {
 }
 
 export async function startQueue(worker: boolean) {
-  if (config.queueDriver() === "legacy") return;
-
   const { PgBoss } = await import("pg-boss");
   const boss = new PgBoss({
     connectionString: config.databaseUrl(),
     schema: "aquile_" + queueEnvironment(),
     max: 3,
     supervise: worker,
-    schedule: false,
+    schedule: worker,
   });
 
   boss.on("error", (error) => logger.error({ err: error }, "Queue error"));
@@ -120,4 +118,26 @@ export async function stopQueue() {
   const boss = queue;
   queue = undefined;
   await boss?.stop();
+}
+
+/** Exclusive queues prevent overlapping sweeps across worker replicas. */
+export async function scheduleMaintenance(name: string, cron: string, run: () => Promise<void>) {
+  const boss = activeQueue();
+  await boss.createQueue(name, {
+    policy: "exclusive",
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 1800,
+    deleteAfterSeconds: 7 * 86400,
+  });
+  await boss.schedule(name, cron, null, { tz: "UTC" });
+  await boss.work(name, async () => {
+    try {
+      await run();
+    } catch (error) {
+      logger.error({ err: error, name }, "Worker maintenance failed");
+      throw error;
+    }
+  });
 }

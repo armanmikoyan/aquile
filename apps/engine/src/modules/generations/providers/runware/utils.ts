@@ -22,12 +22,6 @@ function invalidRequest(message: string): RunwareError {
   return new RunwareError("unsupported_settings", message, false);
 }
 
-function legacyPromptModel(key: string) {
-  if (VEO_MODELS.has(key)) return "veo-3-1";
-  if (SEEDANCE_MODEL.test(key)) return "seedance-2-0";
-  return "";
-}
-
 function editFamily(job: ProviderJob) {
   if (job.settings.task !== "video_to_video" && job.settings.task !== "character_swap") return;
   if (SEEDANCE_MODEL.test(job.providerModelKey)) return "seedance";
@@ -38,12 +32,7 @@ function editFamily(job: ProviderJob) {
 /** These video models take the aspect ratio from a frame or source clip. */
 function usesInputSize(job: ProviderJob): boolean {
   const model = catalog.findPinnedModel(job.providerModelKey);
-  if (model) return inputSizing(model.slug, job.inputs) !== "dimensions";
-  return (
-    job.settings.mode === "video" &&
-    (editFamily(job) || VEO_MODELS.has(job.providerModelKey) || SEEDANCE_MODEL.test(job.providerModelKey)) &&
-    job.inputs.some(({ role }) => role === "first_frame" || role === "source_video")
-  );
+  return inputSizing(model?.slug ?? "", job.inputs) !== "dimensions";
 }
 
 function dimensionsFor(job: ProviderJob): { width: number; height: number } | null {
@@ -99,6 +88,7 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
     taskUUID: id,
     model: job.providerModelKey,
     deliveryMethod: "async",
+    includeCost: true,
   };
   if (task === "upscale") {
     const [source] = job.inputs;
@@ -122,8 +112,7 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
   const model = catalog.findPinnedModel(job.providerModelKey);
   const veo = VEO_MODELS.has(job.providerModelKey);
   const seedance = SEEDANCE_MODEL.test(job.providerModelKey);
-  // Older queued jobs can reference versions no longer in the catalog.
-  const slug = model?.slug ?? legacyPromptModel(job.providerModelKey);
+  const slug = model?.slug ?? "";
   const { prompt, error } = promptRules(slug, task, job.inputs, job.prompt);
   if (error) throw invalidRequest(error);
 

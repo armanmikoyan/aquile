@@ -23,7 +23,7 @@ export function transaction(taxMode = "external", inclusive = false) {
   return {
     id: "txn_1",
     status: "completed",
-    custom_data: { userId: USER, amountCents: 500, processingFeeCents: 46 },
+    custom_data: { userId: USER, amountCents: 500, processingFeeCents: 46, feeVersion: 1 },
     currency_code: "USD",
     customer_id: "ctm_1",
     items,

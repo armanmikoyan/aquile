@@ -23,8 +23,6 @@ export const QUEUE = {
   leaseSeconds: 300,
   maxAttempts: 3,
   retryDelaysSeconds: [30, 120],
-  idleDelayMs: 2000,
-  recoveryIntervalMs: 15_000,
   recoveryBatch: 25,
 } as const;
 

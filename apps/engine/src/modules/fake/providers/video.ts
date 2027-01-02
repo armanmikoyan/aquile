@@ -1,27 +1,10 @@
-import { execFile } from "node:child_process";
+import { encode } from "./encode";
 import { logger } from "@/infra/logger";
 import { FALLBACK_MP4_BASE64, FAKE_MEDIA } from "./constants";
 import type { Gradient, RenderedVideo, Rgb } from "./types";
 
-const MAX_BUFFER_BYTES = 32 * 1024 * 1024;
-const RENDER_TIMEOUT_MS = 20_000;
-
 function hex(color: Rgb): string {
   return `0x${color.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
-}
-
-function encode(args: string[]): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    execFile(
-      "ffmpeg",
-      args,
-      { encoding: "buffer", maxBuffer: MAX_BUFFER_BYTES, timeout: RENDER_TIMEOUT_MS },
-      (error, stdout) => {
-        if (error) reject(error);
-        else resolve(stdout);
-      },
-    );
-  });
 }
 
 function fallback(): RenderedVideo {

@@ -16,7 +16,6 @@ vi.mock("next/link", async () => {
       scroll: _scroll,
       shallow: _shallow,
       passHref: _passHref,
-      legacyBehavior: _legacyBehavior,
       locale: _locale,
       ...rest
     }: MockLinkProps,

@@ -85,8 +85,7 @@ export function reversedPrincipalCents(
   const net = refunds + (outstanding > 0n ? outstanding : 0n);
   const basis = BigInt(lines.principalSubtotalCents);
 
-  // Legacy inclusive checkouts credited the face value. Apply the refunded
-  // share of the pre-tax line once, so splitting a refund cannot affect rounding.
+  // Round the cumulative refund once so splitting it cannot change the credit reversal.
   if (net >= basis) return amountCents;
   return Number((net * BigInt(amountCents) + basis / 2n) / basis);
 }

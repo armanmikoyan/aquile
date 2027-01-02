@@ -5,7 +5,7 @@ import { logger } from "@/infra/logger";
 import { users } from "@/modules/users";
 import type { PageQuery } from "@/shared/types";
 import { badRequest, conflict, httpError, notFound, paymentRequired, toPage } from "@/shared/utils";
-import { BILLING_ERRORS, CURRENCY, PAYMENT_PROVIDER } from "./constants";
+import { BILLING_ERRORS, PROCESSING_FEE, CURRENCY, PAYMENT_PROVIDER } from "./constants";
 import * as paddle from "./providers/paddle";
 import * as repository from "./repository";
 import type {
@@ -53,8 +53,20 @@ export async function topUp(credit: TopUpCredit): Promise<Balance> {
   return repository.getBalance(credit.userId);
 }
 
-/** Start a Paddle checkout; the balance is credited only when its webhook confirms payment. */
-export async function createTopUp(userId: string, amountCents: number): Promise<TopUpCheckout> {
+const openingCheckouts = new Map<string, Promise<TopUpCheckout>>();
+
+/** Share overlapping clicks without reusing a closed checkout for a new purchase. */
+export function createTopUp(userId: string, amountCents: number): Promise<TopUpCheckout> {
+  const key = userId + ":" + amountCents;
+  const pending = openingCheckouts.get(key);
+  if (pending) return pending;
+
+  const checkout = openCheckout(userId, amountCents).finally(() => openingCheckouts.delete(key));
+  openingCheckouts.set(key, checkout);
+  return checkout;
+}
+
+async function openCheckout(userId: string, amountCents: number): Promise<TopUpCheckout> {
   const customerId = await resolveCustomerId(userId);
   const checkout = await paddle.createCheckout({ userId, amountCents, customerId });
 
@@ -69,10 +81,11 @@ export async function createTopUp(userId: string, amountCents: number): Promise<
       amountCents,
       currency: CURRENCY,
       checkoutUrl: checkout.checkoutUrl,
-      raw: null,
+      raw: { feeVersion: PROCESSING_FEE.version, feeCents: checkout.feeCents },
     });
   } catch (error) {
     logger.warn({ err: error, userId }, "Could not record the started checkout");
+    throw httpError(503, "Checkout could not be saved. Please try again.");
   }
 
   return { transactionId: checkout.transactionId, checkoutUrl: checkout.checkoutUrl, feeCents: checkout.feeCents };
@@ -318,5 +331,14 @@ export async function recoverCheckouts(signal: AbortSignal) {
     } catch (error) {
       logger.warn({ err: error, transactionId }, "Checkout recovery will retry");
     }
+  }
+}
+
+export async function auditLedger() {
+  const report = await repository.auditSettlements();
+  if (report.mismatches || report.overdue) {
+    logger.error(report, "Ledger entries require review");
+  } else {
+    logger.info(report, "Ledger audit completed");
   }
 }

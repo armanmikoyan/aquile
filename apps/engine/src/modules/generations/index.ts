@@ -1,12 +1,14 @@
 import { runwareProvider } from "./providers/runware";
+import { expireReceipts } from "./repository";
 import * as service from "./service";
 
 /** Generation jobs: quoting and queueing requests, running them through a provider, and announcing results. */
 export const generations = {
   getGeneration: service.getGeneration,
   getGenerationForAsset: service.getGenerationForAsset,
-  processNextJob: service.processNextJob,
   runWorker: service.runWorker,
+  recoverInterruptedJobs: service.recoverInterruptedJobs,
+  expireReceipts,
 };
 
 export { runwareProvider };

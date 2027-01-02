@@ -15,7 +15,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
-    channel: "chrome",
+
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "off",
@@ -23,16 +23,17 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], channel: "chrome" },
+      use: { ...devices["Desktop Chrome"] },
     },
   ],
   webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
+    command:
+      process.env.E2E_PREBUILT === "1" ? `npm run start -- -p ${PORT}` : `npm run build && npm run start -- -p ${PORT}`,
     url: baseURL,
     timeout: 300_000,
     reuseExistingServer: false,
     stdout: "pipe",
     stderr: "pipe",
-    env: { NEXT_TELEMETRY_DISABLED: "1", NEXT_DIST_DIR: ".next-e2e" },
+    env: { NEXT_TELEMETRY_DISABLED: "1", NEXT_DIST_DIR: process.env.E2E_PREBUILT === "1" ? ".next" : ".next-e2e" },
   },
 });

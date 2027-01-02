@@ -20,6 +20,7 @@ export interface RunwareTaskResult {
   taskUUID?: string;
   status?: string;
   progress?: number;
+  cost?: number;
   imageURL?: string;
   videoURL?: string;
   audioURL?: string;

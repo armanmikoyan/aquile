@@ -11,7 +11,7 @@ export const media = {
   getVisibleAssets: service.getVisibleAssets,
   registerOutput: service.registerOutput,
   publishOutput: service.publishOutput,
-  runUploadSweeper: service.runUploadSweeper,
+  sweepAbandonedUploads: service.sweepAbandonedUploads,
   sharedUrlTtlSeconds: SHARED_DOWNLOAD_URL_TTL_SECONDS,
 };
 

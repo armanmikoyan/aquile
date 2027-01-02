@@ -212,7 +212,9 @@ describe("billing service", () => {
         feeCents: 46,
       });
 
-      const result = await service.createTopUp(USER, 500);
+      const [result, duplicate] = await Promise.all([service.createTopUp(USER, 500), service.createTopUp(USER, 500)]);
+      expect(duplicate).toEqual(result);
+      expect(paddleMock.createCheckout).toHaveBeenCalledTimes(1);
 
       expect(paddleMock.createCustomer).toHaveBeenCalledWith({ userId: USER, email: "user@example.com" });
       expect(paddleMock.createCheckout).toHaveBeenCalledWith({
@@ -230,7 +232,7 @@ describe("billing service", () => {
         amountCents: 500,
         currency: "USD",
         checkoutUrl: "https://checkout.paddle.test/txn_1",
-        raw: null,
+        raw: { feeVersion: 1, feeCents: 46 },
       });
       expect(result).toEqual({
         transactionId: "txn_1",
@@ -258,7 +260,7 @@ describe("billing service", () => {
       });
     });
 
-    it("still returns the checkout when the payment row cannot be saved", async () => {
+    it("withholds the checkout when the payment row cannot be saved", async () => {
       paddleMock.createCheckout.mockResolvedValue({
         transactionId: "txn_1",
         checkoutUrl: "https://checkout.paddle.test/txn_1",
@@ -266,11 +268,7 @@ describe("billing service", () => {
       });
       repositoryMock.insertPayment.mockRejectedValue(new Error("database down"));
 
-      await expect(service.createTopUp(USER, 500)).resolves.toEqual({
-        transactionId: "txn_1",
-        checkoutUrl: "https://checkout.paddle.test/txn_1",
-        feeCents: 46,
-      });
+      await expect(service.createTopUp(USER, 500)).rejects.toMatchObject({ status: 503 });
     });
   });
 

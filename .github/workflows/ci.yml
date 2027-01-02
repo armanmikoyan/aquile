@@ -36,6 +36,10 @@ jobs:
         env:
           TEST_POSTGRES: "1"
 
+      - run: npx playwright install --with-deps chromium
+      - name: Browser session recovery and sign-out
+        run: npm run test:e2e --workspace @aquile/lab -- session.e2e.ts --workers=1 --reporter=list
+
   build-and-push:
     name: Build and push images
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

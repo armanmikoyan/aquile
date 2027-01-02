@@ -113,6 +113,10 @@ async function runTask(apiKey: string, job: ProviderJob, send: typeof fetch): Pr
     }
 
     const finished = await pollTask(apiKey, job.generationId, send, submitted);
+    if (typeof finished.cost === "number" && finished.cost >= 0) {
+      const micros = Math.round(finished.cost * 1_000_000);
+      if (Number.isSafeInteger(micros)) job.onCost?.(micros);
+    }
     const url = outputUrl(finished, job.settings.mode);
 
     if (!url || !/^https?:\/\//i.test(url) || !URL.canParse(url)) {
@@ -128,7 +132,7 @@ async function runTask(apiKey: string, job: ProviderJob, send: typeof fetch): Pr
           provider: RUNWARE_PROVIDER.name,
           code: error.code,
           retryable: error.retryable,
-          details: error.details,
+          parameter: error.details?.parameter,
         },
         "Runware generation failed",
       );

@@ -338,3 +338,29 @@ export async function claimPendingCheckouts() {
     [config.paddleEnvironment()],
   );
 }
+
+/** Audit by durable keys because deleting history clears the generation FK. */
+export async function auditSettlements() {
+  const [report] = await query<{ mismatches: number; overdue: number }>(
+    `with operations as (
+       select split_part(idempotency_key, ':', 2) as job,
+              count(*) filter (where type = 'reserve') as holds,
+              count(*) filter (where type <> 'reserve') as settlements,
+              sum(case when type = 'reserve' then amount_micros else -amount_micros end) as net,
+              count(distinct user_id) as owners,
+              max(created_at) as last_change
+         from transactions
+        where deployment = $1 and type in ('reserve','capture','release')
+        group by 1
+     )
+     select count(*) filter (
+              where owners <> 1 or holds <> 1 or settlements > 1 or (settlements = 1 and net <> 0)
+            )::int as mismatches,
+            count(*) filter (
+              where settlements = 0 and last_change < now() - interval '1 hour'
+            )::int as overdue
+       from operations`,
+    [config.deployment()],
+  );
+  return report;
+}

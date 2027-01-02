@@ -193,3 +193,29 @@ it("resumes an already completed task immediately after a worker restart", async
 
   expect(await response.json()).toMatchObject({ data: [{ status: "success", taskUUID: job.generationId }] });
 });
+
+it("starts the clock only on acceptance and keeps it across duplicate submits", async () => {
+  vi.useFakeTimers();
+  try {
+    const send = createFakeTransport(job);
+    const post = (taskType: string, fields = {}) =>
+      send("https://api.runware.ai/v1", {
+        method: "POST",
+        headers: { authorization: "Bearer local", "content-type": "application/json" },
+        body: JSON.stringify([{ taskUUID: job.generationId, taskType, ...fields }]),
+      });
+    const submit = { model: job.providerModelKey, deliveryMethod: "async" };
+    const output = "https://output.invalid/" + job.generationId;
+    await vi.advanceTimersByTimeAsync(6000);
+    expect((await post("getResponse")).status).toBe(404);
+    expect((await post("imageInference", submit)).status).toBe(200);
+    await vi.advanceTimersByTimeAsync(4000);
+    expect((await send(output)).status).toBe(404);
+    expect((await post("imageInference", submit)).status).toBe(200);
+    expect((await post("imageInference", { ...submit, width: 512 })).status).toBe(400);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(await (await post("getResponse")).json()).toMatchObject({ data: [{ status: "success", imageURL: output }] });
+  } finally {
+    vi.useRealTimers();
+  }
+});

@@ -2,12 +2,12 @@ import { bySlug } from "@/modules/catalog/manifest";
 import { catalog } from "@/modules/catalog";
 import { pricing, type Quote } from "@/modules/pricing";
 import { fake } from "@/modules/fake";
-import { createGeneration, runWorker } from "@/modules/generations/service";
+import { createGeneration, processDispatchedJob, runWorker } from "@/modules/generations/service";
 import * as storage from "@/infra/storage";
 import { startQueue, stopQueue, enqueueGeneration } from "@/infra/queue";
 import { databaseTiming } from "./timing";
-import { claimPendingCheckouts } from "@/modules/billing/repository";
-import { claimSchedule, heartbeat, workerAvailable } from "./schedule";
+import { auditSettlements, claimPendingCheckouts } from "@/modules/billing/repository";
+import { heartbeat, workerAvailable } from "./schedule";
 import { execFileSync } from "node:child_process";
 import { createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -65,15 +65,23 @@ it.runIf(process.env.TEST_POSTGRES === "1")(
       await query(completeDispatch);
       // A database that already received all additions must also upgrade cleanly.
       await query(completeDispatch);
+      await query(migration("20270129120000_protect_ledger"));
+      await query(migration("20270130120000_single_generation_queue"));
+      await query(migration("20270130121000_scope_generation_receipts"));
+      await query(migration("20261208120000_media_assets_favorite"));
+      await query(migration("20270130122000_retire_superseded_state"));
       await verifyPaymentReplay();
-      const claims = await Promise.all([claimSchedule("catalog", 60000), claimSchedule("catalog", 60000)]);
-      expect(claims.filter(Boolean)).toHaveLength(1);
       const user = randomUUID(),
         model = randomUUID();
       await query("insert into users values($1)", [user]);
       await query("insert into generation_models values($1,'model')", [model]);
       await query(
-        "insert into favorite_assets select $1,gen_random_uuid(),now()+i*interval '1 microsecond' from generate_series(1,3)i",
+        `with shared as (
+           insert into media_assets (id, storage_key, completed_at, created_at)
+           select gen_random_uuid(), 'shared/' || i, now(), now()+i*interval '1 microsecond' from generate_series(1,3)i
+           returning id, created_at
+         )
+         insert into favorite_assets select $1,id,created_at from shared`,
         [user],
       );
       const rows = await favorites.listForUser(user, 3, null);
@@ -117,14 +125,21 @@ it.runIf(process.env.TEST_POSTGRES === "1")(
       const submissions = await Promise.all([jobs.insert(job), jobs.insert({ ...job, id: randomUUID() })]);
       const accepted = submissions.find(Boolean)!;
       expect(submissions.filter(Boolean)).toHaveLength(1);
+      vi.stubEnv("NODE_ENV", "production");
+      const otherDeployment = await jobs.insert({ ...job, id: randomUUID() });
+      expect(otherDeployment?.id).toBeTruthy();
+      await jobs.removeUnpaid(otherDeployment!.id);
+      vi.stubEnv("NODE_ENV", "test");
+      expect(await jobs.insert({ ...job, id: randomUUID() })).toBeNull();
       const timing = { queries: 0, queryMs: 0, acquireMs: 0 };
       expect(await databaseTiming.run(timing, () => jobs.listByIdsForUser(user, [accepted.id]))).toEqual([
         { id: accepted.id, status: "queued" },
       ]);
       expect(timing.queries).toBe(1);
       await query("update generations set run_after=now()");
-      const claimed = await Promise.all([jobs.claimNext(60), jobs.claimNext(60)]);
-      expect(claimed.filter(Boolean)).toHaveLength(1);
+      const claim = () => jobs.claimDispatched(accepted.id, "development", 60);
+      const claimed = await Promise.allSettled([claim(), claim()]);
+      expect(claimed.filter((result) => result.status === "fulfilled" && result.value)).toHaveLength(1);
       await expect(
         transaction(async (tx) => {
           await jobs.finish(accepted.id, 1, { status: "failed", failureCode: "failed", outputAssetId: null }, tx);
@@ -150,7 +165,7 @@ it.runIf(process.env.TEST_POSTGRES === "1")(
       expect(await jobs.insert(job)).toBeNull();
       const ready = randomUUID();
       await query(
-        "insert into media_assets(id,owner_user_id,storage_key,created_at,kind,origin,content_type,size_bytes) values($1,$2,'ready',now()-interval '1 day','image','uploaded','image/png',10)",
+        "insert into media_assets(id,owner_user_id,storage_key,created_at,kind,origin,content_type,size_bytes) values($1,$2,'development/ready',now()-interval '1 day','image','uploaded','image/png',10)",
         [ready, user],
       );
       await media.markCompleted(ready, 10);
@@ -162,7 +177,7 @@ it.runIf(process.env.TEST_POSTGRES === "1")(
         kind: "image",
         origin: "generated",
         contentType: "image/png",
-        storageKey: "stage",
+        storageKey: "development/stage",
         sizeBytes: 10,
       });
       expect(output.completedAt).toBeNull();
@@ -230,6 +245,11 @@ async function verifyLedgerConcurrency(template: NewGeneration) {
   );
 
   expect(settlements).toHaveLength(1);
+  expect(await auditSettlements()).toEqual({ mismatches: 0, overdue: 0 });
+  await expect(query("update transactions set amount_micros=1 where user_id=$1", [userId])).rejects.toMatchObject({
+    code: "23514",
+  });
+  await expect(query("delete from transactions where user_id=$1", [userId])).rejects.toMatchObject({ code: "23514" });
   expect(await billing.getBalance(userId)).toMatchObject({
     availableMicros: settlements[0].type === "capture" ? 300 : 1000,
     reservedMicros: 0,
@@ -297,9 +317,7 @@ async function verifyPaymentReplay() {
 }
 
 async function verifyQueueTransaction(template: NewGeneration) {
-  vi.stubEnv("GENERATION_QUEUE", "pg-boss");
   const boss = await startQueue(true);
-  if (!boss) throw new Error("Expected pg-boss");
 
   const userId = randomUUID();
   const id = randomUUID();
@@ -317,7 +335,6 @@ async function verifyQueueTransaction(template: NewGeneration) {
         await jobs.insert(job, tx);
         await billing.reserve({ userId, generationId: id, amountMicros: 300 }, tx);
         await jobs.markDue(id, tx);
-        await jobs.assignQueue(tx, id, "development");
         const queueId = await enqueueGeneration(tx, id, "video");
         if (rollback) throw new Error("Simulated rollback");
         return queueId;
@@ -332,7 +349,6 @@ async function verifyQueueTransaction(template: NewGeneration) {
     const queueId = await submit(false);
     expect(queueId).not.toBe(id);
     expect(await billing.getBalance(userId)).toMatchObject({ availableMicros: 200, reservedMicros: 300 });
-    expect(await jobs.claimNext(60)).toBeNull();
     expect(await jobs.claimDispatched(id, "production", 60)).toBeNull();
 
     const deliveries = await Promise.all([boss.fetch("generation-video"), boss.fetch("generation-video")]);
@@ -353,13 +369,26 @@ async function verifyQueueTransaction(template: NewGeneration) {
       { outcome: "retry", error_code: "busy", resumed: false },
       { outcome: null, error_code: null, resumed: true },
     ]);
+    // Simulate a worker dying after submission. Only the new lease holder
+    // can finalize the existing task, even if the previous worker wakes up.
+    await query("update generations set lease_expires_at = now() - interval '1 minute' where id = $1", [id]);
+    expect(await jobs.claimDispatched(id, "production", 60)).toBeNull();
+    expect(await jobs.claimDispatched(id, "development", 60)).toMatchObject({
+      attempts: 3,
+      providerSubmitted: true,
+      submittedAt: expect.any(String),
+    });
+    const staleFinish = await transaction((tx) =>
+      jobs.finish(id, 2, { status: "failed", failureCode: "provider_error", outputAssetId: null }, tx),
+    );
+    expect(staleFinish).toBeNull();
+    expect(await billing.getBalance(userId)).toMatchObject({ availableMicros: 200, reservedMicros: 300 });
     await boss.complete("generation-video", queueId);
     await billing.release(id);
     await query("delete from generations where id = $1", [id]);
     await verifyWorkerFlow(userId, job.modelId);
   } finally {
     await stopQueue();
-    vi.stubEnv("GENERATION_QUEUE", "legacy");
   }
 }
 
@@ -409,6 +438,30 @@ async function verifyWorkerFlow(userId: string, modelId: string) {
 
     expect(write).toHaveBeenCalledOnce();
     expect(await billing.getBalance(userId)).toMatchObject({ availableMicros: 400, reservedMicros: 0 });
+
+    // Stop automatic dispatch to control redelivery after the storage failure.
+    controller.abort();
+    await worker;
+    write.mockRejectedValueOnce(new Error("Object store offline"));
+    const interrupted = await createGeneration(userId, randomUUID(), { ...request, inputs: [] });
+    await expect(processDispatchedJob(interrupted.id, fake.provider)).rejects.toThrow("Object store offline");
+    expect(await billing.getBalance(userId)).toMatchObject({ availableMicros: 300, reservedMicros: 100 });
+    await query("update generations set lease_expires_at = now() - interval '1 minute' where id = $1", [
+      interrupted.id,
+    ]);
+    await processDispatchedJob(interrupted.id, fake.provider);
+    expect(await jobs.findForUser(userId, interrupted.id)).toMatchObject({ status: "succeeded", attempts: 2 });
+    expect(await billing.getBalance(userId)).toMatchObject({ availableMicros: 300, reservedMicros: 0 });
+
+    const rejected = await createGeneration(userId, randomUUID(), {
+      ...request,
+      inputs: [],
+      prompt: "a lighthouse [fail]",
+    });
+    await processDispatchedJob(rejected.id, fake.provider);
+    expect(await jobs.findForUser(userId, rejected.id)).toMatchObject({ status: "failed", outputAssetId: null });
+    expect(await billing.getBalance(userId)).toMatchObject({ availableMicros: 300, reservedMicros: 0 });
+    expect(write).toHaveBeenCalledTimes(3);
   } finally {
     controller.abort();
     await worker;

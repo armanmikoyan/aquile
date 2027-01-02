@@ -11,7 +11,7 @@ import {
 import { config } from "@/infra/config";
 import { logger } from "@/infra/logger";
 import { httpError, isNonEmptyText, isRecord, isUuid } from "@/shared/utils";
-import { BILLING_ERRORS, CURRENCY, TOP_UP } from "../constants";
+import { BILLING_ERRORS, PROCESSING_FEE, CURRENCY, TOP_UP } from "../constants";
 import type { Checkout, CompletedPayment, PaymentLines, PaymentReversal } from "../types";
 import { processingFeeCents } from "../utils";
 
@@ -63,7 +63,7 @@ export async function createCheckout({
           },
         },
       ],
-      customData: { userId, amountCents, processingFeeCents: feeCents },
+      customData: { userId, amountCents, processingFeeCents: feeCents, feeVersion: PROCESSING_FEE.version },
       currencyCode: CURRENCY,
     })
     .catch((error: unknown) => {
@@ -110,6 +110,7 @@ function cents(value: unknown): number | null {
 function paymentLines(data: CompletedTransactionSource, amountCents: number): PaymentLines | null {
   const lines = data.details?.lineItems;
   const totals = data.details?.totals;
+  if (data.customData?.feeVersion !== PROCESSING_FEE.version) return null;
   const feeCents = processingFeeCents(amountCents);
 
   if (!totals || lines?.length !== 2 || data.items?.length !== 2 || !data.payments?.length) return null;
@@ -160,12 +161,7 @@ function paymentLines(data: CompletedTransactionSource, amountCents: number): Pa
 
     if (!net || includedTax === null || gross !== net + includedTax) return null;
 
-    // Legacy account settings can include tax in the face price. An external price
-    // must always cover the entire face value *before* tax.
-    const exclusive = ["external", "account_setting", "location"].includes(price.taxMode) && net === unit;
-    const inclusive = ["internal", "account_setting", "location"].includes(price.taxMode) && gross === unit;
-
-    if (!exclusive && !inclusive) return null;
+    if (price.taxMode !== "external" || net !== unit) return null;
     if (unit === amountCents) {
       principalId = line.id;
       principalSubtotalCents = net;

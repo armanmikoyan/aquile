@@ -9,6 +9,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "vitest run",
+    "test:paddle-checkout": "TEST_PADDLE_CHECKOUT=1 vitest run paddle-sandbox.test.ts --no-passWithNoTests",
     "test:watch": "vitest",
     "build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json --resolve-full-paths && cp -R src/infra/supabase/migrations dist/infra/supabase/migrations",
     "dev": "tsx watch --env-file-if-exists=.env src/main.ts",

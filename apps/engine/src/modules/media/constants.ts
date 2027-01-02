@@ -45,8 +45,6 @@ export const UPLOAD_URL_TTL_SECONDS = 900;
  */
 export const ABANDONED_UPLOAD_SECONDS = UPLOAD_URL_TTL_SECONDS + 3600;
 
-export const UPLOAD_SWEEP_INTERVAL_MS = 15 * 60 * 1000;
-
 /** Rows handled per sweep, so one pass never holds a long transaction. */
 export const UPLOAD_SWEEP_BATCH = 100;
 

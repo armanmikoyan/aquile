@@ -1,11 +1,5 @@
-import {
-  assertDatabaseTarget,
-  generationConcurrency,
-  generationProvider,
-  paymentEnvironment,
-  queueDriver,
-} from "./runtime";
-import { DEFAULT_CATALOG_SYNC_INTERVAL_MS, DEFAULT_CORS_ORIGIN, DEFAULT_PORT } from "./constants";
+import { assertDatabaseTarget, generationConcurrency, generationProvider, paymentEnvironment } from "./runtime";
+import { DEFAULT_CORS_ORIGIN, DEFAULT_PORT } from "./constants";
 import { parseOrigins, positiveInt, r2Endpoint, required } from "./utils";
 
 /**
@@ -30,12 +24,10 @@ export const config = {
   paddleProductId: () => required("PADDLE_PRODUCT_ID"),
   paddleEnvironment: () => paymentEnvironment(config.isProduction()),
   generationConcurrency,
-  queueDriver,
   generationProvider: () => generationProvider(config.isProduction()),
   validateDatabase: () => assertDatabaseTarget(config.databaseUrl(), config.supabaseUrl(), config.isProduction()),
   corsOrigins: () => parseOrigins(process.env.CORS_ORIGIN ?? DEFAULT_CORS_ORIGIN),
   port: () => positiveInt("PORT", DEFAULT_PORT),
-  catalogSyncIntervalMs: () => positiveInt("CATALOG_SYNC_INTERVAL_MS", DEFAULT_CATALOG_SYNC_INTERVAL_MS),
   isProduction: () => process.env.NODE_ENV === "production",
   logLevel: () => process.env.LOG_LEVEL ?? (config.isProduction() ? "info" : "debug"),
 };

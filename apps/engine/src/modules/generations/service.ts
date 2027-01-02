@@ -1,10 +1,11 @@
-import { config } from "@/infra/config";
+import { buildRunwareTask } from "./providers/runware/utils";
+import { RunwareError } from "./providers/runware/client";
 import { promptRules } from "@aquile/contracts/prompt";
 import { consumeGenerations, enqueueGeneration, queueEnvironment } from "@/infra/queue";
-import { claimSchedule } from "@/infra/database/schedule";
+
 import { transaction } from "@/infra/database";
 import { createHash, randomUUID } from "node:crypto";
-import { setTimeout as sleep } from "node:timers/promises";
+
 import { logger } from "@/infra/logger";
 import { billing } from "@/modules/billing";
 import { catalog } from "@/modules/catalog";
@@ -145,19 +146,38 @@ export async function createGeneration(
     inputs,
   );
 
-  const model = catalog.findPinnedModel(quote.modelId);
-  if (model) {
-    const { error } = promptRules(model.slug, request.settings.task, request.inputs, request.prompt);
-    if (error) throw unprocessable(error);
-  }
+  const model = catalog.findPinnedModel(quote.modelId) ?? (await catalog.getStoredModel(quote.modelId));
+  const { error: promptError } = promptRules(model.slug, request.settings.task, request.inputs, request.prompt);
+  if (promptError) throw unprocessable(promptError);
   if (request.maxPriceMicros !== undefined && quote.totalMicros > request.maxPriceMicros) {
     throw conflict(GENERATION_ERRORS.priceChanged);
+  }
+
+  // Validate the actual outbound shape before reserving funds. The worker
+  // obtains fresh signed URLs when it claims the job.
+  const generationId = randomUUID();
+  try {
+    buildRunwareTask(
+      {
+        generationId,
+        modelId: quote.modelId,
+        providerModelKey: model.providerModelKey,
+        presets: model.presets,
+        prompt: request.prompt,
+        settings: request.settings,
+        inputs: request.inputs.map((input) => ({ ...input, url: "https://input.invalid/" + input.assetId })),
+      },
+      generationId,
+    );
+  } catch (error) {
+    if (error instanceof RunwareError) throw unprocessable(error.message);
+    throw error;
   }
 
   const created = await transaction(async (tx) => {
     const inserted = await repository.insert(
       {
-        id: randomUUID(),
+        id: generationId,
         userId,
         idempotencyKey,
         requestHash,
@@ -177,11 +197,7 @@ export async function createGeneration(
     const due = await repository.markDue(inserted.id, tx);
     if (!due) throw conflict(GENERATION_ERRORS.retry);
 
-    if (config.queueDriver() === "pg-boss") {
-      await repository.assignQueue(tx, due.id, queueEnvironment());
-      await enqueueGeneration(tx, due.id, due.settings.mode);
-    }
-
+    await enqueueGeneration(tx, due.id, due.settings.mode);
     return due;
   });
 
@@ -271,7 +287,10 @@ export async function recoverInterruptedJobs(): Promise<void> {
         if (job.quote.totalMicros > 0 && (await billing.cancelIfUnfunded(job.userId, job.id))) {
           await repository.removeUnpaid(job.id);
         } else {
-          await repository.markDue(job.id);
+          await transaction(async (tx) => {
+            const due = await repository.markDue(job.id, tx);
+            if (due) await enqueueGeneration(tx, due.id, due.settings.mode);
+          });
         }
       }
     } catch (error) {
@@ -382,7 +401,22 @@ async function render(provider: GenerationProvider, job: Generation): Promise<Pr
   if (!prepared.ok) return { ok: false, code: prepared.code, retryable: false };
 
   try {
-    return await provider.run(prepared.job);
+    return await provider.run({
+      ...prepared.job,
+      onCost(providerCostMicros) {
+        logger.info(
+          {
+            generationId: job.id,
+            provider: provider.name,
+            model: job.quote.modelSlug,
+            priceVersion: job.quote.priceUpdatedAt,
+            providerCostMicros,
+            quotedMarginMicros: job.quote.totalMicros - providerCostMicros,
+          },
+          "Provider task cost",
+        );
+      },
+    });
   } catch (error) {
     logger.warn({ err: error, generationId: job.id, provider: provider.name }, "Provider run failed");
 
@@ -390,24 +424,17 @@ async function render(provider: GenerationProvider, job: Generation): Promise<Pr
   }
 }
 
-/**
- * Claim one due job and carry it to its next state: succeeded and charged,
- * queued again for a retry, or failed and refunded. False when nothing is due.
- */
-export async function processNextJob(provider: GenerationProvider): Promise<boolean> {
-  const job = await repository.claimNext(QUEUE.leaseSeconds);
-
+/** A delivery may arrive again after the original attempt has finished. */
+export async function processDispatchedJob(id: string, provider: GenerationProvider, dead = false) {
+  const job = await repository.claimDispatched(id, queueEnvironment(), QUEUE.leaseSeconds);
   if (!job) return false;
 
-  return processClaimedJob(provider, job);
-}
-async function processClaimedJob(provider: GenerationProvider, job: Generation) {
   logger.info(
     { generationId: job.id, attempt: job.attempts, provider: provider.name, kind: job.kind },
     "Generation job started",
   );
 
-  if (job.attempts > QUEUE.maxAttempts) {
+  if (dead || job.attempts > QUEUE.maxAttempts) {
     await fail(job, FAILURE_CODES.attemptsExhausted);
     return true;
   }
@@ -426,15 +453,11 @@ async function processClaimedJob(provider: GenerationProvider, job: Generation) 
       await succeed(job, result.output);
     } else if (result.retryable && job.attempts < QUEUE.maxAttempts) {
       const delay = retryDelaySeconds(job.attempts);
-      if (config.queueDriver() === "pg-boss") {
-        await transaction(async (tx) => {
-          if (await repository.requeue(job.id, job.attempts, delay, result.code, tx)) {
-            await enqueueGeneration(tx, job.id, job.settings.mode, delay);
-          }
-        });
-      } else {
-        await repository.requeue(job.id, job.attempts, delay, result.code);
-      }
+      await transaction(async (tx) => {
+        if (await repository.requeue(job.id, job.attempts, delay, result.code, tx)) {
+          await enqueueGeneration(tx, job.id, job.settings.mode, delay);
+        }
+      });
     } else {
       await fail(job, result.code);
     }
@@ -445,69 +468,9 @@ async function processClaimedJob(provider: GenerationProvider, job: Generation) 
   return true;
 }
 
-async function runRecovery(signal: AbortSignal): Promise<void> {
-  let pruneAt = 0;
-  while (!signal.aborted) {
-    try {
-      await recoverInterruptedJobs();
-      if (Date.now() >= pruneAt) {
-        pruneAt = Date.now() + 3600000;
-        if (await claimSchedule("receipts", 3600000)) await repository.expireReceipts();
-      }
-    } catch (error) {
-      logger.error({ err: error }, "Generation recovery sweep failed");
-    }
-    await sleep(QUEUE.recoveryIntervalMs, undefined, { signal }).catch(() => undefined);
-  }
-}
-
-/** A single dispatcher avoids one empty database poll per free slot. */
-async function runQueue(signal: AbortSignal, provider: GenerationProvider, slots: number) {
-  const running = new Set<Promise<boolean>>();
-  while (!signal.aborted) {
-    if (running.size >= slots) {
-      await Promise.race(running);
-      continue;
-    }
-    try {
-      const job = await repository.claimNext(QUEUE.leaseSeconds);
-      if (job) {
-        const task = processClaimedJob(provider, job)
-          .catch((error: unknown) => {
-            logger.error({ err: error, generationId: job.id }, "Generation interrupted; lease recovery will retry");
-            return false;
-          })
-          .finally(() => running.delete(task));
-        running.add(task);
-        continue;
-      }
-    } catch (error) {
-      logger.error({ err: error }, "Generation claim failed");
-    }
-    await sleep(QUEUE.idleDelayMs, undefined, { signal }).catch(() => undefined);
-  }
-  await Promise.all(running);
-}
-
-/** Reconcile independently so long-running renders cannot delay refunds. */
 export async function runWorker(signal: AbortSignal, provider: GenerationProvider, slots: number): Promise<void> {
-  logger.info({ provider: provider.name, idleDelayMs: QUEUE.idleDelayMs }, "Generation worker loop running");
-
-  if (config.queueDriver() === "pg-boss") {
-    const dispatch = consumeGenerations(signal, slots, async (id, dead) => {
-      const job = await repository.claimDispatched(id, queueEnvironment(), QUEUE.leaseSeconds);
-      if (!job) return;
-
-      if (dead) {
-        await fail(job, FAILURE_CODES.attemptsExhausted);
-        return;
-      }
-
-      await processClaimedJob(provider, job);
-    });
-    await Promise.all([dispatch, runRecovery(signal)]);
-    return;
-  }
-
-  await Promise.all([runQueue(signal, provider, slots), runRecovery(signal)]);
+  logger.info({ provider: provider.name, slots }, "Generation worker started");
+  await consumeGenerations(signal, slots, async (id, dead) => {
+    await processDispatchedJob(id, provider, dead);
+  });
 }

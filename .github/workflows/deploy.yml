@@ -88,5 +88,5 @@ jobs:
             cd "$HOME/$EC2_APP_DIR"
 
             docker compose -f docker-compose.prod.yml pull
-            docker compose -f docker-compose.prod.yml up -d --no-build --remove-orphans
-            docker image prune -af
+            docker compose -f docker-compose.prod.yml up -d --no-build --remove-orphans --wait --wait-timeout 180
+            docker image prune -f

@@ -17,7 +17,6 @@ x-engine: &engine
 x-engine-env: &engine-env
   NODE_ENV: production
   PORT: "4000"
-  GENERATION_QUEUE: "${GENERATION_QUEUE:-legacy}"
   CORS_ORIGIN: "${CORS_ORIGIN:-http://localhost:3000}"
   LOG_LEVEL: "${LOG_LEVEL:-info}"
   DATABASE_URL: "${DATABASE_URL:?DATABASE_URL is required}"
@@ -73,6 +72,12 @@ services:
     init: true
     restart: unless-stopped
     stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://engine:4000/health/worker"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 4
 
   monitor:
     <<: *engine

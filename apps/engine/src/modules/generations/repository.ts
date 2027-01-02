@@ -36,11 +36,11 @@ function first(rows: GenerationRow[]): Generation | null {
 export async function insert(generation: NewGeneration, tx: Transaction = { query }): Promise<Generation | null> {
   const rows = await tx.query<GenerationRow>(
     `with receipt as (
- insert into generation_receipts(user_id,idempotency_key,generation_id) values ($2,$3,$1)
- on conflict(user_id,idempotency_key) do nothing returning generation_id)
+ insert into generation_receipts(user_id,idempotency_key,generation_id,deployment) values ($2,$3,$1,$11)
+ on conflict(deployment,user_id,idempotency_key) do nothing returning generation_id)
  insert into generations (id, user_id, idempotency_key, kind, prompt, model_id, settings, inputs, quote, reconcile_after,request_hash,deployment)
  select generation_id,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb,$9::jsonb,now()+interval '2 minutes',$10,$11 from receipt
-     on conflict (user_id, idempotency_key) do nothing
+     on conflict (deployment, user_id, idempotency_key) do nothing
      returning ${columns}`,
     [
       generation.id,
@@ -99,7 +99,7 @@ export async function deleteFinishedForUser(userId: string, id: string, tx: Tran
  returning ${columns}
  ), retained as (
  update generation_receipts r set expires_at=now()+interval '7 days'
- from removed where r.user_id=removed.user_id and r.idempotency_key=removed.idempotency_key)
+ from removed where r.generation_id=removed.id and r.deployment=$3)
  select * from removed`,
       [userId, id, config.deployment()],
     ),
@@ -107,7 +107,7 @@ export async function deleteFinishedForUser(userId: string, id: string, tx: Tran
 }
 
 export async function expireReceipts() {
-  await query("delete from generation_receipts where expires_at<=now()");
+  await query("delete from generation_receipts where deployment=$1 and expires_at<=now()", [config.deployment()]);
 }
 
 /** A single snapshot prevents a job finishing between two reads from appearing twice or disappearing. */
@@ -206,9 +206,9 @@ export async function markDue(id: string, tx: Transaction = { query }): Promise<
 /** Drop a generation whose price could not be held; a due one is never removed. */
 export async function removeUnpaid(id: string): Promise<void> {
   await query(
-    `with unpaid as (delete from generations where id=$1 and status='queued' and run_after is null returning user_id,idempotency_key)
- delete from generation_receipts using unpaid where generation_receipts.user_id=unpaid.user_id and generation_receipts.idempotency_key=unpaid.idempotency_key`,
-    [id],
+    `with unpaid as (delete from generations where id=$1 and deployment=$2 and status='queued' and run_after is null returning id)
+ delete from generation_receipts using unpaid where generation_receipts.generation_id=unpaid.id and generation_receipts.deployment=$2`,
+    [id, config.deployment()],
   );
 }
 
@@ -246,33 +246,6 @@ export async function checkpointSubmission(id: string, attempt: number): Promise
     [id, attempt],
   );
   return rows.length === 1;
-}
-
-/**
- * Lease the oldest due job: a queued one whose time has come, or a running
- * one whose lease ran out because its worker stopped. Each claim counts an attempt.
- */
-export async function claimNext(leaseSeconds: number): Promise<Generation | null> {
-  return first(
-    await query<GenerationRow>(
-      `update generations
-       set status = 'running',
-           attempts = attempts + 1,
-           lease_expires_at = now() + make_interval(secs => $1)
-       where id = (
-         select id
-         from generations
-         where queue_environment is null and deployment = $2
-           and ((status = 'queued' and run_after <= now())
-             or (status = 'running' and lease_expires_at < now()))
-         order by run_after
-         limit 1
-         for update skip locked
-       )
-       returning ${columns}`,
-      [leaseSeconds, config.deployment()],
-    ),
-  );
 }
 
 /** Put a failed attempt back in the queue; ignored when another worker has claimed the job since. */
@@ -321,16 +294,12 @@ export async function listByIdsForUser(userId: string, ids: string[]): Promise<(
   return rows.map((row) => (row.finished ? mapGenerationRow(row.finished) : { id: row.id, status: row.status }));
 }
 
-export async function assignQueue(tx: Transaction, id: string, environment: string) {
-  await tx.query("update generations set queue_environment = $2 where id = $1", [id, environment]);
-}
-
 export async function claimDispatched(id: string, environment: string, leaseSeconds: number) {
   const rows = await query<GenerationRow>(
     `update generations
         set status = 'running', attempts = attempts + 1,
             lease_expires_at = now() + make_interval(secs => $3)
-      where id = $1 and queue_environment = $2
+      where id = $1 and deployment = $2
         and ((status = 'queued' and run_after <= now())
           or (status = 'running' and lease_expires_at < now()))
       returning ${columns}`,
@@ -339,7 +308,7 @@ export async function claimDispatched(id: string, environment: string, leaseSeco
   if (rows.length) return first(rows);
 
   const pending = await query(
-    "select id from generations where id = $1 and queue_environment = $2 and status in ('queued','running')",
+    "select id from generations where id = $1 and deployment = $2 and status in ('queued','running')",
     [id, environment],
   );
 
