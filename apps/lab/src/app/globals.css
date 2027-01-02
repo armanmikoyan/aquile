@@ -619,7 +619,7 @@
   from {
     background-position: 100% center;
   }
-  75%, to {
+  to {
     background-position: 0% center;
   }
 }
@@ -629,17 +629,15 @@
     .studio-render-title {
       width: fit-content;
       background-image: linear-gradient(
-        105deg,
-        var(--color-foreground) 36%,
-        var(--color-brand) 46%,
-        white 50%,
-        var(--color-brand) 54%,
-        var(--color-foreground) 64%
+        90deg,
+        #c3c5c8 32%,
+        var(--color-foreground) 50%,
+        #c3c5c8 68%
       );
       background-size: 300% 100%;
       background-clip: text;
       color: transparent;
-      animation: studio-render-shimmer 2.8s ease-in-out infinite;
+      animation: studio-render-shimmer 3.2s linear infinite;
     }
   }
 }
