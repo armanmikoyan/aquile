@@ -169,7 +169,12 @@ export const videoDropAssets = drops.flatMap<SeedAsset>((drop) => {
     };
   }
   return [
-    asset(drop.assetId, withOriginalAudio.has(drop.id) ? "original-audio/preview.mp4" : "preview.mp4", drop.width, drop.height),
+    asset(
+      drop.assetId,
+      withOriginalAudio.has(drop.id) ? "original-audio/preview.mp4" : "preview.mp4",
+      drop.width,
+      drop.height,
+    ),
     asset(drop.wallAssetId, "preview-wall.mp4", 960, 540),
     asset(drop.posterAssetId, "poster.jpg", 800, drop.posterHeight),
   ];

@@ -105,8 +105,7 @@ export type SubmitGenerationInput = {
 };
 
 export type SubmitGenerationResult =
-  | ({ ok: true } & GenerationResponse)
-  | { ok: false; status: number; message: string };
+  ({ ok: true } & GenerationResponse) | { ok: false; status: number; message: string };
 
 export type StudioRenderStatus = "submitting" | EngineGenerationStatus;
 

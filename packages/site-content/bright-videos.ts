@@ -7,7 +7,8 @@ const shots = [
     id: "antler-light",
     title: "Antler Light",
     category: "Nature",
-    prompt: "Photograph a spotted stag resting in a pool of sunlight under a dense green canopy. Keep the angle low and just to the side so the pale antlers stand out against the darkness beneath the branches. Ease forward as the stag turns its muzzle and flicks an ear. Let small shifts of light travel over the spots on its back while the mossy roots behind it soften.",
+    prompt:
+      "Photograph a spotted stag resting in a pool of sunlight under a dense green canopy. Keep the angle low and just to the side so the pale antlers stand out against the darkness beneath the branches. Ease forward as the stag turns its muzzle and flicks an ear. Let small shifts of light travel over the spots on its back while the mossy roots behind it soften.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -26,7 +27,8 @@ const shots = [
     id: "prism-frames",
     title: "Prism Frames",
     category: "Fashion",
-    prompt: "Float a single pair of translucent red sunglasses against a charcoal studio background. A hand reaching in from the right taps the temple, flipping the glasses into a blue finish. Bring in a second hand to present a pale pink pair, then fan the colors into a neat product lineup. Keep the rectangular lenses aligned as the pairs snap together again into one red hero shot.",
+    prompt:
+      "Float a single pair of translucent red sunglasses against a charcoal studio background. A hand reaching in from the right taps the temple, flipping the glasses into a blue finish. Bring in a second hand to present a pale pink pair, then fan the colors into a neat product lineup. Keep the rectangular lenses aligned as the pairs snap together again into one red hero shot.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -45,7 +47,8 @@ const shots = [
     id: "reef-descent",
     title: "Reef Descent",
     category: "Nature",
-    prompt: "Glide above a coral reef beside a freediver in a dark wetsuit and long fins. Keep the reef on one side of the wide frame and deep blue open water on the other. A sea turtle swims close enough for its patterned shell to pass in front of the diver. Follow the diver’s masked face turning after it, then ease back as the swimmer heads out over the drop.",
+    prompt:
+      "Glide above a coral reef beside a freediver in a dark wetsuit and long fins. Keep the reef on one side of the wide frame and deep blue open water on the other. A sea turtle swims close enough for its patterned shell to pass in front of the diver. Follow the diver’s masked face turning after it, then ease back as the swimmer heads out over the drop.",
     model: "Kling 4.5",
     kind: "video",
     cost: 0,
@@ -64,7 +67,8 @@ const shots = [
     id: "garden-companion",
     title: "Garden Companion",
     category: "Fashion",
-    prompt: "On a bright garden lawn, frame a woman in a flowing magenta dress sitting beside a tall pale dog. Keep both faces at nearly the same height as she leans her cheek toward its head and draws it close with one arm. Let the dog look toward the camera and lift a front paw. Hold the folds of pink fabric against the grass with the hedge softly out of focus.",
+    prompt:
+      "On a bright garden lawn, frame a woman in a flowing magenta dress sitting beside a tall pale dog. Keep both faces at nearly the same height as she leans her cheek toward its head and draws it close with one arm. Let the dog look toward the camera and lift a front paw. Hold the folds of pink fabric against the grass with the hedge softly out of focus.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -83,7 +87,8 @@ const shots = [
     id: "ribbon-courtyard",
     title: "Ribbon Courtyard",
     category: "Fashion",
-    prompt: "Look out through a dark carriage entrance onto a pale stone château with a red convertible parked in the sun. A woman in a short black dress runs across the passage, trailing a long strip of pink fabric. Keep the fabric moving a beat behind her stride. Cut into the bright courtyard to catch a young man in a cream shirt turning his head toward the movement.",
+    prompt:
+      "Look out through a dark carriage entrance onto a pale stone château with a red convertible parked in the sun. A woman in a short black dress runs across the passage, trailing a long strip of pink fabric. Keep the fabric moving a beat behind her stride. Cut into the bright courtyard to catch a young man in a cream shirt turning his head toward the movement.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -102,7 +107,8 @@ const shots = [
     id: "summit-selfie",
     title: "Summit Selfie",
     category: "Nature",
-    prompt: "Begin on a cold mountain ridge before sunrise, a hiker small against blue snow and a violet horizon. Move into bright daylight with a close handheld view of a smiling woman in a knit cap, tinted glasses and a mustard jacket. Let her turn to show the glacier behind her. Sweep back out across the rough rocks until the sunlit peaks tower over the tiny figure again.",
+    prompt:
+      "Begin on a cold mountain ridge before sunrise, a hiker small against blue snow and a violet horizon. Move into bright daylight with a close handheld view of a smiling woman in a knit cap, tinted glasses and a mustard jacket. Let her turn to show the glacier behind her. Sweep back out across the rough rocks until the sunlit peaks tower over the tiny figure again.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -121,7 +127,8 @@ const shots = [
     id: "velvet-window",
     title: "Photo Booth",
     category: "Portrait",
-    prompt: "Film a young woman inside a vintage photo booth with a burgundy curtain and a narrow bright window on the right. She rests her arms on the ledge, the sleeves of a cherry-red turtleneck pulled down to her wrists. Lock the camera in place as each white flash catches a new pose. Move from a thoughtful stare to a profile, then back toward the lens with a quiet laugh.",
+    prompt:
+      "Film a young woman inside a vintage photo booth with a burgundy curtain and a narrow bright window on the right. She rests her arms on the ledge, the sleeves of a cherry-red turtleneck pulled down to her wrists. Lock the camera in place as each white flash catches a new pose. Move from a thoughtful stare to a profile, then back toward the lens with a quiet laugh.",
     model: "Kling 4.0",
     kind: "video",
     cost: 0,
@@ -140,7 +147,8 @@ const shots = [
     id: "broadside-spray",
     title: "Broadside Spray",
     category: "Cinematic",
-    prompt: "Skim along the side of a wooden sailing ship with the setting sun shining through the rigging. Roll with the hull as it lifts on a swell, then plunge below the surface in one fluid move. Let the orange reflection break into ripples overhead as a plume of bubbles spreads through the green water. Hold low enough to see the dark shape passing through the disturbed surface.",
+    prompt:
+      "Skim along the side of a wooden sailing ship with the setting sun shining through the rigging. Roll with the hull as it lifts on a swell, then plunge below the surface in one fluid move. Let the orange reflection break into ripples overhead as a plume of bubbles spreads through the green water. Hold low enough to see the dark shape passing through the disturbed surface.",
     model: "Kling 3.0",
     kind: "video",
     cost: 0,
@@ -159,7 +167,8 @@ const shots = [
     id: "apple-chase",
     title: "Apple Chase",
     category: "Cinematic",
-    prompt: "Track backward through a dusty city street as a woman sprints away from a giant apple with rows of teeth. Cut to the apple tumbling between buildings, then drop alongside a silver sports car as she reaches it. Alternate tight views of the driver with a low pursuit shot as the car flies toward the apple’s open jaws. Finish above the street as a ball of orange flame pushes debris across the intersection.",
+    prompt:
+      "Track backward through a dusty city street as a woman sprints away from a giant apple with rows of teeth. Cut to the apple tumbling between buildings, then drop alongside a silver sports car as she reaches it. Alternate tight views of the driver with a low pursuit shot as the car flies toward the apple’s open jaws. Finish above the street as a ball of orange flame pushes debris across the intersection.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -197,14 +206,25 @@ export const brightAssets = shots.flatMap<SeedAsset>((shot) => {
   function asset(id: string, file: string, width: number, height: number, durationMs: number | null): SeedAsset {
     const localPath = `videos/${shot.id}/${file}`;
     return {
-      id, localPath, storageKey: `site/${localPath}`, width, height, durationMs,
+      id,
+      localPath,
+      storageKey: `site/${localPath}`,
+      width,
+      height,
+      durationMs,
       kind: durationMs === null ? "image" : "video",
       contentType: durationMs === null ? "image/jpeg" : "video/mp4",
       aspectRatio: wide ? "21:9" : "16:9",
     };
   }
   return [
-    asset(shot.assetId, withOriginalAudio.has(shot.id) ? "original-audio/preview.mp4" : "preview.mp4", shot.width, shot.height, shot.durationMs),
+    asset(
+      shot.assetId,
+      withOriginalAudio.has(shot.id) ? "original-audio/preview.mp4" : "preview.mp4",
+      shot.width,
+      shot.height,
+      shot.durationMs,
+    ),
     asset(shot.wallAssetId, "preview-wall.mp4", previewWidth, previewHeight, shot.wallDurationMs),
     asset(shot.posterAssetId, "poster.jpg", previewWidth, previewHeight, null),
   ];

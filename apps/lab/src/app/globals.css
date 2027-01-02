@@ -628,12 +628,7 @@
   @supports (background-clip: text) {
     .studio-render-title {
       width: fit-content;
-      background-image: linear-gradient(
-        90deg,
-        #c3c5c8 32%,
-        var(--color-foreground) 50%,
-        #c3c5c8 68%
-      );
+      background-image: linear-gradient(90deg, #c3c5c8 32%, var(--color-foreground) 50%, #c3c5c8 68%);
       background-size: 300% 100%;
       background-clip: text;
       color: transparent;

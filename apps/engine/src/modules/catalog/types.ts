@@ -73,8 +73,7 @@ export interface GenerationSettingsInput {
 }
 
 export type CapabilityValidationResult =
-  | { ok: true; model: CatalogModel }
-  | { ok: false; code: string; message: string };
+  { ok: true; model: CatalogModel } | { ok: false; code: string; message: string };
 
 export interface UpsertProviderModelInput {
   slug: string;

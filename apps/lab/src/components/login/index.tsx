@@ -13,7 +13,13 @@ import { LoginHero } from "./login-hero";
 import { LoginOAuthButtons } from "./login-oauth-buttons";
 import type { LoginProps } from "./types";
 
-export function Login({ next, initialError, hero = null, thumbnails = [], artwork }: LoginProps & { artwork?: ReactNode }) {
+export function Login({
+  next,
+  initialError,
+  hero = null,
+  thumbnails = [],
+  artwork,
+}: LoginProps & { artwork?: ReactNode }) {
   return (
     <main className="flex min-h-dvh w-full flex-col">
       <header className="flex min-h-18 items-center justify-between gap-3 px-4 sm:px-8">

@@ -7,7 +7,8 @@ const shots = [
     id: "violet-wake",
     title: "Violet Wake",
     category: "Cinematic",
-    prompt: "Take the streaks of refracted sunlight in the opening frame as the starting direction. Drop behind a rider cutting through a canyon of violet crystal on a hovering board. Swing close enough to see the boots shift as the board tilts, then race ahead through the gap between two towering walls while shards scatter across the lens.",
+    prompt:
+      "Take the streaks of refracted sunlight in the opening frame as the starting direction. Drop behind a rider cutting through a canyon of violet crystal on a hovering board. Swing close enough to see the boots shift as the board tilts, then race ahead through the gap between two towering walls while shards scatter across the lens.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -27,7 +28,8 @@ const shots = [
     id: "tower-clearance",
     title: "Tower Clearance",
     category: "Space",
-    prompt: "Stay beneath the launch platform at the angle shown in the opening frame. Let the engines brighten in quick succession, casting warm light across the steel gantry. Hold on the base of the rocket as it begins to lift, then tilt upward just enough to keep the exhaust bells in view while thick clouds of steam roll across the foreground.",
+    prompt:
+      "Stay beneath the launch platform at the angle shown in the opening frame. Let the engines brighten in quick succession, casting warm light across the steel gantry. Hold on the base of the rocket as it begins to lift, then tilt upward just enough to keep the exhaust bells in view while thick clouds of steam roll across the foreground.",
     model: "Kling O3",
     kind: "video",
     cost: 0,
@@ -47,7 +49,8 @@ const shots = [
     id: "cloud-piano",
     title: "Cloud Piano",
     category: "Cinematic",
-    prompt: "Carry the low golden sun of the opening frame across a sea of clouds in one continuous camera move. Bank around a rocky ledge to reveal a pianist at a black grand piano. Glide past her hands and skim the glossy keys at surface level. Rise smoothly back into the sunlight until the piano becomes a small silhouette above the mist.",
+    prompt:
+      "Carry the low golden sun of the opening frame across a sea of clouds in one continuous camera move. Bank around a rocky ledge to reveal a pianist at a black grand piano. Glide past her hands and skim the glossy keys at surface level. Rise smoothly back into the sunlight until the piano becomes a small silhouette above the mist.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -67,7 +70,8 @@ const shots = [
     id: "amber-front",
     title: "Amber Front",
     category: "Nature",
-    prompt: "Begin with the warm haze and low horizon of the opening frame. Skim over the ridges of dry soil toward two rival colonies, then dive between grass stems to meet a red ant at eye level. Let sunlight scatter through its translucent legs. Follow the clash of mandibles in shallow focus before rising above the moving lines of red and black.",
+    prompt:
+      "Begin with the warm haze and low horizon of the opening frame. Skim over the ridges of dry soil toward two rival colonies, then dive between grass stems to meet a red ant at eye level. Let sunlight scatter through its translucent legs. Follow the clash of mandibles in shallow focus before rising above the moving lines of red and black.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -87,7 +91,8 @@ const shots = [
     id: "studio-pause",
     title: "Studio Pause",
     category: "Fashion",
-    prompt: "Keep the soft side lighting and neutral grey studio from the opening frame. Frame a seated model in a black dress with her elbow resting on one knee. Let her lean gently toward her hand and meet the lens. Keep the camera locked, preserving the fine folds of fabric and the delicate shadow moving over her cheek as she shifts.",
+    prompt:
+      "Keep the soft side lighting and neutral grey studio from the opening frame. Frame a seated model in a black dress with her elbow resting on one knee. Let her lean gently toward her hand and meet the lens. Keep the camera locked, preserving the fine folds of fabric and the delicate shadow moving over her cheek as she shifts.",
     model: "Kling O3",
     kind: "video",
     cost: 0,
@@ -107,7 +112,8 @@ const shots = [
     id: "carrier-deep",
     title: "Carrier Deep",
     category: "Cinematic",
-    prompt: "Match the grey sky and sea state of the opening frame. Track beside the carrier as pink tentacles surface along its hull, throwing sheets of water across the flight deck. Cut to a low handheld view among the crew as they brace against the roll. Catch the reflection of the deck in one enormous wet eye, then return to a wide shot of the ship.",
+    prompt:
+      "Match the grey sky and sea state of the opening frame. Track beside the carrier as pink tentacles surface along its hull, throwing sheets of water across the flight deck. Cut to a low handheld view among the crew as they brace against the roll. Catch the reflection of the deck in one enormous wet eye, then return to a wide shot of the ship.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -127,7 +133,8 @@ const shots = [
     id: "river-of-light",
     title: "River Of Light",
     category: "Nature",
-    prompt: "Start at the opening frame beneath a canopy of luminous pink leaves. Follow a helmeted rider between dark branches on the back of a winged creature, keeping the cyan river visible far below. Drift alongside her face as she lowers into a turn. Skim the glowing water and climb through the spray to reveal the full sweep of the forest.",
+    prompt:
+      "Start at the opening frame beneath a canopy of luminous pink leaves. Follow a helmeted rider between dark branches on the back of a winged creature, keeping the cyan river visible far below. Drift alongside her face as she lowers into a turn. Skim the glowing water and climb through the spray to reveal the full sweep of the forest.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -147,7 +154,8 @@ const shots = [
     id: "moon-vault",
     title: "Moon Vault",
     category: "Cinematic",
-    prompt: "Continue the roofline in the opening frame under the same pale moon. Track a dark figure sprinting over the ridges of tiled roofs, letting the silhouette briefly break the horizon as they leap. Pan with the arc of the jump and settle low on the landing. Keep the distant city lights small and steady behind the action.",
+    prompt:
+      "Continue the roofline in the opening frame under the same pale moon. Track a dark figure sprinting over the ridges of tiled roofs, letting the silhouette briefly break the horizon as they leap. Pan with the arc of the jump and settle low on the landing. Keep the distant city lights small and steady behind the action.",
     model: "Kling O3",
     kind: "video",
     cost: 0,
@@ -167,7 +175,8 @@ const shots = [
     id: "ring-plane",
     title: "Ring Plane",
     category: "Space",
-    prompt: "Continue from the opening frame just above the dusty rings of a gas giant. Race toward the low sun with the planet curving overhead, letting nearby ice fragments streak past faster than the distant bands of cloud. Bank alongside the formation of small ships, pick up the amber rim light on their hulls and drift back until their scale becomes clear.",
+    prompt:
+      "Continue from the opening frame just above the dusty rings of a gas giant. Race toward the low sun with the planet curving overhead, letting nearby ice fragments streak past faster than the distant bands of cloud. Bank alongside the formation of small ships, pick up the amber rim light on their hulls and drift back until their scale becomes clear.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -187,7 +196,8 @@ const shots = [
     id: "acid-bloom",
     title: "Acid Bloom",
     category: "Cinematic",
-    prompt: "Keep the amber backlight of the ruined hall from the opening frame. Run low behind a fighter as luminous green liquid splashes against the stonework. Rack focus from the nearest droplets to the enormous reptile lowering its head through the pillars. Back away from its jaws as the next blast of green spray fills the shot and turns to mist.",
+    prompt:
+      "Keep the amber backlight of the ruined hall from the opening frame. Run low behind a fighter as luminous green liquid splashes against the stonework. Rack focus from the nearest droplets to the enormous reptile lowering its head through the pillars. Back away from its jaws as the next blast of green spray fills the shot and turns to mist.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -207,7 +217,8 @@ const shots = [
     id: "magma-flight",
     title: "Magma Flight",
     category: "Cinematic",
-    prompt: "Pick up the molten reflections in the opening frame and skim over a river of lava toward a descending dragon. Roll with the near wing as it passes overhead and cut close to the armored rider leaning into the turn. Let a burst of flame briefly illuminate the scales, then follow the silhouette out toward the erupting peak.",
+    prompt:
+      "Pick up the molten reflections in the opening frame and skim over a river of lava toward a descending dragon. Roll with the near wing as it passes overhead and cut close to the armored rider leaning into the turn. Let a burst of flame briefly illuminate the scales, then follow the silhouette out toward the erupting peak.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -227,7 +238,8 @@ const shots = [
     id: "trench-signal",
     title: "Trench Signal",
     category: "Cinematic",
-    prompt: "Start inside the pressure helmet shown in the opening frame. Let small cyan reflections slide across the curved visor as the diver turns toward a field of glowing coral. Follow the suit through the narrow channel, keeping the suspended particles sharply lit near the lamp. Reveal the long mechanical predator between the reef walls with a quick sweep of light.",
+    prompt:
+      "Start inside the pressure helmet shown in the opening frame. Let small cyan reflections slide across the curved visor as the diver turns toward a field of glowing coral. Follow the suit through the narrow channel, keeping the suspended particles sharply lit near the lamp. Reveal the long mechanical predator between the reef walls with a quick sweep of light.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -247,7 +259,8 @@ const shots = [
     id: "coastal-light",
     title: "Coastal Light",
     category: "Portrait",
-    prompt: "Start with the coastal horizon and tight framing of the opening frame. Keep focus on the nearest eye as the woman looks out past the camera and lowers her gaze. Move a few loose strands of hair with the sea breeze. Let the warm sun pick up natural skin texture while the distant water stays soft and still.",
+    prompt:
+      "Start with the coastal horizon and tight framing of the opening frame. Keep focus on the nearest eye as the woman looks out past the camera and lowers her gaze. Move a few loose strands of hair with the sea breeze. Let the warm sun pick up natural skin texture while the distant water stays soft and still.",
     model: "Kling O3",
     kind: "video",
     cost: 0,
@@ -267,7 +280,8 @@ const shots = [
     id: "desert-strider",
     title: "Desert Strider",
     category: "Cinematic",
-    prompt: "Hold the harsh backlight of the opening frame as a many-legged machine emerges from the dusty plain. Follow a soldier at shoulder height as he looks up, keeping the other helmets in the lower third for scale. Tilt sharply toward the jointed legs overhead. Pull high above the convoy as the next footfall pushes a ring of dust across the road.",
+    prompt:
+      "Hold the harsh backlight of the opening frame as a many-legged machine emerges from the dusty plain. Follow a soldier at shoulder height as he looks up, keeping the other helmets in the lower third for scale. Tilt sharply toward the jointed legs overhead. Pull high above the convoy as the next footfall pushes a ring of dust across the road.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -287,7 +301,8 @@ const shots = [
     id: "sky-duel",
     title: "Sky Duel",
     category: "Cinematic",
-    prompt: "Preserve the amber edges of the cloud towers in the opening frame. Fly out of the shadows toward a vast winged creature moving through the storm. Push close to the two figures balancing on its back as they cross blades in the wind. Track their footwork against the moving skin, then pull away into the sunset to reveal their tiny scale.",
+    prompt:
+      "Preserve the amber edges of the cloud towers in the opening frame. Fly out of the shadows toward a vast winged creature moving through the storm. Push close to the two figures balancing on its back as they cross blades in the wind. Track their footwork against the moving skin, then pull away into the sunset to reveal their tiny scale.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -307,7 +322,8 @@ const shots = [
     id: "inside-the-pulse",
     title: "Inside The Pulse",
     category: "Abstract",
-    prompt: "Follow the curved vessel wall from the opening frame into a cool shaft of light. Drift between red cells tumbling at different speeds while dark spiked particles gather in the current ahead. Slip past a larger translucent cell as it folds around an invader. Keep the membrane soft and elastic and let the smaller particles sweep past the lens.",
+    prompt:
+      "Follow the curved vessel wall from the opening frame into a cool shaft of light. Drift between red cells tumbling at different speeds while dark spiked particles gather in the current ahead. Slip past a larger translucent cell as it folds around an invader. Keep the membrane soft and elastic and let the smaller particles sweep past the lens.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -327,7 +343,8 @@ const shots = [
     id: "after-the-rain",
     title: "After The Rain",
     category: "City",
-    prompt: "Maintain the wet reflections and cool evening tones of the opening frame. Track slowly backward at chest height while a man in a dark coat walks down the middle of the street. Keep his face in focus as shop lights and parked cars pass behind his shoulders. Let each step break up the long reflections on the uneven pavement.",
+    prompt:
+      "Maintain the wet reflections and cool evening tones of the opening frame. Track slowly backward at chest height while a man in a dark coat walks down the middle of the street. Keep his face in focus as shop lights and parked cars pass behind his shoulders. Let each step break up the long reflections on the uneven pavement.",
     model: "Kling 3.0",
     kind: "video",
     cost: 0,
@@ -347,7 +364,8 @@ const shots = [
     id: "ember-cavalry",
     title: "Ember Cavalry",
     category: "Cinematic",
-    prompt: "Follow the mechanical horse from the opening frame at a fast lateral gallop. Keep the rider sharp against plumes of smoke and rolling orange fire, catching small blue flashes at each hoof strike. Ease around to a frontal tracking shot as more riders enter behind him. Let glowing ash drift across the armor while the formation closes in.",
+    prompt:
+      "Follow the mechanical horse from the opening frame at a fast lateral gallop. Keep the rider sharp against plumes of smoke and rolling orange fire, catching small blue flashes at each hoof strike. Ease around to a frontal tracking shot as more riders enter behind him. Let glowing ash drift across the armor while the formation closes in.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -367,7 +385,8 @@ const shots = [
     id: "glasshouse",
     title: "Glasshouse",
     category: "Cinematic",
-    prompt: "Use the cold green laboratory light in the opening frame. Move backwards as the scientist runs toward camera with a giant mantis rising behind the glass. Track the scythe of its foreleg through the work lights, then cut to her reaching for a loose electrical cable. Let the flash silhouette both figures before returning to a close shot of her face.",
+    prompt:
+      "Use the cold green laboratory light in the opening frame. Move backwards as the scientist runs toward camera with a giant mantis rising behind the glass. Track the scythe of its foreleg through the work lights, then cut to her reaching for a loose electrical cable. Let the flash silhouette both figures before returning to a close shot of her face.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -388,12 +407,7 @@ export const motionVideos: SiteMediaSeed[] = shots.map(
   ({ width, height, durationMs, wallDurationMs, ...item }) => item,
 );
 
-const withOriginalAudio = new Set([
-  "carrier-deep",
-  "desert-strider",
-  "ember-cavalry",
-  "inside-the-pulse",
-]);
+const withOriginalAudio = new Set(["carrier-deep", "desert-strider", "ember-cavalry", "inside-the-pulse"]);
 
 export const motionAssets = shots.flatMap<SeedAsset>((shot) => {
   const wide = shot.width / shot.height > 2;
@@ -402,14 +416,25 @@ export const motionAssets = shots.flatMap<SeedAsset>((shot) => {
   function asset(id: string, file: string, width: number, height: number, durationMs: number | null): SeedAsset {
     const localPath = `videos/${shot.id}/${file}`;
     return {
-      id, localPath, storageKey: `site/${localPath}`, width, height, durationMs,
+      id,
+      localPath,
+      storageKey: `site/${localPath}`,
+      width,
+      height,
+      durationMs,
       kind: durationMs === null ? "image" : "video",
       contentType: durationMs === null ? "image/jpeg" : "video/mp4",
       aspectRatio: wide ? "21:9" : "16:9",
     };
   }
   return [
-    asset(shot.assetId, withOriginalAudio.has(shot.id) ? "original-audio/preview.mp4" : "preview.mp4", shot.width, shot.height, shot.durationMs),
+    asset(
+      shot.assetId,
+      withOriginalAudio.has(shot.id) ? "original-audio/preview.mp4" : "preview.mp4",
+      shot.width,
+      shot.height,
+      shot.durationMs,
+    ),
     asset(shot.wallAssetId, "preview-wall.mp4", previewWidth, previewHeight, shot.wallDurationMs),
     asset(shot.posterAssetId, "poster.jpg", previewWidth, previewHeight, null),
     asset(shot.openingAssetId, "opening-v1.jpg", wide ? 1680 : 1440, wide ? 720 : 810, null),

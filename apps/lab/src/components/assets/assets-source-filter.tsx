@@ -37,8 +37,7 @@ type SourceFilterProps = {
   counts?: Record<MediaSourceFilter, number>;
   options?: readonly SourceOption[];
 } & (
-  | { loading: true; onSourceChange?: never }
-  | { loading?: false; onSourceChange: (source: MediaSourceFilter) => void }
+  { loading: true; onSourceChange?: never } | { loading?: false; onSourceChange: (source: MediaSourceFilter) => void }
 );
 
 export function AssetsSourceFilter({ source, counts, onSourceChange, loading = false, options }: SourceFilterProps) {

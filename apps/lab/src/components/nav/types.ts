@@ -9,12 +9,7 @@ export type OnCloseProps = {
 };
 
 type FeaturePreview =
-  | "text_to_image"
-  | "image_to_image"
-  | "upscale"
-  | "text_to_video"
-  | "video_to_video"
-  | "character_swap";
+  "text_to_image" | "image_to_image" | "upscale" | "text_to_video" | "video_to_video" | "character_swap";
 export type MenuFeatureSeed = SiteNavFeatureSeed & { preview?: FeaturePreview };
 
 export type MenuFeature = {

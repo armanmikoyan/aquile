@@ -595,15 +595,12 @@ const videoRank = new Map(
     "arctic-simulation",
   ].map((id, index) => [id, index]),
 );
-const orderedVideos = videos.map(withOpening).toSorted(
-  (a, b) => (videoRank.get(a.id) ?? Infinity) - (videoRank.get(b.id) ?? Infinity),
-);
+const orderedVideos = videos
+  .map(withOpening)
+  .toSorted((a, b) => (videoRank.get(a.id) ?? Infinity) - (videoRank.get(b.id) ?? Infinity));
 motionVideos.forEach((clip, index) => orderedVideos.splice(5 + index * 4, 0, clip));
 brightVideos.forEach((clip, index) => orderedVideos.splice(6 + index * 5, 0, clip));
 sequenceVideos.forEach((clip, index) => orderedVideos.splice(7 + index * 6, 0, clip));
 horizonVideos.forEach((clip, index) => orderedVideos.splice(8 + index * 7, 0, clip));
 
-export const EXPLORE_ITEMS = [
-  ...orderedVideos,
-  ...exploreImages.toSorted((a, b) => rank(a.id) - rank(b.id)),
-];
+export const EXPLORE_ITEMS = [...orderedVideos, ...exploreImages.toSorted((a, b) => rank(a.id) - rank(b.id))];

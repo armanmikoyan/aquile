@@ -23,10 +23,7 @@ export function StudioGenerating({ studio }: StudioScopedProps<"activeRender" | 
     status === "submitting" ? STUDIO_COPY.preview.generating.submitting : STUDIO_COPY.preview.generating[mode];
 
   return (
-    <div
-      aria-live="polite"
-      className="relative mx-auto aspect-[4/3] w-full overflow-hidden xl:aspect-auto xl:h-full"
-    >
+    <div aria-live="polite" className="relative mx-auto aspect-[4/3] w-full overflow-hidden xl:aspect-auto xl:h-full">
       <canvas
         aria-hidden="true"
         ref={canvas}
@@ -38,7 +35,9 @@ export function StudioGenerating({ studio }: StudioScopedProps<"activeRender" | 
         }}
       />
       <div className="absolute inset-0 flex flex-col justify-end p-[5%]">
-        {status === "queued" && <p className="mb-1 text-base font-bold text-brand">{STUDIO_COPY.preview.generating.queued}</p>}
+        {status === "queued" && (
+          <p className="mb-1 text-base font-bold text-brand">{STUDIO_COPY.preview.generating.queued}</p>
+        )}
         <p className="card-title studio-render-title">{title}</p>
         <p className="mt-1.5 max-w-sm text-sm text-foreground/85">{STUDIO_COPY.preview.generating.body}</p>
       </div>

@@ -34,7 +34,11 @@ async function enterCode(code = "123456") {
 
 describe("login", () => {
   it("shows the email field immediately when the dialog opens", () => {
-    render(<LoginProvider><Link href="/login">Open login</Link></LoginProvider>);
+    render(
+      <LoginProvider>
+        <Link href="/login">Open login</Link>
+      </LoginProvider>,
+    );
     fireEvent.click(screen.getByText("Open login"));
     expect(screen.getByRole("textbox", { name: loginCopy.emailLabel })).toBeEnabled();
   });

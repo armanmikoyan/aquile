@@ -7,7 +7,8 @@ const shots = [
     id: "forest-stride",
     title: "Forest Stride",
     category: "Cinematic",
-    prompt: "Start with a runner looking down at a white shoe on a wooden floor. Pull the laces taut with both hands, then match the movement to a rush along a wet forest road. Drop the camera almost to ground level as the shoe lands on loose gravel. Keep the sole crisp against the blur of the trees, letting a few drops of water hit the lens.",
+    prompt:
+      "Start with a runner looking down at a white shoe on a wooden floor. Pull the laces taut with both hands, then match the movement to a rush along a wet forest road. Drop the camera almost to ground level as the shoe lands on loose gravel. Keep the sole crisp against the blur of the trees, letting a few drops of water hit the lens.",
     model: "Kling 3.0",
     kind: "video",
     cost: 0,
@@ -26,7 +27,8 @@ const shots = [
     id: "canyon-cockpit",
     title: "Canyon Cockpit",
     category: "Cinematic",
-    prompt: "Race through a red sandstone canyon at sunset from just above the hull of a small spacecraft. Slip under a natural bridge and follow the craft ahead through a narrow turn. Flash blue engine light across the rock walls and cut into the cockpit as the pilot braces against the turn. Keep the low amber sun visible through the dust whenever the canyon opens.",
+    prompt:
+      "Race through a red sandstone canyon at sunset from just above the hull of a small spacecraft. Slip under a natural bridge and follow the craft ahead through a narrow turn. Flash blue engine light across the rock walls and cut into the cockpit as the pilot braces against the turn. Keep the low amber sun visible through the dust whenever the canyon opens.",
     model: "",
     kind: "video",
     cost: 0,
@@ -45,7 +47,8 @@ const shots = [
     id: "tunnel-duel",
     title: "Tunnel Duel",
     category: "Cinematic",
-    prompt: "Stage a close fight between two men in black and white on a concrete subway platform. Start wide beneath bright parallel strips of light, then cut tight as they block a punch and catch each other by the sleeves. Look straight down the rails as a train comes in. Let the passing carriages fill the frame before revealing the empty platform with its stairs centered beneath the lights.",
+    prompt:
+      "Stage a close fight between two men in black and white on a concrete subway platform. Start wide beneath bright parallel strips of light, then cut tight as they block a punch and catch each other by the sleeves. Look straight down the rails as a train comes in. Let the passing carriages fill the frame before revealing the empty platform with its stairs centered beneath the lights.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -64,7 +67,8 @@ const shots = [
     id: "vault-infiltration",
     title: "Vault Infiltration",
     category: "Cinematic",
-    prompt: "Set a chimpanzee at a table under a single circular lamp in a dark room. Move from a small screen to tight inserts of gloved hands fastening a wrist strap, adjusting protective glasses and clipping a metal buckle. Let a magenta display flare across the lens of the glasses. Cut to the chimp crouched on a dark rooftop against a grid of brightly lit office windows.",
+    prompt:
+      "Set a chimpanzee at a table under a single circular lamp in a dark room. Move from a small screen to tight inserts of gloved hands fastening a wrist strap, adjusting protective glasses and clipping a metal buckle. Let a magenta display flare across the lens of the glasses. Cut to the chimp crouched on a dark rooftop against a grid of brightly lit office windows.",
     model: "",
     kind: "video",
     cost: 0,
@@ -83,7 +87,8 @@ const shots = [
     id: "bubble-boardroom",
     title: "Bubble Boardroom",
     category: "Cinematic",
-    prompt: "Look down a long table in a dim boardroom, with dark suits lining both sides and a single lime green jacket at the far end. Cut in close on the surface of the table, then isolate a pink bubble of gum growing in profile. Hold on the man in green as he sits calmly in the tense room. Use a cool overhead key and deep shadows along the walls.",
+    prompt:
+      "Look down a long table in a dim boardroom, with dark suits lining both sides and a single lime green jacket at the far end. Cut in close on the surface of the table, then isolate a pink bubble of gum growing in profile. Hold on the man in green as he sits calmly in the tense room. Use a cool overhead key and deep shadows along the walls.",
     model: "Kling 3.0",
     kind: "video",
     cost: 0,
@@ -102,7 +107,8 @@ const shots = [
     id: "sunset-detour",
     title: "Sunset Detour",
     category: "Fashion",
-    prompt: "Follow a young woman with pale pink hair through a busy intersection in a European city. She looks back over her shoulder toward the moving camera, then turns into a narrow street with warm light pouring in behind her. Stay close to her white sleeveless dress and windblown hair. Let bicycles and pedestrians cross the background while the camera swings around to face her. Cut to a view from the back of a shelf as she peers between stacked white bowls.",
+    prompt:
+      "Follow a young woman with pale pink hair through a busy intersection in a European city. She looks back over her shoulder toward the moving camera, then turns into a narrow street with warm light pouring in behind her. Stay close to her white sleeveless dress and windblown hair. Let bicycles and pedestrians cross the background while the camera swings around to face her. Cut to a view from the back of a shelf as she peers between stacked white bowls.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -121,7 +127,8 @@ const shots = [
     id: "winter-swell",
     title: "Winter Swell",
     category: "Nature",
-    prompt: "Set the lens just above the surface of a cold open ocean under heavy grey clouds. Watch several lines of blue water build toward the horizon, with white spray streaming off the tops in the wind. Let the nearest swell pass under the camera and lift the horizon slowly back into view. Preserve the muted light and the fine lace of foam in the troughs. Widen to a view of the horizon with warm light breaking through the clouds.",
+    prompt:
+      "Set the lens just above the surface of a cold open ocean under heavy grey clouds. Watch several lines of blue water build toward the horizon, with white spray streaming off the tops in the wind. Let the nearest swell pass under the camera and lift the horizon slowly back into view. Preserve the muted light and the fine lace of foam in the troughs. Widen to a view of the horizon with warm light breaking through the clouds.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -140,7 +147,8 @@ const shots = [
     id: "dust-watch",
     title: "Dust Watch",
     category: "Cinematic",
-    prompt: "Hold close on a dust-covered soldier with damp hair and grime across his cheek. Follow his head as he turns to look past the camera. Let the group behind him fall out of focus while keeping enough movement to suggest an unsettled crowd. Use pale daylight through the haze, a restrained handheld drift and a shallow plane of focus that stays on his eyes.",
+    prompt:
+      "Hold close on a dust-covered soldier with damp hair and grime across his cheek. Follow his head as he turns to look past the camera. Let the group behind him fall out of focus while keeping enough movement to suggest an unsettled crowd. Use pale daylight through the haze, a restrained handheld drift and a shallow plane of focus that stays on his eyes.",
     model: "Kling 4.0",
     kind: "video",
     cost: 0,
@@ -159,7 +167,8 @@ const shots = [
     id: "redline-intercept",
     title: "Redline Intercept",
     category: "Cinematic",
-    prompt: "Track the front wheel of a red sports car speeding along an open road. Cut inside to the driver's face in deep shadow, then follow his hand toward the controls. Move back outside at door height as a motorcycle draws alongside. Keep the passing landscape soft and streaked while the sharp red bodywork catches the last warm light of the day. Cut briefly to a grey-haired director at his monitor and then back to the car.",
+    prompt:
+      "Track the front wheel of a red sports car speeding along an open road. Cut inside to the driver's face in deep shadow, then follow his hand toward the controls. Move back outside at door height as a motorcycle draws alongside. Keep the passing landscape soft and streaked while the sharp red bodywork catches the last warm light of the day. Cut briefly to a grey-haired director at his monitor and then back to the car.",
     model: "Kling 4.0",
     kind: "video",
     cost: 0,
@@ -178,7 +187,8 @@ const shots = [
     id: "temple-plumage",
     title: "Temple Plumage",
     category: "Cinematic",
-    prompt: "Begin on a golden eye surrounded by overlapping iridescent scales, then rush through dense green foliage behind a streak of gold. Sweep up the steps of a sunlit temple as the creature takes flight. Follow from just behind its feathered back and let its luminous wings open across the frame, scattering warm reflections over the carved stone.",
+    prompt:
+      "Begin on a golden eye surrounded by overlapping iridescent scales, then rush through dense green foliage behind a streak of gold. Sweep up the steps of a sunlit temple as the creature takes flight. Follow from just behind its feathered back and let its luminous wings open across the frame, scattering warm reflections over the carved stone.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -197,7 +207,8 @@ const shots = [
     id: "skyline-squadron",
     title: "Skyline Squadron",
     category: "Cinematic",
-    prompt: "Dive alongside a dark fighter with three red engines as it banks between immense towers. Roll with the wings until the sides of the buildings fill the lower edge of the frame. Clear the rooftops to reveal more aircraft crossing the city in formation. Fly into a brief burst of orange flame and let the light reflect off the metal as the formation breaks apart.",
+    prompt:
+      "Dive alongside a dark fighter with three red engines as it banks between immense towers. Roll with the wings until the sides of the buildings fill the lower edge of the frame. Clear the rooftops to reveal more aircraft crossing the city in formation. Fly into a brief burst of orange flame and let the light reflect off the metal as the formation breaks apart.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -216,7 +227,8 @@ const shots = [
     id: "lantern-vigil",
     title: "Lantern Vigil",
     category: "Cinematic",
-    prompt: "Frame an older man in a dark shirt sitting beside a small oil lamp in a stone room. Put the flame to the left and let its warm light fall across just one side of his face. Stay at eye level in a wide composition. Let his eyes shift slightly and his brow tighten before he speaks, with the stonework barely visible in the shadows.",
+    prompt:
+      "Frame an older man in a dark shirt sitting beside a small oil lamp in a stone room. Put the flame to the left and let its warm light fall across just one side of his face. Stay at eye level in a wide composition. Let his eyes shift slightly and his brow tighten before he speaks, with the stonework barely visible in the shadows.",
     model: "",
     kind: "video",
     cost: 0,
@@ -235,7 +247,8 @@ const shots = [
     id: "square-dance",
     title: "Square Dance",
     category: "Cinematic",
-    prompt: "Open on a quiet city sidewalk outside a small shop, with stoops and a tree casting broken shadows across the pavement. Cut down to polished brown shoes, yellow socks and the cuffs of tan trousers. Follow a sudden quick step into a run. Widen as the man hurries past the shop, keeping his forward lean and swinging arms in clear profile against the sunlit facade.",
+    prompt:
+      "Open on a quiet city sidewalk outside a small shop, with stoops and a tree casting broken shadows across the pavement. Cut down to polished brown shoes, yellow socks and the cuffs of tan trousers. Follow a sudden quick step into a run. Widen as the man hurries past the shop, keeping his forward lean and swinging arms in clear profile against the sunlit facade.",
     model: "",
     kind: "video",
     cost: 0,
@@ -254,7 +267,8 @@ const shots = [
     id: "sleigh-spin",
     title: "Sleigh Spin",
     category: "Cinematic",
-    prompt: "Follow a bright pink sleigh racing through a snowstorm above a city at night. Start alongside the curved runner as it skims the snow, then swing up toward the rider as the sleigh banks hard. Let powder rise past the camera and small flying sleighs scatter behind the rider. Keep the pink bodywork and soft white trim visible against the dark blue woods as the camera tips down over the building roofs.",
+    prompt:
+      "Follow a bright pink sleigh racing through a snowstorm above a city at night. Start alongside the curved runner as it skims the snow, then swing up toward the rider as the sleigh banks hard. Let powder rise past the camera and small flying sleighs scatter behind the rider. Keep the pink bodywork and soft white trim visible against the dark blue woods as the camera tips down over the building roofs.",
     model: "",
     kind: "video",
     cost: 0,
@@ -273,7 +287,8 @@ const shots = [
     id: "rain-archer",
     title: "Rain Archer",
     category: "Cinematic",
-    prompt: "Look over an archer's shoulder in a rain-soaked stone courtyard. Hold the bow upright and draw the string back close to the cheek. Follow the line of the arrow past low blocks toward the steps beneath the arches. Keep the palette cold and nearly monochrome, with water shining across the paving, rain drifting through the openings and a slight shake as the arrow leaves the string.",
+    prompt:
+      "Look over an archer's shoulder in a rain-soaked stone courtyard. Hold the bow upright and draw the string back close to the cheek. Follow the line of the arrow past low blocks toward the steps beneath the arches. Keep the palette cold and nearly monochrome, with water shining across the paving, rain drifting through the openings and a slight shake as the arrow leaves the string.",
     model: "",
     kind: "video",
     cost: 0,
@@ -292,7 +307,8 @@ const shots = [
     id: "orbital-crossing",
     title: "Orbital Crossing",
     category: "Space",
-    prompt: "Frame a single spacecraft above the curved blue edge of a planet. Keep the distant sun off to one side and let the ship rotate gradually as it moves through the black sky. Follow the glints travelling down its narrow wings and across the engine housing. Hold the planet low in the composition so the change in silhouette is easy to read against the stars.",
+    prompt:
+      "Frame a single spacecraft above the curved blue edge of a planet. Keep the distant sun off to one side and let the ship rotate gradually as it moves through the black sky. Follow the glints travelling down its narrow wings and across the engine housing. Hold the planet low in the composition so the change in silhouette is easy to read against the stars.",
     model: "Seedance 2.5",
     kind: "video",
     cost: 0,
@@ -311,7 +327,8 @@ const shots = [
     id: "midnight-transit",
     title: "Midnight Transit",
     category: "Cinematic",
-    prompt: "Inside a moving subway car, follow a woman with short copper hair holding a steel pole. Let the carriage sway before a man in a dark jacket lunges toward her. Track her pivot around the pole as she deflects him into the seats. Use the overhead lights and reflections in the windows to keep the direction of each movement clear through the fast cuts.",
+    prompt:
+      "Inside a moving subway car, follow a woman with short copper hair holding a steel pole. Let the carriage sway before a man in a dark jacket lunges toward her. Track her pivot around the pole as she deflects him into the seats. Use the overhead lights and reflections in the windows to keep the direction of each movement clear through the fast cuts.",
     model: "Seedance 2.0",
     kind: "video",
     cost: 0,
@@ -330,7 +347,8 @@ const shots = [
     id: "underwater-rise",
     title: "Underwater Rise",
     category: "Cinematic",
-    prompt: "Start underwater looking toward a rippling patch of daylight. Follow a lone swimmer from below as bubbles pass close to the lens. Keep the face silhouetted against the silver surface and let the dark fabric move with the current. Rise with the swimmer until the camera breaks through the water, catching spray and the sudden change from deep blue to pale grey daylight. Move close as a gloved hand grips the ice and the swimmer climbs out.",
+    prompt:
+      "Start underwater looking toward a rippling patch of daylight. Follow a lone swimmer from below as bubbles pass close to the lens. Keep the face silhouetted against the silver surface and let the dark fabric move with the current. Rise with the swimmer until the camera breaks through the water, catching spray and the sudden change from deep blue to pale grey daylight. Move close as a gloved hand grips the ice and the swimmer climbs out.",
     model: "",
     kind: "video",
     cost: 0,
@@ -357,7 +375,12 @@ export const sequenceAssets = shots.flatMap<SeedAsset>((shot) => {
   function asset(id: string, file: string, width: number, height: number, durationMs: number | null): SeedAsset {
     const localPath = `videos/${shot.id}/${file}`;
     return {
-      id, localPath, storageKey: `site/${localPath}`, width, height, durationMs,
+      id,
+      localPath,
+      storageKey: `site/${localPath}`,
+      width,
+      height,
+      durationMs,
       kind: durationMs === null ? "image" : "video",
       contentType: durationMs === null ? "image/jpeg" : "video/mp4",
       aspectRatio: wide ? "21:9" : "16:9",

@@ -42,12 +42,15 @@ export function useInfiniteScroll(onLoadMore: () => void, options: InfiniteScrol
       handlerRef.current();
     }
 
-    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) requestPage();
-      },
-      { rootMargin },
-    );
+    const observer =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting)) requestPage();
+            },
+            { rootMargin },
+          );
     observer?.observe(sentinel);
 
     const checkDistance = () => {

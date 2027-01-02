@@ -14,7 +14,8 @@ function Gallery({ total }: { total: number }) {
 }
 
 it("keeps loading past 70 without intersection events and stops at the partial final batch", async () => {
-  const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
+  const rect = vi
+    .spyOn(HTMLElement.prototype, "getBoundingClientRect")
     .mockReturnValue({ top: 3000, bottom: 3040, height: 40 } as DOMRect);
   try {
     const view = render(<Gallery total={337} />);
