@@ -64,8 +64,12 @@ export function providerInputs(job: ProviderJob): Record<string, unknown> | unde
       case "reference_image":
         referenceImages.push(input.url);
         break;
+      case "source_audio":
+        inputs.audio = input.url;
+        break;
       case "source_video":
-        inputs.video = input.url;
+        if (job.settings.task === "motion_control") inputs.referenceVideos = [input.url];
+        else inputs.video = input.url;
         break;
       default:
         throw invalidRequest(`Unsupported Runware input role: ${input.role}.`);
@@ -98,14 +102,14 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
       job.inputs.length !== 1 ||
       source?.role !== "reference_image" ||
       !source.url ||
-      resolution !== "4x"
+      (resolution !== "4x" && resolution !== "2x")
     )
       throw invalidRequest("Invalid Real-ESRGAN input or output size.");
     return {
       ...request,
       taskType: "upscale",
       inputs: { image: source.url },
-      upscaleFactor: 4,
+      upscaleFactor: resolution === "2x" ? 2 : 4,
       outputFormat: job.settings.outputFormat ?? "PNG",
     };
   }
@@ -119,13 +123,38 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
   const inputs = providerInputs(job);
   if (inputs) request.inputs = inputs;
 
+  if (task === "lip_sync") {
+    if (!inputs?.audio || !inputs.video || !model?.capabilities.tasks.includes("lip_sync"))
+      throw invalidRequest("Lip Sync requires a video and audio track.");
+    return request;
+  }
+  if (task === "motion_control") {
+    if (!inputs?.referenceVideos || !inputs.referenceImages || !model?.capabilities.tasks.includes("motion_control"))
+      throw invalidRequest("Choose a character and motion video.");
+    request.providerSettings = {
+      klingai: {
+        characterOrientation: job.settings.orientation ?? "video",
+        keepOriginalSound: job.settings.keepOriginalSound ?? true,
+      },
+    };
+    if (prompt) request.positivePrompt = prompt;
+    return request;
+  }
   if (mode === "audio") {
-    request.outputFormat = resolution.trim().toUpperCase();
+    request.outputFormat = task === "video_to_audio" ? "WEBM" : resolution.trim().toUpperCase();
     // Without supplied lyrics, MiniMax requires a prompt-based lyrics or instrumental mode.
-    if (model?.slug === "minimax-music-2-6") request.settings = { lyricsOptimizer: true };
+    if (job.settings.lyrics && model?.slug !== "minimax-music-2-6")
+      throw invalidRequest("This model does not support lyrics.");
+    if (job.settings.voice && job.providerModelKey !== MINIMAX_SPEECH)
+      throw invalidRequest("This model does not support preset voices.");
+    if (model?.slug === "minimax-music-2-6") {
+      if (task === "instrumental") request.settings = { instrumental: true };
+      else if (job.settings.lyrics) request.settings = { lyrics: job.settings.lyrics };
+      else request.settings = { lyricsOptimizer: true };
+    }
     const miniMax = job.providerModelKey === MINIMAX_SPEECH;
     if (miniMax || job.providerModelKey === FISH_SPEECH) {
-      request.speech = miniMax ? { text: prompt, voice: MINIMAX_VOICE } : { text: prompt };
+      request.speech = miniMax ? { text: prompt, voice: job.settings.voice ?? MINIMAX_VOICE } : { text: prompt };
       return request;
     }
     if (task === "text_to_speech") throw invalidRequest(`Unsupported speech model: ${job.providerModelKey}.`);
@@ -147,14 +176,18 @@ export function buildRunwareTask(job: ProviderJob, id: string): Record<string, u
     request.resolution = resolution;
   }
 
-  if ((mode === "video" || mode === "audio") && durationSeconds !== null) request.duration = durationSeconds;
+  if ((mode === "video" || mode === "audio") && task !== "video_to_audio" && durationSeconds !== null)
+    request.duration = durationSeconds;
   if (mode === "video") {
     if (inputs?.video && model?.slug === "luma-ray-3-2") delete request.duration;
-    if (edit === "seedance" || edit === "happywan") {
+    if (task === "extend_video" && (seedance || model?.slug.startsWith("happywan"))) {
+      request.settings = { operation: "extend", audio };
+    } else if (edit === "seedance" || edit === "happywan") {
       request.duration = "auto";
       request.settings = { operation: "edit", audio };
-    } else if (edit === "kling") request.settings = { preserveAudio: audio };
-    else if (veo) request.providerSettings = { google: { generateAudio: audio } };
+    } else if (edit === "kling") {
+      if (model?.slug === "kling-4-0-flash") request.settings = { preserveAudio: audio };
+    } else if (veo) request.providerSettings = { google: { generateAudio: audio } };
     else if (seedance || audio || model?.capabilities.audio || model?.slug.startsWith("happywan"))
       request.settings = { audio };
   }

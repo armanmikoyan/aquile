@@ -15,7 +15,7 @@ import type { GenerationTask, StudioTake } from "@/lib/catalog/types";
 import { MAX_ACTIVE_RENDERS, STUDIO_COPY, STUDIO_TASKS, TASK_FIELDS } from "../constants";
 import { readStudioBalance, revalidateUserMedia, submitGeneration } from "../actions";
 import {
-  availableTaskTabs,
+  availableWorkflows,
   quoteTotalFor,
   formatDuration,
   generationToRender,
@@ -43,7 +43,7 @@ import {
   taskAtom,
 } from "@/lib/generations/draft";
 import { useSharedState } from "@/hooks/use-shared-state";
-import { CHARACTER_SWAP_PROMPT } from "../constants";
+
 import { useEditSource } from "./use-edit-source";
 import { studioTaskFor } from "../studio-selection";
 import { syncStudioQuery } from "../studio-query";
@@ -81,12 +81,16 @@ export function useStudio({
   const [aspect, setAspect] = useSharedState(aspectRatioAtom);
   const [selectedDuration, setDuration] = useSharedState(durationAtom);
   const [resolution, setResolutionAtom] = useSharedState(resolutionAtom);
-  const [audio, setAudio] = useSharedState(audioAtom);
+  const [requestedAudio, setAudio] = useSharedState(audioAtom);
   const caps = selectedModel.capabilities;
   const safeResolution = caps.resolutions.includes(resolution) ? resolution : (caps.resolutions[0] ?? "Original");
   const ratios = caps.aspectRatiosByResolution?.[safeResolution] ?? caps.aspectRatios;
 
   const setInputs = useSetAtom(inputsAtom);
+  const [orientation, setOrientation] = useState<"image" | "video">("video");
+  const [keepOriginalSound, setKeepOriginalSound] = useState(true);
+  const [voice, setVoice] = useState("English_expressive_narrator");
+  const [lyrics, setLyrics] = useState("");
   const [consent, setConsent] = useSharedState(consentAtom);
   const [submission, setSubmission] = useState<StudioSubmission>({ status: "idle" });
   const [validation, setValidation] = useState<StudioValidation>({
@@ -112,7 +116,7 @@ export function useStudio({
     initialFavoritesCursor,
   );
   const { assets, favorites, assetPage, favoritePage, addAsset } = media;
-  const taskTabs = useMemo(() => availableTaskTabs(initialMode, activeModels), [initialMode, activeModels]);
+  const taskTabs = useMemo(() => availableWorkflows(initialMode, activeModels), [initialMode, activeModels]);
 
   useEffect(() => {
     setTaskValue((current) =>
@@ -126,8 +130,8 @@ export function useStudio({
       const keepClip =
         (task === "character_swap" && next === "video_to_video") ||
         (task === "video_to_video" && next === "character_swap");
-      if (next === "character_swap") setPrompt(CHARACTER_SWAP_PROMPT);
-      else if (task === "character_swap") setPrompt("");
+      if (next === "character_swap" || task === "character_swap" || next === "lip_sync" || next === "video_to_audio")
+        setPrompt("");
       setTaskValue(next);
       setInputs((current) => (keepClip ? current.filter((input) => input.role === "source_video") : []));
       setConsent(false);
@@ -203,9 +207,16 @@ export function useStudio({
     media,
   );
   const effectiveTask = resolvedTask ? resolveGenerationTask(resolvedTask, inputs) : null;
+  const audio = caps.audio && requestedAudio && effectiveTask !== "motion_control" && effectiveTask !== "lip_sync";
+  const durationRole =
+    effectiveTask === "lip_sync" && selectedModel.slug === "kling-lip-sync" ? "source_audio" : "source_video";
   const sourceEdit =
-    (effectiveTask === "video_to_video" || effectiveTask === "character_swap") && caps.videoEditReferences === "source";
-  const sourceId = inputs.find((input) => input.role === "source_video")?.assetId;
+    effectiveTask === "motion_control" ||
+    effectiveTask === "lip_sync" ||
+    effectiveTask === "video_to_audio" ||
+    ((effectiveTask === "video_to_video" || effectiveTask === "character_swap") &&
+      caps.videoEditReferences === "source");
+  const sourceId = inputs.find((input) => input.role === durationRole)?.assetId;
   const clip = useEditSource(sourceEdit ? sourceId : undefined, assets, favorites, presets);
   const duration = clip.seconds ?? selectedDuration;
   const ratio = clip.aspect ?? aspect;
@@ -227,7 +238,7 @@ export function useStudio({
   const taskFields = useMemo(
     () =>
       sourceEdit
-        ? { ...TASK_FIELDS.video_to_video, aspect: false, duration: false }
+        ? { ...TASK_FIELDS[effectiveTask!], aspect: false, duration: false }
         : resolvedTask
           ? {
               ...TASK_FIELDS[resolvedTask],
@@ -278,6 +289,10 @@ export function useStudio({
       setModel(render.modelId);
       const tool = studioTaskFor(initialMode, render.settings.task);
       setTaskValue(tool);
+      setVoice(render.settings.voice ?? "English_expressive_narrator");
+      setOrientation(render.settings.orientation ?? "video");
+      setKeepOriginalSound(render.settings.keepOriginalSound ?? true);
+      setLyrics(render.settings.lyrics ?? "");
       setOutputFormat(render.settings.outputFormat ?? "PNG");
       setAspect(render.settings.aspectRatio || "1:1");
       setResolution(render.settings.resolution);
@@ -335,7 +350,7 @@ export function useStudio({
 
     if (sessionLoading || blocked || cost.total === null) return;
 
-    const text = effectiveTask === "upscale" ? "" : prompt.trim();
+    const text = taskFields.prompt ? prompt.trim() : "";
     const missingInputs = taskSlots
       .filter((slot) => inputs.filter((input) => input.role === slot.role).length < slot.min)
       .map((slot) => slot.role);
@@ -379,6 +394,11 @@ export function useStudio({
               : duration,
           audio,
           task: effectiveTask,
+          ...(effectiveTask === "motion_control" ? { orientation, keepOriginalSound } : {}),
+          ...(effectiveTask === "text_to_speech" && selectedModel.slug === "minimax-speech-2-8" ? { voice } : {}),
+          ...(effectiveTask === "text_to_music" && selectedModel.slug === "minimax-music-2-6" && lyrics.trim()
+            ? { lyrics: lyrics.trim() }
+            : {}),
           ...(effectiveTask === "upscale" ? { outputFormat } : {}),
         },
       },
@@ -456,6 +476,10 @@ export function useStudio({
     safeAspect,
     duration,
     audio,
+    orientation,
+    keepOriginalSound,
+    voice,
+    lyrics,
     effectiveTask,
     outputFormat,
     taskSlots,
@@ -487,6 +511,14 @@ export function useStudio({
     prompt,
     setPrompt,
     setModel: changeModel,
+    orientation,
+    setOrientation,
+    keepOriginalSound,
+    setKeepOriginalSound,
+    voice,
+    setVoice,
+    lyrics,
+    setLyrics,
     task: resolvedTask,
     outputFormat,
     setOutputFormat,

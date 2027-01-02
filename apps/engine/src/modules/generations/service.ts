@@ -37,7 +37,9 @@ async function generationInputs(userId: string, inputs: GenerationInput[]) {
     return {
       role,
       kind: asset.kind,
-      ...(role === "source_video" && asset.durationMs ? { durationMs: asset.durationMs } : {}),
+      ...((role === "source_video" || role === "source_audio") && asset.durationMs
+        ? { durationMs: asset.durationMs }
+        : {}),
     };
   });
 }

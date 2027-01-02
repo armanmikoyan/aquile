@@ -28,17 +28,29 @@ export type StudioTaskTab = {
 export const STUDIO_TASKS: Record<GenerationMode, readonly StudioTaskTab[]> = {
   video: [
     { task: "text_to_video", label: "Generate Video" },
+    { task: "motion_control", label: "Motion Control" },
+
     { task: "video_to_video", label: "Edit Video" },
     { task: "character_swap", label: "Character Swap" },
+    { task: "lip_sync", label: "Lip Sync" },
+    { task: "extend_video", label: "Extend Video" },
   ],
   image: [
     { task: "text_to_image", label: "Generate Image" },
     { task: "image_to_image", label: "Edit Image" },
+    { task: "change_background", label: "Change Background" },
+    { task: "restyle", label: "Restyle" },
+    { task: "replace_object", label: "Replace Object" },
+
     { task: "upscale", label: "Upscale" },
   ],
   audio: [
     { task: "text_to_speech", label: "Text to Speech" },
     { task: "text_to_music", label: "Create Music" },
+    { task: "text_to_audio", label: "Sound Effects" },
+    { task: "video_to_audio", label: "From Video" },
+
+    { task: "instrumental", label: "Instrumental" },
   ],
 };
 
@@ -48,6 +60,14 @@ export const TASK_ICON_KEYS: Record<GenerationTask, string> = {
   image_to_video: "image",
   first_last_frame: "camera",
   video_to_video: "clapperboard",
+  extend_video: "film",
+  motion_control: "film",
+  lip_sync: "film",
+  video_to_audio: "film",
+  instrumental: "film",
+  change_background: "film",
+  restyle: "film",
+  replace_object: "film",
   character_swap: "circle-user-round",
   reference_image: "blocks",
   text_to_image: "image",
@@ -90,11 +110,19 @@ export const TASK_FIELDS: Record<GenerationTask, TaskFieldSet> = {
   image_to_video: VIDEO_FIELDS,
   first_last_frame: VIDEO_FIELDS,
   video_to_video: VIDEO_FIELDS,
+  extend_video: { ...VIDEO_FIELDS, aspect: false },
+  motion_control: { ...VIDEO_FIELDS, aspect: false, duration: false, resolution: false },
+  lip_sync: { ...VIDEO_FIELDS, prompt: false, aspect: false, duration: false, resolution: false, audio: false },
+  video_to_audio: { ...VIDEO_FIELDS, prompt: false, aspect: false, duration: false, audio: false },
+  instrumental: { ...VIDEO_FIELDS, inputs: false, aspect: false, audio: false },
+  change_background: { ...VIDEO_FIELDS, duration: false, audio: false },
+  restyle: { ...VIDEO_FIELDS, duration: false, audio: false },
+  replace_object: { ...VIDEO_FIELDS, duration: false, audio: false },
   character_swap: VIDEO_FIELDS,
   reference_image: VIDEO_FIELDS,
   text_to_image: {
     prompt: true,
-    inputs: false,
+    inputs: true,
     aspect: true,
     duration: false,
     resolution: true,
@@ -154,6 +182,14 @@ export const TASK_ROLES: Record<GenerationTask, readonly InputRole[]> = {
   image_to_video: ["first_frame"],
   first_last_frame: ["first_frame", "last_frame"],
   video_to_video: ["source_video"],
+  extend_video: ["source_video"],
+  motion_control: ["reference_image", "source_video"],
+  lip_sync: ["source_video", "source_audio"],
+  video_to_audio: ["source_video"],
+  instrumental: [],
+  change_background: ["reference_image"],
+  restyle: ["reference_image"],
+  replace_object: ["reference_image"],
   character_swap: ["source_video", "reference_image"],
   reference_image: ["reference_image"],
   text_to_image: [],
@@ -338,5 +374,21 @@ export const STUDIO_COPY = {
 };
 
 export const STUDIO_PREVIEW_SIZES = "(max-width: 1024px) 100vw, 1600px";
-export const CHARACTER_SWAP_PROMPT =
-  "Replace the main subject in @Video 1 with the character from @Image 1. Preserve the original action, timing, camera movement, lighting and background. Keep the character’s face and clothing consistent.";
+
+export const WORKFLOW_PARENT: Partial<Record<GenerationTask, GenerationTask>> = {
+  motion_control: "text_to_video",
+  character_swap: "video_to_video",
+  lip_sync: "video_to_video",
+  change_background: "image_to_image",
+  restyle: "image_to_image",
+  replace_object: "image_to_image",
+  instrumental: "text_to_music",
+  video_to_audio: "text_to_audio",
+};
+export const STANDARD_LABEL: Partial<Record<GenerationTask, string>> = {
+  text_to_video: "Standard",
+  video_to_video: "Custom Edit",
+  image_to_image: "Custom Edit",
+  text_to_music: "With vocals",
+  text_to_audio: "From Text",
+};

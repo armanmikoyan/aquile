@@ -104,6 +104,7 @@ function capabilityScore(model: ModelOption) {
 }
 
 /** Check the capabilities published by the model catalog. */
-export function supportsModelTask(model: Pick<ModelOption, "capabilities">, task: GenerationTask) {
+export function supportsModelTask(model: Pick<ModelOption, "capabilities"> & { slug?: string }, task: GenerationTask) {
+  if (task === "text_to_audio" && model.slug && model.slug !== "mirelo-sfx-1-5") return false;
   return model.capabilities.tasks.includes(task);
 }

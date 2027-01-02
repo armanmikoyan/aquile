@@ -696,16 +696,16 @@
           "unit": "inputImage"
         },
         {
-          "amount": 0.0000015,
+          "amount": 1.5e-6,
           "unit": "inputToken"
         },
         {
-          "amount": 0.0000075,
+          "amount": 7.5e-6,
           "unit": "outputToken",
           "label": "Text output"
         },
         {
-          "amount": 0.00003,
+          "amount": 3e-5,
           "unit": "outputToken",
           "label": "Image output"
         },
@@ -824,16 +824,16 @@
           "unit": "inputImage"
         },
         {
-          "amount": 0.0000015,
+          "amount": 1.5e-6,
           "unit": "inputToken"
         },
         {
-          "amount": 0.0000075,
+          "amount": 7.5e-6,
           "unit": "outputToken",
           "label": "Text output"
         },
         {
-          "amount": 0.00003,
+          "amount": 3e-5,
           "unit": "outputToken",
           "label": "Image output"
         },
@@ -1152,7 +1152,7 @@
           "label": "HD"
         },
         {
-          "amount": 0.00006,
+          "amount": 6e-5,
           "unit": "character",
           "label": "Turbo"
         }
@@ -1201,7 +1201,7 @@
       "unit": "per_byte",
       "providerRates": [
         {
-          "amount": 0.000015,
+          "amount": 1.5e-5,
           "unit": "utf8Byte"
         }
       ],
@@ -1670,6 +1670,48 @@
         "audioMultiplier": 1,
         "discountPercent": 0
       }
+    },
+    "sync-lipsync-2": {
+      "baseRateIndex": 0,
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.044,
+          "unit": "durationSecond"
+        }
+      ],
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      }
+    },
+    "kling-lip-sync": {
+      "unit": "per_second",
+      "providerRates": [
+        {
+          "amount": 0.0462,
+          "unit": "output"
+        },
+        {
+          "amount": 0.0924,
+          "unit": "output",
+          "label": "up to 10s"
+        },
+        {
+          "amount": 0.0092,
+          "unit": "durationSecond",
+          "label": "after 10s"
+        }
+      ],
+      "rules": {
+        "tiers": [],
+        "resolutionMultipliers": {},
+        "audioMultiplier": 1,
+        "discountPercent": 0
+      },
+      "fixedPriceMicros": 13860
     }
   }
 }

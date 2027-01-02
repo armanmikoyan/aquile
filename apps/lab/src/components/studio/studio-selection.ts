@@ -14,7 +14,12 @@ export function resolveStudioSelection(mode: GenerationMode, models: readonly Mo
   const requested = models.find((model) => model.slug === query.get("model"));
   const tabs = STUDIO_TASKS[mode];
   const original = query.get("task");
-  const requestedTask = studioTaskFor(mode, original);
+  const requestedTask =
+    original === "video_to_video" &&
+    requested?.capabilities.tasks.includes("extend_video") &&
+    !supportsModelTask(requested, "video_to_video")
+      ? "extend_video"
+      : studioTaskFor(mode, original);
   const task =
     tabs.find((tab) => tab.task === requestedTask && models.some((m) => supportsModelTask(m, tab.task)))?.task ??
     (requested && tabs.find((tab) => supportsModelTask(requested, tab.task))?.task) ??
@@ -36,6 +41,6 @@ export function resolveStudioSelection(mode: GenerationMode, models: readonly Mo
     resolution: resolution && model.capabilities.resolutions.includes(resolution) ? resolution : null,
     duration: durations.includes(5) ? 5 : (durations[0] ?? 5),
     audio: Boolean(model.capabilities.audio),
-    prompt: query.get("prompt") ?? "",
+    prompt: task === "character_swap" ? "" : (query.get("prompt") ?? ""),
   };
 }

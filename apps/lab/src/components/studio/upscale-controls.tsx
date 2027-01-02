@@ -8,6 +8,13 @@ export function UpscaleControls({ studio }: StudioScopedProps) {
     <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 sm:px-4 lg:pt-4">
       <StudioModelField studio={studio} />
       <StudioInputsField studio={studio} />
+      <SegmentedTabs<string>
+        fullWidth
+        ariaLabel="Upscale factor"
+        value={studio.resolution}
+        onValueChange={studio.setResolution}
+        options={studio.resolutionOptions.map((value) => ({ value, label: value.replace("x", "×") }))}
+      />
       <fieldset>
         <legend className="mb-2 text-label font-medium">Output format</legend>
         <SegmentedTabs<"PNG" | "JPG" | "WEBP">

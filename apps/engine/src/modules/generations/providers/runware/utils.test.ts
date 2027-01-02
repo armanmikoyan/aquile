@@ -288,7 +288,7 @@ it.each([
   ]);
   const request = buildRunwareTask({ ...video, providerModelKey, prompt: "Replace @Video 1 with @Image 1" }, "edit");
   expect(request).toMatchObject({
-    positivePrompt,
+    positivePrompt: expect.stringContaining(positivePrompt),
     duration,
     inputs: { video: sourceVideo.url, referenceImages: [reference.url] },
   });
@@ -322,8 +322,66 @@ it("uses Real-ESRGAN at 4x without a generation prompt or preset dimensions", ()
     upscaleFactor: 4,
     outputFormat: "WEBP",
   });
-  expect(() => buildRunwareTask({ ...input, settings: { ...input.settings, resolution: "2x" } }, "task_1")).toThrow();
+  expect(buildRunwareTask({ ...input, settings: { ...input.settings, resolution: "2x" } }, "task_1")).toMatchObject({
+    upscaleFactor: 2,
+  });
   expect(() => buildRunwareTask({ ...input, inputs: [] }, "task_1")).toThrow();
   expect(() => buildRunwareTask({ ...input, inputs: [reference, reference] }, "task_1")).toThrow();
   expect(toOutputFile(input, new Response(), Buffer.from("image")).contentType).toBe("image/webp");
+});
+
+describe("Studio workflows", () => {
+  it.each(["sync:lipsync-2@1", "klingai:7@1"])("sends only source media for %s", (providerModelKey) => {
+    const audio: ProviderInput = { role: "source_audio", assetId: "voice", url: "https://assets.test/voice.wav" };
+    const input = job({ mode: "video", task: "lip_sync", durationSeconds: 5 }, [sourceVideo, audio]);
+    const payload = buildRunwareTask({ ...input, prompt: null, providerModelKey }, "sync");
+    expect(payload.inputs).toEqual({ video: sourceVideo.url, audio: audio.url });
+    expect(payload).not.toHaveProperty("duration");
+    expect(payload).not.toHaveProperty("positivePrompt");
+    expect(() =>
+      buildRunwareTask({ ...input, prompt: null, providerModelKey, inputs: [sourceVideo] }, "sync"),
+    ).toThrow();
+  });
+  it("maps the motion reference and orientation separately from the character", () => {
+    const input = job({ mode: "video", task: "motion_control", orientation: "image", keepOriginalSound: false }, [
+      sourceVideo,
+      reference,
+    ]);
+    expect(
+      buildRunwareTask({ ...input, prompt: null, providerModelKey: "klingai:kling-video@3-pro" }, "motion"),
+    ).toMatchObject({
+      inputs: { referenceVideos: [sourceVideo.url], referenceImages: [reference.url] },
+      providerSettings: { klingai: { characterOrientation: "image", keepOriginalSound: false } },
+    });
+  });
+  it("accepts a swap with no instructions from the user", () => {
+    const input = job({ mode: "video", resolution: "720p", task: "character_swap" }, [sourceVideo, reference]);
+    expect(
+      buildRunwareTask({ ...input, prompt: null, providerModelKey: "bytedance:seedance@2.6" }, "swap"),
+    ).toMatchObject({
+      positivePrompt: expect.stringContaining("character from @Image1"),
+      settings: { operation: "edit" },
+    });
+  });
+  it("requests an extension for a fixed duration", () => {
+    const input = job({ mode: "video", resolution: "720p", task: "extend_video", durationSeconds: 5 }, [sourceVideo]);
+    expect(buildRunwareTask({ ...input, providerModelKey: "bytedance:seedance@2.6" }, "extend")).toMatchObject({
+      duration: 5,
+      settings: { operation: "extend" },
+    });
+  });
+  it("lets Mirelo derive the sound effect length from a video", () => {
+    const input = job({ mode: "audio", resolution: "MP3", task: "video_to_audio", durationSeconds: 6 }, [sourceVideo]);
+    const payload = buildRunwareTask({ ...input, prompt: null, providerModelKey: "mirelo:1@1" }, "sound");
+    expect(payload.inputs).toEqual({ video: sourceVideo.url });
+    expect(payload.outputFormat).toBe("WEBM");
+    expect(payload).not.toHaveProperty("duration");
+  });
+  it("keeps supplied lyrics separate from instrumental mode", () => {
+    const music = job({ mode: "audio", resolution: "MP3", task: "text_to_music", lyrics: "Blue horizon" });
+    const providerModelKey = "minimax:music@2.6";
+    expect(buildRunwareTask({ ...music, providerModelKey }, "song").settings).toEqual({ lyrics: "Blue horizon" });
+    const track = job({ mode: "audio", resolution: "MP3", task: "instrumental" });
+    expect(buildRunwareTask({ ...track, providerModelKey }, "track").settings).toEqual({ instrumental: true });
+  });
 });

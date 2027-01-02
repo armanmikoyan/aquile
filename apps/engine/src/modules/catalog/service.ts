@@ -52,12 +52,18 @@ export async function validateGenerationSettings(
   const model = await getStoredModel(idOrSlug);
   if (inputs) validateGenerationInputs(model, settings.task, inputs);
   if (
-    (settings.task === "video_to_video" || settings.task === "character_swap") &&
-    videoEditReferences(model) === "source"
+    settings.task === "motion_control" ||
+    settings.task === "lip_sync" ||
+    settings.task === "video_to_audio" ||
+    ((settings.task === "video_to_video" || settings.task === "character_swap") &&
+      videoEditReferences(model) === "source")
   ) {
-    const ms = inputs?.find((input) => input.role === "source_video")?.durationMs;
+    const role = settings.task === "lip_sync" && model.slug === "kling-lip-sync" ? "source_audio" : "source_video";
+    const ms = inputs?.find((input) => input.role === role)?.durationMs;
+    if (inputs && !ms && ["motion_control", "lip_sync", "video_to_audio"].includes(settings.task))
+      throw badRequest("Media duration is required for this workflow.");
     if (ms && Math.round(ms / 1000) !== settings.durationSeconds) {
-      throw badRequest("The edit duration must match the source video.");
+      throw badRequest("The duration must match the source media.");
     }
   }
   const result = validateModelCapabilities(model, settings);

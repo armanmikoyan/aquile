@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { promptAtom, resolutionAtom, selectedModelAtom, taskAtom } from "@/lib/generations/draft";
 import { syncStudioQuery } from "@/components/studio/studio-query";
 import { useSharedState } from "@/hooks/use-shared-state";
-import { CHARACTER_SWAP_PROMPT } from "./constants";
+
 import { resolveStudioSelection } from "./studio-selection";
 import type { GenerationMode, ModelOption } from "@/lib/catalog/types";
 
@@ -22,8 +22,8 @@ function PromptPrefill({ models, mode }: { models: readonly ModelOption[]; mode:
   const [, setResolution] = useSharedState(resolutionAtom);
 
   useLayoutEffect(() => {
-    if (prompt) setPrompt(prompt);
-    else if (taskSlug === "character_swap") setPrompt((current) => current || CHARACTER_SWAP_PROMPT);
+    if (taskSlug === "character_swap") setPrompt("");
+    else if (prompt) setPrompt(prompt);
   }, [prompt, taskSlug, setPrompt]);
 
   useLayoutEffect(() => {

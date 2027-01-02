@@ -64,6 +64,8 @@ export const modelRules = {
   "flux-3-image": { min: 2 },
   "grok-imagine-image-2-0": {},
   "krea-3": {},
+  "kling-lip-sync": {},
+  "sync-lipsync-2": {},
   "real-esrgan": {},
   "recraft-v4-1": {},
   "minimax-music-2-6": { max: 2000 },
@@ -100,11 +102,12 @@ export function inputSizing(slug: string, inputs: Inputs): Sizing {
 }
 
 function requiresPrompt(rules: ModelRules, task: GenerationTask | null, media: ReturnType<typeof mediaRoles>) {
-  if (task === "character_swap") return true;
+  if (task === "character_swap" || task === "motion_control") return false;
+  if (task === "video_to_video" || task === "extend_video") return true;
   const { frame, reference, video } = media;
   switch (rules.optionalWith) {
     case "media":
-      return (task === "video_to_video" && reference) || !(frame || video || reference);
+      return !(frame || video || reference);
     case "frameOrReference":
       return !frame && !reference;
     case "frame":
@@ -114,6 +117,14 @@ function requiresPrompt(rules: ModelRules, task: GenerationTask | null, media: R
   }
 }
 
+const editInstructions: Partial<Record<GenerationTask, string>> = {
+  character_swap:
+    "Replace the main subject in @Video 1 with the character from @Image 1, preserving the scene and motion.",
+  change_background: "Change the background and preserve the subject.",
+  restyle: "Restyle the original image, preserving composition.",
+  replace_object: "Replace the specified object, preserving its surroundings.",
+};
+
 function normalizePrompt(raw: string, rules: ModelRules, task: GenerationTask | null, reference: boolean) {
   if (rules.speech || task === "text_to_speech") return raw;
   const edit = task === "video_to_video" || task === "character_swap";
@@ -121,7 +132,10 @@ function normalizePrompt(raw: string, rules: ModelRules, task: GenerationTask | 
     .replace(/@(Image|Video|Audio)\s+(\d+)\b/gi, (_, kind: string, index: string) => {
       if (rules.mentions === "seedance") return `@${kind}${index}`;
       if (edit && rules.mentions === "kling") return `<<<${kind.toLowerCase()}_${index}>>>`;
-      if ((edit && rules.mentions === "happywan") || (task === "image_to_image" && reference))
+      if (
+        (edit && rules.mentions === "happywan") ||
+        (reference && task && ["image_to_image", "restyle", "change_background", "replace_object"].includes(task))
+      )
         return `${kind} ${index}`;
       return " ";
     })
@@ -133,12 +147,20 @@ const studioLimit = 4000;
 
 export function promptRules(slug: string, task: GenerationTask | null, inputs: Inputs, text: string | null) {
   const raw = text?.trim() ?? "";
+  if (task === "lip_sync" || task === "video_to_audio")
+    return { required: false, prompt: "", error: raw ? "This workflow does not accept a prompt." : null };
   if (task === "upscale")
     return { required: false, prompt: "", error: raw ? "Upscaling does not accept a prompt." : null };
   const rules = rulesFor(slug);
   const media = mediaRoles(inputs);
   const required = requiresPrompt(rules, task, media);
-  const prompt = normalizePrompt(raw, rules, task, media.reference);
+  const instruction = task && editInstructions[task];
+  const prompt = normalizePrompt(
+    instruction && (raw || task === "character_swap") ? [instruction, raw].join(" ").trim() : raw,
+    rules,
+    task,
+    media.reference,
+  );
   const length = Array.from(prompt).length;
   const { min = 1, max = studioLimit } = rules;
   let error: string | null = null;

@@ -8,6 +8,14 @@ export type GenerationTask =
   | "image_to_video"
   | "first_last_frame"
   | "video_to_video"
+  | "extend_video"
+  | "motion_control"
+  | "lip_sync"
+  | "video_to_audio"
+  | "instrumental"
+  | "change_background"
+  | "restyle"
+  | "replace_object"
   | "character_swap"
   | "reference_image"
   | "text_to_image"
@@ -17,7 +25,7 @@ export type GenerationTask =
   | "text_to_speech"
   | "text_to_music";
 
-export type InputRole = "first_frame" | "last_frame" | "reference_image" | "source_video";
+export type InputRole = "first_frame" | "last_frame" | "reference_image" | "source_video" | "source_audio";
 
 /** One file a task expects, such as a first frame or a source video. */
 export interface InputSlot {

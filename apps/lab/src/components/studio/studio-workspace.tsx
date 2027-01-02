@@ -11,7 +11,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/ui/popover";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { COMPOSER_COPY } from "./prompt-composer/constants";
 import { modelsForMode } from "@/lib/catalog/options";
-import { availableTaskTabs } from "./utils";
+import { WORKFLOW_PARENT } from "./constants";
+import { availableWorkflows } from "./utils";
 import { StudioTaskIcon } from "./studio-header";
 import { GENERATION_MODES, STUDIO_LABELS } from "./constants";
 import { useStudio } from "./hooks/use-studio";
@@ -103,7 +104,7 @@ function StudioFeatures({
   const [mode, setMode] = useState(studio.mode);
   const groups = GENERATION_MODES.map((candidate) => ({
     mode: candidate,
-    tasks: availableTaskTabs(candidate, modelsForMode(catalog, candidate)),
+    tasks: availableWorkflows(candidate, modelsForMode(catalog, candidate)).filter((tab) => !WORKFLOW_PARENT[tab.task]),
   })).filter((group) => group.tasks.length);
   const tasks = groups.find((group) => group.mode === mode)?.tasks ?? [];
   const featureSlots = Math.max(0, ...groups.map((group) => group.tasks.length));
@@ -120,7 +121,8 @@ function StudioFeatures({
       <h2 className="mb-1.5 mt-2 px-2.5 text-label font-medium text-muted-foreground">Features</h2>
       <div className="grid auto-rows-fr gap-1 sm:grid-cols-2">
         {tasks.map(({ task, label }) => {
-          const active = mode === studio.mode && task === studio.task;
+          const active =
+            mode === studio.mode && studio.task !== null && task === (WORKFLOW_PARENT[studio.task] ?? studio.task);
           const select = () => {
             onSelect();
             if (mode === studio.mode && !active) studio.setTask(task);

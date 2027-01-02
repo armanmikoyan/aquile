@@ -12,6 +12,7 @@ import { STUDIO_COPY } from "./constants";
 import { StudioAspectField } from "./studio-aspect-field";
 import { StudioCostFooter } from "./studio-cost-footer";
 import { StudioDurationField } from "./studio-duration-field";
+import { WorkflowSettings } from "./workflow-settings";
 import { StudioTaskSelect } from "./studio-header";
 import { StudioInputsField } from "./inputs/studio-inputs-field";
 import { UpscaleControls } from "./upscale-controls";
@@ -54,7 +55,9 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
   }, [compact, expanded, onExpandedChange]);
 
   const { taskFields } = studio;
-  const inlineInputs = studio.task === "character_swap";
+  const inlineInputs =
+    studio.task !== null &&
+    ["motion_control", "lip_sync", "video_to_audio", "character_swap", "extend_video"].includes(studio.task);
   const showAspect = taskFields.aspect && studio.aspectOptions.length > 0;
   const showResolution = taskFields.resolution && studio.resolutionOptions.some((option) => option !== "Original");
   const showDuration = taskFields.duration && studio.durationOptions.length > 0;
@@ -88,7 +91,7 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
           !expanded && "max-lg:translate-y-[calc(100%_-_var(--handle-height))]",
         )}
       >
-        {!compact && <div className="hidden lg:contents">{taskSelect}</div>}
+        {!compact && taskSelect}
         <SheetHandle
           slide
           expanded={expanded}
@@ -102,12 +105,13 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
           inert={compact && !expanded}
           className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface max-lg:bg-surface-raised lg:rounded-lg"
         >
+          {compact && taskSelect}
           {studio.task === "upscale" ? (
             <UpscaleControls studio={studio} />
           ) : (
             <div
               className={cn(
-                "relative isolate min-h-0 flex-1 px-3 sm:px-4 lg:p-4 lg:space-y-4 lg:overflow-y-auto",
+                "relative isolate min-h-0 flex-1 px-3 sm:px-4 lg:p-4 lg:space-y-4 overflow-y-auto",
                 studio.taskSlots.some((slot) => slot.role === "first_frame") &&
                   "lg:[--prompt-min-height:clamp(5rem,calc(100dvh_-_51rem),14rem)]",
               )}
@@ -162,11 +166,15 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
                       <SlidersHorizontalIcon className="size-4" />
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent aria-label={STUDIO_COPY.controls.settings} className="p-4">
+                  <PopoverContent
+                    aria-label={STUDIO_COPY.controls.settings}
+                    className="p-4 space-y-3 max-h-[60dvh] overflow-y-auto"
+                  >
                     <h2 className="mb-3 card-title">{STUDIO_COPY.controls.settings}</h2>
                     <StudioModelField studio={studio} compact />
                     <div className="mt-4 empty:hidden">{!inlineInputs && <StudioInputsField studio={studio} />}</div>
                     {settings}
+                    <WorkflowSettings studio={studio} />
                   </PopoverContent>
                 </Popover>
               </div>
@@ -174,6 +182,7 @@ export function StudioControls({ studio, compact, expanded, onExpandedChange }: 
                 <div className="hidden lg:block space-y-4 empty:hidden">
                   {!inlineInputs && <StudioInputsField studio={studio} />}
                   {settings}
+                  <WorkflowSettings studio={studio} />
                 </div>
               )}
             </div>

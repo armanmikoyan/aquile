@@ -188,7 +188,8 @@ function durationsForTask(model: CatalogModel, task?: string | null): number[] {
   const durations = model.capabilities.durationsSeconds;
   if (model.provider !== RUNWARE_PROVIDER || !RUNWARE_VEO_MODELS.has(model.providerModelKey)) return durations;
   // Veo's duration enum is the union of mutually exclusive input modes.
-  const allowed = task === "video_to_video" ? [7] : task === "reference_image" ? [8] : [4, 6, 8];
+  const allowed =
+    task === "video_to_video" || task === "extend_video" ? [7] : task === "reference_image" ? [8] : [4, 6, 8];
   return durations.filter((seconds) => allowed.includes(seconds));
 }
 
@@ -236,7 +237,10 @@ export function validateModelCapabilities(
 
   if (
     (model.presets?.length ||
-      (model.provider === RUNWARE_PROVIDER && settings.mode !== "audio" && settings.task !== "upscale")) &&
+      (model.provider === RUNWARE_PROVIDER &&
+        settings.mode !== "audio" &&
+        settings.task !== "upscale" &&
+        settings.task !== "lip_sync")) &&
     !model.presets?.some(
       ({ resolution, aspectRatio }) =>
         resolution.toLowerCase() === settings.resolution.toLowerCase() && aspectRatio === settings.aspectRatio,

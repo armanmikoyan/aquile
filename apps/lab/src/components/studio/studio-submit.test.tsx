@@ -1182,13 +1182,13 @@ describe("studio generation submit", () => {
     expect(prompt).toHaveValue("use @Image 1 ");
   });
 
-  it("hides reference controls when the task takes no inputs", () => {
+  it("offers optional references when generating an image", () => {
     renderStudio("image");
 
     const prompt = screen.getByRole("textbox", { name: "Prompt" });
 
-    expect(prompt).toHaveAttribute("placeholder", "Describe the frame, light and lens");
-    expect(screen.queryByRole("button", { name: "@assets" })).not.toBeInTheDocument();
+    expect(prompt.getAttribute("placeholder")).toContain("Type @");
+    expect(screen.getByRole("group", { name: "Assets" })).toBeInTheDocument();
   });
 
   it("says when @ has no attached assets", async () => {

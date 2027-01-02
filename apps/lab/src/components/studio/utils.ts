@@ -1,3 +1,4 @@
+import { billableSeconds } from "@aquile/contracts/workflows";
 import { formatUSDRate, microsToUSD, MICROS_PER_USD } from "@/lib/billing/money";
 import { MEDIA_CARD_COPY } from "@/lib/media/constants";
 import { assetSource } from "@/lib/media/utils";
@@ -9,35 +10,45 @@ import type { GenerationMode, GenerationTask, InputRole, InputSlot, ModelOption 
 import { DURATION_SPOKEN_UNIT, PRICE_UNIT_SUFFIX, STUDIO_TASKS, TASK_ROLES } from "./constants";
 import { supportsModelTask } from "@/lib/catalog/options";
 /** Only tasks an active model in this studio can run, in the studio's presentation order. */
-export function availableTaskTabs(
+export function availableTaskTabs(...args: Parameters<typeof availableWorkflows>) {
+  return availableWorkflows(...args).filter(({ task }) =>
+    [
+      "text_to_video",
+      "video_to_video",
+      "character_swap",
+      "text_to_image",
+      "image_to_image",
+      "upscale",
+      "text_to_speech",
+      "text_to_music",
+    ].includes(task),
+  );
+}
+
+export function availableWorkflows(
   mode: GenerationMode,
-  models: readonly Pick<ModelOption, "capabilities">[],
+  models: readonly (Pick<ModelOption, "capabilities"> & { slug?: string })[],
 ): (StudioTaskTab & { enabled: true })[] {
   return STUDIO_TASKS[mode]
     .filter((tab) => models.some((model) => supportsModelTask(model, tab.task)))
     .map((tab) => ({ ...tab, enabled: true }));
 }
 
-/** Task-specific slot bounds where the catalog schema is broader than the task. */
-type SlotBounds = { min?: number; max?: number };
-
-const TASK_SLOT_BOUNDS: Partial<Record<GenerationTask, Partial<Record<InputRole, SlotBounds>>>> = {
-  first_last_frame: { first_frame: { min: 1 }, last_frame: { min: 1 } },
-};
-
 export function inputSlotsForTask(model: ModelOption, task: GenerationTask): InputSlot[] {
+  if (task === "text_to_image" && model.capabilities.tasks.includes("reference_image"))
+    return model.capabilities.inputSlots
+      .filter((slot) => slot.role === "reference_image")
+      .map((slot) => ({ ...slot, min: 0 }));
   const edit = task === "video_to_video";
   const roles = edit && model.capabilities.videoEditReferences ? TASK_ROLES.character_swap : TASK_ROLES[task];
-  const bounds = TASK_SLOT_BOUNDS[task];
 
   return roles.flatMap((role) =>
     model.capabilities.inputSlots
       .filter((slot) => slot.role === role)
       .map((slot) => {
-        const limit = bounds?.[role];
-        const max = Math.min(slot.max, limit?.max ?? slot.max);
-        const min = edit && role === "reference_image" ? 0 : Math.min(Math.max(slot.min, limit?.min ?? 0), max);
-        return { ...slot, min, max };
+        // Roles for explicit tasks are required, apart from extra references for a custom edit.
+        const min = edit && role === "reference_image" ? 0 : Math.max(slot.min, 1);
+        return { ...slot, min };
       }),
   );
 }
@@ -51,7 +62,7 @@ export function taskForAttachment(model: ModelOption, mode: GenerationMode, kind
   }
   return STUDIO_TASKS[mode].find(
     ({ task }) =>
-      task !== "character_swap" &&
+      !["text_to_image", "character_swap", "lip_sync", "motion_control"].includes(task) &&
       supportsModelTask(model, task) &&
       inputSlotsForTask(model, task).some((slot) => slot.kind === kind && slot.max > 0),
   )?.task;
@@ -78,6 +89,7 @@ export function createVideoSlots(model: ModelOption, inputs: readonly Generation
 }
 
 export function resolveGenerationTask(tab: GenerationTask, inputs: readonly { role: string }[]): GenerationTask {
+  if (tab === "text_to_image" && inputs.length) return "reference_image";
   if (tab !== "text_to_video") return tab;
   if (inputs.some((input) => input.role === "reference_image")) return "reference_image";
   if (inputs.some((input) => input.role === "last_frame")) return "first_last_frame";
@@ -192,7 +204,7 @@ export function quoteTotalFor(
       : model.unit === "per_byte"
         ? new TextEncoder().encode(prompt.trim()).length
         : model.unit === "per_second" && !durationlessAudio
-          ? Math.max(0, durationSeconds)
+          ? billableSeconds(model.slug, Math.max(0, durationSeconds))
           : 1;
   const multiplier = (model.resolutionMultipliers[resolution] ?? 1) * (audio ? model.audioMultiplier : 1);
   const unitPriceMicros = Math.round(model.unitPrice * MICROS_PER_USD);
@@ -215,7 +227,7 @@ export function referenceLabel(kind: MediaKind, number: number) {
 /** Reused inputs may be outside the loaded library page. Keep a removable slot
  * and resolve the preview through the authenticated media route. */
 function offPageReference(input: GenerationInputRef, index: number): MediaItem {
-  const kind = input.role === "source_video" ? "video" : "image";
+  const kind = input.role === "source_audio" ? "audio" : input.role === "source_video" ? "video" : "image";
   const src = assetSource(input.assetId);
   return {
     id: input.assetId,
@@ -298,6 +310,7 @@ const ROLE_LABELS: Record<InputRole, string> = {
   first_frame: "First frame",
   last_frame: "Last frame",
   reference_image: "Reference images",
+  source_audio: "Audio track",
   source_video: "Source video",
 };
 
@@ -305,6 +318,7 @@ const ROLE_HINTS: Record<InputRole, string> = {
   first_frame: "Starting image",
   last_frame: "Ending image",
   reference_image: "Guide the look or subject",
+  source_audio: "Speech to synchronize",
   source_video: "Clip to edit",
 };
 
@@ -316,6 +330,9 @@ const TASK_ROLE_HINTS: Partial<Record<GenerationTask, Partial<Record<InputRole, 
 };
 
 export function slotLabel(task: GenerationTask, role: InputRole): string {
+  if (task === "motion_control") return role === "source_video" ? "Motion video" : "Character image";
+  if (["image_to_image", "restyle", "replace_object", "change_background"].includes(task))
+    return "Original image and references";
   if (task === "upscale") return "Image";
   if (task === "character_swap" && role === "reference_image") return "Your character";
   return ROLE_LABELS[role];

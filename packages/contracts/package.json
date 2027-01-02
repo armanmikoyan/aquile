@@ -28,6 +28,7 @@
     },
     "./pricing": {
       "types": "./pricing.ts"
-    }
+    },
+    "./workflows": "./workflows.ts"
   }
 }

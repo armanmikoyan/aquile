@@ -40,22 +40,86 @@ export const TASK_GUIDES: Record<Exclude<GenerationTask, InteractiveGuide>, Task
       { title: "Generate", detail: "Review the settings and generate.", clip: "generate" },
     ],
   },
+  extend_video: {
+    body: "Continue your video beyond its final frame.",
+    steps: [
+      { title: "Input", detail: "Add a video", clip: "references" },
+      { title: "Details", detail: "Describe what happens next", clip: "prompt" },
+      { title: "Finish", detail: "Choose the extension length", clip: "generate" },
+    ],
+  },
+  motion_control: {
+    body: "Transfer movement from a clip to your character.",
+    steps: [
+      { title: "Input", detail: "Add a character image", clip: "references" },
+      { title: "Details", detail: "Choose a motion clip", clip: "prompt" },
+      { title: "Finish", detail: "Set the orientation", clip: "generate" },
+    ],
+  },
+  lip_sync: {
+    body: "Match mouth movements to a new audio track.",
+    steps: [
+      { title: "Input", detail: "Choose a video with a visible face", clip: "references" },
+      { title: "Details", detail: "Upload the spoken audio", clip: "prompt" },
+      { title: "Finish", detail: "Check the clip length", clip: "generate" },
+    ],
+  },
+  video_to_audio: {
+    body: "Create synchronized sound effects from a video.",
+    steps: [
+      { title: "Input", detail: "Choose a short clip", clip: "references" },
+      { title: "Details", detail: "Select an audio format", clip: "prompt" },
+      { title: "Finish", detail: "Generate sound effects", clip: "generate" },
+    ],
+  },
+  instrumental: {
+    body: "Create music without vocals.",
+    steps: [
+      { title: "Input", detail: "Describe the mood", clip: "references" },
+      { title: "Details", detail: "Specify the instruments", clip: "prompt" },
+      { title: "Finish", detail: "Generate your track", clip: "generate" },
+    ],
+  },
+  change_background: {
+    body: "Give your subject a new setting.",
+    steps: [
+      { title: "Input", detail: "Add the original image", clip: "references" },
+      { title: "Details", detail: "Describe the new setting", clip: "prompt" },
+      { title: "Finish", detail: "Generate the edit", clip: "generate" },
+    ],
+  },
+  restyle: {
+    body: "Change the visual style of an image.",
+    steps: [
+      { title: "Input", detail: "Add the original image", clip: "references" },
+      { title: "Details", detail: "Describe the desired style", clip: "prompt" },
+      { title: "Finish", detail: "Generate the edit", clip: "generate" },
+    ],
+  },
+  replace_object: {
+    body: "Replace an object in a scene.",
+    steps: [
+      { title: "Input", detail: "Add the original image", clip: "references" },
+      { title: "Details", detail: "Name the object and replacement", clip: "prompt" },
+      { title: "Finish", detail: "Generate the edit", clip: "generate" },
+    ],
+  },
   character_swap: {
     body: "Replace a character while keeping the original scene and motion.",
     steps: [
       { title: "Choose a video", detail: "Add the clip with the scene you want to keep.", clip: "references" },
       {
         title: "Add your character",
-        detail: "Choose a clear image and name the subject to replace in the prompt.",
+        detail: "Choose a clear image. If several people appear, specify who to replace.",
         clip: "prompt",
       },
       { title: "Generate", detail: "Review the swap and generate your video.", clip: "generate" },
     ],
   },
   text_to_audio: {
-    body: "Describe the voice, score or sound you want.",
+    body: "Describe a sound effect or add a video to match.",
     steps: [
-      { title: "Describe the sound", detail: "Tone, instruments and pacing.", clip: "prompt" },
+      { title: "Describe the sound", detail: "Include the setting, timing and texture.", clip: "prompt" },
       { title: "Pick a format", detail: "Match the output to your edit.", clip: "generate" },
       { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
     ],
@@ -65,7 +129,7 @@ export const TASK_GUIDES: Record<Exclude<GenerationTask, InteractiveGuide>, Task
     steps: [
       { title: "Write the script", detail: "Paste the lines you want spoken.", clip: "prompt" },
       { title: "Pick a voice", detail: "Choose the model and voice style.", clip: "generate" },
-      { title: "Generate", detail: "Pick a length and audio format.", clip: "generate" },
+      { title: "Generate", detail: "Choose an audio format and generate the speech.", clip: "generate" },
     ],
   },
   text_to_music: {
@@ -86,9 +150,9 @@ export const GUIDE_CLIPS = {
 } as const;
 
 export const AUDIO_GUIDE: TaskGuide = {
-  body: "Describe the voice, score or sound you want.",
+  body: "Describe a sound effect or add a video to match.",
   steps: [
-    { title: "Describe the sound", detail: "Tone, instruments and pacing.", clip: "prompt" },
+    { title: "Describe the sound", detail: "Include the setting, timing and texture.", clip: "prompt" },
     { title: "Pick a format", detail: "Match the output to your edit.", clip: "generate" },
     { title: "Generate", detail: "Pick a model, length and format.", clip: "generate" },
   ],

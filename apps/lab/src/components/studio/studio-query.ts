@@ -10,6 +10,7 @@ export function syncStudioQuery(task: GenerationTask | null, modelSlug: string |
 
   const current = new URLSearchParams(window.location.search);
   for (const [key, value] of current) {
+    if (key === "prompt" && task === "character_swap") continue;
     if (key === "task" || key === "model") continue;
     if (key === "resolution" && resolution !== undefined) continue;
     params.append(key, value);

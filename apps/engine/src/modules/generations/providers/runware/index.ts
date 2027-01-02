@@ -1,3 +1,4 @@
+import { extractSoundEffects } from "./sound-effects";
 import { setTimeout as sleep } from "node:timers/promises";
 import { config } from "@/infra/config";
 import { logger } from "@/infra/logger";
@@ -54,14 +55,16 @@ async function downloadOutput(job: ProviderJob, url: string, send: typeof fetch)
     return { ok: false, code: "provider_error", retryable: false };
   }
 
-  const body = await readOutput(response, RUNWARE_PROVIDER.maxOutputBytes[mode]);
+  const extractAudio = job.settings.task === "video_to_audio";
+  const body = await readOutput(response, RUNWARE_PROVIDER.maxOutputBytes[extractAudio ? "video" : mode]);
   if (body === null) {
     return { ok: false, code: "provider_error", retryable: false };
   }
 
   if (body.length === 0) return { ok: false, code: "provider_error", retryable: true };
 
-  return { ok: true, output: toOutputFile(job, response, body) };
+  const output = extractAudio ? await extractSoundEffects(body, job.settings.resolution) : body;
+  return { ok: true, output: toOutputFile(job, response, output) };
 }
 
 async function pollTask(
@@ -117,7 +120,10 @@ async function runTask(apiKey: string, job: ProviderJob, send: typeof fetch): Pr
       const micros = Math.round(finished.cost * 1_000_000);
       if (Number.isSafeInteger(micros)) job.onCost?.(micros);
     }
-    const url = outputUrl(finished, job.settings.mode);
+    const url =
+      job.settings.task === "video_to_audio"
+        ? (outputUrl(finished, "video") ?? outputUrl(finished, "audio"))
+        : outputUrl(finished, job.settings.mode);
 
     if (!url || !/^https?:\/\//i.test(url) || !URL.canParse(url)) {
       return { ok: false, code: "provider_error", retryable: true };

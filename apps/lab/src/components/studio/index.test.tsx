@@ -171,7 +171,7 @@ describe("studio", () => {
       ).toBeInTheDocument(),
     );
     expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
-    expect(screen.getByText("Reference images")).toBeInTheDocument();
+    expect(screen.getByText("Original image and references")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Prompt" })).toBeInTheDocument();
   });
 
@@ -249,7 +249,7 @@ describe("studio", () => {
     await renderStudio("image", [noAspect]);
 
     expect(screen.getByRole("button", { name: "No Aspect Image" })).toBeInTheDocument();
-    expect(screen.getByText("Reference images")).toBeInTheDocument();
+    expect(screen.getByText("Original image and references")).toBeInTheDocument();
   });
 
   it("keeps a requested model when it supports the requested image task", async () => {
@@ -262,7 +262,7 @@ describe("studio", () => {
       ).toBeInTheDocument(),
     );
     expect(screen.getByRole("button", { name: "Aquile Image 2" })).toBeInTheDocument();
-    expect(screen.getByText("Reference images")).toBeInTheDocument();
+    expect(screen.getByText("Original image and references")).toBeInTheDocument();
     expect(screen.getByText("1–9 images. Guide the edit")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveValue("Replace the sky");
   });
@@ -563,8 +563,8 @@ describe("static Studio controls", () => {
       path: "/create/image",
       title: "Image Studio",
       generate: "Generate image",
-      assets: false,
-      references: false,
+      assets: true,
+      references: true,
       duration: false,
       format: false,
     },
@@ -635,4 +635,26 @@ it("lets users switch preview tabs while Studio resolves the requested task", as
   await userEvent.click(screen.getByRole("tab", { name: "My generations" }));
   expect(screen.getByText("All generations")).toBeInTheDocument();
   expect(container.querySelector("[data-generation-skeleton]")).not.toBeNull();
+});
+
+describe("Studio workflow inputs", () => {
+  it("keeps Character Swap inside Edit with empty instructions", async () => {
+    setSearchParams("task=character_swap&prompt=old");
+    await renderStudio("video", studioModels);
+    expect(screen.getByRole("button", { name: "Edit Video" })).toBeInTheDocument();
+    expect(screen.getByText("Your character")).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("");
+  });
+  it("asks for speech and a video instead of a prompt for Lip Sync", async () => {
+    setSearchParams("task=lip_sync");
+    await renderStudio("video", studioModels);
+    expect(screen.getByText("Audio track")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+  it("allows the motion orientation to be selected", async () => {
+    setSearchParams("task=motion_control");
+    await renderStudio("video", studioModels);
+    expect(screen.getByText("Character image")).toBeInTheDocument();
+    expect(screen.getByText("Match orientation to")).toBeInTheDocument();
+  });
 });

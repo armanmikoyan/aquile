@@ -1,4 +1,4 @@
-import { encode, encodeImage } from "./encode";
+import { encode, encodeImage } from "@/shared/encode";
 import { createHash } from "node:crypto";
 import type { ProviderJob } from "@/modules/generations";
 import type { AspectRatio, OutputFile } from "@/modules/media";

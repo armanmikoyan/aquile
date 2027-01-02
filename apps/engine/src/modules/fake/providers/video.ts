@@ -1,4 +1,4 @@
-import { encode } from "./encode";
+import { encode } from "@/shared/encode";
 import { logger } from "@/infra/logger";
 import { FALLBACK_MP4_BASE64, FAKE_MEDIA } from "./constants";
 import type { Gradient, RenderedVideo, Rgb } from "./types";

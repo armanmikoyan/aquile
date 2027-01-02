@@ -1,3 +1,4 @@
+import { billableSeconds } from "@aquile/contracts/workflows";
 import type { CatalogModel, GenerationMode, GenerationSettingsInput } from "@/modules/catalog";
 import type { ParseResult } from "@/shared/types";
 import { badRequest, isNonEmptyText, isOneOf, parseBoolean, parseFailure, parseInteger } from "@/shared/utils";
@@ -89,7 +90,7 @@ export function buildRates(models: readonly CatalogModel[], prices: readonly Mod
 export function buildQuote(request: QuoteRequest, model: CatalogModel, price: ModelPrice, quotedAt: Date): Quote {
   const { settings, quantity } = request;
   const unit = price.unit ?? sellingUnit(settings.mode, model);
-  let units = unit === PRICE_UNITS.video ? (settings.durationSeconds ?? 0) : 1;
+  let units = unit === PRICE_UNITS.video ? billableSeconds(model.slug, settings.durationSeconds ?? 0) : 1;
   if (unit === "per_character" || unit === "per_byte") {
     const text = request.prompt;
     units =

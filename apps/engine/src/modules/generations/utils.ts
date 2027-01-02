@@ -1,3 +1,4 @@
+import { speechVoices } from "@aquile/contracts/workflows";
 import { catalog } from "@/modules/catalog";
 import type { AssetView } from "@/modules/media";
 import type { ParseResult } from "@/shared/types";
@@ -85,6 +86,18 @@ function parseSettings(value: unknown): GenerationSettings | null {
   if (typeof audio !== "boolean") return null;
   if (task !== null && !catalog.isGenerationTask(task)) return null;
 
+  const { voice, lyrics, orientation, keepOriginalSound } = value;
+  if (
+    voice !== undefined &&
+    (task !== "text_to_speech" || typeof voice !== "string" || !speechVoices.some((item) => item.value === voice))
+  )
+    return null;
+  if (lyrics !== undefined && (task !== "text_to_music" || typeof lyrics !== "string" || lyrics.length > 3500))
+    return null;
+  if (orientation !== undefined && (task !== "motion_control" || (orientation !== "image" && orientation !== "video")))
+    return null;
+  if (keepOriginalSound !== undefined && (task !== "motion_control" || typeof keepOriginalSound !== "boolean"))
+    return null;
   const format = value.outputFormat;
   if (format !== undefined && (task !== "upscale" || (format !== "PNG" && format !== "JPG" && format !== "WEBP")))
     return null;
@@ -95,6 +108,10 @@ function parseSettings(value: unknown): GenerationSettings | null {
     durationSeconds: durationSeconds as number | null,
     audio,
     task,
+    ...(typeof voice === "string" ? { voice } : {}),
+    ...(typeof lyrics === "string" && lyrics.trim() ? { lyrics: lyrics.trim() } : {}),
+    ...(orientation === "video" || orientation === "image" ? { orientation } : {}),
+    ...(typeof keepOriginalSound === "boolean" ? { keepOriginalSound } : {}),
     ...(format ? { outputFormat: format } : {}),
   };
 }
